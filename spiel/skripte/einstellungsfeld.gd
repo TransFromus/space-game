@@ -1,0 +1,41 @@
+extends GridContainer
+## Regler für die Einstellungen. Wird im Titelbild und im Pausenmenü benutzt.
+
+
+func _ready() -> void:
+	_regler("Lautstärke", Einstellungen.lautstaerke, 1.0, func(wert: float) -> void: Einstellungen.lautstaerke = wert)
+	_regler("Musik", Einstellungen.musik, 1.0, func(wert: float) -> void: Einstellungen.musik = wert)
+	_regler("Maus", Einstellungen.maus, 3.0, func(wert: float) -> void: Einstellungen.maus = maxf(wert, 0.1))
+	_beschriften("Vollbild")
+	var schalter := CheckButton.new()
+	schalter.focus_mode = Control.FOCUS_NONE
+	schalter.button_pressed = Einstellungen.vollbild
+	schalter.toggled.connect(func(an: bool) -> void:
+		Einstellungen.vollbild = an
+		_uebernehmen())
+	add_child(schalter)
+
+
+func _regler(titel: String, wert: float, hoechstens: float, setzen: Callable) -> void:
+	_beschriften(titel)
+	var regler := HSlider.new()
+	regler.focus_mode = Control.FOCUS_NONE
+	regler.custom_minimum_size = Vector2(220, 24)
+	regler.max_value = hoechstens
+	regler.step = 0.05
+	regler.value = wert
+	regler.value_changed.connect(func(neu: float) -> void:
+		setzen.call(neu)
+		_uebernehmen())
+	add_child(regler)
+
+
+func _beschriften(titel: String) -> void:
+	var schild := Label.new()
+	schild.text = titel
+	add_child(schild)
+
+
+func _uebernehmen() -> void:
+	Einstellungen.anwenden()
+	Einstellungen.speichern()

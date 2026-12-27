@@ -3,13 +3,14 @@ extends CanvasLayer
 ## Pausenmenü mit den Verbesserungen. Tab oder Esc öffnet und schließt es, das Spiel steht so lange.
 
 var _knoepfe: Array[Button] = []
-var _neu_bestaetigen: bool = false
 
-@onready var spieler: CharacterBody3D = $"../Spieler"
+@onready var spieler: Spieler = $"../Spieler"
 @onready var spielstand: Spielstand = $"../Spielstand"
+@onready var titel: Label = $Mitte/Kasten/Rand/Liste/Titel
 @onready var vorrat: Label = $Mitte/Kasten/Rand/Liste/Vorrat
 @onready var angebote: VBoxContainer = $Mitte/Kasten/Rand/Liste/Angebote
-@onready var neu: Button = $Mitte/Kasten/Rand/Liste/Knoepfe/Neu
+@onready var abflug: Abflug = $"../Abflug"
+@onready var einstellungsfeld: Control = $Mitte/Kasten/Rand/Liste/Einstellungsfeld
 
 
 func _ready() -> void:
@@ -22,12 +23,12 @@ func _ready() -> void:
 		angebote.add_child(knopf)
 		_knoepfe.append(knopf)
 	$Mitte/Kasten/Rand/Liste/Knoepfe/Weiter.pressed.connect(umschalten)
-	$Mitte/Kasten/Rand/Liste/Knoepfe/Beenden.pressed.connect(_beenden)
-	neu.pressed.connect(_neu_anfangen)
+	$Mitte/Kasten/Rand/Liste/Knoepfe/Einstellungen.pressed.connect(_einstellungen_umschalten)
+	$Mitte/Kasten/Rand/Liste/Knoepfe/Titelbild.pressed.connect(_zum_titelbild)
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("menue"):
+	if event.is_action_pressed("menue") and not abflug.laeuft:
 		umschalten()
 		get_viewport().set_input_as_handled()
 
@@ -36,8 +37,10 @@ func umschalten() -> void:
 	visible = not visible
 	get_tree().paused = visible
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if visible else Input.MOUSE_MODE_CAPTURED
-	_neu_bestaetigen = false
-	neu.text = "Neues Spiel"
+	einstellungsfeld.visible = false
+	angebote.visible = true
+	titel.text = "Verbesserungen"
+	Klang.spielen("klick")
 	_auffrischen()
 
 
@@ -60,15 +63,15 @@ func _auffrischen() -> void:
 		_knoepfe[i].disabled = voll or not spieler.inventar.reicht_fuer(kosten)
 
 
-## Fragt beim ersten Klick nach, erst der zweite löscht den Spielstand.
-func _neu_anfangen() -> void:
-	if not _neu_bestaetigen:
-		_neu_bestaetigen = true
-		neu.text = "Wirklich alles löschen?"
-		return
-	spielstand.neu_anfangen()
+## Zeigt die Einstellungen an der Stelle der Verbesserungen und umgekehrt.
+func _einstellungen_umschalten() -> void:
+	einstellungsfeld.visible = not einstellungsfeld.visible
+	angebote.visible = not einstellungsfeld.visible
+	titel.text = "Einstellungen" if einstellungsfeld.visible else "Verbesserungen"
+	Klang.spielen("klick")
 
 
-func _beenden() -> void:
+func _zum_titelbild() -> void:
 	spielstand.speichern()
-	get_tree().quit()
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://szenen/titel.tscn")

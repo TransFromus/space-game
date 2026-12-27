@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="dunkel"]
+albedo_color = Color(0.15, 0.17, 0.22, 1)
+
+[sub_resource type="StandardMaterial3D" id="grau"]
+albedo_color = Color(0.6, 0.65, 0.72, 1)
+
+[sub_resource type="CylinderMesh" id="KernM"]
+material = SubResource("dunkel")
+top_radius = 0.55
+bottom_radius = 0.55
+height = 0.9
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="DueseM"]
+material = SubResource("grau")
+top_radius = 0.75
+bottom_radius = 0.45
+height = 0.5
+radial_segments = 8
+rings = 1
+
+[node name="Triebwerk" type="Node3D"]
+
+[node name="Kern" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.55, 0)
+mesh = SubResource("KernM")
+
+[node name="Duese" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.55, 0.6)
+mesh = SubResource("DueseM")

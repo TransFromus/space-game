@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://skripte/schiffsteil.gd" id="1"]
+
+[sub_resource type="BoxShape3D" id="form"]
+size = Vector3(1.4, 1.3, 1.4)
+
+[sub_resource type="StandardMaterial3D" id="licht"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(1, 0.55, 0.15, 0.35)
+
+[sub_resource type="CylinderMesh" id="strahl"]
+material = SubResource("licht")
+top_radius = 0.25
+bottom_radius = 0.25
+height = 40.0
+radial_segments = 8
+rings = 1
+
+[node name="Schiffsteil" type="StaticBody3D"]
+script = ExtResource("1")
+
+[node name="Kollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+shape = SubResource("form")
+
+[node name="Lichtstrahl" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, 0)
+cast_shadow = 0
+mesh = SubResource("strahl")

@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="metall"]
+albedo_color = Color(0.85, 0.45, 0.15, 1)
+
+[sub_resource type="StandardMaterial3D" id="dunkel"]
+albedo_color = Color(0.15, 0.17, 0.22, 1)
+
+[sub_resource type="BoxMesh" id="FlosseM"]
+material = SubResource("metall")
+size = Vector3(0.15, 1.4, 1)
+
+[sub_resource type="BoxMesh" id="KanteM"]
+material = SubResource("dunkel")
+size = Vector3(0.17, 0.25, 1.1)
+
+[node name="Heckflosse" type="Node3D"]
+
+[node name="Flosse" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+mesh = SubResource("FlosseM")
+
+[node name="Kante" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0.05)
+mesh = SubResource("KanteM")

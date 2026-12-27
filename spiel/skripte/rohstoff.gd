@@ -28,6 +28,10 @@ func _ready() -> void:
 	set_physics_process(false)
 
 
+func hinweis_text(_spieler: Spieler) -> String:
+	return "E: %s sammeln" % art
+
+
 ## Ein Schlag. Gibt false zurück, wenn schon alles abgebaut ist.
 func abbauen() -> bool:
 	if uebrig <= 0:

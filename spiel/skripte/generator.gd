@@ -11,6 +11,14 @@ signal ausgegangen
 var brennzeit: float = 0.0
 
 @onready var luftzone: Luftzone = $Luftzone
+@onready var brummen: AudioStreamPlayer3D = $Brummen
+
+
+func _ready() -> void:
+	super()
+	var ton: AudioStreamWAV = brummen.stream
+	ton.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	ton.loop_end = roundi(ton.get_length() * ton.mix_rate)
 
 
 func _process(delta: float) -> void:
@@ -19,11 +27,20 @@ func _process(delta: float) -> void:
 		if brennzeit == 0.0:
 			ausgegangen.emit()
 	luftzone.aktiv = brennzeit > 0.0
+	if luftzone.aktiv != brummen.playing:
+		brummen.playing = luftzone.aktiv
 
 
-func hat_platz() -> bool:
-	return brennzeit < hoechstzeit
+func hinweis_text(_spieler: Spieler) -> String:
+	var befehl := "E: 1 Holz nachlegen" if brennzeit < hoechstzeit else "Voll"
+	return "%s (läuft noch %d s), X: abreißen" % [befehl, ceili(brennzeit)]
 
 
-func nachlegen(sekunden: float) -> void:
-	brennzeit += sekunden
+## Legt ein Holz nach.
+func benutzen(spieler: Spieler) -> void:
+	if brennzeit >= hoechstzeit or not spieler.inventar.bezahlen({"Holz": 1}):
+		return
+	if brennzeit == 0.0:
+		spieler.erlebnis.emit("generator_an")
+	brennzeit += spieler.verbesserungen.brenndauer()
+	Klang.spielen("holz", 0.7)

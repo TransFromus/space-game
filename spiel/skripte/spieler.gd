@@ -26,9 +26,14 @@ signal erlebnis(name: String)
 @export var absturz_hoehe: float = -20.0
 
 var startpunkt: Transform3D
+## Mit einem Schiffsteil in den Händen läuft man langsamer.
+var traegt_teil: bool = false
 var _pause: float = 0.0
+var _schrittweg: float = 0.0
 
 @onready var kopf: Node3D = $Kopf
+@onready var kamera: Camera3D = $Kopf/Kamera
+@onready var anzeige: CanvasLayer = $Anzeige
 @onready var greifstrahl: RayCast3D = $Kopf/Kamera/Greifstrahl
 @onready var dachstrahl: RayCast3D = $Dachstrahl
 @onready var hand: Hand = $Kopf/Kamera/Hand
@@ -51,13 +56,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Schritt 2: Umsehen. Links/rechts dreht die ganze Figur, hoch/runter nur den Kopf.
 	# So läuft "vorwärts" immer dorthin, wohin die Figur schaut, ohne vom Boden abzuheben.
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(-event.screen_relative.x * maus_empfindlichkeit)
+		var empfindlichkeit := maus_empfindlichkeit * Einstellungen.maus
+		rotate_y(-event.screen_relative.x * empfindlichkeit)
 		var grenze := deg_to_rad(max_blickwinkel)
 		kopf.rotation.x = clampf(
-			kopf.rotation.x - event.screen_relative.y * maus_empfindlichkeit, -grenze, grenze
+			kopf.rotation.x - event.screen_relative.y * empfindlichkeit, -grenze, grenze
 		)
 	elif event.is_action_pressed("sammeln"):
-		_generator_fuettern()
+		_benutzen()
 	elif event is InputEventMouseButton and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -75,7 +81,7 @@ func _physics_process(delta: float) -> void:
 	var richtung := transform.basis * Vector3(eingabe.x, 0.0, eingabe.y)
 
 	# Schritt 5: Das Tempo weich an das Ziel angleichen. Ohne Eingabe bremst die Figur.
-	var ziel := richtung * tempo
+	var ziel := richtung * tempo * (0.6 if traegt_teil else 1.0)
 	velocity.x = move_toward(velocity.x, ziel.x, beschleunigung * delta)
 	velocity.z = move_toward(velocity.z, ziel.z, beschleunigung * delta)
 
@@ -87,6 +93,7 @@ func _physics_process(delta: float) -> void:
 		erlebnis.emit("abgestuerzt")
 
 	_sammeln(delta)
+	_schritte(delta)
 
 	var ueber_kopf := dachstrahl.get_collider() as Bauteil
 	sauerstoff.unter_dach = ueber_kopf != null and ueber_kopf.rezept.art == "dach"
@@ -108,19 +115,29 @@ func _sammeln(delta: float) -> void:
 	if rohstoff.abbauen():
 		_pause = schlagpause
 		hand.schwingen()
+		Klang.spielen("holz" if rohstoff.art == "Holz" else "stein")
 		inventar.hinzufuegen(rohstoff.art, ausbeute_mit_werkzeug if hat_werkzeug else 1)
 
 
-func _generator_fuettern() -> void:
-	var generator := angesehenes() as Generator
-	if generator and generator.hat_platz() and inventar.bezahlen({"Holz": 1}):
-		if generator.brennzeit == 0.0:
-			erlebnis.emit("generator_an")
-		generator.nachlegen(verbesserungen.brenndauer())
+## Benutzt das Angesehene, zum Beispiel den Generator oder das Raumschiff.
+func _benutzen() -> void:
+	var ding := angesehenes()
+	if ding and ding.has_method("benutzen"):
+		ding.benutzen(self)
+
+
+## Spielt alle zwei Meter ein Schrittgeräusch.
+func _schritte(delta: float) -> void:
+	if is_on_floor():
+		_schrittweg += velocity.length() * delta
+	if _schrittweg > 2.2:
+		_schrittweg = 0.0
+		Klang.spielen("schritt")
 
 
 func _ersticken() -> void:
 	zurueck_zum_start()
+	Klang.spielen("ersticken")
 	erlebnis.emit("erstickt")
 
 

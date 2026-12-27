@@ -25,7 +25,7 @@ var _grundtempo: float
 var _grundvorrat: float
 var _grundausbeute: int
 
-@onready var spieler: CharacterBody3D = get_parent()
+@onready var spieler: Spieler = get_parent()
 @onready var inventar: Inventar = $"../Inventar"
 @onready var sauerstoff: Sauerstoff = $"../Sauerstoff"
 
@@ -57,6 +57,7 @@ func kaufen(eintrag: Dictionary) -> bool:
 		return false
 	stufen[eintrag.name] = stufe(eintrag.name) + 1
 	anwenden()
+	Klang.spielen("kaufen")
 	spieler.erlebnis.emit("drohne" if eintrag.name == "Sammeldrohne" else "verbesserung")
 	return true
 

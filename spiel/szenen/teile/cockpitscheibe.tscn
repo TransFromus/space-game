@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="glas"]
+albedo_color = Color(0.35, 0.65, 0.9, 1)
+
+[sub_resource type="StandardMaterial3D" id="dunkel"]
+albedo_color = Color(0.15, 0.17, 0.22, 1)
+
+[sub_resource type="BoxMesh" id="ScheibeM"]
+material = SubResource("glas")
+size = Vector3(1.4, 0.7, 1.3)
+
+[sub_resource type="BoxMesh" id="RahmenM"]
+material = SubResource("dunkel")
+size = Vector3(1.5, 0.1, 1.4)
+
+[node name="Cockpitscheibe" type="Node3D"]
+
+[node name="Scheibe" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("ScheibeM")
+
+[node name="Rahmen" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("RahmenM")

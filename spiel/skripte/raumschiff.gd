@@ -1,0 +1,55 @@
+class_name Raumschiff
+extends StaticBody3D
+## Das kaputte Raumschiff. Hier gibt man Teile ab, baut sie ein und fliegt am Ende weg.
+
+## So schief liegt das Schiff nach dem Absturz (Drehung um die Längsachse).
+const NEIGUNG := 0.175
+
+## Im Titelbild ist das Schiff schon heil und fliegt.
+@export var immer_heil: bool = false
+
+@onready var reparatur: Reparatur = get_node_or_null("../Reparatur")
+@onready var einbau: Node3D = $Neigung/Einbau
+
+
+func _ready() -> void:
+	if immer_heil:
+		$Luftzone.aktiv = false
+		return
+	if reparatur:
+		reparatur.geaendert.connect(_auffrischen)
+		_auffrischen()
+
+
+func hinweis_text(spieler: Spieler) -> String:
+	if reparatur == null:
+		return ""
+	if reparatur.getragen() >= 0:
+		return "E: %s ablegen" % Schiffsteile.LISTE[reparatur.getragen()].name
+	var nummer := reparatur.zustand.find("geborgen")
+	if nummer >= 0:
+		var teil := Schiffsteile.LISTE[nummer]
+		var preis := Rezepte.kosten_text(teil.kosten)
+		if spieler.inventar.reicht_fuer(teil.kosten):
+			return "E: %s einbauen (%s)" % [teil.name, preis]
+		return "%s einbauen kostet %s" % [teil.name, preis]
+	if reparatur.fertig():
+		return "E: Starten und wegfliegen"
+	return "Es fehlen noch %d Schiffsteile" % reparatur.anzahl("verloren")
+
+
+func benutzen(_spieler: Spieler) -> void:
+	if reparatur == null:
+		return
+	if reparatur.getragen() >= 0:
+		reparatur.abgeben()
+	elif reparatur.anzahl("geborgen") > 0:
+		reparatur.einbauen()
+	elif reparatur.fertig():
+		$"../Abflug".starten()
+
+
+## Die Modelle unter Einbau haben dieselbe Reihenfolge wie die Liste in schiffsteile.gd.
+func _auffrischen() -> void:
+	for i in reparatur.zustand.size():
+		einbau.get_child(i).visible = reparatur.zustand[i] == "eingebaut"

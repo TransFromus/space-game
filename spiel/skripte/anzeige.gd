@@ -3,10 +3,12 @@ extends CanvasLayer
 
 var _bauzeilen: Array[Label] = []
 
-@onready var spieler: CharacterBody3D = get_parent()
+@onready var spieler: Spieler = get_parent()
 @onready var inventar: Inventar = $"../Inventar"
 @onready var sauerstoff: Sauerstoff = $"../Sauerstoff"
 @onready var baumeister: Baumeister = $"../Baumeister"
+## Fehlt im Testraum, dort gibt es kein Raumschiff.
+@onready var reparatur: Reparatur = get_node_or_null("../../Reparatur")
 @onready var inventar_text: Label = $Rand/Liste/Inventar
 @onready var balken: ProgressBar = $Rand/Liste/Balken
 @onready var bauliste: VBoxContainer = $Bauliste
@@ -22,15 +24,17 @@ func _ready() -> void:
 		bauliste.add_child(zeile)
 		_bauzeilen.append(zeile)
 	inventar.geaendert.connect(_inventar_zeigen)
-	_inventar_zeigen()
+	if reparatur:
+		reparatur.geaendert.connect(_inventar_zeigen)
+	# Erst zeigen, wenn die ganze Szene bereit ist.
+	_inventar_zeigen.call_deferred()
 
 
 func _process(_delta: float) -> void:
 	balken.max_value = sauerstoff.maximum
 	balken.value = sauerstoff.vorrat
 	# Unter einem Viertel wird der Balken rot.
-	var knapp := sauerstoff.vorrat < sauerstoff.maximum * 0.25
-	balken.modulate = Color(1.0, 0.35, 0.3) if knapp else Color(0.45, 0.8, 1.0)
+	balken.modulate = Color(1.0, 0.35, 0.3) if sauerstoff.ist_knapp() else Color(0.45, 0.8, 1.0)
 	hinweis.text = _hinweis_text()
 	ziel.text = "Ziel: " + _ziel_text()
 	for i in _bauzeilen.size():
@@ -41,6 +45,8 @@ func _inventar_zeigen() -> void:
 	var zeilen: PackedStringArray = []
 	for art in inventar.mengen:
 		zeilen.append("%s: %d" % [art, inventar.mengen[art]])
+	if reparatur:
+		zeilen.append("Schiffsteile: %d von %d" % [reparatur.anzahl("eingebaut"), reparatur.zustand.size()])
 	inventar_text.text = "\n".join(zeilen)
 	for i in _bauzeilen.size():
 		var rezept := Rezepte.LISTE[i]
@@ -64,19 +70,16 @@ func _hinweis_text() -> String:
 		if baumeister.hindernis.is_empty():
 			return "Linksklick: %s bauen, Rechtsklick: abbrechen" % baumeister.auswahl.name
 		return baumeister.hindernis + " (Rechtsklick: abbrechen)"
-	var ding: Object = spieler.angesehenes()
-	if ding is Rohstoff:
-		return "E: %s sammeln" % ding.art
-	if ding is Generator:
-		var befehl := "E: 1 Holz nachlegen" if ding.hat_platz() else "Voll"
-		return "%s (läuft noch %d s), X: abreißen" % [befehl, ceili(ding.brennzeit)]
-	if ding is Bauteil:
-		return "X: %s abreißen" % ding.rezept.name
+	var ding := spieler.angesehenes()
+	if ding and ding.has_method("hinweis_text"):
+		return ding.hinweis_text(spieler)
 	return ""
 
 
 ## Schlägt den nächsten sinnvollen Schritt vor.
 func _ziel_text() -> String:
+	if reparatur and (reparatur.getragen() >= 0 or reparatur.anzahl("geborgen") > 0 or reparatur.fertig()):
+		return _reparatur_ziel()
 	if not inventar.werkzeuge.has("Axt"):
 		return "Sammle Holz und Steine und baue eine Axt (Taste 1)"
 	if not inventar.werkzeuge.has("Spitzhacke"):
@@ -97,4 +100,16 @@ func _ziel_text() -> String:
 		return "Baue eine Basis: erst Wände (Taste 5), dann ein Dach (Taste 7)"
 	if spieler.verbesserungen.stufe("Sammeldrohne") == 0:
 		return "Öffne mit Tab das Menü und kaufe eine Sammeldrohne"
-	return "Kaufe Verbesserungen (Tab) und halte den Generator am Laufen"
+	return _reparatur_ziel()
+
+
+func _reparatur_ziel() -> String:
+	if reparatur == null:
+		return "Probiere alles aus"
+	if reparatur.fertig():
+		return "Alles repariert! Sieh das Raumschiff an und drücke E"
+	if reparatur.getragen() >= 0:
+		return "Bring das Teil zum Raumschiff"
+	if reparatur.anzahl("geborgen") > 0:
+		return "Sammle genug Rohstoffe und baue das Teil am Raumschiff ein"
+	return "Suche Schiffsteile, die orangen Lichtstrahlen zeigen dir den Weg"

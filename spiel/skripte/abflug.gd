@@ -1,0 +1,102 @@
+class_name Abflug
+extends CanvasLayer
+## Das Ende: Das Raumschiff hebt ab, der Begleiter fliegt mit, danach kommt die Abschlusstafel.
+
+var laeuft: bool = false
+## Bleibt im Spielstand gespeichert.
+var geschafft: bool = false
+
+var _start: Transform3D
+
+@onready var spieler: Spieler = $"../Spieler"
+@onready var begleiter: Begleiter = $"../Begleiter"
+@onready var raumschiff: Raumschiff = $"../Raumschiff"
+@onready var kamera: Camera3D = $Kamera
+@onready var dunkel: ColorRect = $Dunkel
+@onready var tafel: Control = $Mitte
+@onready var bilanz: Label = $Mitte/Liste/Bilanz
+@onready var triebwerk: AudioStreamPlayer = $Triebwerk
+
+
+func _ready() -> void:
+	visible = false
+	var ton: AudioStreamWAV = triebwerk.stream
+	ton.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	ton.loop_end = roundi(ton.get_length() * ton.mix_rate)
+	$Mitte/Liste/Weiter.pressed.connect(_weiterspielen)
+	$Mitte/Liste/Titelbild.pressed.connect(_zum_titelbild)
+
+
+func _process(_delta: float) -> void:
+	if laeuft:
+		kamera.look_at(raumschiff.global_position + Vector3.UP)
+		begleiter.global_position = raumschiff.global_position + Vector3(2.4, 2.2, 1.5)
+		begleiter.look_at(kamera.global_position)
+
+
+func starten() -> void:
+	if laeuft:
+		return
+	laeuft = true
+	geschafft = true
+	$"../Spielstand".speichern()
+	spieler.baumeister.abbrechen()
+	spieler.process_mode = Node.PROCESS_MODE_DISABLED
+	spieler.visible = false
+	spieler.anzeige.visible = false
+	begleiter.set_process(false)
+	raumschiff.get_node("Luftzone").aktiv = false
+	_start = raumschiff.global_transform
+	kamera.global_position = _start.origin + Vector3(9, 4, 13)
+	kamera.look_at(_start.origin + Vector3.UP)
+	kamera.current = true
+	visible = true
+	dunkel.color.a = 0.0
+	tafel.visible = false
+	triebwerk.volume_linear = 0.0
+	triebwerk.play()
+
+	var ablauf := create_tween()
+	ablauf.tween_property(triebwerk, "volume_linear", 1.0, 3.0)
+	ablauf.parallel().tween_callback(begleiter.sagen.bind(Sprueche.ENDE[0])).set_delay(0.5)
+	# Erst aufrichten, dann langsam und immer schneller steigen.
+	ablauf.tween_property(raumschiff, "global_position:y", _start.origin.y + 1.5, 3.0).set_trans(Tween.TRANS_SINE)
+	ablauf.parallel().tween_property(raumschiff.get_node("Neigung"), "rotation:z", 0.0, 3.0)
+	ablauf.tween_callback(begleiter.sagen.bind(Sprueche.ENDE[1]))
+	ablauf.tween_property(raumschiff, "global_position", _start.origin + Vector3(0, 90, -160), 11.0) \
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	ablauf.parallel().tween_callback(begleiter.sagen.bind(Sprueche.ENDE[2])).set_delay(6.0)
+	ablauf.parallel().tween_property(dunkel, "color:a", 1.0, 3.0).set_delay(8.0)
+	ablauf.parallel().tween_property(triebwerk, "volume_linear", 0.0, 3.0).set_delay(8.0)
+	ablauf.tween_callback(_tafel_zeigen)
+
+
+func _tafel_zeigen() -> void:
+	triebwerk.stop()
+	begleiter.sprechblase.hide()
+	var minuten := roundi(begleiter.gemeinsame_zeit / 60.0)
+	bilanz.text = "Du hast das Raumschiff repariert und den Planeten verlassen.\n\nSpielzeit: %d Minuten\nDrohnen: %d\nBauteile: %d" % [
+		minuten, spieler.verbesserungen.stufe("Sammeldrohne"), get_tree().get_nodes_in_group("bauteile").size()
+	]
+	tafel.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## Stellt alles wieder so hin wie vor dem Abflug.
+func _weiterspielen() -> void:
+	laeuft = false
+	visible = false
+	raumschiff.global_transform = _start
+	raumschiff.get_node("Neigung").rotation.z = Raumschiff.NEIGUNG
+	raumschiff.get_node("Luftzone").aktiv = true
+	spieler.process_mode = Node.PROCESS_MODE_INHERIT
+	spieler.visible = true
+	spieler.anzeige.visible = true
+	spieler.kamera.current = true
+	spieler.zurueck_zum_start()
+	begleiter.set_process(true)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _zum_titelbild() -> void:
+	get_tree().change_scene_to_file("res://szenen/titel.tscn")

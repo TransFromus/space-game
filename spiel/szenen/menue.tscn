@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://skripte/menue.gd" id="1"]
+[ext_resource type="PackedScene" path="res://szenen/einstellungsfeld.tscn" id="2"]
 
 [node name="Menue" type="CanvasLayer"]
 process_mode = 3
@@ -44,6 +45,9 @@ layout_mode = 2
 layout_mode = 2
 theme_override_constants/separation = 6
 
+[node name="Einstellungsfeld" parent="Mitte/Kasten/Rand/Liste" instance=ExtResource("2")]
+layout_mode = 2
+
 [node name="Knoepfe" type="HBoxContainer" parent="Mitte/Kasten/Rand/Liste"]
 layout_mode = 2
 theme_override_constants/separation = 12
@@ -53,12 +57,12 @@ layout_mode = 2
 focus_mode = 0
 text = "Weiterspielen"
 
-[node name="Beenden" type="Button" parent="Mitte/Kasten/Rand/Liste/Knoepfe"]
+[node name="Einstellungen" type="Button" parent="Mitte/Kasten/Rand/Liste/Knoepfe"]
 layout_mode = 2
 focus_mode = 0
-text = "Speichern und beenden"
+text = "Einstellungen"
 
-[node name="Neu" type="Button" parent="Mitte/Kasten/Rand/Liste/Knoepfe"]
+[node name="Titelbild" type="Button" parent="Mitte/Kasten/Rand/Liste/Knoepfe"]
 layout_mode = 2
 focus_mode = 0
-text = "Neues Spiel"
+text = "Speichern und zum Titelbild"

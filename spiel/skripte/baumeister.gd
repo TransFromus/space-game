@@ -15,7 +15,7 @@ var hindernis: String = ""
 var _vorschau: Node3D
 var _farbe := StandardMaterial3D.new()
 
-@onready var spieler: CharacterBody3D = get_parent()
+@onready var spieler: Spieler = get_parent()
 @onready var kamera: Camera3D = $"../Kopf/Kamera"
 @onready var inventar: Inventar = $"../Inventar"
 
@@ -66,6 +66,7 @@ func waehlen(rezept: Dictionary) -> void:
 	if rezept.art == "werkzeug":
 		if not inventar.werkzeuge.has(rezept.name) and inventar.bezahlen(rezept.kosten):
 			inventar.werkzeug_geben(rezept.name)
+			Klang.spielen("kaufen")
 			spieler.erlebnis.emit(rezept.name)
 		return
 	auswahl = rezept
@@ -94,6 +95,7 @@ func bauen() -> void:
 	if auswahl.is_empty() or not hindernis.is_empty() or not inventar.bezahlen(auswahl.kosten):
 		return
 	setzen(auswahl, _vorschau.global_transform)
+	Klang.spielen("bauen")
 	match auswahl.name:
 		"Generator": spieler.erlebnis.emit("generator_gebaut")
 		"Wand", "Türrahmen": spieler.erlebnis.emit("wand")
@@ -121,6 +123,7 @@ func abreissen() -> void:
 	for art in bauteil.rezept.kosten:
 		inventar.hinzufuegen(art, bauteil.rezept.kosten[art])
 	bauteil.queue_free()
+	Klang.spielen("abreissen")
 	spieler.erlebnis.emit("abgerissen")
 
 

@@ -1,6 +1,13 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://szenen/luftzone.tscn" id="1"]
+[ext_resource type="Script" path="res://skripte/raumschiff.gd" id="2"]
+[ext_resource type="PackedScene" path="res://szenen/teile/antenne.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://szenen/teile/cockpitscheibe.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://szenen/teile/heckflosse.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://szenen/teile/tragflaeche.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://szenen/teile/treibstofftank.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://szenen/teile/triebwerk.tscn" id="8"]
 
 [sub_resource type="StandardMaterial3D" id="metall"]
 albedo_color = Color(0.85, 0.45, 0.15, 1)
@@ -14,27 +21,50 @@ size = Vector3(2.2, 1.6, 5)
 
 [sub_resource type="BoxMesh" id="fluegel"]
 material = SubResource("metall")
-size = Vector3(6, 0.2, 1.6)
+size = Vector3(2, 0.2, 1.6)
 
 [sub_resource type="BoxShape3D" id="fluegel_form"]
-size = Vector3(6, 0.2, 1.6)
+size = Vector3(2, 0.2, 1.6)
 
 [node name="Raumschiff" type="StaticBody3D"]
-
-[node name="Rumpf" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.985, -0.174, 0, 0.174, 0.985, 0, 0, 0, 1, 0, 0.7, 0)
-mesh = SubResource("rumpf")
+script = ExtResource("2")
 
 [node name="RumpfForm" type="CollisionShape3D" parent="."]
 transform = Transform3D(0.985, -0.174, 0, 0.174, 0.985, 0, 0, 0, 1, 0, 0.7, 0)
 shape = SubResource("rumpf_form")
 
-[node name="Fluegel" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.985, -0.174, 0, 0.174, 0.985, 0, 0, 0, 1, 0, 0.7, 0.8)
+[node name="FluegelForm" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.985, -0.174, 0, 0.174, 0.985, 0, 0, 0, 1, -2.07, 0.335, 0.8)
+shape = SubResource("fluegel_form")
+
+[node name="Neigung" type="Node3D" parent="."]
+transform = Transform3D(0.985, -0.174, 0, 0.174, 0.985, 0, 0, 0, 1, 0, 0.7, 0)
+
+[node name="Rumpf" type="MeshInstance3D" parent="Neigung"]
+mesh = SubResource("rumpf")
+
+[node name="Fluegel" type="MeshInstance3D" parent="Neigung"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0, 0.8)
 mesh = SubResource("fluegel")
 
-[node name="FluegelForm" type="CollisionShape3D" parent="."]
-transform = Transform3D(0.985, -0.174, 0, 0.174, 0.985, 0, 0, 0, 1, 0, 0.7, 0.8)
-shape = SubResource("fluegel_form")
+[node name="Einbau" type="Node3D" parent="Neigung"]
+
+[node name="Antenne" parent="Neigung/Einbau" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.8, 0.3)
+
+[node name="Cockpitscheibe" parent="Neigung/Einbau" instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -1.5)
+
+[node name="Heckflosse" parent="Neigung/Einbau" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 1.9)
+
+[node name="Tragflaeche" parent="Neigung/Einbau" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, -0.1, 0.8)
+
+[node name="Treibstofftank" parent="Neigung/Einbau" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, -0.6, -0.9)
+
+[node name="Triebwerk" parent="Neigung/Einbau" instance=ExtResource("8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.55, 2.95)
 
 [node name="Luftzone" parent="." instance=ExtResource("1")]

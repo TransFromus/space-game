@@ -1,0 +1,17 @@
+[gd_resource type="Environment" format=3]
+
+[ext_resource type="Shader" path="res://szenen/sterne.gdshader" id="1"]
+
+[sub_resource type="ShaderMaterial" id="material"]
+shader = ExtResource("1")
+
+[sub_resource type="Sky" id="himmel"]
+sky_material = SubResource("material")
+
+[resource]
+background_mode = 2
+sky = SubResource("himmel")
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.62, 0.8, 1)
+ambient_light_energy = 0.5
+reflected_light_source = 1

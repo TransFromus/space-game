@@ -7,3 +7,7 @@ var rezept: Dictionary
 
 func _ready() -> void:
 	add_to_group("bauteile")
+
+
+func hinweis_text(_spieler: Spieler) -> String:
+	return "X: %s abreißen" % rezept.name

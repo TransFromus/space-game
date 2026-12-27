@@ -8,13 +8,9 @@
 [ext_resource type="PackedScene" path="res://szenen/begleiter.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://szenen/menue.tscn" id="7"]
 [ext_resource type="Script" path="res://skripte/spielstand.gd" id="8"]
-
-[sub_resource type="Environment" id="umgebung"]
-background_mode = 1
-background_color = Color(0.01, 0.012, 0.03, 1)
-ambient_light_source = 2
-ambient_light_color = Color(0.55, 0.62, 0.8, 1)
-ambient_light_energy = 0.5
+[ext_resource type="Environment" path="res://szenen/himmel.tres" id="9"]
+[ext_resource type="Script" path="res://skripte/reparatur.gd" id="10"]
+[ext_resource type="PackedScene" path="res://szenen/abflug.tscn" id="11"]
 
 [sub_resource type="StandardMaterial3D" id="grau"]
 vertex_color_use_as_albedo = true
@@ -34,7 +30,7 @@ baum = ExtResource("3")
 stein = ExtResource("4")
 
 [node name="Umgebung" type="WorldEnvironment" parent="."]
-environment = SubResource("umgebung")
+environment = ExtResource("9")
 
 [node name="Licht" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 8, 0)
@@ -51,6 +47,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
 [node name="Spieler" parent="." instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 4)
 
+[node name="Reparatur" type="Node" parent="."]
+script = ExtResource("10")
+
 [node name="Begleiter" parent="." instance=ExtResource("6")]
 
 [node name="Spielstand" type="Node" parent="."]
@@ -59,5 +58,7 @@ script = ExtResource("8")
 [node name="Uhr" type="Timer" parent="Spielstand"]
 wait_time = 20.0
 autostart = true
+
+[node name="Abflug" parent="." instance=ExtResource("11")]
 
 [node name="Menue" parent="." instance=ExtResource("7")]

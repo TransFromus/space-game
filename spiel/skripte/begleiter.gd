@@ -10,6 +10,7 @@ extends Node3D
 ## Diese Ereignisse sind so wichtig, dass sie einen anderen Spruch unterbrechen dürfen.
 const WICHTIG: Array[String] = [
 	"start", "zurueck", "Axt", "Spitzhacke", "drohne", "luft_knapp", "erstickt", "abgestuerzt",
+	"teil_gefunden", "teil_verloren", "teil_eingebaut", "alle_teile",
 ]
 
 ## Gemeinsame Spielzeit in Sekunden. Davon hängt ab, wie viel er von sich erzählt.
@@ -21,10 +22,9 @@ var erlebt: Array[String] = []
 
 var _ruhe: float = 0.0
 var _stillstand: float = 0.0
-var _luft_war_knapp: bool = false
 var _letzter_spruch: String = ""
 
-@onready var spieler: CharacterBody3D = $"../Spieler"
+@onready var spieler: Spieler = $"../Spieler"
 @onready var koerper: Node3D = $Koerper
 @onready var sprechblase: Control = $Sprechblase/Kasten
 @onready var text: Label = $Sprechblase/Kasten/Rand/Text
@@ -35,6 +35,7 @@ func _ready() -> void:
 	sprechblase.visible = false
 	ausblenden.timeout.connect(sprechblase.hide)
 	spieler.erlebnis.connect(reagieren)
+	spieler.sauerstoff.wird_knapp.connect(reagieren.bind("luft_knapp"))
 	spieler.inventar.geaendert.connect(_auf_erste_funde_achten)
 	global_position = _wunschplatz()
 
@@ -43,7 +44,7 @@ func _process(delta: float) -> void:
 	gemeinsame_zeit += delta
 	_ruhe -= delta
 	_schweben(delta)
-	_auf_luft_achten()
+	_auf_ferne_achten()
 	_auf_stillstand_achten(delta)
 	_geschichte_erzaehlen()
 
@@ -61,16 +62,21 @@ func reagieren(ereignis: String) -> void:
 	var auswahl: Array = Sprueche.SITUATIONEN[ereignis].duplicate()
 	if auswahl.size() > 1:
 		auswahl.erase(_letzter_spruch)
-	_sagen(auswahl.pick_random())
+	sagen(auswahl.pick_random())
 
 
-func _sagen(spruch: String) -> void:
+## Zeigt einen Spruch an und murmelt dazu.
+func sagen(spruch: String) -> void:
 	_letzter_spruch = spruch
 	_ruhe = redepause
 	text.text = "%s: %s" % [Sprueche.NAME, spruch]
 	sprechblase.visible = true
 	# Längere Texte bleiben länger stehen.
 	ausblenden.start(2.5 + spruch.length() * 0.06)
+	var murmeln := create_tween()
+	for i in clampi(floori(spruch.length() / 10.0), 3, 9):
+		murmeln.tween_callback(Klang.spielen.bind("stimme", randf_range(0.8, 1.3)))
+		murmeln.tween_interval(0.12)
 
 
 ## Schräg vor dem Spieler, damit man ihn sieht, ohne dass er im Weg ist.
@@ -89,12 +95,9 @@ func _schweben(delta: float) -> void:
 		look_at(blickziel)
 
 
-func _auf_luft_achten() -> void:
-	var sauerstoff: Sauerstoff = spieler.sauerstoff
-	var knapp := sauerstoff.vorrat < sauerstoff.maximum * 0.25
-	if knapp and not _luft_war_knapp:
-		reagieren("luft_knapp")
-	_luft_war_knapp = knapp
+func _auf_ferne_achten() -> void:
+	if spieler.sauerstoff.entfernung() > 45.0 and not erlebt.has("weit_draussen"):
+		reagieren("weit_draussen")
 
 
 func _auf_stillstand_achten(delta: float) -> void:
@@ -112,9 +115,9 @@ func _auf_erste_funde_achten() -> void:
 
 
 func _geschichte_erzaehlen() -> void:
-	if erzaehlt >= Sprueche.GESCHICHTE.size() or _ruhe > 0.0 or _luft_war_knapp:
+	if erzaehlt >= Sprueche.GESCHICHTE.size() or _ruhe > 0.0 or spieler.sauerstoff.ist_knapp():
 		return
 	var teil := Sprueche.GESCHICHTE[erzaehlt]
 	if gemeinsame_zeit >= teil.minute * 60.0:
 		erzaehlt += 1
-		_sagen(teil.text)
+		sagen(teil.text)

@@ -3,11 +3,14 @@ extends Node
 ## Speichert alle 20 Sekunden und beim Beenden. Beim Start wird der Spielstand wieder geladen.
 
 const VERSION := 1
+const PFAD := "user://spielstand.json"
 
-@export var pfad: String = "user://spielstand.json"
+@export var pfad: String = PFAD
 
-@onready var spieler: CharacterBody3D = $"../Spieler"
+@onready var spieler: Spieler = $"../Spieler"
 @onready var begleiter: Begleiter = $"../Begleiter"
+@onready var reparatur: Reparatur = $"../Reparatur"
+@onready var abflug: Abflug = $"../Abflug"
 
 
 func _ready() -> void:
@@ -45,6 +48,8 @@ func speichern() -> void:
 		"ort": [ort.x, ort.y, ort.z],
 		"drehung": spieler.rotation.y,
 		"bauteile": bauteile,
+		"schiffsteile": reparatur.zustand,
+		"geschafft": abflug.geschafft,
 		"begleiter": {
 			"zeit": begleiter.gemeinsame_zeit,
 			"erzaehlt": begleiter.erzaehlt,
@@ -85,6 +90,9 @@ func laden() -> bool:
 				var bauteil: Bauteil = spieler.baumeister.setzen(rezept, lage)
 				if bauteil is Generator:
 					bauteil.brennzeit = eintrag.brennzeit
+	# Diese beiden fehlen in Spielständen aus Etappe 4.
+	reparatur.laden(daten.get("schiffsteile", []))
+	abflug.geschafft = daten.get("geschafft", false)
 	spieler.sauerstoff.vorrat = daten.sauerstoff
 	spieler.global_position = _vektor(daten.ort)
 	spieler.rotation.y = daten.drehung
@@ -93,14 +101,6 @@ func laden() -> bool:
 	begleiter.erlebt.assign(daten.begleiter.erlebt)
 	spieler.inventar.geaendert.emit()
 	return true
-
-
-## Löscht den Spielstand und beginnt von vorn.
-func neu_anfangen() -> void:
-	$Uhr.stop()
-	DirAccess.remove_absolute(pfad)
-	get_tree().paused = false
-	get_tree().reload_current_scene()
 
 
 func _vektor(zahlen: Array) -> Vector3:

@@ -72,6 +72,28 @@ const SITUATIONEN: Dictionary[String, Array] = {
 		"Der Rand der Insel ist da, wo die Insel aufhört. Gern geschehen.",
 		"Fliegen ist mein Ding. Bleib du beim Laufen.",
 	],
+	"weit_draussen": [
+		"Je weiter weg vom Schiff, desto dünner die Luft. Ein Generator hier draußen wäre schlau.",
+	],
+	"teil_gefunden": [
+		"Das gehört zum Schiff! Und jetzt schön langsam, nicht fallen lassen.",
+		"Noch ein Teil! Das Schiff hat sich wirklich Mühe gegeben beim Kaputtgehen.",
+		"Schwer? Ich würde ja helfen, aber ich habe keine Arme.",
+	],
+	"teil_geborgen": [
+		"Da liegt es gut. Einbauen musst du es aber noch.",
+	],
+	"teil_verloren": [
+		"Du lebst, das Teil liegt wieder da draußen. Fairer Tausch, finde ich.",
+	],
+	"teil_eingebaut": [
+		"Passt! Es wackelt nur ein bisschen.",
+		"Langsam sieht es wieder nach Raumschiff aus. Und weniger nach Unfall.",
+		"Wieder ein Loch weniger. Ich zähle mit.",
+	],
+	"alle_teile": [
+		"Das war das letzte Teil. Es ist ... fertig. Du hast es wirklich geschafft.",
+	],
 	"herumstehen": [
 		"Ich schwebe hier einfach weiter. Lass dir Zeit.",
 		"Denkst du nach, oder ist das dein normales Gesicht?",
@@ -79,6 +101,13 @@ const SITUATIONEN: Dictionary[String, Array] = {
 		"Schöne Aussicht. Schwarz, mit viel Schwarz.",
 	],
 }
+
+## Diese drei Sätze sagt er beim Abflug, der Reihe nach.
+const ENDE: Array[String] = [
+	"Festhalten! Oder auch nicht. Ich bin noch nie mit dir geflogen.",
+	"Es fliegt. Es fliegt wirklich!",
+	"Danke, dass du mich mitnimmst.",
+]
 
 ## Die ernsten Momente. Sie kommen selten und der Reihe nach, je länger man zusammen unterwegs ist.
 ## minute zählt die gemeinsame Spielzeit. Bewusst vage, bis die Geschichte des Spiels feststeht.
