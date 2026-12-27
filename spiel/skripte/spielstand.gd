@@ -1,0 +1,107 @@
+class_name Spielstand
+extends Node
+## Speichert alle 20 Sekunden und beim Beenden. Beim Start wird der Spielstand wieder geladen.
+
+const VERSION := 1
+
+@export var pfad: String = "user://spielstand.json"
+
+@onready var spieler: CharacterBody3D = $"../Spieler"
+@onready var begleiter: Begleiter = $"../Begleiter"
+
+
+func _ready() -> void:
+	$Uhr.timeout.connect(speichern)
+	# Erst laden, wenn alle anderen Teile der Szene bereit sind.
+	_starten.call_deferred()
+
+
+func _notification(was: int) -> void:
+	if was == NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():
+		speichern()
+
+
+func _starten() -> void:
+	begleiter.reagieren("zurueck" if laden() else "start")
+
+
+func speichern() -> void:
+	var bauteile: Array[Dictionary] = []
+	for bauteil: Bauteil in get_tree().get_nodes_in_group("bauteile"):
+		var ort := bauteil.global_position
+		bauteile.append({
+			"name": bauteil.rezept.name,
+			"ort": [ort.x, ort.y, ort.z],
+			"drehung": bauteil.global_rotation.y,
+			"brennzeit": bauteil.brennzeit if bauteil is Generator else 0.0,
+		})
+	var ort := spieler.global_position
+	var daten := {
+		"version": VERSION,
+		"mengen": spieler.inventar.mengen,
+		"werkzeuge": spieler.inventar.werkzeuge,
+		"stufen": spieler.verbesserungen.stufen,
+		"sauerstoff": spieler.sauerstoff.vorrat,
+		"ort": [ort.x, ort.y, ort.z],
+		"drehung": spieler.rotation.y,
+		"bauteile": bauteile,
+		"begleiter": {
+			"zeit": begleiter.gemeinsame_zeit,
+			"erzaehlt": begleiter.erzaehlt,
+			"erlebt": begleiter.erlebt,
+		},
+	}
+	# Erst in eine zweite Datei schreiben und dann tauschen. So geht der alte Stand nicht verloren,
+	# falls mitten im Speichern der Strom ausfällt.
+	var datei := FileAccess.open(pfad + ".neu", FileAccess.WRITE)
+	if datei == null:
+		push_error("Spielstand konnte nicht gespeichert werden.")
+		return
+	datei.store_string(JSON.stringify(daten, "\t"))
+	datei.close()
+	DirAccess.rename_absolute(pfad + ".neu", pfad)
+
+
+## Gibt false zurück, wenn es keinen brauchbaren Spielstand gibt.
+func laden() -> bool:
+	if not FileAccess.file_exists(pfad):
+		return false
+	var daten: Variant = JSON.parse_string(FileAccess.get_file_as_string(pfad))
+	if not daten is Dictionary or daten.get("version") != VERSION:
+		# Zur Seite legen statt überschreiben, vielleicht lässt er sich noch retten.
+		DirAccess.rename_absolute(pfad, pfad + ".kaputt")
+		return false
+
+	for art in daten.mengen:
+		spieler.inventar.mengen[art] = int(daten.mengen[art])
+	spieler.inventar.werkzeuge.assign(daten.werkzeuge)
+	for titel in daten.stufen:
+		spieler.verbesserungen.stufen[titel] = int(daten.stufen[titel])
+	spieler.verbesserungen.anwenden()
+	for eintrag in daten.bauteile:
+		for rezept in Rezepte.LISTE:
+			if rezept.name == eintrag.name:
+				var lage := Transform3D(Basis(Vector3.UP, eintrag.drehung), _vektor(eintrag.ort))
+				var bauteil: Bauteil = spieler.baumeister.setzen(rezept, lage)
+				if bauteil is Generator:
+					bauteil.brennzeit = eintrag.brennzeit
+	spieler.sauerstoff.vorrat = daten.sauerstoff
+	spieler.global_position = _vektor(daten.ort)
+	spieler.rotation.y = daten.drehung
+	begleiter.gemeinsame_zeit = daten.begleiter.zeit
+	begleiter.erzaehlt = int(daten.begleiter.erzaehlt)
+	begleiter.erlebt.assign(daten.begleiter.erlebt)
+	spieler.inventar.geaendert.emit()
+	return true
+
+
+## Löscht den Spielstand und beginnt von vorn.
+func neu_anfangen() -> void:
+	$Uhr.stop()
+	DirAccess.remove_absolute(pfad)
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+
+func _vektor(zahlen: Array) -> Vector3:
+	return Vector3(zahlen[0], zahlen[1], zahlen[2])

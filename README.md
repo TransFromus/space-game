@@ -2,7 +2,7 @@
 
 Ein kleines 3D-Survival-Spiel in Ego-Sicht und Low-Poly-Stil. Du bist mit einem kaputten Raumschiff auf einem kleinen Planeten gestrandet, sammelst Rohstoffe und achtest auf deinen Sauerstoff.
 
-Das Spiel ist in Arbeit. Bisher gibt es einen Prototyp. Auf einer Insel aus Würfeln sammelst du Holz und Steine, baust Werkzeuge, einen Generator für Sauerstoff und eine Basis.
+Das Spiel ist in Arbeit. Bisher gibt es einen Prototyp. Auf einer Insel aus Würfeln sammelst du Holz und Steine, baust Werkzeuge, einen Generator für Sauerstoff und eine Basis. Drohnen und Verbesserungen nehmen dir nach und nach Arbeit ab, und ein vorlauter Begleiter kommentiert alles.
 
 ## Spielen
 1. [Godot 4.8](https://godotengine.org/download) installieren.
@@ -19,7 +19,9 @@ Das Spiel ist in Arbeit. Bisher gibt es einen Prototyp. Auf einer Insel aus Wür
 | Linksklick | Bauen |
 | Rechtsklick | Bauen abbrechen |
 | X | Angesehenes Bauteil abreißen |
-| Esc | Maus freigeben |
+| Tab oder Esc | Menü: Verbesserungen kaufen, neues Spiel, beenden |
+
+Das Spiel speichert von selbst, alle 20 Sekunden und beim Beenden.
 
 ## Aufbau
 - `spiel/`: das Godot-Projekt, geschrieben in GDScript

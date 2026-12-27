@@ -11,6 +11,10 @@ extends StaticBody3D
 ## Sekunden, bis der Rohstoff wieder da ist.
 @export var nachwachsen: float = 60.0
 
+## Wie schnell er nachwächst. 2.0 heißt doppelt so schnell.
+var wachstum: float = 1.0
+## Eine Drohne ist schon unterwegs hierher.
+var vergeben: bool = false
 var uebrig: int
 var _wartezeit: float = 0.0
 
@@ -19,6 +23,7 @@ var _wartezeit: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group("rohstoffe")
 	uebrig = schlaege
 	set_physics_process(false)
 
@@ -41,7 +46,7 @@ func abbauen() -> bool:
 
 
 func _physics_process(delta: float) -> void:
-	_wartezeit -= delta
+	_wartezeit -= delta * wachstum
 	if _wartezeit > 0.0:
 		return
 	if _platz_belegt():

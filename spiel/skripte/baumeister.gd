@@ -66,6 +66,7 @@ func waehlen(rezept: Dictionary) -> void:
 	if rezept.art == "werkzeug":
 		if not inventar.werkzeuge.has(rezept.name) and inventar.bezahlen(rezept.kosten):
 			inventar.werkzeug_geben(rezept.name)
+			spieler.erlebnis.emit(rezept.name)
 		return
 	auswahl = rezept
 	hindernis = "Schau auf den Boden"
@@ -92,12 +93,24 @@ func abbrechen() -> void:
 func bauen() -> void:
 	if auswahl.is_empty() or not hindernis.is_empty() or not inventar.bezahlen(auswahl.kosten):
 		return
-	var bauteil: Bauteil = load(auswahl.szene).instantiate()
-	bauteil.rezept = auswahl
-	bauteil.transform = _vorschau.global_transform
-	spieler.get_parent().add_child(bauteil)
+	setzen(auswahl, _vorschau.global_transform)
+	match auswahl.name:
+		"Generator": spieler.erlebnis.emit("generator_gebaut")
+		"Wand", "Türrahmen": spieler.erlebnis.emit("wand")
+		_: spieler.erlebnis.emit(auswahl.name)
 	# Bis zum nächsten Physik-Schritt sperren, damit ein Doppelklick nicht zweimal baut.
 	hindernis = "Hier ist kein Platz"
+
+
+## Stellt ein Bauteil in die Welt, ohne zu prüfen oder zu bezahlen. Auch das Laden benutzt das.
+func setzen(rezept: Dictionary, lage: Transform3D) -> Bauteil:
+	var bauteil: Bauteil = load(rezept.szene).instantiate()
+	bauteil.rezept = rezept
+	bauteil.transform = lage
+	spieler.get_parent().add_child(bauteil)
+	if bauteil is Generator:
+		bauteil.ausgegangen.connect(func() -> void: spieler.erlebnis.emit("generator_aus"))
+	return bauteil
 
 
 ## Reißt das angesehene Bauteil ab und gibt alle Rohstoffe zurück.
@@ -108,6 +121,7 @@ func abreissen() -> void:
 	for art in bauteil.rezept.kosten:
 		inventar.hinzufuegen(art, bauteil.rezept.kosten[art])
 	bauteil.queue_free()
+	spieler.erlebnis.emit("abgerissen")
 
 
 ## Sucht die Stelle, auf die der Spieler schaut, und rastet sie im Raster der Würfel ein.

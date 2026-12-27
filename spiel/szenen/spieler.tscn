@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://skripte/inventar.gd" id="2"]
 [ext_resource type="Script" path="res://skripte/sauerstoff.gd" id="3"]
 [ext_resource type="Script" path="res://skripte/baumeister.gd" id="5"]
+[ext_resource type="Script" path="res://skripte/verbesserungen.gd" id="7"]
 [ext_resource type="PackedScene" path="res://szenen/hand.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://szenen/anzeige.tscn" id="4"]
 
@@ -49,6 +50,9 @@ script = ExtResource("2")
 
 [node name="Sauerstoff" type="Node" parent="."]
 script = ExtResource("3")
+
+[node name="Verbesserungen" type="Node" parent="."]
+script = ExtResource("7")
 
 [node name="Baumeister" type="Node3D" parent="."]
 script = ExtResource("5")

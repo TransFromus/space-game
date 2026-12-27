@@ -1,8 +1,11 @@
+class_name Spieler
 extends CharacterBody3D
 ## Spielfigur mit Ego-Kamera.
 ## Laufen: WASD oder Pfeiltasten. Umsehen: Maus. Springen: Leertaste. Sammeln: E (gedrückt halten).
 ## Gebaut wird im Skript baumeister.gd.
-## Esc gibt die Maus frei, ein Klick fängt sie wieder.
+
+## Meldet, wenn etwas Besonderes passiert. Der Begleiter hört darauf.
+signal erlebnis(name: String)
 
 ## Laufgeschwindigkeit in Metern pro Sekunde.
 @export var tempo: float = 5.0
@@ -31,6 +34,8 @@ var _pause: float = 0.0
 @onready var hand: Hand = $Kopf/Kamera/Hand
 @onready var inventar: Inventar = $Inventar
 @onready var sauerstoff: Sauerstoff = $Sauerstoff
+@onready var verbesserungen: Verbesserungen = $Verbesserungen
+@onready var baumeister: Baumeister = $Baumeister
 
 
 func _ready() -> void:
@@ -39,7 +44,7 @@ func _ready() -> void:
 	startpunkt = global_transform
 	greifstrahl.add_exception(self)
 	dachstrahl.add_exception(self)
-	sauerstoff.leer.connect(zurueck_zum_start)
+	sauerstoff.leer.connect(_ersticken)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -53,8 +58,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		)
 	elif event.is_action_pressed("sammeln"):
 		_generator_fuettern()
-	elif event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -81,6 +84,7 @@ func _physics_process(delta: float) -> void:
 
 	if global_position.y < absturz_hoehe:
 		zurueck_zum_start()
+		erlebnis.emit("abgestuerzt")
 
 	_sammeln(delta)
 
@@ -110,7 +114,14 @@ func _sammeln(delta: float) -> void:
 func _generator_fuettern() -> void:
 	var generator := angesehenes() as Generator
 	if generator and generator.hat_platz() and inventar.bezahlen({"Holz": 1}):
-		generator.nachlegen()
+		if generator.brennzeit == 0.0:
+			erlebnis.emit("generator_an")
+		generator.nachlegen(verbesserungen.brenndauer())
+
+
+func _ersticken() -> void:
+	zurueck_zum_start()
+	erlebnis.emit("erstickt")
 
 
 ## Setzt die Figur an den Startpunkt und füllt den Sauerstoff auf. Das Inventar bleibt erhalten.

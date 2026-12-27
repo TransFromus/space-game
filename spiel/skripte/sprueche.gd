@@ -1,0 +1,91 @@
+class_name Sprueche
+## Alles, was der Begleiter sagt. Neue Zeilen kann man einfach dazuschreiben.
+
+## Der Name über den Texten. Nur ein Platzhalter, bis der Begleiter seinen eigenen Namen bekommt.
+const NAME := "Geist"
+
+## Sprüche zu dem, was gerade passiert. Aus jeder Liste wird zufällig gewählt.
+const SITUATIONEN: Dictionary[String, Array] = {
+	"start": [
+		"Oh, du lebst! Gut. Allein mit dem Wrack wäre es langweilig geworden.",
+		"Aufgewacht? Schön. Das Schiff ist hin, aber deine Frisur hat es überstanden.",
+	],
+	"zurueck": [
+		"Da bist du ja wieder. Ich habe auf alles aufgepasst. Also, zugeschaut.",
+		"Du bist zurück! Die Steine haben dich vermisst. Ich natürlich nicht.",
+	],
+	"erstes_holz": [
+		"Du hast einen Baum besiegt. Er hat sich kaum gewehrt.",
+	],
+	"erster_stein": [
+		"Ein Stein! Davon gibt es hier ja kaum welche.",
+	],
+	"Axt": [
+		"Eine Axt! Jetzt siehst du fast aus, als hättest du einen Plan.",
+	],
+	"Spitzhacke": [
+		"Spitzhacke. Das spitze Ende gehört nach vorn, nur so als Tipp.",
+	],
+	"generator_gebaut": [
+		"Hübscher Kasten. Mit Holz drin wäre er sogar nützlich.",
+		"Noch ein Generator? Du magst wohl das Brummen.",
+	],
+	"generator_an": [
+		"Er läuft! Tief durchatmen. Du, meine ich. Ich brauche das nicht.",
+		"Warm, hell, Luft. Fast wie ein Zuhause.",
+	],
+	"generator_aus": [
+		"Hörst du das? Genau, nichts. Dein Generator ist aus.",
+		"Der Generator hat Hunger. Er mag Holz.",
+	],
+	"wand": [
+		"Eine Wand. Der Wind ist beeindruckt. Es gibt hier nur keinen.",
+		"Steht fast gerade. Ich sage nichts.",
+	],
+	"Dach": [
+		"Ein Dach über dem Kopf. Jetzt fehlt nur noch schlechtes Wetter.",
+	],
+	"abgerissen": [
+		"Weg damit. Hat mir sowieso nicht gefallen.",
+		"Architektur ist eben ein Prozess.",
+	],
+	"drohne": [
+		"Du hast jemanden gebaut, der für dich arbeitet? Ich bin fast stolz.",
+		"Die Drohne ist fleißiger als du. Nur eine Beobachtung.",
+		"Noch eine Drohne! Bitte bring ihnen nicht das Reden bei. Das ist mein Job.",
+	],
+	"verbesserung": [
+		"Besser. Nicht gut, aber besser.",
+		"Oh, das merkt man. Ein bisschen.",
+		"Du wirst ja richtig brauchbar.",
+	],
+	"luft_knapp": [
+		"Dein Sauerstoff wird knapp. Ich erwähne es nur, falls du an Atmen hängst.",
+		"Kleiner Hinweis: Die blaue Kuppel ist die mit der Luft.",
+		"Du wirst ein bisschen blau. Steht dir nicht.",
+	],
+	"erstickt": [
+		"Ich habe dich zurückgeschleppt. Du bist schwerer, als du aussiehst.",
+		"Atmen, weißt du noch? Ein, aus. Wir üben das.",
+	],
+	"abgestuerzt": [
+		"Der Rand der Insel ist da, wo die Insel aufhört. Gern geschehen.",
+		"Fliegen ist mein Ding. Bleib du beim Laufen.",
+	],
+	"herumstehen": [
+		"Ich schwebe hier einfach weiter. Lass dir Zeit.",
+		"Denkst du nach, oder ist das dein normales Gesicht?",
+		"Wir könnten auch etwas tun. Nur so eine Idee.",
+		"Schöne Aussicht. Schwarz, mit viel Schwarz.",
+	],
+}
+
+## Die ernsten Momente. Sie kommen selten und der Reihe nach, je länger man zusammen unterwegs ist.
+## minute zählt die gemeinsame Spielzeit. Bewusst vage, bis die Geschichte des Spiels feststeht.
+const GESCHICHTE: Array[Dictionary] = [
+	{"minute": 4.0, "text": "Weißt du, es ist gut, wieder mit jemandem zu reden. Auch wenn du nie antwortest."},
+	{"minute": 10.0, "text": "Es war hier sehr lange still, bevor du kamst. ... Egal. Da drüben steht ein Baum."},
+	{"minute": 18.0, "text": "Ich habe schon einmal auf jemanden aufgepasst. Diesmal mache ich es besser."},
+	{"minute": 28.0, "text": "Wenn das Schiff wieder fliegt, dann ... nein. Reparier es erst mal."},
+	{"minute": 40.0, "text": "Falls ich es nicht oft genug sage: Ich bin froh, dass du es bist."},
+]

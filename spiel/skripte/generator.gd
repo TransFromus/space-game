@@ -2,9 +2,10 @@ class_name Generator
 extends Bauteil
 ## Verbrennt Holz und erzeugt dabei eine Luftzone.
 
-## So viele Sekunden läuft der Generator mit einem Holz.
-@export var sekunden_pro_holz: float = 20.0
-## Mehr als diese Zeit passt nicht hinein.
+## Wird gesendet, wenn das Holz verbraucht ist.
+signal ausgegangen
+
+## Ab dieser Restzeit in Sekunden nimmt er kein Holz mehr an.
 @export var hoechstzeit: float = 180.0
 
 var brennzeit: float = 0.0
@@ -13,13 +14,16 @@ var brennzeit: float = 0.0
 
 
 func _process(delta: float) -> void:
-	brennzeit = maxf(brennzeit - delta, 0.0)
+	if brennzeit > 0.0:
+		brennzeit = maxf(brennzeit - delta, 0.0)
+		if brennzeit == 0.0:
+			ausgegangen.emit()
 	luftzone.aktiv = brennzeit > 0.0
 
 
 func hat_platz() -> bool:
-	return brennzeit + sekunden_pro_holz <= hoechstzeit
+	return brennzeit < hoechstzeit
 
 
-func nachlegen() -> void:
-	brennzeit += sekunden_pro_holz
+func nachlegen(sekunden: float) -> void:
+	brennzeit += sekunden

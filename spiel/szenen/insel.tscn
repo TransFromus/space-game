@@ -5,6 +5,9 @@
 [ext_resource type="PackedScene" path="res://szenen/baum.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://szenen/stein.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://szenen/raumschiff.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://szenen/begleiter.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://szenen/menue.tscn" id="7"]
+[ext_resource type="Script" path="res://skripte/spielstand.gd" id="8"]
 
 [sub_resource type="Environment" id="umgebung"]
 background_mode = 1
@@ -47,3 +50,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
 
 [node name="Spieler" parent="." instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 4)
+
+[node name="Begleiter" parent="." instance=ExtResource("6")]
+
+[node name="Spielstand" type="Node" parent="."]
+script = ExtResource("8")
+
+[node name="Uhr" type="Timer" parent="Spielstand"]
+wait_time = 20.0
+autostart = true
+
+[node name="Menue" parent="." instance=ExtResource("7")]

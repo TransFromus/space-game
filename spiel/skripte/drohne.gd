@@ -1,0 +1,69 @@
+class_name Drohne
+extends Node3D
+## Sammelt von selbst: zum Rohstoff fliegen, dreimal zuschlagen, zurück zum Raumschiff, abladen.
+
+const SCHLAGPAUSE := 1.0
+
+## Diese Werte setzt verbesserungen.gd.
+var tempo: float = 4.0
+var ertrag: int = 1
+var heimat: Vector3
+var inventar: Inventar
+
+var _ziel: Rohstoff
+var _ladung: int = 0
+var _ladung_art: String = ""
+var _pause: float = 0.0
+
+
+func _physics_process(delta: float) -> void:
+	if _ziel:
+		if _ziel.uebrig > 0:
+			if _fliegen(_ziel.global_position + Vector3.UP * 2.0, delta):
+				_zuschlagen(delta)
+			return
+		# Alles abgebaut, vielleicht auch vom Spieler: Rohstoff wieder freigeben.
+		_ziel.vergeben = false
+		_ziel = null
+	if _fliegen(heimat, delta):
+		if _ladung > 0:
+			inventar.hinzufuegen(_ladung_art, _ladung)
+			_ladung = 0
+		_ziel_suchen()
+
+
+## Fliegt ein Stück und gibt true zurück, sobald die Drohne angekommen ist.
+func _fliegen(punkt: Vector3, delta: float) -> bool:
+	var flach := Vector3(punkt.x, global_position.y, punkt.z)
+	if global_position.distance_to(flach) > 0.1:
+		look_at(flach)
+	global_position = global_position.move_toward(punkt, tempo * delta)
+	return global_position.is_equal_approx(punkt)
+
+
+func _zuschlagen(delta: float) -> void:
+	_pause -= delta
+	if _pause > 0.0:
+		return
+	_pause = SCHLAGPAUSE
+	if _ziel.abbauen():
+		_ladung += ertrag
+		_ladung_art = _ziel.art
+
+
+## Nimmt den nächsten freien Rohstoff der Art, von der gerade weniger da ist.
+func _ziel_suchen() -> void:
+	var knapp: String = "Holz" if inventar.mengen["Holz"] <= inventar.mengen["Stein"] else "Stein"
+	var bester := INF
+	for rohstoff: Rohstoff in get_tree().get_nodes_in_group("rohstoffe"):
+		if rohstoff.vergeben or rohstoff.uebrig == 0:
+			continue
+		var weg := heimat.distance_to(rohstoff.global_position)
+		if rohstoff.art != knapp:
+			weg += 1000.0
+		if weg < bester:
+			bester = weg
+			_ziel = rohstoff
+	if _ziel:
+		_ziel.vergeben = true
+		_pause = SCHLAGPAUSE

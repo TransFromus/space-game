@@ -95,4 +95,6 @@ func _ziel_text() -> String:
 		return "Lege Holz in den Generator (ansehen und E drücken)"
 	if not dach:
 		return "Baue eine Basis: erst Wände (Taste 5), dann ein Dach (Taste 7)"
-	return "Baue deine Basis aus und halte den Generator am Laufen"
+	if spieler.verbesserungen.stufe("Sammeldrohne") == 0:
+		return "Öffne mit Tab das Menü und kaufe eine Sammeldrohne"
+	return "Kaufe Verbesserungen (Tab) und halte den Generator am Laufen"
