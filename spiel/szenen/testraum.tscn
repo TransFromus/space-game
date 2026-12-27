@@ -1,0 +1,159 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://szenen/spieler.tscn" id="1"]
+
+[sub_resource type="Environment" id="umgebung"]
+background_mode = 1
+background_color = Color(0.01, 0.012, 0.03, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.62, 0.8, 1)
+ambient_light_energy = 0.5
+
+[sub_resource type="StandardMaterial3D" id="b"]
+albedo_color = Color(0.3, 0.33, 0.38, 1)
+
+[sub_resource type="StandardMaterial3D" id="w"]
+albedo_color = Color(0.45, 0.5, 0.58, 1)
+
+[sub_resource type="StandardMaterial3D" id="k"]
+albedo_color = Color(0.85, 0.45, 0.15, 1)
+
+[sub_resource type="BoxShape3D" id="BodenF"]
+size = Vector3(20, 0.5, 20)
+
+[sub_resource type="BoxMesh" id="BodenM"]
+material = SubResource("b")
+size = Vector3(20, 0.5, 20)
+
+[sub_resource type="BoxShape3D" id="WandNordF"]
+size = Vector3(20, 3, 0.5)
+
+[sub_resource type="BoxMesh" id="WandNordM"]
+material = SubResource("w")
+size = Vector3(20, 3, 0.5)
+
+[sub_resource type="BoxShape3D" id="WandSuedF"]
+size = Vector3(20, 3, 0.5)
+
+[sub_resource type="BoxMesh" id="WandSuedM"]
+material = SubResource("w")
+size = Vector3(20, 3, 0.5)
+
+[sub_resource type="BoxShape3D" id="WandWestF"]
+size = Vector3(0.5, 3, 20)
+
+[sub_resource type="BoxMesh" id="WandWestM"]
+material = SubResource("w")
+size = Vector3(0.5, 3, 20)
+
+[sub_resource type="BoxShape3D" id="WandOstF"]
+size = Vector3(0.5, 3, 20)
+
+[sub_resource type="BoxMesh" id="WandOstM"]
+material = SubResource("w")
+size = Vector3(0.5, 3, 20)
+
+[sub_resource type="BoxShape3D" id="KisteAF"]
+size = Vector3(1.5, 1.5, 1.5)
+
+[sub_resource type="BoxMesh" id="KisteAM"]
+material = SubResource("k")
+size = Vector3(1.5, 1.5, 1.5)
+
+[sub_resource type="BoxShape3D" id="KisteBF"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxMesh" id="KisteBM"]
+material = SubResource("k")
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxShape3D" id="KisteCF"]
+size = Vector3(2, 2.5, 2)
+
+[sub_resource type="BoxMesh" id="KisteCM"]
+material = SubResource("k")
+size = Vector3(2, 2.5, 2)
+
+[node name="Testraum" type="Node3D"]
+
+[node name="Umgebung" type="WorldEnvironment" parent="."]
+environment = SubResource("umgebung")
+
+[node name="Licht" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 8, 0)
+shadow_enabled = true
+
+[node name="Boden" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+
+[node name="Form" type="CollisionShape3D" parent="Boden"]
+shape = SubResource("BodenF")
+
+[node name="Netz" type="MeshInstance3D" parent="Boden"]
+mesh = SubResource("BodenM")
+
+[node name="WandNord" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -10)
+
+[node name="Form" type="CollisionShape3D" parent="WandNord"]
+shape = SubResource("WandNordF")
+
+[node name="Netz" type="MeshInstance3D" parent="WandNord"]
+mesh = SubResource("WandNordM")
+
+[node name="WandSued" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 10)
+
+[node name="Form" type="CollisionShape3D" parent="WandSued"]
+shape = SubResource("WandSuedF")
+
+[node name="Netz" type="MeshInstance3D" parent="WandSued"]
+mesh = SubResource("WandSuedM")
+
+[node name="WandWest" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 1.5, 0)
+
+[node name="Form" type="CollisionShape3D" parent="WandWest"]
+shape = SubResource("WandWestF")
+
+[node name="Netz" type="MeshInstance3D" parent="WandWest"]
+mesh = SubResource("WandWestM")
+
+[node name="WandOst" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.5, 0)
+
+[node name="Form" type="CollisionShape3D" parent="WandOst"]
+shape = SubResource("WandOstF")
+
+[node name="Netz" type="MeshInstance3D" parent="WandOst"]
+mesh = SubResource("WandOstM")
+
+[node name="KisteA" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.75, -4)
+
+[node name="Form" type="CollisionShape3D" parent="KisteA"]
+shape = SubResource("KisteAF")
+
+[node name="Netz" type="MeshInstance3D" parent="KisteA"]
+mesh = SubResource("KisteAM")
+
+[node name="KisteB" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.5, -6)
+
+[node name="Form" type="CollisionShape3D" parent="KisteB"]
+shape = SubResource("KisteBF")
+
+[node name="Netz" type="MeshInstance3D" parent="KisteB"]
+mesh = SubResource("KisteBM")
+
+[node name="KisteC" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.25, 2)
+
+[node name="Form" type="CollisionShape3D" parent="KisteC"]
+shape = SubResource("KisteCF")
+
+[node name="Netz" type="MeshInstance3D" parent="KisteC"]
+mesh = SubResource("KisteCM")
+
+[node name="Spieler" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 6)

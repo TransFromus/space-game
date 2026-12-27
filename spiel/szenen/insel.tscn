@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://skripte/insel.gd" id="1"]
+[ext_resource type="PackedScene" path="res://szenen/spieler.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://szenen/baum.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://szenen/stein.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://szenen/raumschiff.tscn" id="5"]
+
+[sub_resource type="Environment" id="umgebung"]
+background_mode = 1
+background_color = Color(0.01, 0.012, 0.03, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.62, 0.8, 1)
+ambient_light_energy = 0.5
+
+[sub_resource type="StandardMaterial3D" id="grau"]
+vertex_color_use_as_albedo = true
+
+[sub_resource type="BoxMesh" id="block"]
+material = SubResource("grau")
+size = Vector3(2, 2, 2)
+
+[sub_resource type="MultiMesh" id="bloecke"]
+transform_format = 1
+use_colors = true
+mesh = SubResource("block")
+
+[node name="Insel" type="Node3D"]
+script = ExtResource("1")
+baum = ExtResource("3")
+stein = ExtResource("4")
+
+[node name="Umgebung" type="WorldEnvironment" parent="."]
+environment = SubResource("umgebung")
+
+[node name="Licht" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 8, 0)
+shadow_enabled = true
+
+[node name="Boden" type="StaticBody3D" parent="."]
+
+[node name="Wuerfel" type="MultiMeshInstance3D" parent="Boden"]
+multimesh = SubResource("bloecke")
+
+[node name="Raumschiff" parent="." instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
+
+[node name="Spieler" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 4)

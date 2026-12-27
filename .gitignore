@@ -1,0 +1,17 @@
+# Godot
+.godot/
+.import/
+*.translation
+
+# Fertige Spielversionen
+build/
+*.exe
+*.pck
+*.zip
+
+# Obsidian: persönliche Fensteranordnung
+vault/.obsidian/workspace*.json
+
+# Betriebssystem
+.DS_Store
+Thumbs.db
