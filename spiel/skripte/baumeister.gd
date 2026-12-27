@@ -6,6 +6,8 @@ extends Node3D
 const FELD := 2.0
 const REICHWEITE := 6.0
 const WANDHOEHE := 2.5
+## So hoch schaut eine Bodenplatte aus der Erde.
+const PLATTENDICKE := 0.3
 
 ## Das gerade gewählte Rezept. Leer heißt: Es wird nicht gebaut.
 var auswahl: Dictionary = {}
@@ -127,7 +129,7 @@ func abreissen() -> void:
 	spieler.erlebnis.emit("abgerissen")
 
 
-## Sucht die Stelle, auf die der Spieler schaut, und rastet sie im Raster der Würfel ein.
+## Sucht die Stelle, auf die der Spieler schaut, und rastet sie in einem Raster aus 2-Meter-Feldern ein.
 ## Gibt null zurück, wenn dort kein Boden ist.
 func _platz_suchen() -> Variant:
 	var start := kamera.global_position
@@ -146,9 +148,11 @@ func _platz_suchen() -> Variant:
 		punkt = treffer.position
 
 	var mitte := Vector3(roundf(punkt.x / FELD) * FELD, punkt.y, roundf(punkt.z / FELD) * FELD)
+	if treffer.collider == spieler.gelaende:
+		mitte.y = _hoehe_am_boden(mitte)
 	match auswahl.art:
 		"kante":
-			# Die Wand kommt an den Rand des Würfels, der dem Blickpunkt am nächsten liegt.
+			# Die Wand kommt an den Rand des Feldes, der dem Blickpunkt am nächsten liegt.
 			var abstand := punkt - mitte
 			if absf(abstand.x) > absf(abstand.z):
 				mitte.x += signf(abstand.x) * FELD / 2.0
@@ -158,6 +162,26 @@ func _platz_suchen() -> Variant:
 			var stuetze := _dachstuetze(mitte)
 			mitte.y = stuetze if stuetze != -INF else mitte.y + WANDHOEHE
 	return Transform3D(Basis.IDENTITY, mitte)
+
+
+## Auf unebenem Boden zählt die höchste Ecke des Feldes. Liegt nebenan schon eine Bodenplatte,
+## übernimmt das neue Teil deren Höhe, damit alles eben wird.
+func _hoehe_am_boden(mitte: Vector3) -> float:
+	var hoehe := -INF
+	for ecke: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1), Vector2.ZERO]:
+		hoehe = maxf(hoehe, spieler.gelaende.hoehe(mitte.x + ecke.x * FELD / 2.0, mitte.z + ecke.y * FELD / 2.0))
+	var naechste := FELD * 1.1
+	for bauteil: Bauteil in get_tree().get_nodes_in_group("bauteile"):
+		if bauteil.rezept.name != "Boden":
+			continue
+		var weg := bauteil.global_position - mitte
+		var seitlich := Vector2(weg.x, weg.z).length()
+		if seitlich < naechste and absf(bauteil.global_position.y - hoehe) < 1.2:
+			naechste = seitlich
+			hoehe = bauteil.global_position.y
+			if auswahl.name != "Boden":
+				hoehe += PLATTENDICKE
+	return hoehe
 
 
 ## Höhe, auf der ein Dach über diesem Feld liegen kann, oder -INF ohne Wand und Nachbardach.

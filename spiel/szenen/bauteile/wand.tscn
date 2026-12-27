@@ -1,24 +1,29 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://skripte/bauteil.gd" id="1"]
+[ext_resource type="PackedScene" path="res://modelle/wand.glb" id="2"]
 
-[sub_resource type="StandardMaterial3D" id="holz"]
-albedo_color = Color(0.55, 0.37, 0.2, 1)
+[sub_resource type="StandardMaterial3D" id="beton"]
+albedo_color = Color(0.42, 0.42, 0.41, 1)
+roughness = 0.95
 
-[sub_resource type="BoxMesh" id="BretterM"]
-material = SubResource("holz")
-size = Vector3(2, 2.5, 0.15)
+[sub_resource type="BoxMesh" id="sockel"]
+material = SubResource("beton")
+size = Vector3(2, 0.8, 0.08)
 
-[sub_resource type="BoxShape3D" id="BretterF"]
+[sub_resource type="BoxShape3D" id="A"]
 size = Vector3(2, 2.5, 0.15)
 
 [node name="Wand" type="StaticBody3D"]
 script = ExtResource("1")
 
-[node name="Bretter" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
-mesh = SubResource("BretterM")
+[node name="Modell" parent="." instance=ExtResource("2")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
 
-[node name="BretterForm" type="CollisionShape3D" parent="."]
+[node name="Sockel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+mesh = SubResource("sockel")
+
+[node name="FormA" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
-shape = SubResource("BretterF")
+shape = SubResource("A")

@@ -82,7 +82,8 @@ func _getragenes_zeigen() -> void:
 		_anzeige.queue_free()
 		_anzeige = null
 	if spieler.traegt_teil:
-		_anzeige = load(Schiffsteile.LISTE[getragen()].szene).instantiate()
-		_anzeige.scale = Vector3.ONE * 0.4
-		_anzeige.position = Vector3(0, -0.65, -1.3)
+		_anzeige = Node3D.new()
+		_anzeige.add_child(Schiffsteile.einzeln(getragen()))
+		_anzeige.scale = Vector3.ONE * 0.35
+		_anzeige.position = Vector3(0, -0.75, -1.3)
 		spieler.kamera.add_child(_anzeige)

@@ -11,20 +11,29 @@ extends StaticBody3D
 ## Sekunden, bis der Rohstoff wieder da ist.
 @export var nachwachsen: float = 60.0
 
+## Name des Modells und seine Größe. Beides sucht insel.gd aus.
+var modell: String
+var groesse: float = 1.0
 ## Wie schnell er nachwächst. 2.0 heißt doppelt so schnell.
 var wachstum: float = 1.0
 ## Eine Drohne ist schon unterwegs hierher.
 var vergeben: bool = false
 var uebrig: int
 var _wartezeit: float = 0.0
+var _bewegung: Tween
 
-@onready var netz: Node3D = $Netz
+@onready var netz: MeshInstance3D = $Netz
 @onready var kollision: CollisionShape3D = $Kollision
 
 
 func _ready() -> void:
 	add_to_group("rohstoffe")
 	uebrig = schlaege
+	netz.mesh = Modelle.netz(modell)
+	netz.scale = Vector3.ONE * groesse
+	if art == "Stein":
+		kollision.shape = Modelle.form(netz.mesh)
+		kollision.scale = Vector3.ONE * groesse
 	set_physics_process(false)
 
 
@@ -38,15 +47,41 @@ func abbauen() -> bool:
 		return false
 	uebrig -= 1
 	if uebrig == 0:
-		# Unsichtbar und ohne Kollision warten, bis der Rohstoff nachgewachsen ist.
-		netz.visible = false
+		# Ohne Kollision und unsichtbar warten, bis der Rohstoff nachgewachsen ist.
+		_verschwinden()
 		kollision.set_deferred("disabled", true)
 		_wartezeit = nachwachsen
 		set_physics_process(true)
 	else:
-		# Nur das Aussehen schrumpft, damit man sieht, dass etwas fehlt.
-		netz.scale *= 0.85
+		_wackeln()
 	return true
+
+
+## Ein kurzes Zittern nach jedem Schlag. Steine werden dabei auch kleiner.
+func _wackeln() -> void:
+	if art == "Stein":
+		netz.scale *= 0.85
+	_neue_bewegung()
+	_bewegung.tween_property(netz, "rotation:z", 0.035, 0.05)
+	_bewegung.tween_property(netz, "rotation:z", -0.025, 0.08)
+	_bewegung.tween_property(netz, "rotation:z", 0.0, 0.1)
+
+
+## Ein Baum kippt um, ein Stein zerbröselt.
+func _verschwinden() -> void:
+	_neue_bewegung()
+	if art == "Holz":
+		_bewegung.tween_property(netz, "rotation:z", PI / 2.0, 1.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		_bewegung.tween_interval(0.5)
+	_bewegung.tween_property(netz, "scale", Vector3.ONE * 0.01, 0.2)
+	_bewegung.tween_callback(netz.hide)
+
+
+func _neue_bewegung() -> void:
+	if _bewegung:
+		_bewegung.kill()
+	netz.rotation.z = 0.0
+	_bewegung = create_tween()
 
 
 func _physics_process(delta: float) -> void:
@@ -58,8 +93,9 @@ func _physics_process(delta: float) -> void:
 		_wartezeit = 5.0
 		return
 	uebrig = schlaege
-	netz.scale = Vector3.ONE
 	netz.visible = true
+	_neue_bewegung()
+	_bewegung.tween_property(netz, "scale", Vector3.ONE * groesse, 1.0).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	kollision.disabled = false
 	set_physics_process(false)
 

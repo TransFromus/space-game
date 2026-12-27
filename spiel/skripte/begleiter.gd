@@ -65,7 +65,7 @@ func reagieren(ereignis: String) -> void:
 	sagen(auswahl.pick_random())
 
 
-## Zeigt einen Spruch an und murmelt dazu.
+## Zeigt einen Spruch an.
 func sagen(spruch: String) -> void:
 	_letzter_spruch = spruch
 	_ruhe = redepause
@@ -73,15 +73,13 @@ func sagen(spruch: String) -> void:
 	sprechblase.visible = true
 	# Längere Texte bleiben länger stehen.
 	ausblenden.start(2.5 + spruch.length() * 0.06)
-	var murmeln := create_tween()
-	for i in clampi(floori(spruch.length() / 10.0), 3, 9):
-		murmeln.tween_callback(Klang.spielen.bind("stimme", randf_range(0.8, 1.3)))
-		murmeln.tween_interval(0.12)
 
 
 ## Schräg vor dem Spieler, damit man ihn sieht, ohne dass er im Weg ist.
 func _wunschplatz() -> Vector3:
-	return spieler.global_transform * Vector3(1.5, 1.9, -2.4)
+	var platz := spieler.global_transform * Vector3(1.5, 1.9, -2.4)
+	platz.y = maxf(platz.y, spieler.gelaende.hoehe(platz.x, platz.z) + 0.8)
+	return platz
 
 
 func _schweben(delta: float) -> void:

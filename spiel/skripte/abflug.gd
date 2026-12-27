@@ -20,9 +20,7 @@ var _start: Transform3D
 
 func _ready() -> void:
 	visible = false
-	var ton: AudioStreamWAV = triebwerk.stream
-	ton.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	ton.loop_end = roundi(ton.get_length() * ton.mix_rate)
+	(triebwerk.stream as AudioStreamOggVorbis).loop = true
 	$Mitte/Liste/Weiter.pressed.connect(_weiterspielen)
 	$Mitte/Liste/Titelbild.pressed.connect(_zum_titelbild)
 

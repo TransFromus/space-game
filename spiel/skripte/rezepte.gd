@@ -3,8 +3,8 @@ class_name Rezepte
 ##
 ## art sagt, wie das Bauteil gesetzt wird:
 ##   werkzeug: landet direkt beim Spieler
-##   feld:     steht mitten auf einem Würfel
-##   kante:    steht am Rand eines Würfels, so wie eine Wand
+##   feld:     steht mitten auf einem Feld
+##   kante:    steht am Rand eines Feldes, so wie eine Wand
 ##   dach:     liegt oben auf einer Wand oder neben einem anderen Dach
 ## groesse ist der Platz, den das Bauteil braucht (Breite, Höhe, Tiefe in Metern).
 
@@ -13,11 +13,11 @@ const LISTE: Array[Dictionary] = [
 	{"name": "Spitzhacke", "art": "werkzeug", "kosten": {"Holz": 3, "Stein": 5}},
 	{
 		"name": "Generator", "art": "feld", "kosten": {"Holz": 20, "Stein": 20},
-		"szene": "res://szenen/bauteile/generator.tscn", "groesse": Vector3(1.0, 1.4, 1.0),
+		"szene": "res://szenen/bauteile/generator.tscn", "groesse": Vector3(1.3, 1.0, 1.1),
 	},
 	{
 		"name": "Boden", "art": "feld", "kosten": {"Stein": 4},
-		"szene": "res://szenen/bauteile/boden.tscn", "groesse": Vector3(2.0, 0.5, 2.0),
+		"szene": "res://szenen/bauteile/boden.tscn", "groesse": Vector3(2.0, 0.3, 2.0),
 	},
 	{
 		"name": "Wand", "art": "kante", "kosten": {"Holz": 4},

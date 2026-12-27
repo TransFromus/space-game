@@ -1,48 +1,16 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://skripte/hand.gd" id="1"]
-
-[sub_resource type="StandardMaterial3D" id="holz"]
-albedo_color = Color(0.55, 0.37, 0.2, 1)
-
-[sub_resource type="StandardMaterial3D" id="metall"]
-albedo_color = Color(0.7, 0.75, 0.85, 1)
-
-[sub_resource type="BoxMesh" id="stiel"]
-material = SubResource("holz")
-size = Vector3(0.04, 0.5, 0.04)
-
-[sub_resource type="BoxMesh" id="klinge"]
-material = SubResource("metall")
-size = Vector3(0.03, 0.16, 0.2)
-
-[sub_resource type="BoxMesh" id="spitze"]
-material = SubResource("metall")
-size = Vector3(0.04, 0.05, 0.45)
+[ext_resource type="PackedScene" path="res://modelle/axt.glb" id="2"]
+[ext_resource type="PackedScene" path="res://modelle/spitzhacke.glb" id="3"]
 
 [node name="Hand" type="Node3D"]
 script = ExtResource("1")
 
-[node name="Axt" type="Node3D" parent="."]
+[node name="Axt" parent="." instance=ExtResource("2")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, -0.25, 0)
 visible = false
 
-[node name="Stiel" type="MeshInstance3D" parent="Axt"]
-cast_shadow = 0
-mesh = SubResource("stiel")
-
-[node name="Kopf" type="MeshInstance3D" parent="Axt"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -0.1)
-cast_shadow = 0
-mesh = SubResource("klinge")
-
-[node name="Spitzhacke" type="Node3D" parent="."]
+[node name="Spitzhacke" parent="." instance=ExtResource("3")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, -0.25, 0)
 visible = false
-
-[node name="Stiel" type="MeshInstance3D" parent="Spitzhacke"]
-cast_shadow = 0
-mesh = SubResource("stiel")
-
-[node name="Kopf" type="MeshInstance3D" parent="Spitzhacke"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
-cast_shadow = 0
-mesh = SubResource("spitze")

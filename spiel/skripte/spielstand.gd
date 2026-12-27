@@ -2,7 +2,7 @@ class_name Spielstand
 extends Node
 ## Speichert alle 20 Sekunden und beim Beenden. Beim Start wird der Spielstand wieder geladen.
 
-const VERSION := 1
+const VERSION := 2
 const PFAD := "user://spielstand.json"
 
 @export var pfad: String = PFAD
@@ -72,7 +72,7 @@ func laden() -> bool:
 	if not FileAccess.file_exists(pfad):
 		return false
 	var daten: Variant = JSON.parse_string(FileAccess.get_file_as_string(pfad))
-	if not daten is Dictionary or daten.get("version") != VERSION:
+	if not daten is Dictionary or not int(daten.get("version", 0)) in [1, VERSION]:
 		# Zur Seite legen statt überschreiben, vielleicht lässt er sich noch retten.
 		DirAccess.rename_absolute(pfad, pfad + ".kaputt")
 		return false
@@ -83,9 +83,17 @@ func laden() -> bool:
 	for titel in daten.stufen:
 		spieler.verbesserungen.stufen[titel] = int(daten.stufen[titel])
 	spieler.verbesserungen.anwenden()
+	# Spielstände mit Version 1 stammen von der alten Insel aus Würfeln. Der Boden ist jetzt anders,
+	# deshalb kommen die Bauteile als Rohstoffe zurück, und es geht am Raumschiff weiter.
+	var alt := int(daten.version) == 1
 	for eintrag in daten.bauteile:
 		for rezept in Rezepte.LISTE:
-			if rezept.name == eintrag.name:
+			if rezept.name != eintrag.name:
+				continue
+			if alt:
+				for art in rezept.kosten:
+					spieler.inventar.mengen[art] += rezept.kosten[art]
+			else:
 				var lage := Transform3D(Basis(Vector3.UP, eintrag.drehung), _vektor(eintrag.ort))
 				var bauteil: Bauteil = spieler.baumeister.setzen(rezept, lage)
 				if bauteil is Generator:
@@ -94,8 +102,9 @@ func laden() -> bool:
 	reparatur.laden(daten.get("schiffsteile", []))
 	abflug.geschafft = daten.get("geschafft", false)
 	spieler.sauerstoff.vorrat = daten.sauerstoff
-	spieler.global_position = _vektor(daten.ort)
-	spieler.rotation.y = daten.drehung
+	if not alt:
+		spieler.global_position = _vektor(daten.ort)
+		spieler.rotation.y = daten.drehung
 	begleiter.gemeinsame_zeit = daten.begleiter.zeit
 	begleiter.erzaehlt = int(daten.begleiter.erzaehlt)
 	begleiter.erlebt.assign(daten.begleiter.erlebt)

@@ -1,154 +1,123 @@
+class_name Insel
 extends Node3D
-## Baut die Inseln aus grauen Würfeln und verteilt Bäume, Steine und Schiffsteile darauf.
+## Baut die Landschaft auf und verteilt Bäume, Steine, Felsen und Schiffsteile darin.
 
-const WUERFEL := 2.0
+## Auf jedem Feld dieser Größe (in Metern) steht höchstens ein Baum.
+const BAUMABSTAND := 5.5
+const LAUBBAEUME: Array[String] = ["baum_eiche", "baum_buche", "baum_linde", "baum_ahorn", "baum_birke"]
+const NADELBAEUME: Array[String] = ["baum_fichte", "baum_tanne", "baum_kiefer"]
+const STEINE: Array[String] = ["stein_a", "stein_b", "stein_c", "stein_d"]
+const FELSEN: Array[String] = ["fels_a", "fels_b", "fels_c"]
+const SCHIFFSTEIL := preload("res://szenen/schiffsteil.tscn")
 
-## Gleiche Zahl, gleiche Insel. Eine andere Zahl ergibt eine andere Insel.
-@export var startzahl: int = 7
-## Größe der Insel, gemessen in Würfeln von der Mitte bis zum Rand.
-@export var radius: int = 12
-## In diesem Umkreis um die Mitte bleibt der Boden flach und frei für das Raumschiff.
-@export var freie_mitte: int = 4
-@export var anzahl_baeume: int = 14
-@export var anzahl_steine: int = 14
+@export var anzahl_steine: int = 130
+@export var anzahl_felsen: int = 45
 @export var baum: PackedScene
 @export var stein: PackedScene
 
-## Kleinere Inseln rundherum. mitte und radius zählen in Würfeln, ein schmaler Weg führt hin.
-const NEBENINSELN: Array[Dictionary] = [
-	{"mitte": Vector2i(32, -6), "radius": 7},
-	{"mitte": Vector2i(-30, 14), "radius": 8},
-	{"mitte": Vector2i(5, -36), "radius": 7},
-	{"mitte": Vector2i(-10, 40), "radius": 7},
-]
-const SCHIFFSTEIL := preload("res://szenen/schiffsteil.tscn")
-
 var _zufall := RandomNumberGenerator.new()
-var _rauschen := FastNoiseLite.new()
-## Alle Würfel, die gezeichnet werden: Mitte und Farbe.
-var _mitten: Array[Vector3] = []
-var _farben: Array[Color] = []
-## Merkt sich, auf welchen Feldern schon Boden ist.
-var _belegt: Dictionary[Vector2i, bool] = {}
+## Hier liegen Schiffsteile. Drumherum bleibt Platz frei.
+var _freihalten: Array[Vector2] = []
 
-@onready var boden: StaticBody3D = $Boden
-@onready var wuerfel: MultiMeshInstance3D = $Boden/Wuerfel
+@onready var gelaende: Gelaende = $Boden
+
+
+## Läuft vor allen anderen Skripten der Szene, denn die brauchen den fertigen Boden.
+func _enter_tree() -> void:
+	$Boden.bauen()
 
 
 func _ready() -> void:
-	_zufall.seed = startzahl
-	_rauschen.seed = startzahl
-	_rauschen.frequency = 0.12
-	var freie_plaetze: Array[Array] = []
-
-	var plaetze := _insel_bauen(Vector2i.ZERO, radius, freie_mitte)
-	_verteilen(plaetze, baum, anzahl_baeume)
-	_verteilen(plaetze, stein, anzahl_steine)
-	freie_plaetze.append(plaetze)
-
-	for insel in NEBENINSELN:
-		plaetze = _insel_bauen(insel.mitte, insel.radius, -1)
-		_verteilen(plaetze, baum, 4)
-		_verteilen(plaetze, stein, 4)
-		freie_plaetze.append(plaetze)
-		_weg_bauen(insel.mitte)
-
-	_wuerfel_zeichnen()
-	_schiffsteile_verteilen(freie_plaetze)
-
-
-## Baut eine Insel und gibt alle Stellen zurück, auf denen etwas stehen darf.
-func _insel_bauen(mitte: Vector2i, groesse: int, flach_bis: int) -> Array[Vector3]:
-	var plaetze: Array[Vector3] = []
-	var erster := _mitten.size()
-	for x in range(-groesse, groesse + 1):
-		for z in range(-groesse, groesse + 1):
-			var abstand := Vector2(x, z).length()
-			var feld := mitte + Vector2i(x, z)
-			var rauschwert := _rauschen.get_noise_2d(feld.x, feld.y)
-			# Das Rauschen macht den Rand der Insel unregelmäßig.
-			if abstand > groesse - 1.5 + rauschwert * 4.0:
-				continue
-			var oben := 0.0
-			if abstand > flach_bis:
-				# Stufen von einem halben Meter, damit man überall hochspringen kann.
-				oben = clampf(roundf(rauschwert * 4.0 + 0.5), 0.0, 2.0) * 0.5
-				if abstand < groesse - 3:
-					plaetze.append(Vector3(feld.x * WUERFEL, oben, feld.y * WUERFEL))
-			_wuerfel_setzen(feld, oben - WUERFEL / 2.0)
-			# Weiter innen ist die Insel dicker, so wirkt sie von unten wie ein Felsbrocken.
-			if abstand < groesse * 0.6:
-				_wuerfel_setzen(feld, oben - WUERFEL * 1.5)
-	_faerben(erster)
-	return plaetze
-
-
-## Legt einen Weg aus einzelnen Würfeln von der Hauptinsel zur Mitte einer Nebeninsel.
-func _weg_bauen(ziel: Vector2i) -> void:
-	var erster := _mitten.size()
-	var feld := Vector2i.ZERO
-	while feld != ziel:
-		var rest := ziel - feld
-		# Immer in die Richtung gehen, in der noch verhältnismäßig mehr Weg übrig ist.
-		if absi(rest.x) * absi(ziel.y) > absi(rest.y) * absi(ziel.x) or rest.y == 0:
-			feld.x += signi(rest.x)
-		else:
-			feld.y += signi(rest.y)
-		if not _belegt.has(feld):
-			_wuerfel_setzen(feld, -WUERFEL / 2.0)
-	_faerben(erster)
-
-
-func _wuerfel_setzen(feld: Vector2i, hoehe: float) -> void:
-	_belegt[feld] = true
-	_mitten.append(Vector3(feld.x * WUERFEL, hoehe, feld.y * WUERFEL))
-
-
-## Gibt allen Würfeln ab dieser Nummer ein leicht unterschiedliches Grau.
-func _faerben(erster: int) -> void:
-	for i in range(erster, _mitten.size()):
-		var grau := _zufall.randf_range(0.32, 0.46)
-		_farben.append(Color(grau, grau, grau))
-
-
-func _wuerfel_zeichnen() -> void:
-	var form := BoxShape3D.new()
-	form.size = Vector3.ONE * WUERFEL
-	# Ein MultiMesh zeichnet alle Würfel auf einmal. Das ist viel schneller als einzelne Objekte.
-	var netz := wuerfel.multimesh
-	netz.instance_count = _mitten.size()
-	for i in _mitten.size():
-		var lage := Transform3D(Basis.IDENTITY, _mitten[i])
-		netz.set_instance_transform(i, lage)
-		netz.set_instance_color(i, _farben[i])
-		var kollision := CollisionShape3D.new()
-		kollision.shape = form
-		kollision.transform = lage
-		boden.add_child(kollision)
-
-
-## Legt jedes Schiffsteil auf den freien Platz, der seinem geplanten Fundort am nächsten ist.
-func _schiffsteile_verteilen(freie_plaetze: Array[Array]) -> void:
+	_zufall.seed = gelaende.startzahl
 	for nummer in Schiffsteile.LISTE.size():
-		var eintrag := Schiffsteile.LISTE[nummer]
-		var mitte := Vector2i.ZERO
-		if eintrag.insel > 0:
-			mitte = NEBENINSELN[eintrag.insel - 1].mitte
-		var wunsch := Vector3(mitte.x + eintrag.feld.x, 0, mitte.y + eintrag.feld.y) * WUERFEL
-		var plaetze: Array = freie_plaetze[eintrag.insel]
-		plaetze.sort_custom(func(a: Vector3, b: Vector3) -> bool:
-			return a.distance_squared_to(wunsch) < b.distance_squared_to(wunsch))
-		var teil: Schiffsteil = SCHIFFSTEIL.instantiate()
-		teil.nummer = nummer
-		teil.position = plaetze.pop_front()
-		add_child(teil)
+		_schiffsteil_ablegen(nummer)
+	_baeume_verteilen()
+	_steine_verteilen()
+	_felsen_verteilen()
+	$Bewuchs.pflanzen(gelaende)
 
 
-## Stellt eine Anzahl Rohstoffe auf zufällige freie Plätze. Jeder Platz wird nur einmal benutzt.
-func _verteilen(plaetze: Array[Vector3], szene: PackedScene, anzahl: int) -> void:
-	for i in mini(anzahl, plaetze.size()):
-		var platz: Vector3 = plaetze.pop_at(_zufall.randi_range(0, plaetze.size() - 1))
-		var rohstoff: Node3D = szene.instantiate()
-		rohstoff.position = platz
-		rohstoff.rotation.y = _zufall.randf_range(0.0, TAU)
-		add_child(rohstoff)
+## Sucht rund um den geplanten Fundort die nächste ebene und trockene Stelle.
+func _schiffsteil_ablegen(nummer: int) -> void:
+	var wunsch: Vector2 = Schiffsteile.LISTE[nummer].ort
+	var ort := wunsch
+	for versuch in 400:
+		if _ist_platz(ort, 0.3, 4.0):
+			break
+		# In einer Spirale nach außen suchen.
+		ort = wunsch + Vector2.from_angle(versuch * 2.4) * sqrt(versuch) * 1.2
+	_freihalten.append(ort)
+	var teil: Schiffsteil = SCHIFFSTEIL.instantiate()
+	teil.nummer = nummer
+	teil.position = Vector3(ort.x, gelaende.hoehe(ort.x, ort.y), ort.y)
+	add_child(teil)
+
+
+func _baeume_verteilen() -> void:
+	var felder := int(Gelaende.BREITE / 2.0 / BAUMABSTAND)
+	for x in range(-felder, felder):
+		for z in range(-felder, felder):
+			var ort := (Vector2(x, z) + Vector2(_zufall.randf(), _zufall.randf()) * 0.75) * BAUMABSTAND
+			# Auf der Wiese stehen nur einzelne Bäume, im Wald ist fast jedes Feld besetzt.
+			var chance := lerpf(0.045, 0.8, gelaende.walddichte(ort.x, ort.y))
+			if _zufall.randf() > chance or not _ist_platz(ort, 0.6, 2.0) or ort.length() < 13.0:
+				continue
+			var hoehe := gelaende.hoehe(ort.x, ort.y)
+			# Oben in den Bergen wachsen Nadelbäume, unten meist Laubbäume.
+			var nadel := _zufall.randf() < smoothstep(4.0, 11.0, hoehe) * 0.9 + 0.12
+			var sorten := NADELBAEUME if nadel else LAUBBAEUME
+			_rohstoff_setzen(baum, sorten, ort, _zufall.randf_range(0.8, 1.25))
+
+
+func _steine_verteilen() -> void:
+	var gesetzt := 0
+	while gesetzt < anzahl_steine:
+		# Die Wurzel sorgt dafür, dass die Steine gleichmäßig verteilt sind und nicht in der Mitte klumpen.
+		var ort := Vector2.from_angle(_zufall.randf() * TAU) * lerpf(12.0, 160.0, sqrt(_zufall.randf()))
+		if _ist_platz(ort, 0.7, 2.5):
+			_rohstoff_setzen(stein, STEINE, ort, _zufall.randf_range(0.5, 0.75))
+			gesetzt += 1
+
+
+func _rohstoff_setzen(szene: PackedScene, sorten: Array[String], ort: Vector2, groesse: float) -> void:
+	var rohstoff: Rohstoff = szene.instantiate()
+	rohstoff.modell = sorten[_zufall.randi() % sorten.size()]
+	rohstoff.groesse = groesse
+	rohstoff.position = Vector3(ort.x, gelaende.hoehe(ort.x, ort.y) - 0.08, ort.y)
+	rohstoff.rotation.y = _zufall.randf() * TAU
+	add_child(rohstoff)
+
+
+## Große Felsen in den Bergen. Man kann sie nicht abbauen, nur drumherum gehen.
+func _felsen_verteilen() -> void:
+	for versuch in anzahl_felsen * 30:
+		var ort := Vector2.from_angle(_zufall.randf() * TAU) * lerpf(30.0, 165.0, sqrt(_zufall.randf()))
+		var hoehe := gelaende.hoehe(ort.x, ort.y)
+		if hoehe < 8.0 and _zufall.randf() > 0.06 or not _ist_platz(ort, 1.2, 6.0):
+			continue
+		var netz := Modelle.netz(FELSEN[_zufall.randi() % FELSEN.size()])
+		var fels := StaticBody3D.new()
+		fels.position = Vector3(ort.x, hoehe - 0.7, ort.y)
+		fels.rotation.y = _zufall.randf() * TAU
+		var groesse := Vector3.ONE * _zufall.randf_range(0.5, 1.1)
+		var bild := MeshInstance3D.new()
+		bild.mesh = netz
+		bild.scale = groesse
+		var form := CollisionShape3D.new()
+		form.shape = Modelle.form(netz)
+		form.scale = groesse
+		fels.add_child(bild)
+		fels.add_child(form)
+		add_child(fels)
+		_freihalten.append(ort)
+		if _freihalten.size() >= anzahl_felsen + Schiffsteile.LISTE.size():
+			return
+
+
+func _ist_platz(ort: Vector2, steil: float, abstand: float) -> bool:
+	if gelaende.hoehe(ort.x, ort.y) < 1.2 or gelaende.steigung(ort.x, ort.y) > steil:
+		return false
+	for frei in _freihalten:
+		if ort.distance_to(frei) < abstand:
+			return false
+	return true

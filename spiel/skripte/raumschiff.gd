@@ -13,6 +13,10 @@ const NEIGUNG := 0.175
 
 
 func _ready() -> void:
+	for teil in Schiffsteile.LISTE:
+		var bild := MeshInstance3D.new()
+		bild.mesh = Modelle.netz(teil.modell)
+		einbau.add_child(bild)
 	if immer_heil:
 		$Luftzone.aktiv = false
 		return
@@ -49,7 +53,7 @@ func benutzen(_spieler: Spieler) -> void:
 		$"../Abflug".starten()
 
 
-## Die Modelle unter Einbau haben dieselbe Reihenfolge wie die Liste in schiffsteile.gd.
+## Die Bilder unter Einbau haben dieselbe Reihenfolge wie die Liste in schiffsteile.gd.
 func _auffrischen() -> void:
 	for i in reparatur.zustand.size():
 		einbau.get_child(i).visible = reparatur.zustand[i] == "eingebaut"

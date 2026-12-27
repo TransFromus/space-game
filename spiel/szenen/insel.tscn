@@ -8,21 +8,26 @@
 [ext_resource type="PackedScene" path="res://szenen/begleiter.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://szenen/menue.tscn" id="7"]
 [ext_resource type="Script" path="res://skripte/spielstand.gd" id="8"]
-[ext_resource type="Environment" path="res://szenen/himmel.tres" id="9"]
+[ext_resource type="Environment" path="res://szenen/tageshimmel.tres" id="9"]
 [ext_resource type="Script" path="res://skripte/reparatur.gd" id="10"]
 [ext_resource type="PackedScene" path="res://szenen/abflug.tscn" id="11"]
 
-[sub_resource type="StandardMaterial3D" id="grau"]
-vertex_color_use_as_albedo = true
+[ext_resource type="Script" path="res://skripte/gelaende.gd" id="12"]
+[ext_resource type="Shader" path="res://shader/boden.gdshader" id="13"]
+[ext_resource type="Texture2D" path="res://texturen/boden.png" id="14"]
+[ext_resource type="Shader" path="res://shader/wasser.gdshader" id="15"]
+[ext_resource type="Script" path="res://skripte/bewuchs.gd" id="16"]
+[ext_resource type="Script" path="res://skripte/natur.gd" id="17"]
 
-[sub_resource type="BoxMesh" id="block"]
-material = SubResource("grau")
-size = Vector3(2, 2, 2)
+[sub_resource type="ShaderMaterial" id="erde"]
+shader = ExtResource("13")
+shader_parameter/muster = ExtResource("14")
 
-[sub_resource type="MultiMesh" id="bloecke"]
-transform_format = 1
-use_colors = true
-mesh = SubResource("block")
+[sub_resource type="ShaderMaterial" id="wasser"]
+shader = ExtResource("15")
+
+[sub_resource type="PlaneMesh" id="flaeche"]
+size = Vector2(1600, 1600)
 
 [node name="Insel" type="Node3D"]
 script = ExtResource("1")
@@ -34,18 +39,33 @@ environment = ExtResource("9")
 
 [node name="Licht" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 8, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.3
 shadow_enabled = true
+shadow_blur = 1.3
+directional_shadow_max_distance = 110.0
 
-[node name="Boden" type="StaticBody3D" parent="." groups=["gelaende"]]
+[node name="Boden" type="StaticBody3D" parent="."]
+script = ExtResource("12")
 
-[node name="Wuerfel" type="MultiMeshInstance3D" parent="Boden"]
-multimesh = SubResource("bloecke")
+[node name="Netz" type="MeshInstance3D" parent="Boden"]
+material_override = SubResource("erde")
+
+[node name="Kollision" type="CollisionShape3D" parent="Boden"]
+
+[node name="Wasser" type="MeshInstance3D" parent="Boden"]
+material_override = SubResource("wasser")
+cast_shadow = 0
+mesh = SubResource("flaeche")
+
+[node name="Bewuchs" type="Node3D" parent="."]
+script = ExtResource("16")
 
 [node name="Raumschiff" parent="." instance=ExtResource("5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -1)
 
 [node name="Spieler" parent="." instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 4.6)
 
 [node name="Reparatur" type="Node" parent="."]
 script = ExtResource("10")
@@ -62,3 +82,6 @@ autostart = true
 [node name="Abflug" parent="." instance=ExtResource("11")]
 
 [node name="Menue" parent="." instance=ExtResource("7")]
+
+[node name="Natur" type="Node" parent="."]
+script = ExtResource("17")

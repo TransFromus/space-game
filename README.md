@@ -2,9 +2,9 @@
 
 Ein kleines 3D-Survival-Spiel in Ego-Sicht und Low-Poly-Stil. Du bist mit einem kaputten Raumschiff auf einem kleinen Planeten gestrandet, sammelst Rohstoffe und achtest auf deinen Sauerstoff.
 
-![Das Raumschiff auf der Insel](steam/screenshots/screenshot-3.png)
+![Ein Fluss auf dem ersten Planeten](bilder/planet.jpg)
 
-Auf kleinen Inseln im All sammelst du Holz und Steine, baust Werkzeuge, Generatoren und eine Basis. Drohnen nehmen dir nach und nach Arbeit ab, und ein vorlauter Begleiter kommentiert alles. Wenn du alle sechs Schiffsteile gefunden und eingebaut hast, fliegst du nach Hause.
+Auf einem erdähnlichen Planeten mit Wäldern, Flüssen und Bergen sammelst du Holz und Steine, baust Werkzeuge, Generatoren und eine Basis. Drohnen nehmen dir nach und nach Arbeit ab, und ein vorlauter Begleiter kommentiert alles. Wenn du alle sechs Schiffsteile gefunden und eingebaut hast, fliegst du nach Hause.
 
 Das Spiel ist in Arbeit, lässt sich aber schon ganz durchspielen.
 
@@ -29,9 +29,9 @@ Das Spiel speichert von selbst, alle 20 Sekunden und beim Beenden.
 
 ## Aufbau
 - `spiel/`: das Godot-Projekt, geschrieben in GDScript
-- `werkzeuge/toene.py`: berechnet alle Töne und die Musik
+- `werkzeuge/`: Skripte, die freie Modelle, Texturen und Töne fürs Spiel vorbereiten
 - `steam/`: Bilder für die Steam-Seite
 - `vault/`: Konzept, Plan und Berichte als Obsidian-Vault. Der [Entwicklungsplan](vault/areas/space-game-plan.md) zeigt, was als Nächstes kommt.
 
 ## Lizenz
-[GNU GPL Version 3](LICENSE)
+Der Programmcode steht unter der [GNU GPL Version 3](LICENSE). Modelle, Texturen, Töne und Musik sind CC0, die Urheber stehen in der [Quellenliste](vault/areas/space-game-quellen.md).

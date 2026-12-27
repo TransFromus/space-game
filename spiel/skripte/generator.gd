@@ -16,9 +16,7 @@ var brennzeit: float = 0.0
 
 func _ready() -> void:
 	super()
-	var ton: AudioStreamWAV = brummen.stream
-	ton.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	ton.loop_end = roundi(ton.get_length() * ton.mix_rate)
+	(brummen.stream as AudioStreamOggVorbis).loop = true
 
 
 func _process(delta: float) -> void:
@@ -43,4 +41,4 @@ func benutzen(spieler: Spieler) -> void:
 	if brennzeit == 0.0:
 		spieler.erlebnis.emit("generator_an")
 	brennzeit += spieler.verbesserungen.brenndauer()
-	Klang.spielen("holz", 0.7)
+	Klang.spielen("holz_nachlegen")

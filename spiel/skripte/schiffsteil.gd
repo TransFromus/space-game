@@ -9,7 +9,10 @@ var nummer: int
 
 
 func _ready() -> void:
-	add_child(load(Schiffsteile.LISTE[nummer].szene).instantiate())
+	var bild := Schiffsteile.einzeln(nummer)
+	# Halb im Boden, als wäre es dort eingeschlagen.
+	bild.position.y -= 0.12
+	add_child(bild)
 	reparatur.geaendert.connect(_auffrischen)
 	_auffrischen()
 

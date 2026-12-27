@@ -1,0 +1,29 @@
+[gd_resource type="Environment" format=3]
+
+[ext_resource type="Shader" path="res://shader/tageshimmel.gdshader" id="1"]
+
+[sub_resource type="ShaderMaterial" id="material"]
+shader = ExtResource("1")
+
+[sub_resource type="Sky" id="himmel"]
+sky_material = SubResource("material")
+process_mode = 2
+
+[resource]
+background_mode = 2
+sky = SubResource("himmel")
+ambient_light_source = 3
+ambient_light_sky_contribution = 0.6
+ambient_light_color = Color(0.8, 0.86, 0.9, 1)
+ambient_light_energy = 0.9
+reflected_light_source = 2
+tonemap_mode = 2
+tonemap_exposure = 1.05
+tonemap_white = 4.0
+ssao_enabled = true
+ssao_radius = 1.5
+ssao_intensity = 1.6
+fog_enabled = true
+fog_light_color = Color(0.66, 0.78, 0.88, 1)
+fog_density = 0.0018
+fog_sky_affect = 0.0

@@ -1,6 +1,6 @@
 [gd_resource type="Environment" format=3]
 
-[ext_resource type="Shader" path="res://szenen/sterne.gdshader" id="1"]
+[ext_resource type="Shader" path="res://shader/sterne.gdshader" id="1"]
 
 [sub_resource type="ShaderMaterial" id="material"]
 shader = ExtResource("1")

@@ -9,6 +9,7 @@ var tempo: float = 4.0
 var ertrag: int = 1
 var heimat: Vector3
 var inventar: Inventar
+var gelaende: Gelaende
 
 var _ziel: Rohstoff
 var _ladung: int = 0
@@ -38,6 +39,8 @@ func _fliegen(punkt: Vector3, delta: float) -> bool:
 	if global_position.distance_to(flach) > 0.1:
 		look_at(flach)
 	global_position = global_position.move_toward(punkt, tempo * delta)
+	# Über Hügel fliegt sie hinweg.
+	global_position.y = maxf(global_position.y, gelaende.hoehe(global_position.x, global_position.z) + 1.5)
 	return global_position.is_equal_approx(punkt)
 
 

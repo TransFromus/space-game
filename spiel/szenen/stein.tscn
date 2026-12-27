@@ -2,28 +2,11 @@
 
 [ext_resource type="Script" path="res://skripte/rohstoff.gd" id="1"]
 
-[sub_resource type="SphereShape3D" id="form"]
-radius = 0.6
-
-[sub_resource type="StandardMaterial3D" id="fels"]
-albedo_color = Color(0.5, 0.56, 0.72, 1)
-
-[sub_resource type="SphereMesh" id="brocken"]
-material = SubResource("fels")
-radius = 0.65
-height = 1.2
-radial_segments = 6
-rings = 2
-
 [node name="Stein" type="StaticBody3D"]
 script = ExtResource("1")
 art = "Stein"
 werkzeug = "Spitzhacke"
 
 [node name="Kollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
-shape = SubResource("form")
 
 [node name="Netz" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
-mesh = SubResource("brocken")
