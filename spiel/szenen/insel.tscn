@@ -37,7 +37,7 @@ environment = SubResource("umgebung")
 transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 8, 0)
 shadow_enabled = true
 
-[node name="Boden" type="StaticBody3D" parent="."]
+[node name="Boden" type="StaticBody3D" parent="." groups=["gelaende"]]
 
 [node name="Wuerfel" type="MultiMeshInstance3D" parent="Boden"]
 multimesh = SubResource("bloecke")

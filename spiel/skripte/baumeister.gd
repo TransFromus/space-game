@@ -1,0 +1,178 @@
+class_name Baumeister
+extends Node3D
+## Bauen: Die Tasten 1 bis 7 wählen ein Rezept, ein durchsichtiges Vorschaubild zeigt den Platz.
+## Linksklick baut, Rechtsklick bricht ab, X reißt das angesehene Bauteil ab.
+
+const FELD := 2.0
+const REICHWEITE := 6.0
+const WANDHOEHE := 2.5
+
+## Das gerade gewählte Rezept. Leer heißt: Es wird nicht gebaut.
+var auswahl: Dictionary = {}
+## Warum man hier nicht bauen kann. Leer heißt: Es geht.
+var hindernis: String = ""
+
+var _vorschau: Node3D
+var _farbe := StandardMaterial3D.new()
+
+@onready var spieler: CharacterBody3D = get_parent()
+@onready var kamera: Camera3D = $"../Kopf/Kamera"
+@onready var inventar: Inventar = $"../Inventar"
+
+
+func _ready() -> void:
+	# Die Vorschau soll frei in der Welt stehen und sich nicht mit der Figur mitdrehen.
+	top_level = true
+	global_transform = Transform3D.IDENTITY
+	_farbe.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_farbe.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var nummer: int = event.physical_keycode - KEY_1
+		if nummer >= 0 and nummer < Rezepte.LISTE.size():
+			waehlen(Rezepte.LISTE[nummer])
+	if event.is_action_pressed("abreissen"):
+		abreissen()
+	elif event.is_action_pressed("bauen"):
+		bauen()
+	elif event.is_action_pressed("abbrechen"):
+		abbrechen()
+
+
+func _physics_process(_delta: float) -> void:
+	if auswahl.is_empty():
+		return
+	var platz: Variant = _platz_suchen()
+	if platz == null:
+		hindernis = "Schau auf den Boden"
+		_vorschau.visible = false
+		return
+	_vorschau.global_transform = platz
+	_vorschau.visible = true
+	hindernis = _hindernis_pruefen(platz)
+	_farbe.albedo_color = Color(0.4, 1, 0.5, 0.45) if hindernis.is_empty() else Color(1, 0.3, 0.3, 0.45)
+
+
+## Werkzeuge werden sofort hergestellt, für alles andere erscheint die Vorschau.
+func waehlen(rezept: Dictionary) -> void:
+	var schon_gewaehlt := auswahl == rezept
+	abbrechen()
+	if schon_gewaehlt:
+		return
+	if rezept.art == "werkzeug":
+		if not inventar.werkzeuge.has(rezept.name) and inventar.bezahlen(rezept.kosten):
+			inventar.werkzeug_geben(rezept.name)
+		return
+	auswahl = rezept
+	hindernis = "Schau auf den Boden"
+	_vorschau = load(rezept.szene).instantiate()
+	_vorschau.process_mode = Node.PROCESS_MODE_DISABLED
+	_vorschau.visible = false
+	for form: CollisionShape3D in _vorschau.find_children("*", "CollisionShape3D"):
+		form.disabled = true
+	for netz: MeshInstance3D in _vorschau.find_children("*", "MeshInstance3D"):
+		netz.material_override = _farbe
+	add_child(_vorschau)
+	# Die Vorschau zählt nicht als echtes Bauteil.
+	_vorschau.remove_from_group("bauteile")
+
+
+func abbrechen() -> void:
+	if _vorschau:
+		_vorschau.queue_free()
+		_vorschau = null
+	auswahl = {}
+	hindernis = ""
+
+
+func bauen() -> void:
+	if auswahl.is_empty() or not hindernis.is_empty() or not inventar.bezahlen(auswahl.kosten):
+		return
+	var bauteil: Bauteil = load(auswahl.szene).instantiate()
+	bauteil.rezept = auswahl
+	bauteil.transform = _vorschau.global_transform
+	spieler.get_parent().add_child(bauteil)
+	# Bis zum nächsten Physik-Schritt sperren, damit ein Doppelklick nicht zweimal baut.
+	hindernis = "Hier ist kein Platz"
+
+
+## Reißt das angesehene Bauteil ab und gibt alle Rohstoffe zurück.
+func abreissen() -> void:
+	var bauteil := spieler.angesehenes() as Bauteil
+	if bauteil == null or bauteil.is_queued_for_deletion():
+		return
+	for art in bauteil.rezept.kosten:
+		inventar.hinzufuegen(art, bauteil.rezept.kosten[art])
+	bauteil.queue_free()
+
+
+## Sucht die Stelle, auf die der Spieler schaut, und rastet sie im Raster der Würfel ein.
+## Gibt null zurück, wenn dort kein Boden ist.
+func _platz_suchen() -> Variant:
+	var start := kamera.global_position
+	var ende := start - kamera.global_basis.z * REICHWEITE
+	var treffer := _strahl(start, ende)
+	var punkt := ende
+	if treffer:
+		punkt = treffer.position
+	if treffer.is_empty() or treffer.normal.y < 0.7:
+		# Kein Boden getroffen, sondern Luft oder eine Seite: von dort senkrecht nach unten schauen.
+		if treffer:
+			punkt += treffer.normal * 0.1
+		treffer = _strahl(punkt, punkt + Vector3.DOWN * REICHWEITE)
+		if treffer.is_empty():
+			return null
+		punkt = treffer.position
+
+	var mitte := Vector3(roundf(punkt.x / FELD) * FELD, punkt.y, roundf(punkt.z / FELD) * FELD)
+	match auswahl.art:
+		"kante":
+			# Die Wand kommt an den Rand des Würfels, der dem Blickpunkt am nächsten liegt.
+			var abstand := punkt - mitte
+			if absf(abstand.x) > absf(abstand.z):
+				mitte.x += signf(abstand.x) * FELD / 2.0
+				return Transform3D(Basis(Vector3.UP, PI / 2.0), mitte)
+			mitte.z += (1.0 if abstand.z >= 0.0 else -1.0) * FELD / 2.0
+		"dach":
+			var stuetze := _dachstuetze(mitte)
+			mitte.y = stuetze if stuetze != -INF else mitte.y + WANDHOEHE
+	return Transform3D(Basis.IDENTITY, mitte)
+
+
+## Höhe, auf der ein Dach über diesem Feld liegen kann, oder -INF ohne Wand und Nachbardach.
+func _dachstuetze(mitte: Vector3) -> float:
+	var hoehe := -INF
+	for bauteil: Bauteil in get_tree().get_nodes_in_group("bauteile"):
+		var weg := bauteil.global_position - mitte
+		var seitlich := Vector2(weg.x, weg.z).length()
+		if bauteil.rezept.art == "kante" and seitlich < FELD * 0.55 and absf(weg.y) < 1.1:
+			hoehe = maxf(hoehe, bauteil.global_position.y + WANDHOEHE)
+		elif bauteil.rezept.art == "dach" and seitlich < FELD * 1.05 and absf(weg.y - WANDHOEHE) < 1.1:
+			hoehe = maxf(hoehe, bauteil.global_position.y)
+	return hoehe
+
+
+func _hindernis_pruefen(platz: Transform3D) -> String:
+	if not inventar.reicht_fuer(auswahl.kosten):
+		return "Zu wenig Rohstoffe"
+	if auswahl.art == "dach" and is_inf(_dachstuetze(platz.origin - Vector3.UP * WANDHOEHE)):
+		return "Ein Dach braucht eine Wand"
+	var form := BoxShape3D.new()
+	# Etwas kleiner prüfen, damit sich Nachbarteile berühren dürfen.
+	form.size = (auswahl.groesse - Vector3(0.2, 0.1, 0.2)).max(Vector3.ONE * 0.05)
+	var frage := PhysicsShapeQueryParameters3D.new()
+	frage.shape = form
+	frage.transform = platz.translated(Vector3.UP * auswahl.groesse.y / 2.0)
+	for treffer in get_world_3d().direct_space_state.intersect_shape(frage):
+		if not treffer.collider.is_in_group("gelaende"):
+			return "Hier ist kein Platz"
+	return ""
+
+
+func _strahl(von: Vector3, bis: Vector3) -> Dictionary:
+	var frage := PhysicsRayQueryParameters3D.create(von, bis, 0xFFFFFFFF, [spieler.get_rid()])
+	return get_world_3d().direct_space_state.intersect_ray(frage)

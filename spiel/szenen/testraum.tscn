@@ -83,7 +83,7 @@ environment = SubResource("umgebung")
 transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 8, 0)
 shadow_enabled = true
 
-[node name="Boden" type="StaticBody3D" parent="."]
+[node name="Boden" type="StaticBody3D" parent="." groups=["gelaende"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
 
 [node name="Form" type="CollisionShape3D" parent="Boden"]

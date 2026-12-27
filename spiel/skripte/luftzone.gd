@@ -1,13 +1,20 @@
-extends Area3D
-## Bereich um das Raumschiff, in dem sich der Sauerstoff wieder auffüllt.
+class_name Luftzone
+extends Node3D
+## Kugelförmiger Bereich, in dem sich der Sauerstoff auffüllt. Die blaue Kuppel zeigt ihn an.
+
+@export var radius: float = 6.0
+## Ausgeschaltet verschwindet die Kuppel, und es gibt keine Luft.
+@export var aktiv: bool = true:
+	set(wert):
+		aktiv = wert
+		visible = wert
 
 
 func _ready() -> void:
-	body_entered.connect(_umschalten.bind(true))
-	body_exited.connect(_umschalten.bind(false))
+	add_to_group("luftzonen")
+	visible = aktiv
+	$Kuppel.scale = Vector3.ONE * radius
 
 
-func _umschalten(koerper: Node3D, drinnen: bool) -> void:
-	var sauerstoff := koerper.get_node_or_null("Sauerstoff") as Sauerstoff
-	if sauerstoff:
-		sauerstoff.in_luftzone = drinnen
+func enthaelt(punkt: Vector3) -> bool:
+	return aktiv and global_position.distance_to(punkt) <= radius

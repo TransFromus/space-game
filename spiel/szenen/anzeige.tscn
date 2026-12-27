@@ -18,6 +18,7 @@ theme_override_constants/margin_top = 20
 layout_mode = 2
 
 [node name="Titel" type="Label" parent="Rand/Liste"]
+theme_override_constants/outline_size = 5
 layout_mode = 2
 text = "Sauerstoff"
 
@@ -29,6 +30,7 @@ value = 100.0
 show_percentage = false
 
 [node name="Inventar" type="Label" parent="Rand/Liste"]
+theme_override_constants/outline_size = 5
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 
@@ -45,14 +47,34 @@ offset_bottom = 2.0
 mouse_filter = 2
 
 [node name="Hinweis" type="Label" parent="."]
+theme_override_constants/outline_size = 5
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -200.0
+offset_left = -350.0
 offset_top = 30.0
-offset_right = 200.0
+offset_right = 350.0
 offset_bottom = 60.0
 theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
+
+[node name="Ziel" type="Label" parent="."]
+theme_override_constants/outline_size = 5
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 20.0
+offset_bottom = 46.0
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="Bauliste" type="VBoxContainer" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -20.0
+offset_right = 324.0
+offset_bottom = -20.0
+grow_vertical = 0

@@ -18,6 +18,7 @@ rings = 2
 [node name="Stein" type="StaticBody3D"]
 script = ExtResource("1")
 art = "Stein"
+werkzeug = "Spitzhacke"
 
 [node name="Kollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)

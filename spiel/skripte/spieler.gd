@@ -1,6 +1,7 @@
 extends CharacterBody3D
 ## Spielfigur mit Ego-Kamera.
-## Laufen: WASD oder Pfeiltasten. Umsehen: Maus. Springen: Leertaste. Sammeln: E.
+## Laufen: WASD oder Pfeiltasten. Umsehen: Maus. Springen: Leertaste. Sammeln: E (gedrückt halten).
+## Gebaut wird im Skript baumeister.gd.
 ## Esc gibt die Maus frei, ein Klick fängt sie wieder.
 
 ## Laufgeschwindigkeit in Metern pro Sekunde.
@@ -14,13 +15,20 @@ extends CharacterBody3D
 ## Wie weit man nach oben und unten schauen kann, in Grad.
 @export var max_blickwinkel: float = 85.0
 
+## Sekunden zwischen zwei Schlägen beim Sammeln.
+@export var schlagpause: float = 0.35
+## So viel gibt ein Schlag mit dem passenden Werkzeug. Ohne Werkzeug ist es immer 1.
+@export var ausbeute_mit_werkzeug: int = 3
 ## Fällt die Figur tiefer als dieser Wert, kommt sie zurück zum Startpunkt.
 @export var absturz_hoehe: float = -20.0
 
 var startpunkt: Transform3D
+var _pause: float = 0.0
 
 @onready var kopf: Node3D = $Kopf
 @onready var greifstrahl: RayCast3D = $Kopf/Kamera/Greifstrahl
+@onready var dachstrahl: RayCast3D = $Dachstrahl
+@onready var hand: Hand = $Kopf/Kamera/Hand
 @onready var inventar: Inventar = $Inventar
 @onready var sauerstoff: Sauerstoff = $Sauerstoff
 
@@ -30,6 +38,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	startpunkt = global_transform
 	greifstrahl.add_exception(self)
+	dachstrahl.add_exception(self)
 	sauerstoff.leer.connect(zurueck_zum_start)
 
 
@@ -43,7 +52,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			kopf.rotation.x - event.screen_relative.y * maus_empfindlichkeit, -grenze, grenze
 		)
 	elif event.is_action_pressed("sammeln"):
-		sammeln()
+		_generator_fuettern()
 	elif event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed:
@@ -73,17 +82,35 @@ func _physics_process(delta: float) -> void:
 	if global_position.y < absturz_hoehe:
 		zurueck_zum_start()
 
+	_sammeln(delta)
 
-## Gibt den Rohstoff zurück, den die Figur gerade ansieht, oder null.
-func angesehener_rohstoff() -> Rohstoff:
-	return greifstrahl.get_collider() as Rohstoff
+	var ueber_kopf := dachstrahl.get_collider() as Bauteil
+	sauerstoff.unter_dach = ueber_kopf != null and ueber_kopf.rezept.art == "dach"
 
 
-## Nimmt ein Stück vom angesehenen Rohstoff und legt es ins Inventar.
-func sammeln() -> void:
-	var rohstoff := angesehener_rohstoff()
-	if rohstoff and rohstoff.abbauen():
-		inventar.hinzufuegen(rohstoff.art)
+## Gibt zurück, was die Figur gerade aus der Nähe ansieht, oder null.
+func angesehenes() -> Object:
+	return greifstrahl.get_collider()
+
+
+## Schlägt auf den angesehenen Rohstoff, solange E gedrückt ist.
+func _sammeln(delta: float) -> void:
+	_pause = maxf(_pause - delta, 0.0)
+	var rohstoff := angesehenes() as Rohstoff
+	var hat_werkzeug := rohstoff != null and inventar.werkzeuge.has(rohstoff.werkzeug)
+	hand.zeigen(rohstoff.werkzeug if hat_werkzeug else "")
+	if rohstoff == null or _pause > 0.0 or not Input.is_action_pressed("sammeln"):
+		return
+	if rohstoff.abbauen():
+		_pause = schlagpause
+		hand.schwingen()
+		inventar.hinzufuegen(rohstoff.art, ausbeute_mit_werkzeug if hat_werkzeug else 1)
+
+
+func _generator_fuettern() -> void:
+	var generator := angesehenes() as Generator
+	if generator and generator.hat_platz() and inventar.bezahlen({"Holz": 1}):
+		generator.nachlegen()
 
 
 ## Setzt die Figur an den Startpunkt und füllt den Sauerstoff auf. Das Inventar bleibt erhalten.

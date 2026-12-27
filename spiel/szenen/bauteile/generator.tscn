@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://skripte/generator.gd" id="1"]
+[ext_resource type="PackedScene" path="res://szenen/luftzone.tscn" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="metall"]
+albedo_color = Color(0.85, 0.45, 0.15, 1)
+
+[sub_resource type="StandardMaterial3D" id="dunkel"]
+albedo_color = Color(0.15, 0.17, 0.22, 1)
+
+[sub_resource type="BoxMesh" id="GehaeuseM"]
+material = SubResource("metall")
+size = Vector3(1, 0.9, 1)
+
+[sub_resource type="BoxShape3D" id="GehaeuseF"]
+size = Vector3(1, 0.9, 1)
+
+[sub_resource type="BoxMesh" id="SchornsteinM"]
+material = SubResource("dunkel")
+size = Vector3(0.3, 0.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="SchornsteinF"]
+size = Vector3(0.3, 0.5, 0.3)
+
+[sub_resource type="BoxMesh" id="KlappeM"]
+material = SubResource("dunkel")
+size = Vector3(0.5, 0.4, 0.04)
+
+[node name="Generator" type="StaticBody3D"]
+script = ExtResource("1")
+
+[node name="Gehaeuse" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("GehaeuseM")
+
+[node name="GehaeuseForm" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("GehaeuseF")
+
+[node name="Schornstein" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 1.15, 0.25)
+mesh = SubResource("SchornsteinM")
+
+[node name="SchornsteinForm" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 1.15, 0.25)
+shape = SubResource("SchornsteinF")
+
+[node name="Klappe" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.51)
+mesh = SubResource("KlappeM")
+
+[node name="Luftzone" parent="." instance=ExtResource("2")]
+aktiv = false
