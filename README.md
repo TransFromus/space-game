@@ -17,6 +17,7 @@ Das Spiel ist in Arbeit, lässt sich aber schon ganz durchspielen.
 | --- | --- |
 | WASD oder Pfeiltasten | Laufen |
 | Maus | Umsehen |
+| Umschalttaste | Rennen |
 | Leertaste | Springen |
 | E | Baum oder Stein abbauen (gedrückt halten), Holz nachlegen, Schiffsteile aufheben und einbauen |
 | 1 bis 7 | Etwas aus der Bauliste wählen |

@@ -77,7 +77,7 @@ func sagen(spruch: String) -> void:
 
 ## Schräg vor dem Spieler, damit man ihn sieht, ohne dass er im Weg ist.
 func _wunschplatz() -> Vector3:
-	var platz := spieler.global_transform * Vector3(1.5, 1.9, -2.4)
+	var platz := spieler.kopf.global_position + spieler.basis * Vector3(1.5, 0.3, -2.4)
 	platz.y = maxf(platz.y, spieler.gelaende.hoehe(platz.x, platz.z) + 0.8)
 	return platz
 

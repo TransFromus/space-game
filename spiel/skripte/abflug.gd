@@ -27,8 +27,9 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	if laeuft:
-		kamera.look_at(raumschiff.global_position + Vector3.UP)
-		begleiter.global_position = raumschiff.global_position + Vector3(2.4, 2.2, 1.5)
+		var schiffsort := raumschiff.get_global_transform_interpolated().origin
+		kamera.look_at(schiffsort + Vector3.UP)
+		begleiter.global_position = schiffsort + Vector3(2.4, 2.2, 1.5)
 		begleiter.look_at(kamera.global_position)
 
 
@@ -54,7 +55,7 @@ func starten() -> void:
 	triebwerk.volume_linear = 0.0
 	triebwerk.play()
 
-	var ablauf := create_tween()
+	var ablauf := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	ablauf.tween_property(triebwerk, "volume_linear", 1.0, 3.0)
 	ablauf.parallel().tween_callback(begleiter.sagen.bind(Sprueche.ENDE[0])).set_delay(0.5)
 	# Erst aufrichten, dann langsam und immer schneller steigen.
@@ -85,6 +86,7 @@ func _weiterspielen() -> void:
 	laeuft = false
 	visible = false
 	raumschiff.global_transform = _start
+	raumschiff.reset_physics_interpolation()
 	raumschiff.get_node("Neigung").rotation.z = Raumschiff.NEIGUNG
 	raumschiff.get_node("Luftzone").aktiv = true
 	spieler.process_mode = Node.PROCESS_MODE_INHERIT

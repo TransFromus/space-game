@@ -2,7 +2,7 @@ class_name Spielstand
 extends Node
 ## Speichert alle 20 Sekunden und beim Beenden. Beim Start wird der Spielstand wieder geladen.
 
-const VERSION := 2
+const VERSION := 3
 const PFAD := "user://spielstand.json"
 
 @export var pfad: String = PFAD
@@ -72,7 +72,7 @@ func laden() -> bool:
 	if not FileAccess.file_exists(pfad):
 		return false
 	var daten: Variant = JSON.parse_string(FileAccess.get_file_as_string(pfad))
-	if not daten is Dictionary or not int(daten.get("version", 0)) in [1, VERSION]:
+	if not daten is Dictionary or not int(daten.get("version", 0)) in range(1, VERSION + 1):
 		# Zur Seite legen statt überschreiben, vielleicht lässt er sich noch retten.
 		DirAccess.rename_absolute(pfad, pfad + ".kaputt")
 		return false
@@ -83,9 +83,9 @@ func laden() -> bool:
 	for titel in daten.stufen:
 		spieler.verbesserungen.stufen[titel] = int(daten.stufen[titel])
 	spieler.verbesserungen.anwenden()
-	# Spielstände mit Version 1 stammen von der alten Insel aus Würfeln. Der Boden ist jetzt anders,
+	# Ältere Spielstände (Version 1 und 2) stammen aus einer anderen Landschaft. Der Boden passt nicht mehr,
 	# deshalb kommen die Bauteile als Rohstoffe zurück, und es geht am Raumschiff weiter.
-	var alt := int(daten.version) == 1
+	var alt := int(daten.version) < VERSION
 	for eintrag in daten.bauteile:
 		for rezept in Rezepte.LISTE:
 			if rezept.name != eintrag.name:
@@ -103,8 +103,7 @@ func laden() -> bool:
 	abflug.geschafft = daten.get("geschafft", false)
 	spieler.sauerstoff.vorrat = daten.sauerstoff
 	if not alt:
-		spieler.global_position = _vektor(daten.ort)
-		spieler.rotation.y = daten.drehung
+		spieler.versetzen(Transform3D(Basis(Vector3.UP, daten.drehung), _vektor(daten.ort)))
 	begleiter.gemeinsame_zeit = daten.begleiter.zeit
 	begleiter.erzaehlt = int(daten.begleiter.erzaehlt)
 	begleiter.erlebt.assign(daten.begleiter.erlebt)

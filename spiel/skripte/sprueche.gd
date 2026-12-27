@@ -69,7 +69,7 @@ const SITUATIONEN: Dictionary[String, Array] = {
 		"Atmen, weißt du noch? Ein, aus. Wir üben das.",
 	],
 	"abgestuerzt": [
-		"Der Rand der Insel ist da, wo die Insel aufhört. Gern geschehen.",
+		"Das Ufer ist da, wo das Land aufhört. Gern geschehen.",
 		"Fliegen ist mein Ding. Bleib du beim Laufen.",
 	],
 	"weit_draussen": [

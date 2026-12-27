@@ -1,7 +1,7 @@
 class_name Spieler
 extends CharacterBody3D
 ## Spielfigur mit Ego-Kamera.
-## Laufen: WASD oder Pfeiltasten. Umsehen: Maus. Springen: Leertaste. Sammeln: E (gedrückt halten).
+## Laufen: WASD oder Pfeiltasten. Rennen: Umschalttaste. Umsehen: Maus. Springen: Leertaste. Sammeln: E (gedrückt halten).
 ## Gebaut wird im Skript baumeister.gd.
 
 ## Meldet, wenn etwas Besonderes passiert. Der Begleiter hört darauf.
@@ -22,20 +22,32 @@ signal erlebnis(name: String)
 @export var schlagpause: float = 0.35
 ## So viel gibt ein Schlag mit dem passenden Werkzeug. Ohne Werkzeug ist es immer 1.
 @export var ausbeute_mit_werkzeug: int = 3
+## So viel schneller ist man mit der Umschalttaste.
+@export var renn_faktor: float = 1.6
+## Über Stufen bis zu dieser Höhe (in Metern) läuft man einfach hinweg.
+@export var stufenhoehe: float = 0.55
 ## Im Wasser kommt man langsamer voran.
 @export var wasser_faktor: float = 0.55
 ## So tief steht man im Wasser, bevor man anfängt zu schwimmen.
 @export var schwimmtiefe: float = 1.1
-## Weiter als so viele Meter vom Raumschiff kommt man nicht, dort ist nur noch Meer.
-@export var weltrand: float = 192.0
 ## Fällt die Figur tiefer als dieser Wert, kommt sie zurück zum Startpunkt.
 @export var absturz_hoehe: float = -20.0
+
+const AUGENHOEHE := 1.6
+const KOERPER_RADIUS := 0.35
+## So viele Sekunden zu früh oder zu spät darf man die Sprungtaste drücken.
+const SPRUNG_NACHSICHT := 0.12
 
 var startpunkt: Transform3D
 ## Mit einem Schiffsteil in den Händen läuft man langsamer.
 var traegt_teil: bool = false
 var _pause: float = 0.0
 var _schrittweg: float = 0.0
+var _seit_boden: float = 0.0
+var _seit_sprungtaste: float = INF
+var _kamera_hoehe: float = 0.0
+## So viele Sekunden gleitet die Kamera noch weich eine Stufe hinauf.
+var _gleitzeit: float = 0.0
 
 @onready var gelaende: Gelaende = $"../Boden"
 @onready var kopf: Node3D = $Kopf
@@ -57,6 +69,9 @@ func _ready() -> void:
 	startpunkt = global_transform
 	# An Bäumen und Felsen vorbeigleiten, statt an ihnen hängen zu bleiben.
 	floor_block_on_wall = false
+	# Der Kopf wird in _process selbst bewegt, siehe dort.
+	kopf.top_level = true
+	kopf.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	greifstrahl.add_exception(self)
 	dachstrahl.add_exception(self)
 	sauerstoff.leer.connect(_ersticken)
@@ -81,13 +96,18 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	# Schritt 3: Schwerkraft zieht die Figur nach unten, solange sie in der Luft ist.
 	# In tiefem Wasser trägt stattdessen der Auftrieb.
+	_seit_boden = 0.0 if is_on_floor() else _seit_boden + delta
+	_seit_sprungtaste = 0.0 if Input.is_action_just_pressed("springen") else _seit_sprungtaste + delta
 	if global_position.y < Gelaende.WASSER - schwimmtiefe:
 		var auftrieb := (Gelaende.WASSER - schwimmtiefe - global_position.y) * 3.0
 		velocity.y = move_toward(velocity.y, minf(auftrieb, 2.5), 15.0 * delta)
 	elif not is_on_floor():
 		velocity += get_gravity() * delta
-	elif Input.is_action_just_pressed("springen"):
+	# Ein Sprung klappt auch kurz nach einer Kante oder kurz vor der Landung.
+	if _seit_sprungtaste < SPRUNG_NACHSICHT and _seit_boden < SPRUNG_NACHSICHT:
 		velocity.y = sprungkraft
+		_seit_sprungtaste = INF
+		_seit_boden = INF
 
 	# Schritt 4: Tasten lesen und in eine Richtung aus Sicht der Figur umrechnen.
 	# In Godot zeigt -Z nach vorn, deshalb ist "vorwaerts" die negative Y-Achse.
@@ -95,15 +115,23 @@ func _physics_process(delta: float) -> void:
 	var richtung := transform.basis * Vector3(eingabe.x, 0.0, eingabe.y)
 
 	# Schritt 5: Das Tempo weich an das Ziel angleichen. Ohne Eingabe bremst die Figur.
-	var ziel := richtung * tempo * (0.6 if traegt_teil else 1.0)
+	var ziel := richtung * tempo
 	if im_wasser():
 		ziel *= wasser_faktor
-	velocity.x = move_toward(velocity.x, ziel.x, beschleunigung * delta)
-	velocity.z = move_toward(velocity.z, ziel.z, beschleunigung * delta)
+	elif traegt_teil:
+		ziel *= 0.6
+	elif Input.is_action_pressed("rennen"):
+		ziel *= renn_faktor
+	# In der Luft lenkt man schwächer als am Boden.
+	var kraft := beschleunigung if _seit_boden < SPRUNG_NACHSICHT else beschleunigung * 0.35
+	var flach := Vector2(velocity.x, velocity.z).move_toward(Vector2(ziel.x, ziel.z), kraft * delta)
+	velocity.x = flach.x
+	velocity.z = flach.y
 
 	# Schritt 6: Bewegen. Godot lässt die Figur dabei an Wänden entlanggleiten.
+	_stufe_steigen(delta)
 	move_and_slide()
-	global_position = Vector3(0, global_position.y, 0) + (global_position * Vector3(1, 0, 1)).limit_length(weltrand)
+	_am_weltrand_halten()
 
 	if global_position.y < absturz_hoehe:
 		zurueck_zum_start()
@@ -114,6 +142,46 @@ func _physics_process(delta: float) -> void:
 
 	var ueber_kopf := dachstrahl.get_collider() as Bauteil
 	sauerstoff.unter_dach = ueber_kopf != null and ueber_kopf.rezept.art == "dach"
+
+
+## Die Kamera folgt der Figur in jedem Bild, nicht nur 60-mal pro Sekunde wie die Physik.
+## Auf Stufen gleitet sie weich hoch, statt zu springen.
+func _process(delta: float) -> void:
+	var ort := get_global_transform_interpolated().origin
+	_gleitzeit = maxf(_gleitzeit - delta, 0.0)
+	# Kurz nach einer Stufe folgt die Höhe nur langsam, danach wieder genau.
+	var folgen := lerpf(1.0, 1.0 - exp(-14.0 * delta), clampf(_gleitzeit / 0.1, 0.0, 1.0))
+	_kamera_hoehe = lerpf(_kamera_hoehe, ort.y, folgen)
+	kopf.global_position = Vector3(ort.x, _kamera_hoehe + AUGENHOEHE, ort.z)
+	kopf.rotation.y = rotation.y
+
+
+## Hebt die Figur auf eine Stufe, wenn vor ihr eine ist, die niedrig genug ist.
+func _stufe_steigen(delta: float) -> void:
+	var weg := Vector3(velocity.x, 0.0, velocity.z) * delta
+	if _seit_boden > 0.15 or velocity.y > 0.5 or weg.length() < 0.005 or not test_move(global_transform, weg):
+		return
+	# Mit einem Strahl von oben nachsehen, wie hoch das Hindernis direkt vor den Füßen ist.
+	var vorn := global_position + weg.normalized() * (KOERPER_RADIUS + 0.12)
+	var frage := PhysicsRayQueryParameters3D.create(
+			vorn + Vector3.UP * (stufenhoehe + 0.05), vorn + Vector3.DOWN * 0.05, collision_mask, [get_rid()])
+	var treffer := get_world_3d().direct_space_state.intersect_ray(frage)
+	if treffer.is_empty() or treffer.normal.y < cos(floor_max_angle):
+		return
+	var stufe: float = treffer.position.y - global_position.y + 0.02
+	if stufe < 0.04 or test_move(global_transform, Vector3.UP * stufe):
+		return
+	if test_move(global_transform.translated(Vector3.UP * stufe), weg):
+		return
+	global_position.y += stufe
+	velocity.y = 0.0
+	_gleitzeit = 0.35
+
+
+## Weit draußen im Meer schiebt die Strömung die Figur zurück.
+func _am_weltrand_halten() -> void:
+	var flach := Vector2(global_position.x, global_position.z).limit_length(Gelaende.WELTRAND)
+	global_position = Vector3(flach.x, global_position.y, flach.y)
 
 
 ## Mindestens bis zu den Knien im Wasser.
@@ -179,6 +247,13 @@ func _ersticken() -> void:
 
 ## Setzt die Figur an den Startpunkt und füllt den Sauerstoff auf. Das Inventar bleibt erhalten.
 func zurueck_zum_start() -> void:
-	global_transform = startpunkt
-	velocity = Vector3.ZERO
+	versetzen(startpunkt)
 	sauerstoff.auffuellen()
+
+
+## Setzt die Figur sofort an eine andere Stelle, ohne dass die Kamera dorthin gleitet.
+func versetzen(lage: Transform3D) -> void:
+	global_transform = lage
+	velocity = Vector3.ZERO
+	_gleitzeit = 0.0
+	reset_physics_interpolation()

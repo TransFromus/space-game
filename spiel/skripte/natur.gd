@@ -27,9 +27,9 @@ func _process(delta: float) -> void:
 	var ort := spieler.global_position
 	var flach := Vector2(ort.x, ort.z)
 	# Wind in den Bergen und am Meer, Vögel vor allem im Wald.
-	var am_meer := smoothstep(125.0, 165.0, flach.length())
-	_angleichen(_wind, 0.25 + 0.6 * maxf(smoothstep(6.0, 24.0, ort.y), am_meer), delta)
-	_angleichen(_voegel, (0.35 + 0.55 * gelaende.walddichte(ort.x, ort.z)) * (1.0 - smoothstep(14.0, 24.0, ort.y)), delta)
+	var am_meer := smoothstep(195.0, 240.0, flach.length())
+	_angleichen(_wind, 0.25 + 0.6 * maxf(smoothstep(8.0, 30.0, ort.y), am_meer), delta)
+	_angleichen(_voegel, (0.35 + 0.55 * gelaende.walddichte(ort.x, ort.z)) * (1.0 - smoothstep(18.0, 30.0, ort.y)), delta)
 	var am_fluss := 1.0 - smoothstep(0.0, 26.0, gelaende.abstand_zum_fluss(flach))
 	_angleichen(_wasser, maxf(am_fluss * am_fluss, am_meer * 0.6), delta)
 

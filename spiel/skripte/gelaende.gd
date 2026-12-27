@@ -5,9 +5,11 @@ extends StaticBody3D
 
 ## Abstand zwischen zwei Rasterpunkten in Metern.
 const SCHRITT := 2.0
-## Rasterpunkte pro Seite. 201 Punkte ergeben 400 Meter.
-const PUNKTE := 201
+## Rasterpunkte pro Seite. 301 Punkte ergeben 600 Meter.
+const PUNKTE := 301
 const BREITE := (PUNKTE - 1) * SCHRITT
+## Weiter als so viele Meter vom Raumschiff kommt man nicht, dort ist nur noch Meer.
+const WELTRAND := 292.0
 ## Höhe des Wasserspiegels.
 const WASSER := 0.0
 ## So hoch liegt die flache Wiese in der Mitte, auf der das Raumschiff steht.
@@ -16,10 +18,16 @@ const LANDEPLATZ := 3.0
 ## Gleiche Zahl, gleiche Landschaft.
 @export var startzahl: int = 7
 
+## Berge: Mitte (x und z), Radius und Höhe in Metern.
+const BERGE: Array[Vector4] = [
+	Vector4(165, -150, 100, 58), Vector4(-190, -70, 75, 34), Vector4(105, 165, 60, 20), Vector4(-70, 205, 50, 15),
+]
+## Seen: Mitte (x und z) und Radius.
+const SEEN: Array[Vector3] = [Vector3(-92, 62, 20), Vector3(74, -66, 13)]
 ## Die Flüsse als Linien von der Quelle bis ins Meer (x und z in Metern).
 const FLUESSE: Array[Dictionary] = [
-	{"breite": 5.0, "linie": [Vector2(62, -62), Vector2(48, -44), Vector2(36, -20), Vector2(38, 8), Vector2(30, 34), Vector2(40, 62), Vector2(34, 96), Vector2(52, 130), Vector2(56, 195)]},
-	{"breite": 3.5, "linie": [Vector2(-34, -78), Vector2(-46, -48), Vector2(-38, -18), Vector2(-44, 10), Vector2(-66, 44), Vector2(-92, 62), Vector2(-130, 70), Vector2(-195, 92)]},
+	{"breite": 5.0, "linie": [Vector2(74, -66), Vector2(56, -44), Vector2(42, -18), Vector2(44, 12), Vector2(32, 42), Vector2(46, 76), Vector2(38, 118), Vector2(60, 160), Vector2(52, 210), Vector2(74, 295)]},
+	{"breite": 3.5, "linie": [Vector2(-62, -150), Vector2(-48, -108), Vector2(-66, -70), Vector2(-50, -30), Vector2(-62, 8), Vector2(-92, 62), Vector2(-138, 88), Vector2(-190, 92), Vector2(-292, 130)]},
 ]
 
 var _hoehen := PackedFloat32Array()
@@ -83,9 +91,11 @@ func walddichte(x: float, z: float) -> float:
 	return smoothstep(0.02, 0.2, _wald.get_noise_2d(x, z)) * smoothstep(12.0, 24.0, abstand)
 
 
-## Meter bis zur Mitte des nächsten Flusses, abzüglich seiner halben Breite.
+## Meter bis zum Ufer des nächsten Flusses oder Sees. Im Wasser ist die Zahl negativ.
 func abstand_zum_fluss(ort: Vector2) -> float:
 	var bester := INF
+	for see in SEEN:
+		bester = minf(bester, ort.distance_to(Vector2(see.x, see.y)) - see.z)
 	for fluss in FLUESSE:
 		var linie: Array = fluss.linie
 		for i in linie.size() - 1:
@@ -98,8 +108,7 @@ func _hoehe_berechnen(ort: Vector2) -> float:
 	var abstand := ort.length()
 	var rauh := _fein.get_noise_2dv(ort)
 	var land := 4.2 + _huegel.get_noise_2dv(ort) * 7.0 + rauh * 1.2
-	# Ein Gebirge im Nordosten und ein kleineres im Westen.
-	for berg: Vector4 in [Vector4(105, -92, 62, 34), Vector4(-112, -35, 45, 20)]:
+	for berg in BERGE:
 		var naehe := 1.0 - smoothstep(0.0, berg.z, ort.distance_to(Vector2(berg.x, berg.y)))
 		land += berg.w * naehe * naehe * (1.0 + 0.7 * _huegel.get_noise_2dv(ort * 2.2) + 0.35 * rauh)
 	land = maxf(land, 1.6 + rauh * 0.5)
@@ -110,7 +119,7 @@ func _hoehe_berechnen(ort: Vector2) -> float:
 	var fluss := abstand_zum_fluss(ort + versatz)
 	land = lerpf(-1.1 + rauh * 0.3, land, smoothstep(-2.0, 11.0 + maxf(land, 0.0) * 0.6, fluss))
 	# Zum Rand hin fällt das Land über einen Strand ins Meer ab.
-	var kueste := 172.0 + _huegel.get_noise_2dv(ort * 0.8) * 34.0
+	var kueste := 250.0 + _huegel.get_noise_2dv(ort * 0.6) * 60.0
 	land = lerpf(land, minf(land, 0.9), smoothstep(kueste - 34.0, kueste - 14.0, abstand))
 	return lerpf(land, -8.0, smoothstep(kueste - 16.0, kueste + 22.0, abstand))
 
@@ -135,7 +144,7 @@ func _netz_bauen() -> void:
 			var normale := Vector3(links - rechts, 2.0 * SCHRITT, vorn - hinten).normalized()
 			normalen[i] = normale
 			var sand := 1.0 - smoothstep(0.35, 1.3, h)
-			var fels := maxf(1.0 - smoothstep(0.72, 0.86, normale.y), smoothstep(17.0, 24.0, h))
+			var fels := maxf(1.0 - smoothstep(0.72, 0.86, normale.y), smoothstep(22.0, 32.0, h))
 			farben[i] = Color(sand, walddichte(ort.x, ort.y), fels)
 	var index := PackedInt32Array()
 	index.resize((PUNKTE - 1) * (PUNKTE - 1) * 6)

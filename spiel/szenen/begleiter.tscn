@@ -33,6 +33,7 @@ material = SubResource("auge")
 size = Vector3(0.06, 0.12, 0.04)
 
 [node name="Begleiter" type="Node3D"]
+physics_interpolation_mode = 2
 script = ExtResource("1")
 
 [node name="Koerper" type="Node3D" parent="."]

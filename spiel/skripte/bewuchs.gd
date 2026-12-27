@@ -7,6 +7,8 @@ extends Node3D
 const KACHEL := 20.0
 const GRAS_JE_KACHEL := 900
 const GRAS_SICHTWEITE := 55.0
+## So weit um den Spieler herum wird bepflanzt.
+const UMKREIS := 150.0
 
 ## Modell, Versuche pro Kachel, Sichtweite und wo es wächst.
 const PFLANZEN: Array[Dictionary] = [
@@ -24,27 +26,61 @@ const PFLANZEN: Array[Dictionary] = [
 
 var _zufall := RandomNumberGenerator.new()
 var _gelaende: Gelaende
+var _spieler: Node3D
+var _netze: Dictionary[String, Mesh] = {}
+var _reihenfolge: Array[Vector2i] = []
+var _bepflanzt: Dictionary[Vector2i, bool] = {}
+var _fertig_um := Vector2i.MAX
 var _gras: ArrayMesh
 var _gras_material := ShaderMaterial.new()
 
 
-func pflanzen(gelaende: Gelaende) -> void:
+## Bereitet alles vor und bepflanzt die Umgebung des Raumschiffs. Der Rest wächst nach und nach,
+## sobald der Spieler in die Nähe kommt. So startet das Spiel schneller.
+func pflanzen(gelaende: Gelaende, spieler: Node3D) -> void:
 	_gelaende = gelaende
-	_zufall.seed = gelaende.startzahl
+	_spieler = spieler
 	_gras_material.shader = preload("res://shader/gras.gdshader")
 	_gras_material.set_shader_parameter("sichtweite", GRAS_SICHTWEITE)
 	_gras = _grasbueschel()
-	var netze: Dictionary[String, Mesh] = {}
 	for pflanze in PFLANZEN:
-		netze[pflanze.modell] = Modelle.netz(pflanze.modell)
-	var halb := int(Gelaende.BREITE / KACHEL / 2.0)
-	for x in range(-halb, halb):
-		for z in range(-halb, halb):
-			var mitte := Vector3((x + 0.5) * KACHEL, 0, (z + 0.5) * KACHEL)
-			mitte.y = maxf(gelaende.hoehe(mitte.x, mitte.z), 0.0)
-			_gras_kachel(mitte)
-			for pflanze in PFLANZEN:
-				_pflanzen_kachel(mitte, pflanze, netze[pflanze.modell])
+		_netze[pflanze.modell] = Modelle.netz(pflanze.modell)
+	# Alle Kacheln im Umkreis, die nächsten zuerst.
+	var weite := ceili(UMKREIS / KACHEL)
+	for x in range(-weite, weite + 1):
+		for z in range(-weite, weite + 1):
+			if Vector2(x, z).length() * KACHEL <= UMKREIS:
+				_reihenfolge.append(Vector2i(x, z))
+	_reihenfolge.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.length_squared() < b.length_squared())
+	for i in 21:
+		_naechste_kachel()
+
+
+func _process(_delta: float) -> void:
+	_naechste_kachel()
+
+
+## Bepflanzt die nächstgelegene Kachel, die noch leer ist. Eine pro Bild, damit nichts ruckelt.
+func _naechste_kachel() -> void:
+	var hier := Vector2i((Vector2(_spieler.global_position.x, _spieler.global_position.z) / KACHEL).floor())
+	if hier == _fertig_um:
+		return
+	for versatz in _reihenfolge:
+		var kachel := hier + versatz
+		if _bepflanzt.has(kachel):
+			continue
+		_bepflanzt[kachel] = true
+		var mitte := Vector3((kachel.x + 0.5) * KACHEL, 0, (kachel.y + 0.5) * KACHEL)
+		if maxf(absf(mitte.x), absf(mitte.z)) > Gelaende.BREITE / 2.0:
+			continue
+		mitte.y = maxf(_gelaende.hoehe(mitte.x, mitte.z), 0.0)
+		# Jede Kachel hat ihre eigene Startzahl und sieht deshalb immer gleich aus.
+		_zufall.seed = hash([kachel, _gelaende.startzahl])
+		_gras_kachel(mitte)
+		for pflanze in PFLANZEN:
+			_pflanzen_kachel(mitte, pflanze, _netze[pflanze.modell])
+		return
+	_fertig_um = hier
 
 
 func _gras_kachel(mitte: Vector3) -> void:
@@ -53,7 +89,7 @@ func _gras_kachel(mitte: Vector3) -> void:
 	for i in GRAS_JE_KACHEL:
 		var ort := _zufallsort(mitte)
 		var wald := _gelaende.walddichte(ort.x, ort.z)
-		if ort.y < 1.0 or ort.y > 19.0 or _zufall.randf() < wald * 0.75 or _gelaende.steigung(ort.x, ort.z) > 0.6:
+		if ort.y < 1.0 or ort.y > 24.0 or _zufall.randf() < wald * 0.75 or _gelaende.steigung(ort.x, ort.z) > 0.6:
 			continue
 		var hoch := _zufall.randf_range(0.6, 1.25)
 		var breit := _zufall.randf_range(0.8, 1.3)
@@ -77,8 +113,8 @@ func _pflanzen_kachel(mitte: Vector3, pflanze: Dictionary, netz: Mesh) -> void:
 
 func _waechst_hier(wo: String, ort: Vector3) -> bool:
 	if wo == "ufer":
-		return ort.y > -0.35 and ort.y < 0.25 and Vector2(ort.x, ort.z).length() < 140.0
-	if ort.y < 1.3 or ort.y > 17.0 or _gelaende.steigung(ort.x, ort.z) > 0.55 or Vector2(ort.x, ort.z).length() < 7.0:
+		return ort.y > -0.35 and ort.y < 0.25 and Vector2(ort.x, ort.z).length() < 215.0
+	if ort.y < 1.3 or ort.y > 22.0 or _gelaende.steigung(ort.x, ort.z) > 0.55 or Vector2(ort.x, ort.z).length() < 7.0:
 		return false
 	var wald := _gelaende.walddichte(ort.x, ort.z)
 	match wo:

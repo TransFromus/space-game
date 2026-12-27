@@ -81,7 +81,7 @@ func _neue_bewegung() -> void:
 	if _bewegung:
 		_bewegung.kill()
 	netz.rotation.z = 0.0
-	_bewegung = create_tween()
+	_bewegung = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 
 
 func _physics_process(delta: float) -> void:

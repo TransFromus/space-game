@@ -10,8 +10,8 @@ const STEINE: Array[String] = ["stein_a", "stein_b", "stein_c", "stein_d"]
 const FELSEN: Array[String] = ["fels_a", "fels_b", "fels_c"]
 const SCHIFFSTEIL := preload("res://szenen/schiffsteil.tscn")
 
-@export var anzahl_steine: int = 130
-@export var anzahl_felsen: int = 45
+@export var anzahl_steine: int = 290
+@export var anzahl_felsen: int = 80
 @export var baum: PackedScene
 @export var stein: PackedScene
 
@@ -34,7 +34,7 @@ func _ready() -> void:
 	_baeume_verteilen()
 	_steine_verteilen()
 	_felsen_verteilen()
-	$Bewuchs.pflanzen(gelaende)
+	$Bewuchs.pflanzen(gelaende, $Spieler)
 
 
 ## Sucht rund um den geplanten Fundort die nächste ebene und trockene Stelle.
@@ -66,24 +66,25 @@ func _baeume_verteilen() -> void:
 			# Oben in den Bergen wachsen Nadelbäume, unten meist Laubbäume.
 			var nadel := _zufall.randf() < smoothstep(4.0, 11.0, hoehe) * 0.9 + 0.12
 			var sorten := NADELBAEUME if nadel else LAUBBAEUME
-			_rohstoff_setzen(baum, sorten, ort, _zufall.randf_range(0.8, 1.25))
+			_rohstoff_setzen(baum, sorten, ort, _zufall.randf_range(0.8, 1.25), 0.08)
 
 
 func _steine_verteilen() -> void:
 	var gesetzt := 0
 	while gesetzt < anzahl_steine:
 		# Die Wurzel sorgt dafür, dass die Steine gleichmäßig verteilt sind und nicht in der Mitte klumpen.
-		var ort := Vector2.from_angle(_zufall.randf() * TAU) * lerpf(12.0, 160.0, sqrt(_zufall.randf()))
+		var ort := Vector2.from_angle(_zufall.randf() * TAU) * lerpf(12.0, 240.0, sqrt(_zufall.randf()))
 		if _ist_platz(ort, 0.7, 2.5):
-			_rohstoff_setzen(stein, STEINE, ort, _zufall.randf_range(0.5, 0.75))
+			_rohstoff_setzen(stein, STEINE, ort, _zufall.randf_range(0.5, 0.75), 0.2)
 			gesetzt += 1
 
 
-func _rohstoff_setzen(szene: PackedScene, sorten: Array[String], ort: Vector2, groesse: float) -> void:
+func _rohstoff_setzen(szene: PackedScene, sorten: Array[String], ort: Vector2, groesse: float, tief: float) -> void:
 	var rohstoff: Rohstoff = szene.instantiate()
 	rohstoff.modell = sorten[_zufall.randi() % sorten.size()]
 	rohstoff.groesse = groesse
-	rohstoff.position = Vector3(ort.x, gelaende.hoehe(ort.x, ort.y) - 0.08, ort.y)
+	# Etwas im Boden versenkt, damit am Hang nichts schwebt.
+	rohstoff.position = Vector3(ort.x, gelaende.hoehe(ort.x, ort.y) - tief, ort.y)
 	rohstoff.rotation.y = _zufall.randf() * TAU
 	add_child(rohstoff)
 
@@ -91,13 +92,13 @@ func _rohstoff_setzen(szene: PackedScene, sorten: Array[String], ort: Vector2, g
 ## Große Felsen in den Bergen. Man kann sie nicht abbauen, nur drumherum gehen.
 func _felsen_verteilen() -> void:
 	for versuch in anzahl_felsen * 30:
-		var ort := Vector2.from_angle(_zufall.randf() * TAU) * lerpf(30.0, 165.0, sqrt(_zufall.randf()))
+		var ort := Vector2.from_angle(_zufall.randf() * TAU) * lerpf(30.0, 245.0, sqrt(_zufall.randf()))
 		var hoehe := gelaende.hoehe(ort.x, ort.y)
-		if hoehe < 8.0 and _zufall.randf() > 0.06 or not _ist_platz(ort, 1.2, 6.0):
+		if hoehe < 10.0 and _zufall.randf() > 0.06 or not _ist_platz(ort, 1.2, 6.0):
 			continue
 		var netz := Modelle.netz(FELSEN[_zufall.randi() % FELSEN.size()])
 		var fels := StaticBody3D.new()
-		fels.position = Vector3(ort.x, hoehe - 0.7, ort.y)
+		fels.position = Vector3(ort.x, hoehe - 0.8 - gelaende.steigung(ort.x, ort.y) * 1.5, ort.y)
 		fels.rotation.y = _zufall.randf() * TAU
 		var groesse := Vector3.ONE * _zufall.randf_range(0.5, 1.1)
 		var bild := MeshInstance3D.new()

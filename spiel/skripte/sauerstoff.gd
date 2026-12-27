@@ -15,7 +15,7 @@ signal leer
 ## Ab dieser Entfernung vom Raumschiff (in Metern) braucht man mehr Sauerstoff ...
 @export var ferne_ab: float = 30.0
 ## ... und zwar je so viele Meter weiter noch einmal den einfachen Verbrauch dazu.
-@export var ferne_schritt: float = 25.0
+@export var ferne_schritt: float = 60.0
 ## Wie viel pro Sekunde in einer Luftzone dazukommt.
 @export var auffuellung: float = 25.0
 
