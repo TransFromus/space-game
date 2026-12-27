@@ -19,6 +19,7 @@ func _ready() -> void:
 		einbau.add_child(bild)
 	if immer_heil:
 		$Luftzone.aktiv = false
+		$Rauch.emitting = false
 		return
 	if reparatur:
 		reparatur.geaendert.connect(_auffrischen)
@@ -55,5 +56,10 @@ func benutzen(_spieler: Spieler) -> void:
 
 ## Die Bilder unter Einbau haben dieselbe Reihenfolge wie die Liste in schiffsteile.gd.
 func _auffrischen() -> void:
+	# Beim Start ist die Reparatur noch nicht bereit. Sie meldet sich gleich noch einmal.
+	if reparatur.zustand.is_empty():
+		return
+	# Der Rauch kommt aus dem Loch, in dem das Triebwerk fehlt.
+	$Rauch.emitting = reparatur.zustand[-1] != "eingebaut"
 	for i in reparatur.zustand.size():
 		einbau.get_child(i).visible = reparatur.zustand[i] == "eingebaut"

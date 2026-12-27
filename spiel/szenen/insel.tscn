@@ -18,6 +18,7 @@
 [ext_resource type="Shader" path="res://shader/wasser.gdshader" id="15"]
 [ext_resource type="Script" path="res://skripte/bewuchs.gd" id="16"]
 [ext_resource type="Script" path="res://skripte/natur.gd" id="17"]
+[ext_resource type="PackedScene" path="res://szenen/ankunft.tscn" id="18"]
 
 [sub_resource type="ShaderMaterial" id="erde"]
 shader = ExtResource("13")
@@ -85,3 +86,5 @@ autostart = true
 
 [node name="Natur" type="Node" parent="."]
 script = ExtResource("17")
+
+[node name="Ankunft" parent="." instance=ExtResource("18")]

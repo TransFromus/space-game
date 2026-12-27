@@ -25,7 +25,12 @@ func _notification(was: int) -> void:
 
 
 func _starten() -> void:
-	begleiter.reagieren("zurueck" if laden() else "start")
+	if laden():
+		begleiter.reagieren("zurueck")
+	elif Ankunft.abspielen:
+		$"../Ankunft".starten()
+	else:
+		begleiter.reagieren("start")
 
 
 func speichern() -> void:

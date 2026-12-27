@@ -39,7 +39,7 @@ const SITUATIONEN: Dictionary[String, Array] = {
 		"Der Generator hat Hunger. Er mag Holz.",
 	],
 	"wand": [
-		"Eine Wand. Der Wind ist beeindruckt. Es gibt hier nur keinen.",
+		"Eine Wand. Der Wind ist beleidigt.",
 		"Steht fast gerade. Ich sage nichts.",
 	],
 	"Dach": [
@@ -98,9 +98,25 @@ const SITUATIONEN: Dictionary[String, Array] = {
 		"Ich schwebe hier einfach weiter. Lass dir Zeit.",
 		"Denkst du nach, oder ist das dein normales Gesicht?",
 		"Wir könnten auch etwas tun. Nur so eine Idee.",
-		"Schöne Aussicht. Schwarz, mit viel Schwarz.",
+		"Schöne Aussicht. Grün, mit viel Grün.",
 	],
 }
+
+## Nach dem Absturz: Begrüßung, während des Scans und wenn die Teileliste fertig ist.
+const ANKUNFT: Array[String] = [
+	"Oh, du lebst! Gut. Allein mit dem Wrack wäre es langweilig geworden.",
+	"Halt kurz still. Ich sehe mir dein Schiff an.",
+	"Es fehlen sechs Teile. Sie liegen da draußen verstreut. Folge den orangen Lichtern.",
+]
+
+## Der Bordcomputer im Intro, mit der Sekunde, in der er spricht.
+## Fehlfunktion und Vorgeschichte sind noch offen, deshalb stehen dort Platzhalter.
+const INTRO: Array[Dictionary] = [
+	{"sekunde": 1.0, "text": "Kurs stabil. Alle Systeme normal."},
+	{"sekunde": 6.4, "text": "Warnung! [Platzhalter: Art der Fehlfunktion]"},
+	{"sekunde": 10.4, "text": "[Platzhalter: Vorgeschichte] Wir verlieren Teile!"},
+	{"sekunde": 14.4, "text": "Achtung, Aufprall in wenigen Sekunden."},
+]
 
 ## Diese drei Sätze sagt er beim Abflug, der Reihe nach.
 const ENDE: Array[String] = [

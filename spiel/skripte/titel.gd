@@ -39,4 +39,5 @@ func _neues_spiel() -> void:
 		return
 	if weiter.visible:
 		DirAccess.remove_absolute(Spielstand.PFAD)
-	_starten()
+	Klang.spielen("klick")
+	get_tree().change_scene_to_file("res://szenen/intro.tscn")
