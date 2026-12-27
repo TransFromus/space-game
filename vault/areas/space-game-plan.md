@@ -1,6 +1,6 @@
 ---
 name: space-game-plan
-description: Entwicklungsplan für das Weltraumspiel in sieben Etappen, plus Vorgaben für Claude Code und Berichte; Etappe 1 ist Godot-Grundlagen
+description: Entwicklungsplan für das Weltraumspiel in fünf Etappen, plus Vorgaben für Claude Code und Berichte; Etappe 1 ist Godot-Grundlagen
 sources: [chat]
 aliases: [Entwicklungsplan Weltraumspiel, Space Game Plan]
 ---
@@ -17,16 +17,13 @@ Kleine Insel aus grauen Würfeln, Holz und Steine sammeln, Inventar mit Zahlen, 
 ## Etappe 3: Kernschleife
 Werkzeuge, Generator, Basis. Hier entscheidet sich der Spaß, deshalb früh Freunde testen lassen.
 
-## Etappe 4: Incremental
-Sammeldrohnen und Upgrades, meist Zahlen und Regeln.
+## Etappe 4: Incremental und Begleiter
+- Sammeldrohnen und Upgrades, meist Zahlen und Regeln.
+- Begleiter: zuerst Textzeilen je nach Situation, dann Persönlichkeit ausbauen.
 
-## Etappe 5: Begleiter
-Zuerst Textzeilen je nach Situation, dann Persönlichkeit ausbauen.
-
-## Etappe 6: Schiffsteile und Ende
-Fünf oder sechs Teile finden und reparieren, dann wegfliegen. Damit ist Version eins fertig.
-
-## Etappe 7: Politur und Veröffentlichung
-Steam-Seite, Trailer, Preis, Testlauf. Multiplayer kommt danach, mit GodotSteam.
+## Etappe 5: Ende, Politur und Veröffentlichung
+- Schiffsteile und Ende: Fünf oder sechs Teile finden und reparieren, dann wegfliegen. Damit ist Version eins fertig.
+- Politur und Veröffentlichung: Steam-Seite, Trailer, Preis, Testlauf.
+- Multiplayer kommt danach, mit GodotSteam.
 
 Verknüpft mit [[space-game]], [[space-game-begleiter]] und [[space-game-spieler]].
