@@ -1,6 +1,7 @@
 class_name Stationsfenster
 extends Fenster
-## Das Fenster einer Drohnenstation: was sie sammelt, ihr Tank, ihr Speicher und Verbesserungen für ihre Drohne.
+## Das Fenster einer Drohnenstation: ihr Tank, ihr Speicher und Verbesserungen für ihre Drohne.
+## Die Drohne wählt selbst, was sie holt. Wer etwas Bestimmtes braucht, kann es ihr hier vorgeben.
 
 var station: Drohnenstation
 var _lage := schild("")
@@ -17,11 +18,13 @@ func _ready() -> void:
 	inhalt.add_child(_lage)
 	var sammeln := _reihe("Die Drohne sammelt")
 	var gruppe := ButtonGroup.new()
-	for art: String in Planeten.rohstoffe():
+	# Der erste Knopf ist die Voreinstellung: Ohne Vorgabe entscheidet die Drohne.
+	for art: String in [""] + Planeten.rohstoffe():
 		var knopf := Button.new()
-		knopf.text = art
-		knopf.icon = Rohstoffe.icon(art)
-		knopf.expand_icon = true
+		knopf.text = art if art else "Selbst wählen"
+		if art:
+			knopf.icon = Rohstoffe.icon(art)
+			knopf.expand_icon = true
 		knopf.custom_minimum_size = Vector2(110, 40)
 		knopf.focus_mode = Control.FOCUS_NONE
 		knopf.toggle_mode = true
@@ -59,7 +62,7 @@ func zeigen(neue: Drohnenstation) -> void:
 
 
 func standardinfo() -> String:
-	return "Klick auf ein Fach im Speicher nimmt den Inhalt in den Rucksack."
+	return "Klick auf ein Fach nimmt den Inhalt in den Rucksack. Wählt die Drohne selbst, holt sie Nahes, von dem du wenig hast."
 
 
 func _sammeln_lassen(art: String) -> void:

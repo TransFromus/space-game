@@ -17,8 +17,8 @@ const TANK := 20
 const BRENNDAUER := 45.0
 
 var stufen: Dictionary[String, int] = {}
-## Diesen Rohstoff soll die Drohne sammeln.
-var sammelt: String = "Holz"
+## Diesen Rohstoff soll die Drohne holen. Leer heißt: Sie wählt selbst.
+var sammelt: String = ""
 var speicher := Faecher.new(FAECHER)
 var holz: int = 0
 var brennrest: float = 0.0
@@ -91,6 +91,31 @@ func holz_einfuellen(menge: int) -> void:
 		Klang.spielen("holz_nachlegen")
 
 
+## Darf und kann die Drohne das hier holen?
+func will(rohstoff: Rohstoff) -> bool:
+	return (sammelt.is_empty() or rohstoff.art == sammelt) and speicher.hat_platz(rohstoff.material_name())
+
+
+## Hat der Speicher noch Platz für irgendetwas, das die Drohne holen darf?
+func hat_platz() -> bool:
+	for art: String in Planeten.rohstoffe() if sammelt.is_empty() else [sammelt]:
+		if speicher.hat_platz(art) or speicher.hat_platz(art + Rohstoffe.UNREIN):
+			return true
+	return false
+
+
+## Wie viel der Spieler von einem Rohstoff schon hat: im Rucksack, im Lager und in allen Stationen, roh und verunreinigt.
+func vorrat(art: String) -> int:
+	var orte: Array[Faecher] = [spieler.inventar.rucksack, spieler.inventar.lager]
+	for bauteil in get_tree().get_nodes_in_group("bauteile"):
+		if bauteil is Drohnenstation:
+			orte.append(bauteil.speicher)
+	var summe := 0
+	for ort in orte:
+		summe += ort.anzahl(art) + ort.anzahl(art + Rohstoffe.UNREIN)
+	return summe
+
+
 ## Was gerade los ist, für das Fenster und den Hinweis.
 func lage() -> String:
 	if not hat_strom():
@@ -99,7 +124,8 @@ func lage() -> String:
 		return "Der Tank ist leer. Die Station braucht Holz."
 	if drohne.wartet_auf_platz:
 		return "Der Speicher ist voll. Die Drohne wartet."
-	return "Die Drohne sammelt %s." % sammelt
+	var beute := drohne.holt()
+	return "Die Drohne findet gerade nichts." if beute.is_empty() else "Die Drohne holt %s." % beute
 
 
 func hinweis_text(_spieler: Spieler) -> String:

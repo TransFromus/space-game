@@ -7,6 +7,8 @@ const SCHLAGPAUSE := 1.0
 const SCHLAEGE := 5
 ## So hoch über dem Boden der Station landet sie.
 const LANDEHOEHE := 0.3
+## Hat sie nichts gefunden, sucht sie erst nach so vielen Sekunden wieder.
+const SUCHPAUSE := 1.0
 
 ## Diese Werte setzt drohnenstation.gd.
 var station: Drohnenstation
@@ -42,7 +44,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if _ziel:
 		station.verbrauchen(delta)
-		if _ziel.uebrig > 0.0 and _ziel.art == station.sammelt:
+		if _ziel.uebrig > 0.0 and station.sammelt in ["", _ziel.art]:
 			if _fliegen(_ziel.global_position + Vector3.UP * 2.0, delta):
 				_zuschlagen(delta)
 			return
@@ -51,8 +53,9 @@ func _physics_process(delta: float) -> void:
 	if _fliegen(_heimat(), delta):
 		_abladen()
 		# Bei vollem Speicher wartet sie, bis jemand etwas herausnimmt.
-		wartet_auf_platz = _ladung > 0 or not station.speicher.hat_platz(station.sammelt)
-		if not wartet_auf_platz:
+		wartet_auf_platz = _ladung > 0 or not station.hat_platz()
+		_pause -= delta
+		if not wartet_auf_platz and _pause <= 0.0:
 			_ziel_suchen()
 
 
@@ -93,15 +96,25 @@ func _zuschlagen(delta: float) -> void:
 	_ladung_art = _ziel.material_name()
 
 
-## Nimmt den nächsten freien Rohstoff der gewählten Art. Von dem, was sie holt, muss etwas in den Speicher passen.
+## Was sie gerade holt, oder ein leerer Text.
+func holt() -> String:
+	return _ziel.art if _ziel else _ladung_art if _ladung > 0 else ""
+
+
+## Wählt den freien Rohstoff, der sich am meisten lohnt: Er liegt nah, und der Spieler hat wenig davon.
+## Ein Meter Weg zählt so viel wie ein Stück Vorrat.
 func _ziel_suchen() -> void:
-	var weite := INF
+	_pause = SUCHPAUSE
+	var vorrat: Dictionary[String, int] = {}
+	for art: String in Planeten.rohstoffe():
+		vorrat[art] = station.vorrat(art)
+	var bester := INF
 	for rohstoff: Rohstoff in get_tree().get_nodes_in_group("rohstoffe"):
-		if rohstoff.art != station.sammelt or rohstoff.vergeben or not rohstoff.ist_ganz():
+		if rohstoff.vergeben or not rohstoff.ist_ganz() or not station.will(rohstoff):
 			continue
-		var weg := station.global_position.distance_to(rohstoff.global_position)
-		if weg < weite and station.speicher.hat_platz(rohstoff.material_name()):
-			weite = weg
+		var wert := station.global_position.distance_to(rohstoff.global_position) + vorrat[rohstoff.art]
+		if wert < bester:
+			bester = wert
 			_ziel = rohstoff
 	if _ziel:
 		_ziel.vergeben = true
