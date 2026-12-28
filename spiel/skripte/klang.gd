@@ -20,6 +20,7 @@ const TOENE: Dictionary[String, int] = {
 const EFFEKTE: Dictionary[String, String] = {
 	"laser_stein": "reinigung", "laser_holz": "reinigung", "drohne": "reinigung", "schiffsraum": "triebwerk",
 	"teil_hoch": "teil", "teil_ab": "teil", "begleiter_da": "klick", "geschafft": "kaufen", "hoehle": "hoehle",
+	"triebwerk_start": "triebwerk_start", "triebwerk_aus": "triebwerk_aus", "ausfall": "ausfall", "warnton": "warnton",
 }
 
 var _varianten: Dictionary[String, Array] = {}
@@ -41,7 +42,7 @@ func _ready() -> void:
 		for i in TOENE[ton]:
 			_varianten[ton].append(load("res://klaenge/%s_%d.ogg" % [ton, i + 1]))
 	for ton in EFFEKTE:
-		_varianten[ton] = [_aufnahme(ton)]
+		_varianten[ton] = [tondatei(ton)]
 	# Acht Abspieler reichen, damit sich mehrere Töne überlagern können.
 	for i in 8:
 		var abspieler := AudioStreamPlayer.new()
@@ -76,7 +77,8 @@ func spiel_beenden() -> void:
 	get_tree().quit()
 
 
-func _aufnahme(ton: String) -> AudioStream:
+## Die Datei zu einem Ton oder zu einem Effekt.
+func tondatei(ton: String) -> AudioStream:
 	var effekt := Assets.ton("audio/effekte/" + ton) if EFFEKTE.has(ton) else null
 	return effekt if effekt else load("res://klaenge/%s.ogg" % EFFEKTE.get(ton, ton))
 
@@ -158,7 +160,7 @@ func dauerton_im_raum(ton: String, weite: float) -> AudioStreamPlayer3D:
 
 
 func _endlos(ton: String) -> AudioStream:
-	var stueck := _aufnahme(ton)
+	var stueck := tondatei(ton)
 	# Dateien in den Formaten ogg und mp3 haben beide diesen Schalter.
 	stueck.set("loop", true)
 	return stueck

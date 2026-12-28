@@ -21,7 +21,7 @@ Die beiden Sätze im Vorspann stehen in `spiel/skripte/sprueche.gd` unter `INTRO
 
 | Name | Stand | Was sich ändern kann |
 | --- | --- | --- |
-| Texte des Bordcomputers (`INTRO` und `COMPUTER` in `sprueche.gd`, 32 Sätze) | Entwurf von Claude, aufgenommen | Ändert sich ein Satz, braucht er eine neue Aufnahme mit demselben Dateinamen |
+| Texte des Bordcomputers (`INTRO` und `COMPUTER` in `sprueche.gd`, 36 Sätze) | Entwurf von Claude, 32 aufgenommen, 4 fehlen (Abschnitt 7) | Ändert sich ein Satz, braucht er eine neue Aufnahme mit demselben Dateinamen |
 | Stimme des Begleiters (95 Aufnahmen) | fertig, mit KI erzeugt und danach verfremdet | andere Stimme: alle 95 neu, die Namen stehen in `spiel/assets/audio/voice/geist/` |
 | Stimme des Bordcomputers (32 Aufnahmen) | fertig, mit KI erzeugt und danach verfremdet | wie oben, Ordner `computer` |
 | Musik (12 Stücke für 7 Zustände) | fertig. 11 davon dürfen nicht als einzelne Datei angeboten werden und fehlen deshalb im öffentlichen Repository | weitere Stücke heißen `ruhe_3`, `bau_3` und so weiter |
@@ -68,6 +68,43 @@ Die Höhlen, der Kohleverdichter und die Helmlampen sind gebaut. Für Stimme und
 | `klaenge/presse.ogg` | Der Kohleverdichter bei der Arbeit | OGG, mono, nahtlos, genau 2 Sekunden, der Schlag kommt nach 1 Sekunde (der Stempel im Spiel bewegt sich im selben Takt) | schweres, langsames Pressen, warm | selbst berechnet, darf bleiben |
 
 - Was der Begleiter in den sechs Zeilen sagt, steht in `spiel/skripte/sprueche.gd` unter `erste_hoehle`, `erste_kohle` und `Kohleverdichter`.
-- Die zwei Geräusche rechnet `werkzeuge/geraeusche.py` aus Sinuswellen und Rauschen aus. Darin steckt keine fremde Aufnahme, sie gehören zum Projekt.
+- Beide Geräusche rechnet `werkzeuge/geraeusche.py` aus Sinuswellen und Rauschen aus. Darin steckt keine fremde Aufnahme, sie gehören zum Projekt.
 - Die Helmlampen benutzen das Klicken der Knöpfe.
 - Alle Modelle und Vorschaubilder sind fertig und selbst gemacht.
+
+## 7. Fehlt seit Nachtrag 3 (Cockpit und Ende)
+Cockpit, Flugzone, Triebwerksausfall und Endsequenz sind gebaut. Alles hier ist ein Platzhalter oder fehlt noch, denn es sollte nichts Kostenpflichtiges erzeugt werden.
+
+**Sprache**
+
+| Name | Zweck | Format | Stilhinweis | Bis dahin |
+| --- | --- | --- | --- | --- |
+| `audio/voice/computer/cockpit_start` | „Triebwerke starten. Systeme werden geprüft.“ | MP3 oder OGG, mono, 44,1 kHz, höchstens 5 Sekunden (so lange laufen die Triebwerke hoch) | sachlich und ruhig, Stimme wie bei den anderen Zeilen | nur der Text |
+| `audio/voice/computer/cockpit_grenze` | „Warnung. Grenze der Flugzone. Bitte umkehren.“ | wie oben, 3 bis 4 Sekunden | ernst, nicht laut | der Text und ein Warnton |
+| `audio/voice/computer/cockpit_ausfall` | „Warnung. Triebwerk ausgefallen. Notlandung.“ | wie oben, höchstens 3 Sekunden (das Schiff setzt nach etwa 2 Sekunden auf) | schneller als sonst, aber keine Panik | der Text und ein Warnton |
+| `audio/voice/computer/cockpit_orbit` | „Kurs auf den Orbit gesetzt. Bitte festhalten.“ | wie oben, höchstens 4 Sekunden | feierlich, ein bisschen wärmer | nur der Text |
+| `audio/voice/geist/rat_ausfall_1` | Der Begleiter nach dem Ausfall: „Das Triebwerk ist hin. Geh raus und sieh hinten rechts am Schiff nach, da fehlt ein Teil.“ | MP3 oder OGG, mono, 44,1 kHz, 4 bis 6 Sekunden | hilfsbereit, leicht genervt | nur der Text |
+
+`audio/voice/computer/cockpit_abheben` gibt es schon. Das ist die Aufnahme, die vorher `abflug` hieß („Triebwerke bereit. Start in drei, zwei, eins.“). Das Schiff wartet mit dem Abheben, bis sie zu Ende ist.
+
+**Geräusche**
+
+Die Platzhalter rechnet `werkzeuge/geraeusche.py` aus. Legt man eine bessere Aufnahme unter dem Namen aus der ersten Spalte ab, spielt das Spiel diese.
+
+| Name | Zweck | Format | Stilhinweis | Bis dahin |
+| --- | --- | --- | --- | --- |
+| `audio/effekte/triebwerk_start` | „Triebwerke starten“: Relais klacken, die Turbine wird schneller, nach 2,7 Sekunden zündet das Haupttriebwerk | OGG, mono, 6 Sekunden, ab Sekunde 5 leiser, dann übernimmt der Dauerton `klaenge/triebwerk.ogg` | kraftvoll und tief, nicht schrill | `klaenge/triebwerk_start.ogg` |
+| `audio/effekte/triebwerk_aus` | Die Triebwerke laufen aus, nach dem Aufstehen und nach der Notlandung | OGG, mono, 3 Sekunden | Ton fällt ab, zuletzt ein leises Klacken | `klaenge/triebwerk_aus.ogg` |
+| `audio/effekte/ausfall` | Das Haupttriebwerk fällt aus | OGG, mono, 3 Sekunden, Knall sofort, Fehlzündungen nach 0,34 und 0,68 Sekunden (dann wird es im Cockpit kurz dunkel) | dumpf, Blech klappert | `klaenge/ausfall.ogg` |
+| `audio/effekte/warnton` | An der Grenze der Flugzone und während der Notlandung | OGG, mono, höchstens 1 Sekunde | zwei Töne, deutlich, aber weich | `klaenge/warnton.ogg` |
+
+**Bilder und Texte**
+
+| Name | Zweck | Format | Stilhinweis | Bis dahin |
+| --- | --- | --- | --- | --- |
+| Reparaturpunkt am Haupttriebwerk | Offene Klappe, in der nach dem Ausfall ein Teil fehlt | eine Skizze oder Beschreibung reicht, das Modell baut `werkzeuge/cockpit.py` | Farben und Regeln aus `docs/stil.md` | `modelle/reparaturpunkt.glb`, selbst gebaut |
+| Namen im Abspann | Idee, Spiel, Modelle, Geräusche, Musik, Stimmen, Dank | Text, je eine Zeile | – | „[Platzhalter: Name]“ |
+| Letzter Satz im Abspann | Steht ganz am Ende, bevor es ins Hauptmenü geht | ein kurzer Satz | – | „[Platzhalter: letzter Satz]“ |
+
+- Die Texte des Bordcomputers stehen in `spiel/skripte/sprueche.gd` unter `COMPUTER`, der Abspann in `spiel/skripte/abspann.gd` unter `ZEILEN`.
+- Im Abspann läuft die Musik vom Abflug weiter. Ein eigenes Stück ist nicht nötig.

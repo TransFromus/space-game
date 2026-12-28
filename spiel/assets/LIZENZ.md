@@ -126,7 +126,7 @@ Ohne Eintrag bleibt sie still, das Spiel läuft trotzdem weiter. Ausgenommen sin
 | audio/effekte/teil_ab.ogg | Higgsfield (Mirelo SFX 2.0), dazu selbst berechnete Töne | Starter | 2026-12-28 | ja |
 | audio/effekte/begleiter_da.ogg | Higgsfield (Mirelo SFX 2.0), dazu selbst berechnete Töne | Starter | 2026-12-28 | ja |
 | audio/effekte/geschafft.ogg | Higgsfield (Mirelo SFX 2.0), dazu selbst berechnete Töne | Starter | 2026-12-28 | ja |
-| audio/voice/computer/abflug.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
+| audio/voice/computer/cockpit_abheben.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/computer/es_fehlen_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/computer/es_fehlen_2.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/computer/es_fehlen_3.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |

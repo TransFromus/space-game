@@ -54,7 +54,7 @@ Es gibt nur fünf Materialien für alle Modelle, in `spiel/szenen/material/` und
 
 - Matt: Rauheit mindestens 0,85, kein Metall, keine Glanzpunkte. Das gilt auch für Wasser.
 - Keine Verläufe auf Texturen. Der Himmel ist die einzige Ausnahme.
-- Nichts leuchtet von selbst, außer Lampen, Bildschirme, Triebwerke, Feuer, Lichtstrahlen über Schiffsteilen und Laser.
+- Nichts leuchtet von selbst, außer Lampen, Bildschirme, Triebwerke, Feuer, Lichtstrahlen über Schiffsteilen und am Reparaturpunkt und Laser.
 
 ## Raumschiff innen
 Ein gerader Gang führt von der Luke bis ins Cockpit. Zwei orange Streifen am Boden zeigen ihn, er ist überall mindestens 1,2 m breit und frei. Links und rechts liegen Zonen, jede hat eine Aufgabe und eine eigene Leitfarbe:
@@ -100,7 +100,7 @@ Die Modelle entstehen aus Python-Skripten in `werkzeuge/`. Sie brauchen Python 3
 | `python3 geraete.py [name …]` | Geräte, Fahrzeug, Drohne, Werkzeuge, Bauteile, Raumanzug |
 | `python3 natur.py [name …]` | Bäume, Steine, Pflanzen |
 | `python3 hoehlen.py [name …]` | Höhlen mit Licht und `spiel/skripte/hoehlenplan.gd` (vier Formen, etwa 30 Sekunden) |
-| `python3 geraeusche.py` | zwei berechnete Geräusche: Höhle und Kohleverdichter |
+| `python3 geraeusche.py` | sechs berechnete Geräusche: Höhle, Kohleverdichter, Triebwerke starten und auslaufen, Triebwerksausfall und Warnton |
 | `python3 lacktextur.py` | die Kratzer und Wischspuren |
 | `python3 flaechen_pruefen.py` | sucht Flächen, die genau aufeinander liegen. Die flackern im Spiel. Danach muss überall 0 stehen |
 

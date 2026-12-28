@@ -75,6 +75,86 @@ def presse():
     speichern("presse", motor + schlag * 0.8 + knirschen + zischen, 0.3)
 
 
+def surren(hoch, staerke):
+    """Eine Turbine: ein surrender Ton, der jederzeit so hoch ist, wie hoch (Hertz) es sagt."""
+    lauf = 2 * np.pi * np.cumsum(hoch) / RATE
+    return staerke * sum(np.sin(k * lauf + k) / k ** 1.4 for k in (1, 2, 3, 4.02, 6.05))
+
+
+def luftzug(w, staerke, von, bis):
+    """Rauschen, das von einer Tonhöhe zur anderen wandert. Beide sind Paare aus unten und oben (Hertz)."""
+    laenge = len(staerke) / RATE
+    weg = np.linspace(0, 1, len(staerke))
+    return staerke * (rauschen(w, laenge, *von) * np.sqrt(1 - weg) + rauschen(w, laenge, *bis) * np.sqrt(weg))
+
+
+def schlag(t, wann, tief, dauer):
+    """Ein dumpfer Schlag zur Zeit wann."""
+    nach = np.clip(t - wann, 0, None)
+    return (t >= wann) * np.minimum(nach / 0.004, 1) * np.sin(2 * np.pi * (tief * nach - tief * 0.12 * np.exp(-nach / 0.05))) * np.exp(-nach / dauer)
+
+
+def triebwerk_start():
+    """Das Raumschiff fährt hoch: Relais klacken, die Turbine wird schneller, dann zündet das Haupttriebwerk."""
+    w = np.random.default_rng(21)
+    laenge = 6.2
+    t = np.arange(int(laenge * RATE)) / RATE
+    weg = np.clip(t / 5.0, 0, 1)
+    # Ab Sekunde 5 übernimmt das Dauergeräusch triebwerk.ogg.
+    ende = np.clip((laenge - t) / 1.3, 0, 1) ** 2
+    turbine = surren(48 * (430 / 48) ** (weg ** 1.25), 0.20 * np.clip(t / 1.2, 0, 1) * (0.35 + 0.65 * weg))
+    luft = luftzug(w, 0.5 * weg ** 1.5, (150, 500), (700, 2600))
+    zuendung = rauschen(w, laenge, 32, 110) * np.clip((t - 2.7) / 0.5, 0, 1) * 0.9
+    klacken = schlag(t, 0.02, 95, 0.05) * 0.6 + schlag(t, 0.32, 120, 0.04) * 0.4 + schlag(t, 2.7, 46, 0.35) * 0.8
+    speichern("triebwerk_start", (turbine + luft + zuendung) * ende + klacken, 0.28)
+
+
+def triebwerk_aus():
+    """Die Triebwerke gehen aus: Die Turbine läuft langsam aus, zuletzt klackt ein Ventil."""
+    w = np.random.default_rng(22)
+    laenge = 3.2
+    t = np.arange(int(laenge * RATE)) / RATE
+    weg = np.clip(t / 2.8, 0, 1)
+    turbine = surren(400 * (42 / 400) ** (weg ** 0.8), 0.24 * (1 - weg) ** 1.3 * np.clip(t / 0.05, 0, 1))
+    luft = luftzug(w, 0.45 * (1 - weg) ** 1.8 * np.clip(t / 0.05, 0, 1), (600, 2200), (120, 420))
+    speichern("triebwerk_aus", turbine + luft + schlag(t, 2.72, 105, 0.05) * 0.3, 0.24)
+
+
+def ausfall():
+    """Das Haupttriebwerk fällt aus: ein Knall, zwei Fehlzündungen, klapperndes Blech, dann heult die Turbine herunter."""
+    w = np.random.default_rng(23)
+    laenge = 3.0
+    n = int(laenge * RATE)
+    t = np.arange(n) / RATE
+    ton = np.zeros(n)
+    # Zu denselben Zeiten wird es im Cockpit kurz dunkel (AUSSETZER in cockpit.gd).
+    for wann, stark in ((0.0, 1.0), (0.34, 0.45), (0.68, 0.7)):
+        nach = np.clip(t - wann, 0, None)
+        ton += stark * schlag(t, wann, 52, 0.26)
+        ton += stark * 0.8 * rauschen(w, laenge, 90, 900) * (t >= wann) * np.exp(-nach / 0.11)
+        for hoch in (311, 523, 787, 1190):
+            ton += stark * 0.07 * (t >= wann) * np.sin(2 * np.pi * hoch * w.uniform(0.94, 1.06) * nach) * np.exp(-nach / w.uniform(0.05, 0.16))
+    weg = np.clip((t - 0.1) / 2.5, 0, 1)
+    ton += surren(380 * (46 / 380) ** weg * (1 + 0.03 * np.sin(2 * np.pi * 9 * t)), 0.22 * (1 - weg) ** 1.2)
+    speichern("ausfall", ton * np.clip((laenge - t) / 0.3, 0, 1), 0.6)
+
+
+def warnton():
+    """Warnung im Cockpit: zweimal ein hoher und ein tiefer Ton, weich genug, dass man ihn öfter hören mag."""
+    laenge = 1.0
+    t = np.arange(int(laenge * RATE)) / RATE
+    ton = np.zeros(len(t))
+    for wann, hoch in ((0.0, 740), (0.16, 554), (0.42, 740), (0.58, 554)):
+        nach = np.clip(t - wann, 0, None)
+        huelle = (t >= wann) * np.minimum(nach / 0.006, 1) * np.exp(-nach / 0.075)
+        ton += huelle * (np.sin(2 * np.pi * hoch * nach) + 0.28 * np.sin(2 * np.pi * hoch * 2 * nach) + 0.1 * np.sin(2 * np.pi * hoch * 3 * nach))
+    speichern("warnton", ton, 0.3)
+
+
 if __name__ == "__main__":
     hoehle()
     presse()
+    triebwerk_start()
+    triebwerk_aus()
+    ausfall()
+    warnton()

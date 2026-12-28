@@ -17,7 +17,14 @@ mehrere Sätze zu einem Ereignis, bekommen die weiteren `_2`, `_3` und so weiter
 | `lobby_willkommen`, `lobby_zurueck` | Man kommt in die Lobby, ohne oder mit Spielstand |
 | `planet_nah`, `planet_gesperrt` | Man fliegt nah an einen Planeten, den es schon oder noch nicht gibt |
 | `landeanflug` | Man wählt einen Planeten aus |
-| `abflug` | Das reparierte Schiff startet |
-| `im_weltraum` | Zurück in der Lobby nach einem Planeten |
+| `cockpit_start` | Man drückt „Triebwerke starten“ |
+| `cockpit_abheben` | Man drückt „Abheben“. Er zählt, danach steigt das Schiff |
+| `cockpit_grenze` | Das Schiff kommt beim Rundflug an die Grenze der Flugzone |
+| `cockpit_ausfall` | Das Haupttriebwerk fällt aus |
+| `cockpit_orbit` | Man drückt „In den Orbit“ |
+| `im_weltraum` | Der Abspann beginnt |
+
+Von den fünf Zeilen aus dem Cockpit ist bisher nur `cockpit_abheben` aufgenommen. Bei den anderen steht der Text im
+Bild, und es bleibt still. Es reicht, die fehlenden Dateien mit diesen Namen hier abzulegen.
 
 Jede Datei braucht eine Zeile in `assets/LIZENZ.md`, sonst bindet das Spiel sie nicht ein.

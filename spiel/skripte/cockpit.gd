@@ -33,6 +33,8 @@ const STOTTERDAUER := 2.4
 const STOTTERHOEHE := 1.3
 ## Beim Ausfall wird es an Bord dreimal kurz dunkel: von wann bis wann, in Sekunden.
 const AUSSETZER: Array[Vector2] = [Vector2(0.0, 0.14), Vector2(0.34, 0.42), Vector2(0.68, 0.9)]
+## Danach kommt alle so viele Sekunden der Warnton, bis das Schiff wieder steht.
+const WARNPAUSE := 1.1
 ## So lange vibriert das Schiff vor dem Abheben mindestens, in Sekunden. Zählt der Bordcomputer länger, wartet es auf ihn.
 const ZUENDUNG := 2.5
 ## So lange sitzt man nach dem letzten Knopf mindestens noch im Cockpit, bevor man das Schiff von außen sieht.
@@ -63,6 +65,8 @@ var _wackeln: float = 0.0
 var _haupt: float = 0.0
 var _duesen: float = 0.0
 var _motor: AudioStreamPlayer
+## Spielt die langen Geräusche der Triebwerke. Anders als bei Klang.spielen() halten sie an, wenn man das Menü öffnet.
+var _geraeusch := AudioStreamPlayer.new()
 ## Wie hell Lampen und Bildschirme an Bord gerade sind.
 var _bordlicht: float = 1.0
 ## Ist das Schiff nah an der Grenze der Flugzone?
@@ -83,6 +87,8 @@ func _ready() -> void:
 	_motor = Klang.dauerton("triebwerk")
 	_motor.volume_linear = 0.0
 	add_child(_motor)
+	_geraeusch.bus = "Effekte"
+	add_child(_geraeusch)
 	reparatur.geaendert.connect(_pult_stellen)
 	zustand_geaendert.connect(_pult_stellen)
 	_pult_stellen()
@@ -146,6 +152,7 @@ func aufstehen() -> void:
 		return
 	if schritt != Schritt.AUS:
 		_wechseln(Schritt.AUS)
+		_geraeusch_spielen("triebwerk_aus")
 	spieler.kamera.fov = _blickfeld_zu_fuss
 	spieler.aufstehen(standplatz())
 	Klang.spielen("holz_nachlegen", 0.8)
@@ -162,6 +169,7 @@ func zuruecksetzen() -> void:
 	raumschiff.reset_physics_interpolation()
 	_wechseln(Schritt.AUS)
 	_motor.volume_linear = 0.0
+	_geraeusch.stop()
 	_haupt = 0.0
 	_duesen = 0.0
 	aufstehen()
@@ -268,6 +276,7 @@ func _wechseln(neu: Schritt) -> void:
 		Schritt.STARTET:
 			flug.zone.vermessen(flug.gelaende)
 			raumschiff.fliegt(true)
+			_geraeusch_spielen("triebwerk_start")
 			Klang.computer_meldet("cockpit_start")
 		Schritt.STOTTERT:
 			Klang.spielen("stoerung")
@@ -276,7 +285,7 @@ func _wechseln(neu: Schritt) -> void:
 			flug.sackt_weg = true
 			_haupt = 0.0
 			_wackeln = 2.5
-			Klang.spielen("absturz", 1.2)
+			_geraeusch_spielen("ausfall")
 			Klang.computer_meldet("cockpit_ausfall")
 			zustand_geaendert.emit()
 		Schritt.BEREIT:
@@ -302,11 +311,12 @@ func _physics_process(delta: float) -> void:
 			if _seit > STOTTERDAUER:
 				_wechseln(Schritt.FAELLT_AUS)
 		Schritt.FAELLT_AUS:
-			if fmod(_seit, 0.9) < delta:
-				Klang.spielen("alarm", 0.8)
+			if _seit > WARNPAUSE and fmod(_seit, WARNPAUSE) < delta:
+				Klang.spielen("warnton")
 			if flug.landen(delta):
 				_wackeln = 1.5
 				Klang.spielen("absturz", 0.9)
+				_geraeusch_spielen("triebwerk_aus")
 				_wechseln(Schritt.AUS)
 				spielstand.speichern()
 		Schritt.HEBT_AB:
@@ -340,9 +350,15 @@ func _auf_grenze_achten() -> void:
 	var rest := flug.bis_zur_grenze if schritt == Schritt.RUNDFLUG else INF
 	if rest < Flugzone.WARNUNG and not _gewarnt:
 		_gewarnt = true
+		Klang.spielen("warnton")
 		Klang.computer_meldet("cockpit_grenze")
 	elif rest > Flugzone.ENTWARNUNG:
 		_gewarnt = false
+
+
+func _geraeusch_spielen(ton: String) -> void:
+	_geraeusch.stream = Klang.tondatei(ton)
+	_geraeusch.play()
 
 
 func _licht_regeln() -> void:
