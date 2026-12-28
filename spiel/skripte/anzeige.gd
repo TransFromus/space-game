@@ -78,10 +78,11 @@ func _process(delta: float) -> void:
 		var bildmitte := hinweis.get_viewport_rect().size.y / 2.0
 		hinweis.offset_top = minf(hinweis.offset_top, spieler.begleiter.sprechblase.position.y - bildmitte - 32.0)
 	hinweis.text = Tasten.einsetzen(_hinweis_text())
-	ziel.text = "Ziel: " + Tasten.einsetzen(Sprueche.ZIELE[naechstes_ziel()].ziel)
-	# Mit vollen Händen lässt sich nichts auswählen.
+	ziel.text = "Ziel: " + Tasten.einsetzen(spieler.sitz.ziel_text() if spieler.sitz else Sprueche.ZIELE[naechstes_ziel()].ziel)
+	# Mit vollen Händen lässt sich nichts auswählen. Im Cockpit ist dort das Pult.
 	hotbarleiste.modulate.a = 0.35 if spieler.traegt_teil or spieler.fahrzeug else 1.0
-	tasten.text = "" if spieler.fahrzeug else Tasten.einsetzen(_tasten_text())
+	hotbarleiste.visible = spieler.sitz == null
+	tasten.text = "" if spieler.fahrzeug else Tasten.einsetzen(spieler.sitz.tasten_text() if spieler.sitz else _tasten_text())
 
 
 func _tasten_text() -> String:
@@ -147,6 +148,8 @@ func tod_zeigen() -> void:
 func _hinweis_text() -> String:
 	if spieler.fahrzeug:
 		return spieler.fahrzeug.fahrhinweis()
+	if spieler.sitz:
+		return spieler.sitz.hinweis()
 	if spieler.laser.rad_offen:
 		return ""
 	if _meldezeit > 0.0:

@@ -96,6 +96,7 @@ Die Modelle entstehen aus Python-Skripten in `werkzeuge/`. Sie brauchen Python 3
 | Aufruf | Baut |
 | --- | --- |
 | `python3 schiff.py` | Raumschiff innen und außen mit Licht (dauert einige Minuten, `schiff.py grob` geht schnell für einen Entwurf) |
+| `python3 cockpit.py` | Bedienpult mit Knöpfen im Cockpit und den Reparaturpunkt am Triebwerk (etwa 30 Sekunden) |
 | `python3 geraete.py [name …]` | Geräte, Fahrzeug, Drohne, Werkzeuge, Bauteile, Raumanzug |
 | `python3 natur.py [name …]` | Bäume, Steine, Pflanzen |
 | `python3 hoehlen.py [name …]` | Höhlen mit Licht und `spiel/skripte/hoehlenplan.gd` (vier Formen, etwa 30 Sekunden) |

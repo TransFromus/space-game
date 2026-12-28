@@ -48,6 +48,8 @@ var rennt: bool = false
 var tot: bool = false
 ## Das Fahrzeug, in dem man gerade sitzt, oder null.
 var fahrzeug: Fahrzeug
+## Das Cockpit, wenn man im Pilotensitz sitzt, oder null.
+var sitz: Cockpit
 var _pause: float = 0.0
 var _schrittweg: float = 0.0
 var _seit_boden: float = 0.0
@@ -107,6 +109,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if fahrzeug:
 			fahrzeug.umsehen(event.screen_relative * empfindlichkeit)
 			return
+		if sitz:
+			sitz.umsehen(event.screen_relative * empfindlichkeit)
+			return
 		rotate_y(-event.screen_relative.x * empfindlichkeit)
 		var grenze := deg_to_rad(max_blickwinkel)
 		kopf.rotation.x = clampf(
@@ -114,9 +119,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		)
 	elif event.is_action_pressed("benutzen"):
 		_benutzen()
-	elif event is InputEventMouseButton and event.pressed:
-		if fahrzeug and event.is_action_pressed("abbauen") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	elif sitzt() and event.is_action_pressed("abbauen") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		if fahrzeug:
 			fahrzeug.kran_benutzen()
+		else:
+			sitz.druecken()
+	elif event is InputEventMouseButton and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -125,6 +133,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if fahrzeug:
 		global_position = fahrzeug.global_position + Vector3.UP * 1.2
+		return
+	if sitz:
+		global_position = sitz.platz()
 		return
 	# Schritt 3: Schwerkraft zieht die Figur nach unten, solange sie in der Luft ist.
 	# In tiefem Wasser trägt stattdessen der Auftrieb.
@@ -180,7 +191,11 @@ func _physics_process(delta: float) -> void:
 
 ## Die Kamera folgt der Figur in jedem Bild, nicht nur 60-mal pro Sekunde wie die Physik.
 ## Auf Stufen gleitet sie weich hoch, statt zu springen.
+## Im Pilotensitz ist sie am Schiff fest, und das Cockpit bestimmt, wohin sie schaut.
 func _process(delta: float) -> void:
+	if sitz:
+		kopf.global_transform = sitz.augen()
+		return
 	var ort := get_global_transform_interpolated().origin
 	_gleitzeit = maxf(_gleitzeit - delta, 0.0)
 	# Kurz nach einer Stufe folgt die Höhe nur langsam, danach wieder genau.
@@ -221,6 +236,11 @@ func _am_weltrand_halten() -> void:
 ## Mindestens bis zu den Knien im Wasser.
 func im_wasser() -> bool:
 	return global_position.y < _wasser - 0.3
+
+
+## Sitzt man im Fahrzeug oder im Pilotensitz? Dann sind Hände und Beine beschäftigt.
+func sitzt() -> bool:
+	return fahrzeug != null or sitz != null
 
 
 ## Gibt zurück, was die Figur gerade aus der Nähe ansieht, oder null.
@@ -278,6 +298,9 @@ func _benutzen() -> void:
 	if fahrzeug:
 		fahrzeug.aussteigen()
 		return
+	if sitz:
+		sitz.benutzen()
+		return
 	if traegt_teil:
 		reparatur.ablegen()
 		return
@@ -322,9 +345,19 @@ func _untergrund() -> String:
 	return "gras"
 
 
-## Setzt die Figur ins Fahrzeug. Sie ist dann nicht zu sehen und stößt nirgends an.
 func einsteigen(wohin: Fahrzeug) -> void:
 	fahrzeug = wohin
+	_platz_nehmen()
+
+
+## Setzt die Figur in den Pilotensitz.
+func hinsetzen(cockpit: Cockpit) -> void:
+	sitz = cockpit
+	_platz_nehmen()
+
+
+## Wer sitzt, ist nicht zu sehen und stößt nirgends an.
+func _platz_nehmen() -> void:
 	rennt = false
 	velocity = Vector3.ZERO
 	baumeister.abbrechen()
@@ -341,6 +374,15 @@ func aussteigen(ort: Vector3) -> void:
 	versetzen(Transform3D(Basis(Vector3.UP, blick), ort))
 
 
+## Stellt die Figur neben den Pilotensitz. Der Blick bleibt dort, wo er im Sitz war, nur gerade.
+func aufstehen(lage: Transform3D) -> void:
+	var blick := kopf.global_rotation
+	sitz = null
+	$Kollision.disabled = false
+	kopf.rotation = Vector3(blick.x, 0.0, 0.0)
+	versetzen(Transform3D(Basis(Vector3.UP, blick.y), lage.origin))
+
+
 ## Beim Tod ist alles im Rucksack verloren. Werkzeuge, Upgrades und das Lager bleiben.
 func _sterben() -> void:
 	if tot:
@@ -348,6 +390,8 @@ func _sterben() -> void:
 	if fahrzeug:
 		fahrzeug.kran_laeuft = false
 		fahrzeug.aussteigen()
+	if sitz:
+		sitz.aufstehen()
 	tot = true
 	rennt = false
 	baumeister.abbrechen()

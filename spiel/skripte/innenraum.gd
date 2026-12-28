@@ -5,6 +5,9 @@ extends Node3D
 ## Sie startet auch allein: in Godot innenraum.tscn öffnen und F6 drücken. Dann stellt sie selbst eine Figur hinein.
 
 const EINGANG := Vector3(0, 0.05, 0.6)
+## Wo die Augen sind, wenn man im Pilotensitz sitzt, und wo man nach dem Aufstehen steht.
+const AUGEN_IM_SITZ := Vector3(0, 1.5, -12.75)
+const HINTER_DEM_SITZ := Vector3(0, 0.05, -11.5)
 ## Der Platz in allen Räumen zusammen.
 const PLATZ := AABB(Vector3(-3.2, -0.4, -14.6), Vector3(6.4, 3.4, 17.2))
 ## Auf dieser Ebene liegen alle Modelle des Schiffs. Das Licht der Lampen ist in ihnen schon eingerechnet

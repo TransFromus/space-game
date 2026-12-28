@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://modelle/schiff_rampe.glb" id="5"]
 [ext_resource type="PackedScene" path="res://modelle/schiff_luke.glb" id="6"]
 [ext_resource type="Script" path="res://skripte/schiffsrumpf.gd" id="10"]
+[ext_resource type="PackedScene" path="res://szenen/bedienpult.tscn" id="11"]
 
 [sub_resource type="StandardMaterial3D" id="rauchfarbe"]
 transparency = 1
@@ -35,6 +36,9 @@ script = ExtResource("2")
 [node name="Neigung" type="Node3D" parent="."]
 
 [node name="Innenraum" parent="Neigung" instance=ExtResource("4")]
+
+[node name="Bedienpult" parent="Neigung" instance=ExtResource("11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -14.38)
 
 [node name="Rumpf" type="StaticBody3D" parent="Neigung"]
 script = ExtResource("10")

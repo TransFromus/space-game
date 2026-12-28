@@ -99,7 +99,7 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("laserrad") and not spieler.traegt_teil and not spieler.tot \
-			and spieler.fahrzeug == null and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			and not spieler.sitzt() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rad_offen = true
 		zeiger = Vector2.ZERO
 
@@ -112,12 +112,12 @@ func einschalten() -> void:
 func schiesst() -> bool:
 	_eingeschaltet = _eingeschaltet and Input.is_action_pressed("abbrechen")
 	return _eingeschaltet and spieler.hotbar.aktuelles() == GERAET and not spieler.traegt_teil and not spieler.tot \
-			and not rad_offen and spieler.fahrzeug == null and spieler.baumeister.auswahl.is_empty() \
+			and not rad_offen and not spieler.sitzt() and spieler.baumeister.auswahl.is_empty() \
 			and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 
 func _physics_process(delta: float) -> void:
-	if rad_offen and (spieler.traegt_teil or spieler.tot or spieler.fahrzeug):
+	if rad_offen and (spieler.traegt_teil or spieler.tot or spieler.sitzt()):
 		rad_offen = false
 	var an := schiesst()
 	for name_ in _summen:

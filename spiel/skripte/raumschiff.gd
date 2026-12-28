@@ -15,6 +15,7 @@ const GRUNDFLAECHE := Rect2(-7.0, -20.0, 14.0, 23.4)
 @export var immer_heil: bool = false
 
 @onready var reparatur: Reparatur = get_node_or_null("../Reparatur")
+@onready var cockpit: Cockpit = get_node_or_null("../Cockpit")
 @onready var neigung: Node3D = $Neigung
 @onready var einbau: Node3D = $Neigung/Einbau
 @onready var raum: Innenraum = $Neigung/Innenraum
@@ -84,14 +85,14 @@ func benutzen(spieler: Spieler) -> void:
 		reparatur.einbauen()
 
 
+## Was man im Pilotensitz tun kann, steht in cockpit.gd.
 func sitz_hinweis() -> String:
-	return "{benutzen}: Starten und wegfliegen" if reparatur.fertig() else "Pilotensitz: Erst müssen alle Schiffsteile eingebaut sein"
+	return cockpit.sitz_hinweis() if cockpit else "Pilotensitz"
 
 
-## Vom Pilotensitz aus geht es los, sobald alles eingebaut ist.
 func hinsetzen() -> void:
-	if reparatur.fertig():
-		$"../Abflug".starten()
+	if cockpit:
+		cockpit.hinsetzen()
 
 
 ## Die Bilder unter Einbau haben dieselbe Reihenfolge wie die Liste in schiffsteile.gd.

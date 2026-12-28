@@ -73,7 +73,7 @@ func laden(neu: Array, platz: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or spieler.tot or spieler.fahrzeug or spieler.laser.rad_offen:
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or spieler.tot or spieler.sitzt() or spieler.laser.rad_offen:
 		return
 	if event.is_action_pressed("hotbar_vor"):
 		waehlen(gewaehlt - 1)

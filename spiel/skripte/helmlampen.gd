@@ -19,13 +19,13 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("helmlampen") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED \
-			and not spieler.tot and spieler.fahrzeug == null:
+			and not spieler.tot and not spieler.sitzt():
 		umschalten()
 
 
 ## Im Fahrzeug sitzt man hinter der Scheibe, da bleiben sie aus.
 func _process(_delta: float) -> void:
-	visible = an and spieler.fahrzeug == null
+	visible = an and not spieler.sitzt()
 
 
 func hat() -> bool:

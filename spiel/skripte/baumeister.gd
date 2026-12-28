@@ -32,7 +32,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or spieler.tot or spieler.fahrzeug:
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or spieler.tot or spieler.sitzt():
 		return
 	if event.is_action_pressed("abreissen"):
 		abreissen()

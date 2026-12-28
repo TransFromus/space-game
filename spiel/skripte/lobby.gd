@@ -13,7 +13,6 @@ const HALTEN_START := 1.2
 const HALTEN_NEU := 2.5
 ## Kürzer gedrückt heißt: aufstehen.
 const KURZ := 0.3
-const AUGEN_IM_SITZ := Vector3(0, 1.5, -12.75)
 
 ## Meter pro Sekunde. Mit der Renntaste fliegt man schneller.
 @export var flugtempo: float = 160.0
@@ -59,7 +58,7 @@ var _kugeln: Array[MeshInstance3D] = []
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Musik.zustand = "lobby"
-	pilotenkamera.position = AUGEN_IM_SITZ
+	pilotenkamera.position = Innenraum.AUGEN_IM_SITZ
 	raum.steuer = self
 	raum.figur = figur
 	raum.begehbar_machen()
@@ -135,7 +134,7 @@ func aufstehen() -> void:
 	anteil_neu = 0.0
 	figur.process_mode = Node.PROCESS_MODE_INHERIT
 	figur.blick.show()
-	figur.position = Vector3(0, 0.05, -11.5)
+	figur.position = Innenraum.HINTER_DEM_SITZ
 	figur.velocity = Vector3.ZERO
 	figur.reset_physics_interpolation()
 	figur.kamera.current = true

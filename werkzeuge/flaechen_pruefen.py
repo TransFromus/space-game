@@ -3,7 +3,7 @@
 Flächen flackern, wenn sie fast auf derselben Höhe liegen und sich überdecken.
 Die Grafikkarte kann dann nicht entscheiden, welche vorn ist, und zeigt mal die eine und mal die andere (Z-Fighting).
 Aufruf: python3 flaechen_pruefen.py [ORDNER]   (ohne Ordner: spiel/modelle)
-        python3 flaechen_pruefen.py geraete    prüft statt des Schiffs alle Modelle aus geraete.py
+        python3 flaechen_pruefen.py geraete    prüft statt des Schiffs alle Modelle aus geraete.py und den Reparaturpunkt
 Gibt für jede gefundene Stelle Ort, Richtung, Abstand und Größe aus und endet mit Fehler, wenn es welche gibt.
 """
 import json
@@ -13,11 +13,12 @@ import sys
 
 import numpy as np
 
+from cockpit import PLATZ_PULT
 from formen import drehmatrix
 from schiff import PLATZ_SCHRANK, PLATZ_TUER, PLATZ_WERKBANK
 
 # Diese Möbel sind eigene Modelle und stehen im Schiff an diesen Plätzen (Drehung und Ort).
-EINZELN = {"werkbank": PLATZ_WERKBANK, "kleiderschrank": PLATZ_SCHRANK, "innen_tuer": PLATZ_TUER}
+EINZELN = {"werkbank": PLATZ_WERKBANK, "kleiderschrank": PLATZ_SCHRANK, "innen_tuer": PLATZ_TUER, "bedienpult": PLATZ_PULT}
 # Näher als so viele Meter dürfen sich zwei gleich gerichtete Flächen nicht kommen.
 ABSTAND = 0.004
 # Kleinere Überdeckungen in Quadratmetern sieht man nicht.
@@ -159,7 +160,7 @@ def geraete_pruefen(ordner):
     from geraete import MODELLE
 
     schlecht = 0
-    for name in MODELLE:
+    for name in [*MODELLE, "reparaturpunkt", "triebwerksteil"]:
         fundament = "fundament_" + {"tuerrahmen": "wand"}.get(name, name)
         teile = [name] + ([fundament] if fundament in MODELLE else [])
         listen = [ecken_lesen(ordner / f"{teil}.glb") for teil in teile]
@@ -167,7 +168,7 @@ def geraete_pruefen(ordner):
         schlecht += len(funde)
         for n, abstand, f, ort, a, b in sorted(funde, key=lambda x: -x[2])[:4]:
             print(f"  {name}: {len(funde)} Stellen, {f * 10000:.0f} cm2, Abstand {abstand * 1000:.1f} mm, Richtung {n}, bei {np.round(ort, 2).tolist()}, {a} / {b}")
-    print(f"{len(MODELLE)} Modelle, {schlecht} deckungsgleiche Stellen")
+    print(f"{len(MODELLE) + 2} Modelle, {schlecht} deckungsgleiche Stellen")
     sys.exit(1 if schlecht else 0)
 
 

@@ -131,7 +131,7 @@ func auffrischen() -> void:
 
 ## Darf man jetzt ein Fenster öffnen?
 func darf_auf() -> bool:
-	return not get_tree().paused and not abflug.laeuft and not ankunft.visible and not spieler.tot and spieler.fahrzeug == null
+	return not get_tree().paused and not abflug.laeuft and not ankunft.visible and not spieler.tot and not spieler.sitzt()
 
 
 func aufmachen() -> void:

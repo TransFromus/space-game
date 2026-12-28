@@ -95,7 +95,7 @@ func ist_da() -> bool:
 ## Erscheint über der linken Hand und sagt, was als Nächstes hilft.
 func rufen() -> void:
 	# Im Fahrzeug hat man die Hände am Lenkrad, und ein Schiffsteil braucht beide. Da antwortet er nur.
-	if spieler.fahrzeug or spieler.traegt_teil:
+	if spieler.sitzt() or spieler.traegt_teil:
 		sagen(Sprueche.ZIELE[spieler.anzeige.naechstes_ziel()].rat)
 		return
 	_gerufen = true
@@ -198,7 +198,7 @@ func _auf_hoehlen_achten() -> void:
 
 
 func _auf_stillstand_achten(delta: float) -> void:
-	_stillstand = 0.0 if spieler.velocity.length() > 0.5 or spieler.fahrzeug else _stillstand + delta
+	_stillstand = 0.0 if spieler.velocity.length() > 0.5 or spieler.sitzt() else _stillstand + delta
 	if _stillstand > geduld:
 		_stillstand = 0.0
 		reagieren("herumstehen")
