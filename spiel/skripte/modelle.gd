@@ -30,3 +30,10 @@ static func dicke_unten(netz_: Mesh) -> float:
 				weite = maxf(weite, Vector2(punkt.x, punkt.z).length())
 		_dicken[netz_] = weite * 2.0
 	return _dicken[netz_]
+
+
+## Macht Feuer (lampen) und Bildschirme eines Geräts heller oder dunkler. 0 ist aus, 1 ist normal.
+static func beleuchten(ziel: Node, lampen: float, schirme: float) -> void:
+	for bild: GeometryInstance3D in ziel.find_children("*", "GeometryInstance3D", true, false):
+		bild.set_instance_shader_parameter("lampen_an", lampen)
+		bild.set_instance_shader_parameter("schirme_an", schirme)

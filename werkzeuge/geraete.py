@@ -1,0 +1,977 @@
+"""Baut Geräte, Fahrzeug, Drohne, Werkzeuge und alles, was der Spieler setzen kann, im selben Stil wie das Raumschiff.
+
+Alles ist selbst gemacht: gleiche Farben, abgeschrägte und abgewetzte Kanten, eingerechnetes Licht (formen.py).
+
+Aufruf: python3 geraete.py [NAME ...]      Ohne Namen baut es alles neu, mit Namen nur diese Modelle.
+
+Der Nullpunkt liegt unten in der Mitte, alle Maße in Metern. Geräte schauen hier nach -z, wie im Raumschiff.
+Im Spiel ist ihre Vorderseite +z, deshalb drehen wir sie beim Speichern um.
+"""
+import sys
+
+import numpy as np
+
+from formen import (
+    BLECH, HOLZ, HOLZ_HELL, LUFT, LUFT_TIEF, MOOS, MOOS_TIEF, PAPIER, PAPIER_MATT, SIGNAL, SIGNAL_DUNKEL, STAHL, STOFF,
+    TINTE, TINTE_HELL, TINTE_RAND, Bau, abgewetzt, backen, drehmatrix, farbwert, nach_aussen, speichern, wuerfel,
+)
+from schiff import WARM, Raum, bildschirm, kiste
+
+STEIN, EISEN, SEIL = "#6e7073", "#98a1ac", "#a38b62"
+GLUT, GUMMI = "#ff8b3d", "#262a2f"
+
+
+# --- Helfer -----------------------------------------------------------------------------------------------------
+
+def gepresst(r, profil, breite, farbe, fase=0.03, fein=0.4, mitte=0.0):
+    """Zieht ein Seitenprofil aus (z, y)-Punkten in die Breite. Die Kanten links und rechts sind abgeschrägt."""
+    p = np.array(profil, float)
+    weg = p - p.mean(0)
+    innen = p - weg / np.linalg.norm(weg, axis=1)[:, None] * fase * 1.3
+
+    def schnitt(form, x):
+        return np.array([(x, y, z) for z, y in form])
+
+    b = breite / 2
+    r.koerper(schnitt(p, mitte - b + fase), schnitt(p, mitte + b - fase), farbe, fein, False)
+    for s in (-1, 1):
+        r.koerper(schnitt(p, mitte + s * (b - fase)), schnitt(innen, mitte + s * b), abgewetzt(farbe), fein, False)
+        q = schnitt(innen, mitte + s * b)
+        r.dazu(nach_aussen(np.array([[q[0], q[i], q[i + 1]] for i in range(1, len(q) - 1)]), np.array([mitte, *p.mean(0)[::-1]])), farbe, fein=fein)
+    return r
+
+
+def scheibe(r, ecken, rand, zu, farbe=TINTE, schein=LUFT_TIEF):
+    """Ein dunkles Fenster mit einem hellen Streifen, als würde sich der Himmel darin spiegeln. ecken im Kreis."""
+    r.tafel(ecken, farbe, 1, 1, rand, 0.012, 0.008, None, zu=zu)
+    q = np.asarray(ecken, float)
+    n = np.cross(q[1] - q[0], q[3] - q[0])
+    n = n / np.linalg.norm(n)
+    n = n if np.dot(n, np.asarray(zu) - q.mean(0)) > 0 else -n
+
+    def punkt(u, v):
+        return (q[0] * (1 - u) + q[1] * u) * (1 - v) + (q[3] * (1 - u) + q[2] * u) * v + n * 0.018
+
+    for a, b in ((0.2, 0.34), (0.4, 0.46)):
+        r.viereck([punkt(a, 0.16), punkt(b, 0.16), punkt(b + 0.16, 0.84), punkt(a + 0.16, 0.84)], schein, zu=q.mean(0) + n)
+
+
+def ringe(r, ort, radius, stellen, breite, farbe, ecken=14, achse="x"):
+    """Schmale Bänder um einen Zylinder."""
+    n = "xyz".index(achse)
+    for s in stellen:
+        o = np.array(ort, float)
+        o[n] = s - breite / 2
+        r.zylinder(o, radius, breite, farbe, ecken, 0.01, achse=achse)
+
+
+def tasten(r, x, y, z, farben, neigung=0.0, abstand=0.05):
+    for i, ton in enumerate(farben):
+        r.kasten((-0.015, 0.015), (-0.012, 0.012), (-0.012, 0.004), ton, 0.004, "z+", (drehmatrix("x", neigung), (x + i * abstand, y, z)))
+
+
+def schraube(r, ort, achse="z", groesse=0.018, farbe=STAHL):
+    r.zylinder(ort, groesse, groesse * 0.7, farbe, 6, 0.003, achse=achse)
+
+
+# --- Bauteile für Häuser ----------------------------------------------------------------------------------------
+# Wände liegen hier quer (x). In der Datei stehen sie längs (z), so wie die Szenen sie erwarten.
+
+REIHEN = (0.1, 0.62, 0.68, 1.55, 2.4)
+REIHENFARBEN = (STAHL, SIGNAL, PAPIER, PAPIER)
+
+
+def wandtafeln(r, von, bis, spalten=1):
+    """Die Verkleidung einer Wand, von beiden Seiten."""
+    stellen = (np.array(REIHEN) - 0.1) / 2.3
+    for s in (-1, 1):
+        z = s * 0.026
+        r.tafel([(von, 0.1, z), (bis, 0.1, z), (bis, 2.4, z), (von, 2.4, z)], lambda i, j: REIHENFARBEN[j], spalten, stellen,
+                0.007, 0.016, 0.009, zu=(0, 1, s * 9), fein=0.8)
+
+
+def wandrahmen(r, oben=2.4):
+    for s in (-1, 1):
+        r.kasten(sorted((s * 1.0, s * 0.92)), (0, 2.5), (-0.05, 0.05), TINTE_RAND, 0.012, "y-", fein=0.8)
+    r.kasten((-0.92, 0.92), (oben, 2.5), (-0.047, 0.047), TINTE_RAND, 0.012, "x- x+", fein=0.8)
+
+
+def wand():
+    r = Raum()
+    wandrahmen(r)
+    r.kasten((-0.92, 0.92), (0, 0.1), (-0.047, 0.047), TINTE_RAND, 0.012, "x- x+ y-", fein=0.8)
+    r.kasten((-0.035, 0.035), (0.1, 2.4), (-0.05, 0.05), TINTE_RAND, 0.012, "y- y+", fein=0.8)
+    for s in (-1, 1):
+        wandtafeln(r, *sorted((s * 0.92, s * 0.035)))
+    return r
+
+
+def tuerrahmen():
+    r = Raum()
+    wandrahmen(r, 2.3)
+    for s in (-1, 1):
+        wandtafeln(r, *sorted((s * 0.92, s * 0.64)))
+        r.kasten(sorted((s * 0.92, s * 0.64)), (0, 0.1), (-0.047, 0.047), TINTE_RAND, 0.012, "x- x+ y-", fein=0.8)
+        r.kasten(sorted((s * 0.55, s * 0.65)), (0, 2.2), (-0.085, 0.085), SIGNAL, 0.018, "y- y+", fein=0.8)
+        # Schräge Ecke oben, wie bei den Bögen im Raumschiff
+        ecke = [(s * 0.551, 2.02), (s * 0.4, 2.201), (s * 0.551, 2.201)]
+        r.koerper([(x, y, -0.083) for x, y in ecke], [(x, y, 0.083) for x, y in ecke], SIGNAL)
+    r.kasten((-0.65, 0.65), (2.2, 2.31), (-0.085, 0.085), SIGNAL, 0.018, fein=0.8)
+    return r
+
+
+def boden():
+    """Eine Bodenplatte, 12 cm dick, mit geriffeltem Blech."""
+    r = Raum()
+    r.kasten((-1.0, 1.0), (0, 0.098), (-1.0, 1.0), TINTE_HELL, 0.012, "y-", fein=0.8)
+    r.tafel([(-0.985, 0.104, 0.985), (0.985, 0.104, 0.985), (0.985, 0.104, -0.985), (-0.985, 0.104, -0.985)], BLECH, 2, 2, 0.01, 0.016, 0.01, TINTE, zu=(0, 9, 0), fein=0.8)
+    for x in (-0.5, 0.5):
+        for z in (-0.5, 0.5):
+            for k in range(5):
+                r.kasten((x - 0.36, x + 0.36), (0.118, 0.1245), (z - 0.32 + k * 0.16 - 0.012, z - 0.32 + k * 0.16 + 0.012), STAHL, 0.003, "y-", fein=None)
+    return r
+
+
+def dach():
+    """Von unten sieht man eine Zimmerdecke, von oben Dachplatten."""
+    r = Raum()
+    for s in (-1, 1):
+        r.kasten(sorted((s * 1.0, s * 0.9)), (0, 0.17), (-1.0, 1.0), TINTE_RAND, 0.014, "y+", fein=0.8)
+        r.kasten((-0.9, 0.9), (0, 0.17), sorted((s * 1.0, s * 0.9)), TINTE_RAND, 0.014, "x- x+ y+", fein=0.8)
+    r.kasten((-0.05, 0.05), (0.02, 0.1), (-0.9, 0.9), TINTE_RAND, 0.012, "z- z+ y+", fein=0.8)
+    for s in (-1, 1):
+        a, b = sorted((s * 0.05, s * 0.9))
+        r.tafel([(a, 0.07, -0.9), (b, 0.07, -0.9), (b, 0.07, 0.9), (a, 0.07, 0.9)], PAPIER_MATT, 1, 2, 0.012, 0.018, 0.01, zu=(0, -9, 0), fein=0.8)
+    r.tafel([(-1, 0.168, 1), (1, 0.168, 1), (1, 0.168, -1), (-1, 0.168, -1)], PAPIER_MATT, 2, 2, 0.012, 0.022, 0.014, zu=(0, 9, 0), fein=0.8)
+    for x in (-0.5, 0.5):
+        r.kasten((x - 0.03, x + 0.03), (0.18, 0.2), (-0.95, 0.95), STAHL, 0.008, "y-", fein=0.8)
+    return r
+
+
+def fundament(breite, tiefe, hoehe, oben=0.0):
+    """Der Sockel, der im Hang steckt: ein dunkler Kasten mit Rippen und einem Flansch oben. Die Oberkante liegt bei oben."""
+    r = Raum()
+    b, t = breite / 2, tiefe / 2
+    if tiefe < 0.2:
+        r.kasten((-b, b), (oben - hoehe, oben), (-t, t), TINTE_HELL, 0.01, "y- y+", fein=0.8)
+        for x in np.linspace(-b + 0.04, b - 0.04, 5):
+            r.kasten((x - 0.03, x + 0.03), (oben - hoehe, oben), (-t - 0.012, t + 0.012), TINTE_RAND, 0.008, "y- y+", fein=0.8)
+        return r
+    r.kasten((-b + 0.05, b - 0.05), (oben - hoehe, oben - 0.05), (-t + 0.05, t - 0.05), TINTE_HELL, 0.02, "y- y+", fein=0.6)
+    r.kasten((-b, b), (oben - 0.09, oben - 0.001), (-t, t), TINTE_RAND, 0.02, fein=0.6)
+    for x in np.linspace(-b + 0.12, b - 0.12, max(3, round(breite / 0.45))):
+        for s in (-1, 1):
+            r.kasten((x - 0.04, x + 0.04), (oben - hoehe, oben - 0.09), sorted((s * (t - 0.055), s * (t - 0.015))), TINTE_RAND, 0.01, "y- y+ " + ("z-" if s > 0 else "z+"), fein=0.8)
+    for z in np.linspace(-t + 0.16, t - 0.16, max(2, round(tiefe / 0.5))):
+        for s in (-1, 1):
+            r.kasten(sorted((s * (b - 0.055), s * (b - 0.015))), (oben - hoehe, oben - 0.09), (z - 0.04, z + 0.04), TINTE_RAND, 0.01, "y- y+ " + ("x-" if s > 0 else "x+"), fein=0.8)
+    return r
+
+
+# --- Geräte -----------------------------------------------------------------------------------------------------
+
+def generator():
+    """Verbrennt Holz: links der Kessel mit der Feuerklappe, rechts die Maschine, davor der Schaltkasten."""
+    r = Raum()
+    for z in (-0.46, 0.46):
+        r.kasten((-0.83, 0.83), (0, 0.1), (z - 0.07, z + 0.07), TINTE_RAND, 0.02, "y-")
+    for x in (-0.62, 0.0, 0.66):
+        r.kasten((x - 0.06, x + 0.06), (0.02, 0.12), (-0.4, 0.4), TINTE_HELL, 0.012, "y-")
+    # Kessel
+    y, z = 0.53, 0.06
+    r.zylinder((-0.76, y, z), 0.36, 0.98, PAPIER, 16, 0.045, achse="x")
+    ringe(r, (0, y, z), 0.374, (-0.62, 0.1), 0.06, TINTE_RAND, 16)
+    ringe(r, (0, y, z), 0.368, (-0.26,), 0.12, SIGNAL, 16)
+    r.zylinder((-0.8, y, z), 0.2, 0.05, STAHL, 12, 0.012, achse="x")
+    for w in range(6):
+        schraube(r, (-0.815, y + np.sin(w * np.pi / 3) * 0.15, z + np.cos(w * np.pi / 3) * 0.15), "x")
+    # Feuerklappe: hinter dem Gitter glüht es
+    r.kasten((-0.55, 0.03), (0.16, 0.74), (-0.46, -0.05), TINTE_HELL, 0.03, "y-")
+    r.kasten((-0.5, -0.02), (0.22, 0.68), (-0.485, -0.45), STAHL, 0.012, "z+")
+    r.kasten((-0.43, -0.09), (0.34, 0.6), (-0.4905, -0.48), GLUT, 0, "z+", leuchten=(2.0, 0), fein=0.1)
+    for k in range(5):
+        x = -0.4 + k * 0.07
+        r.kasten((x - 0.012, x + 0.012), (0.33, 0.61), (-0.505, -0.488), TINTE, 0.004, "z+")
+    r.kasten((-0.43, -0.09), (0.455, 0.485), (-0.51, -0.49), TINTE, 0.004, "z+")
+    r.kasten((-0.08, -0.05), (0.38, 0.56), (-0.53, -0.485), SIGNAL, 0.008, "z+")
+    r.kasten((-0.43, -0.09), (0.25, 0.3), (-0.5, -0.48), TINTE, 0.004, "z+")
+    r.licht((-0.26, 0.47, -0.56), 0.4, 0, (0.25, 0.2, 0), (0, -0.6, -1))
+    # Schornstein
+    r.zylinder((-0.52, 0.84, 0.16), 0.11, 0.06, TINTE_RAND, 12, 0.012)
+    r.zylinder((-0.52, 0.89, 0.16), 0.075, 0.24, STAHL, 12, 0.008)
+    r.zylinder((-0.52, 1.11, 0.16), 0.095, 0.05, TINTE, 12, 0.012)
+    # Maschine mit Kühlrippen
+    r.zylinder((0.24, 0.5, z), 0.24, 0.46, SIGNAL_DUNKEL, 16, 0.03, achse="x")
+    ringe(r, (0, 0.5, z), 0.285, (0.34, 0.41, 0.48, 0.55, 0.62), 0.028, STAHL, 16)
+    r.zylinder((0.7, 0.5, z), 0.15, 0.07, TINTE_RAND, 12, 0.012, achse="x")
+    r.kasten((0.3, 0.66), (0.12, 0.3), (-0.12, 0.26), TINTE_RAND, 0.02, "y-")
+    r.rohr([(0.1, 0.8, 0.2), (0.1, 0.97, 0.2), (0.44, 0.97, 0.2), (0.44, 0.74, 0.12)], 0.04, STAHL, 8, 0.4)
+    # Schaltkasten
+    r.kasten((0.18, 0.74), (0.12, 0.72), (-0.5, -0.24), PAPIER, 0.025, "y-")
+    r.kasten((0.18, 0.74), (0.72, 0.78), (-0.51, -0.23), SIGNAL, 0.015)
+    bildschirm(r, 0.38, 0.56, -0.522, 0.3, 0.2, 8, 1.3)
+    r.licht((0.38, 0.56, -0.56), 0.1, 1, (0.2, 0.1, 0), (0, 0, -1), True)
+    tasten(r, 0.6, 0.6, -0.504, (SIGNAL, MOOS), abstand=0.06)
+    tasten(r, 0.6, 0.53, -0.504, (PAPIER_MATT, PAPIER_MATT), abstand=0.06)
+    for k in range(4):
+        r.kasten((0.25, 0.67), (0.2 + k * 0.05, 0.22 + k * 0.05), (-0.508, -0.495), TINTE_RAND, 0.004, "z+")
+    r.rohr([(0.7, 0.3, -0.24), (0.7, 0.3, 0.0), (0.76, 0.16, 0.1), (0.76, 0.05, 0.5)], 0.022, TINTE, 6, 0.4)
+    return r
+
+
+def lager():
+    """Eine Truhe aus Blech mit Riegeln, Rippen und einer kleinen Anzeige."""
+    r = Raum()
+    for x in (-0.55, 0.55):
+        r.kasten((x - 0.14, x + 0.14), (0, 0.1), (-0.58, 0.58), TINTE_RAND, 0.02, "y-")
+    r.kasten((-0.78, 0.78), (0.08, 0.82), (-0.53, 0.53), PAPIER_MATT, 0.02)
+    # Tafeln vorn und hinten, dazwischen Rippen
+    for s in (-1, 1):
+        r.tafel([(-0.7, 0.14, s * 0.53), (0.7, 0.14, s * 0.53), (0.7, 0.8, s * 0.53), (-0.7, 0.8, s * 0.53)], lambda i, j: STAHL if j == 0 else PAPIER,
+                (0, 0.3, 0.7, 1), (0, 0.24, 1), 0.02, 0.022, 0.014, None, zu=(0, 0.5, s * 9))
+        r.tafel([(s * 0.78, 0.14, -0.45), (s * 0.78, 0.14, 0.45), (s * 0.78, 0.8, 0.45), (s * 0.78, 0.8, -0.45)], lambda i, j: STAHL if j == 0 else MOOS_TIEF,
+                2, (0, 0.24, 1), 0.02, 0.022, 0.014, None, zu=(s * 9, 0.5, 0))
+        r.rohr([(s * 0.8, 0.56, -0.16), (s * 0.855, 0.56, -0.14), (s * 0.855, 0.56, 0.14), (s * 0.8, 0.56, 0.16)], 0.016, TINTE_RAND, 6, None)
+        for z in (-1, 1):
+            r.kasten(sorted((s * 0.71, s * 0.815)), (0.04, 0.84), sorted((z * 0.46, z * 0.565)), TINTE_RAND, 0.018)
+    # Deckel
+    r.kasten((-0.84, 0.84), (0.83, 0.96), (-0.59, 0.59), SIGNAL, 0.03)
+    for x in (-0.42, 0.42):
+        r.kasten((x - 0.07, x + 0.07), (0.9, 1.0), (-0.6, 0.6), TINTE_RAND, 0.02, "y-")
+    r.tafel([(-0.33, 0.96, 0.5), (0.33, 0.96, 0.5), (0.33, 0.96, -0.5), (-0.33, 0.96, -0.5)], SIGNAL_DUNKEL, 1, 2, 0.02, 0.014, 0.01, None, zu=(0, 9, 0))
+    for x in (-0.42, 0.42):
+        r.kasten((x - 0.05, x + 0.05), (0.7, 0.9), (-0.625, -0.545), STAHL, 0.012)
+        r.kasten((x - 0.03, x + 0.03), (0.74, 0.8), (-0.65, -0.62), TINTE, 0.01)
+    bildschirm(r, 0, 0.6, -0.588, 0.36, 0.22, 0, 1.2)
+    r.licht((0, 0.6, -0.63), 0.1, 1, (0.2, 0.1, 0), (0, 0, -1), True)
+    return r
+
+
+def kraftfeldgenerator():
+    """Ein Sender: unten der Sockel mit zwei Speichern, in der Mitte die Energiesäule, oben drei Finger um eine Kugel."""
+    r = Raum()
+    r.zylinder((0, 0, 0), 0.8, 0.14, TINTE_RAND, 8, 0.03)
+    r.zylinder((0, 0.14, 0), 0.66, 0.16, TINTE_HELL, 8, 0.03, 0.6)
+    for k in range(4):
+        m = drehmatrix("y", 45 + k * 90)
+        r.kasten((-0.12, 0.12), (0, 0.12), (0.62, 0.98), TINTE_RAND, 0.025, "y-", (m, (0, 0, 0)))
+        r.kasten((-0.13, 0.13), (0.1, 0.135), (0.8, 0.9), SIGNAL, 0.008, "y-", (m, (0, 0, 0)))
+    r.zylinder((0, 0.3, 0), 0.3, 0.14, STAHL, 12, 0.02)
+    r.zylinder((0, 0.42, 0), 0.13, 1.12, LUFT, 10, 0.005, leuchten=(0, 1.7), fein=0.3)
+    r.licht((0, 1.0, 0), 1.0, 1, (0.02, 0.5, 0.02), rundum=True)
+    for h, weit in ((0.62, 0.24), (0.86, 0.225), (1.1, 0.21), (1.34, 0.195)):
+        r.drehkoerper([(0.155, 0), (weit, 0), (weit + 0.012, 0.015), (weit + 0.012, 0.055), (weit, 0.07), (0.155, 0.07), (0.155, 0)], (0, h, 0), STAHL if h < 0.8 or h > 1.2 else SIGNAL, 12)
+    for k in range(3):
+        m = drehmatrix("y", k * 120 + 60)
+        # Drei Streben halten die Säule und enden oben als Finger.
+        punkte = [(0.5, 0.26), (0.42, 0.7), (0.32, 1.3), (0.34, 1.62), (0.42, 1.86), (0.36, 2.12), (0.2, 2.2)]
+        dick = [0.07, 0.06, 0.05, 0.05, 0.045, 0.035, 0.02]
+        for (a, h), (b, i), d, e in zip(punkte[:-1], punkte[1:], dick[:-1], dick[1:]):
+            q = lambda x, y, w: np.array([(x - w, y, -w * 0.8), (x + w, y, -w * 0.8), (x + w, y, w * 0.8), (x - w, y, w * 0.8)]) @ m.T
+            r.koerper(q(a, h, d), q(b, i, e), PAPIER if h < 1.6 else SIGNAL, 0.4)
+    r.zylinder((0, 1.52, 0), 0.36, 0.1, TINTE_RAND, 12, 0.02, 0.3)
+    r.zylinder((0, 1.61, 0), 0.18, 0.08, STAHL, 12, 0.015, 0.12)
+    kugel = [(np.sin(w) * 0.17, -np.cos(w) * 0.17) for w in np.linspace(0, np.pi, 9)]
+    r.drehkoerper(kugel, (0, 1.9, 0), LUFT, 14, leuchten=(0, 2.4), fein=None)
+    r.licht((0, 1.9, 0), 0.7, 1, (0.1, 0.1, 0.1), rundum=True)
+    # Speicher links und rechts
+    for s in (-1, 1):
+        r.zylinder((s * 0.8, 0.08, 0.1), 0.19, 0.86, PAPIER, 12, 0.03)
+        ringe(r, (s * 0.8, 0, 0.1), 0.2, (0.24, 0.8), 0.06, TINTE_RAND, 12, "y")
+        ringe(r, (s * 0.8, 0, 0.1), 0.197, (0.52,), 0.14, LUFT_TIEF, 12, "y")
+        r.zylinder((s * 0.8, 0.94, 0.1), 0.08, 0.06, STAHL, 10, 0.01)
+        r.rohr([(s * 0.8, 0.98, 0.1), (s * 0.8, 1.1, 0.1), (s * 0.5, 1.1, 0.1), (s * 0.3, 0.98, 0.06)], 0.03, SIGNAL_DUNKEL, 8, 0.4)
+    # Schaltpult
+    gepresst(r, [(-0.8, 0.006), (-0.8, 0.5), (-0.5, 0.74), (-0.42, 0.74), (-0.42, 0.006)], 0.52, PAPIER, 0.02)
+    bildschirm(r, 0, 0.64, -0.68, 0.38, 0.24, 51, 1.3)
+    r.licht((0, 0.72, -0.74), 0.12, 1, (0.2, 0.05, 0.1), rundum=True)
+    tasten(r, -0.14, 0.42, -0.806, (SIGNAL, MOOS, PAPIER_MATT, PAPIER_MATT), abstand=0.09)
+    r.kasten((-0.2, 0.2), (0.14, 0.32), (-0.815, -0.795), STAHL, 0.008, "z+")
+    return r
+
+
+def reinigungsmaschine():
+    """Wäscht den Dreck von Holz und Stein: vorn die Trommel mit Bullauge, oben der Trichter, rechts der Wassertank."""
+    r = Raum()
+    r.kasten((-1.0, 1.0), (0, 0.12), (-1.0, 1.0), TINTE_RAND, 0.03, "y-")
+    r.kasten((-0.86, 0.46), (0.1, 1.24), (-0.82, 0.78), PAPIER, 0.06)
+    r.kasten((-0.9, 0.5), (0.1, 0.3), (-0.86, 0.82), STAHL, 0.03, "y-")
+    for z in (-0.83, 0.79):
+        r.kasten((-0.89, 0.49), (1.1, 1.17), (z - 0.02, z + 0.02), SIGNAL, 0.01)
+    # Bullauge: Ring, dunkles Glas, dahinter Wasser
+    m = (-0.2, 0.7, -0.82)
+    liegen = (drehmatrix("x", -90), (0, 0, 0))
+    r.drehkoerper([(0.4, 0), (0.42, 0.02), (0.42, 0.05), (0.39, 0.09), (0.33, 0.09), (0.3, 0.05), (0.3, 0.0)], m, [SIGNAL, SIGNAL, abgewetzt(SIGNAL), STAHL, TINTE_RAND, TINTE], 20, liegen)
+    r.drehkoerper([(0.31, 0.012), (0, 0.045)], m, TINTE, 20, liegen)
+    wasser = [(np.cos(w) * 0.285, np.sin(w) * 0.285 - 0.0) for w in np.linspace(np.pi * 1.06, np.pi * 1.94, 9)]
+    r.dazu([[(m[0] + wasser[i][0], m[1] + wasser[i][1], m[2] - 0.05), (m[0] + wasser[i + 1][0], m[1] + wasser[i + 1][1], m[2] - 0.05), (m[0], m[1] - 0.05, m[2] - 0.052)][::-1] for i in range(8)], LUFT_TIEF, fein=None)
+    for w in range(8):
+        schraube(r, (m[0] + np.cos(w * np.pi / 4 + 0.4) * 0.36, m[1] + np.sin(w * np.pi / 4 + 0.4) * 0.36, m[2] - 0.105), "z", 0.02)
+    r.kasten((0.19, 0.25), (0.6, 0.8), (-0.95, -0.86), TINTE_RAND, 0.015)
+    # Trichter
+    oben, unten = [(-0.72, -0.56), (0.3, -0.56), (0.3, 0.46), (-0.72, 0.46)], [(-0.4, -0.24), (-0.02, -0.24), (-0.02, 0.14), (-0.4, 0.14)]
+    o, u = [(x, 1.6, z) for x, z in oben], [(x, 1.22, z) for x, z in unten]
+    r.koerper(o, u, STAHL, 0.4, False)
+    innen = Bau().koerper([(x * 0.94 - 0.012, 1.6, z * 0.94) for x, z in oben], [(x, 1.3, z) for x, z in unten], TINTE_RAND, 0.4, False)
+    e, f, l, n = innen.alles()
+    r.dazu(e[:, ::-1], f, fein=0.4)
+    r.viereck([(x, 1.3, z) for x, z in unten], TINTE, zu=(0, 9, 0))
+    for a, b, c, d in ((-0.76, 0.34, -0.6, -0.53), (-0.76, 0.34, 0.43, 0.5), (-0.76, -0.69, -0.53, 0.43), (0.27, 0.34, -0.53, 0.43)):
+        r.kasten((a, b), (1.57, 1.64), (c, d), SIGNAL, 0.014)
+    # Wassertank
+    x, z = 0.74, 0.32
+    r.zylinder((x, 0.12, z), 0.25, 1.3, LUFT, 14, 0.04)
+    ringe(r, (x, 0, z), 0.26, (0.26, 0.76, 1.28), 0.05, TINTE_RAND, 14, "y")
+    r.zylinder((x, 1.42, z), 0.1, 0.06, STAHL, 10, 0.012)
+    r.rohr([(x, 1.46, z), (x, 1.58, z), (0.5, 1.58, z), (0.4, 1.58, z), (0.4, 1.2, z)], 0.04, STAHL, 8, 0.4)
+    r.rohr([(x, 0.4, z - 0.2), (x, 0.4, -0.3), (0.44, 0.4, -0.3)], 0.04, SIGNAL_DUNKEL, 8, 0.4)
+    r.zylinder((x, 0.36, -0.12), 0.07, 0.08, STAHL, 10, 0.012, achse="z")
+    # Schaltkasten rechts vorn und die Klappe für das saubere Material
+    r.kasten((0.5, 0.92), (0.1, 0.98), (-0.86, -0.5), PAPIER_MATT, 0.03, "y-")
+    bildschirm(r, 0.71, 0.78, -0.882, 0.32, 0.24, 6, 1.3)
+    r.licht((0.71, 0.78, -0.93), 0.12, 1, (0.2, 0.1, 0), (0, 0, -1), True)
+    tasten(r, 0.62, 0.57, -0.866, (SIGNAL, MOOS, PAPIER), abstand=0.09)
+    for k in range(4):
+        r.kasten((0.58, 0.84), (0.22 + k * 0.06, 0.245 + k * 0.06), (-0.87, -0.85), TINTE_RAND, 0.005, "z+")
+    r.koerper([(-0.5, 0.12, -1.0), (0.1, 0.12, -1.0), (0.1, 0.2, -1.0), (-0.5, 0.2, -1.0)], [(-0.5, 0.12, -0.84), (0.1, 0.12, -0.84), (0.1, 0.3, -0.84), (-0.5, 0.3, -0.84)], BLECH)
+    return r
+
+
+def drohnenstation():
+    """Vorn der Landeplatz, hinten der Schrank mit Holzklappe, Anzeige und Antenne."""
+    r = Raum()
+    ecke = 0.22
+    form = [(-0.9 + ecke, -0.9), (0.9 - ecke, -0.9), (0.9, -0.9 + ecke), (0.9, 0.9 - ecke), (0.9 - ecke, 0.9), (-0.9 + ecke, 0.9), (-0.9, 0.9 - ecke), (-0.9, -0.9 + ecke)]
+    r.koerper([(x, 0, z) for x, z in form], [(x, 0.14, z) for x, z in form], TINTE_RAND, 0.4)
+    r.koerper([(x, 0.14, z) for x, z in form], [(x * 0.97, 0.18, z * 0.97) for x, z in form], abgewetzt(TINTE_RAND), 0.4)
+    # Landeplatz: Scheibe, oranger Ring und ein Kreuz aus Licht
+    m = (0, 0.18, -0.28)
+    r.drehkoerper([(0.6, 0), (0.585, 0.03), (0.52, 0.03), (0.52, 0.03)], m, [abgewetzt(BLECH), BLECH, BLECH], 16)
+    r.drehkoerper([(0.52, 0.03), (0.51, 0.045), (0.43, 0.045), (0.42, 0.03)], m, [abgewetzt(SIGNAL), SIGNAL, abgewetzt(SIGNAL)], 16)
+    r.drehkoerper([(0.42, 0.03), (0, 0.03)], m, STAHL, 16)
+    for k in range(4):
+        w = k * np.pi / 2 + np.pi / 4
+        r.zylinder((m[0] + np.cos(w) * 0.55, 0.2, m[2] + np.sin(w) * 0.55), 0.03, 0.03, LUFT, 8, 0.004, leuchten=(0, 1.8))
+    for a, b, c in ((-0.03, 0.03, 0.2), (-0.2, -0.03, 0.03), (0.03, 0.2, 0.03)):
+        r.kasten((a, b), (0.208, 0.216), (m[2] - c, m[2] + c), PAPIER, 0.003, "y-")
+    # Schrank
+    r.kasten((-0.76, 0.76), (0.16, 0.96), (0.34, 0.86), PAPIER, 0.03, "y-")
+    r.kasten((-0.79, 0.79), (0.95, 1.04), (0.31, 0.89), SIGNAL, 0.025)
+    r.kasten((-0.78, 0.78), (0.16, 0.28), (0.32, 0.88), STAHL, 0.02, "y-")
+    for x in (-0.02, 0.76):
+        r.kasten((x - 0.03, x + 0.03), (0.28, 0.95), (0.315, 0.36), TINTE_RAND, 0.012, "y- y+")
+    # Links (vom Spieler aus rechts) die Anzeige, daneben die Klappe für das Holz
+    bildschirm(r, -0.4, 0.68, 0.318, 0.42, 0.28, 0, 1.4)
+    r.licht((-0.4, 0.68, 0.27), 0.14, 1, (0.3, 0.2, 0), (0, 0, -1), True)
+    tasten(r, -0.55, 0.44, 0.334, (SIGNAL, MOOS, PAPIER_MATT, PAPIER_MATT), abstand=0.08)
+    r.kasten((0.1, 0.62), (0.36, 0.86), (0.315, 0.35), TINTE_HELL, 0.02, "z+")
+    r.kasten((0.15, 0.57), (0.41, 0.81), (0.3, 0.325), SIGNAL_DUNKEL, 0.015, "z+")
+    r.kasten((0.27, 0.45), (0.71, 0.745), (0.27, 0.305), PAPIER_MATT, 0.008)
+    # Antenne
+    r.zylinder((-0.62, 1.04, 0.72), 0.05, 0.05, TINTE_RAND, 10, 0.01)
+    r.zylinder((-0.62, 1.08, 0.72), 0.015, 0.3, STAHL, 6, 0.002)
+    r.drehkoerper([(0, 0), (0.05, 0.005), (0.12, 0.04), (0.115, 0.048), (0.05, 0.016), (0, 0.012)], (-0.62, 1.36, 0.72), PAPIER, 12, (drehmatrix("x", -50), (0, 0, 0)))
+    r.zylinder((-0.62, 1.36, 0.72), 0.008, 0.09, SIGNAL, 6, 0.001)
+    # Lüfter
+    for k in range(5):
+        r.kasten((0.1, 0.5), (1.035, 1.052), (0.42 + k * 0.08, 0.46 + k * 0.08), TINTE, 0.004, "y-")
+    # Rahmen für die Lampe, die das Spiel selbst einfärbt
+    r.kasten((-0.7, -0.5), (1.03, 1.13), (0.21, 0.34), TINTE_RAND, 0.012)
+    return r
+
+
+def drohne():
+    """Vorn (-z) das Auge, an vier Armen die Lüfter. Gibt den Körper und die Scheiben der drehenden Flügel zurück."""
+    r, glas = Raum(), Bau()
+    gepresst(r, [(-0.4, 0.09), (-0.47, 0.17), (-0.36, 0.29), (0.12, 0.34), (0.4, 0.27), (0.44, 0.16), (0.3, 0.07)], 0.36, PAPIER, 0.04)
+    r.kasten((-0.06, 0.06), (0.3, 0.345), (-0.2, 0.2), SIGNAL, 0.015, lage=(drehmatrix("x", -6), (0, 0.004, 0)))
+    for s in (-1, 1):
+        r.kasten(sorted((s * 0.176, s * 0.19)), (0.14, 0.22), (-0.22, 0.24), TINTE_HELL, 0.008)
+        r.kasten(sorted((s * 0.188, s * 0.194)), (0.165, 0.195), (-0.16, 0.18), SIGNAL, 0.004)
+    # Auge
+    vorn = (drehmatrix("x", -90 + 14), (0, 0, 0))
+    r.drehkoerper([(0.13, 0), (0.13, 0.05), (0.11, 0.08), (0.085, 0.08), (0.08, 0.055), (0, 0.05)], (0, 0.185, -0.39), [TINTE_RAND, abgewetzt(TINTE_RAND), TINTE_RAND, TINTE, TINTE], 16, vorn)
+    r.drehkoerper([(0.062, 0.052), (0.05, 0.075), (0, 0.088)], (0, 0.185, -0.39), LUFT, 14, vorn, (0, 2.2), None)
+    r.licht((0, 0.17, -0.5), 0.05, 1, (0.05, 0.05, 0), rundum=True)
+    for x in (-1, 1):
+        for z, weit in ((-0.26, 0.36), (0.28, 0.36)):
+            m = (x * weit, 0.24, z)
+            r.koerper([(x * 0.14, 0.2, z * 0.7 - 0.035), (x * 0.14, 0.26, z * 0.7 - 0.035), (x * 0.14, 0.26, z * 0.7 + 0.035), (x * 0.14, 0.2, z * 0.7 + 0.035)],
+                      [(x * (weit - 0.13), 0.235, z - 0.022), (x * (weit - 0.13), 0.27, z - 0.022), (x * (weit - 0.13), 0.27, z + 0.022), (x * (weit - 0.13), 0.235, z + 0.022)], TINTE_RAND)
+            r.drehkoerper([(0.145, 0), (0.165, 0), (0.175, 0.015), (0.175, 0.055), (0.16, 0.07), (0.145, 0.06), (0.145, 0)], m,
+                          [TINTE_HELL, abgewetzt(TINTE_HELL), SIGNAL if z < 0 else TINTE_HELL, abgewetzt(TINTE_HELL), TINTE, TINTE], 16)
+            for w in (30, 90, 150):
+                r.kasten((-0.15, 0.15), (0.012, 0.024), (-0.008, 0.008), TINTE_RAND, 0.002, "x- x+", (drehmatrix("y", w), m))
+            r.zylinder((m[0], m[1] + 0.005, m[2]), 0.032, 0.05, STAHL, 10, 0.008)
+            for seite in (1, -1):
+                k = np.arange(17) * 2 * np.pi / 16
+                kreis = np.stack([np.cos(k) * 0.143 + m[0], np.full(17, m[1] + 0.045), np.sin(k) * 0.143 + m[2]], 1)
+                glas.dazu([[np.array(m) + [0, 0.045, 0], kreis[i], kreis[i + 1]][::seite] for i in range(16)], STAHL, fein=None)
+    for s in (-1, 1):
+        r.rohr([(s * 0.13, 0.1, -0.2), (s * 0.19, 0.016, -0.17), (s * 0.19, 0.016, 0.2), (s * 0.13, 0.1, 0.23)], 0.014, TINTE_RAND, 6, None)
+    # Heck: zwei Düsen und eine kleine Flosse
+    for s in (-1, 1):
+        r.zylinder((s * 0.09, 0.18, 0.42), 0.045, 0.05, TINTE_RAND, 10, 0.01, achse="z")
+    gepresst(r, [(0.16, 0.32), (0.34, 0.29), (0.44, 0.42), (0.36, 0.42)], 0.03, SIGNAL, 0.006)
+    # Greifer unter dem Bauch
+    r.zylinder((0, 0.02, -0.02), 0.07, 0.07, STAHL, 10, 0.012)
+    for k in range(3):
+        r.kasten((-0.012, 0.012), (0.0, 0.05), (0.05, 0.085), TINTE_RAND, 0.005, lage=(drehmatrix("y", k * 120), (0, 0, -0.02)))
+    return r, glas
+
+
+# --- Fahrzeug ---------------------------------------------------------------------------------------------------
+
+def fahrzeug():
+    """Ein Lastwagen: vorn (-z) die Kabine, dahinter der Kran, hinten die Ladefläche mit Holzboden."""
+    r = Raum()
+    for s in (-1, 1):
+        r.kasten(sorted((s * 0.4, s * 0.55)), (0.62, 0.82), (-2.2, 2.28), TINTE, 0.02)
+    for z in (-1.95, -0.6, 0.6, 1.95):
+        r.kasten((-0.42, 0.42), (0.65, 0.77), (z - 0.06, z + 0.06), TINTE_RAND, 0.015, "x- x+")
+    for z in (-1.5, 1.45):
+        r.zylinder((-0.76, 0.46, z), 0.06, 1.52, STAHL, 8, 0.01, achse="x")
+        r.kasten((-0.14, 0.14), (0.38, 0.64), (z - 0.13, z + 0.13), TINTE_RAND, 0.03)
+    # Kabine
+    gepresst(r, [(-2.26, 0.8), (-2.33, 1.0), (-2.3, 1.3), (-2.16, 1.47), (-0.96, 1.47), (-0.96, 0.8)], 1.92, PAPIER, 0.05)
+    r.kasten((-0.98, 0.98), (0.84, 0.92), (-2.0, -0.94), SIGNAL, 0.012, "z-")
+    links = [(-0.92, 1.46, -2.14), (-0.76, 2.2, -1.74), (-0.76, 2.2, -1.02), (-0.92, 1.46, -0.97)]
+    rechts = [(-x, y, z) for x, y, z in links]
+    r.koerper(links, rechts, PAPIER, 0.4)
+    scheibe(r, [links[0], rechts[0], rechts[1], links[1]], 0.07, (0, 2.0, -9))
+    scheibe(r, [links[3], rechts[3], rechts[2], links[2]], 0.09, (0, 1.8, 9))
+    for p, s in ((links, -1), (rechts, 1)):
+        a, b, c, d = (np.array(q) for q in p)
+        t = 0.52
+        scheibe(r, [a, a * (1 - t) + d * t, b * (1 - t) + c * t, b], 0.07, (s * 9, 1.9, -1.5))
+        scheibe(r, [a * (1 - t) + d * t, d, c, b * (1 - t) + c * t], 0.06, (s * 9, 1.9, -1.5), schein=TINTE_HELL)
+        # Tür mit Griff, Spiegel, Trittstufe
+        r.tafel([(s * 0.972, 0.95, -2.02), (s * 0.972, 0.95, -1.1), (s * 0.972, 1.43, -1.1), (s * 0.972, 1.43, -2.02)], PAPIER, 1, 1, 0.01, 0.014, 0.012, TINTE, zu=(s * 9, 1, -1.5))
+        r.kasten(sorted((s * 0.98, s * 1.012)), (1.28, 1.32), (-1.3, -1.16), TINTE_RAND, 0.008)
+        r.rohr([(s * 0.9, 1.52, -2.06), (s * 1.02, 1.56, -2.1), (s * 1.02, 1.62, -2.1)], 0.014, TINTE_RAND, 6, None)
+        r.kasten(sorted((s * 0.96, s * 1.06)), (1.6, 1.84), (-2.13, -2.08), TINTE_RAND, 0.012)
+        # Trittbrett und Werkzeugkasten zwischen den Rädern
+        r.kasten(sorted((s * 0.62, s * 1.02)), (0.5, 0.56), (-0.94, -0.42), BLECH, 0.012)
+        r.kasten(sorted((s * 0.58, s * 0.98)), (0.46, 0.84), (-0.34, 0.82), TINTE_HELL if s < 0 else LUFT_TIEF, 0.03)
+        for z in (-0.1, 0.24, 0.58):
+            r.kasten(sorted((s * 0.97, s * 0.995)), (0.5, 0.8), (z - 0.02, z + 0.02), TINTE_RAND if s < 0 else PAPIER_MATT, 0.006)
+        # Kotflügel
+        for z0 in (-1.5, 1.45):
+            w = np.radians(np.linspace(14, 166, 6))
+            for a_, b_ in zip(w[:-1], w[1:]):
+                q = lambda v: [(s * 0.64, 0.46 + np.sin(v) * 0.53, z0 - np.cos(v) * 0.53), (s * 1.07, 0.46 + np.sin(v) * 0.53, z0 - np.cos(v) * 0.53),
+                               (s * 1.05, 0.46 + np.sin(v) * 0.58, z0 - np.cos(v) * 0.58), (s * 0.64, 0.46 + np.sin(v) * 0.58, z0 - np.cos(v) * 0.58)]
+                r.koerper(q(a_), q(b_), TINTE_RAND, 0.4, True)
+    # Dach mit Lampen
+    r.kasten((-0.74, 0.74), (2.19, 2.26), (-1.72, -1.04), SIGNAL, 0.03)
+    r.kasten((-0.62, 0.62), (2.25, 2.29), (-1.7, -1.6), TINTE, 0.01)
+    for k in range(4):
+        x = -0.45 + k * 0.3
+        r.kasten((x - 0.11, x + 0.11), (2.27, 2.39), (-1.72, -1.6), TINTE_RAND, 0.015)
+        r.kasten((x - 0.09, x + 0.09), (2.29, 2.37), (-1.726, -1.718), WARM, 0, "z+", leuchten=(1.6, 0))
+    # Front: Stoßstange, Gitter, Scheinwerfer, Winde
+    r.kasten((-1.0, 1.0), (0.66, 0.9), (-2.43, -2.24), TINTE_RAND, 0.04)
+    for x in (-0.62, 0.62):
+        r.kasten((x - 0.05, x + 0.05), (0.72, 0.84), (-2.5, -2.42), SIGNAL, 0.012)
+    r.kasten((-0.16, 0.16), (0.7, 0.86), (-2.46, -2.42), STAHL, 0.012, "z+")
+    r.kasten((-0.42, 0.42), (0.95, 1.27), (-2.355, -2.29), TINTE, 0.012, "z+")
+    for k in range(4):
+        r.kasten((-0.4, 0.4), (0.98 + k * 0.075, 1.015 + k * 0.075), (-2.375, -2.35), STAHL, 0.006, "z+")
+    for s in (-1, 1):
+        r.kasten(sorted((s * 0.52, s * 0.86)), (0.99, 1.25), (-2.36, -2.29), TINTE_RAND, 0.02, "z+")
+        r.kasten(sorted((s * 0.56, s * 0.82)), (1.03, 1.21), (-2.368, -2.355), WARM, 0, "z+", leuchten=(2.4, 0))
+        r.licht((s * 0.69, 1.12, -2.42), 0.25, 0, (0.15, 0.1, 0), (0, -0.5, -1))
+    # Kranplatz und Ladefläche
+    r.kasten((-0.62, 0.62), (0.8, 0.975), (-0.92, -0.42), TINTE_HELL, 0.02)
+    r.kasten((-1.04, 1.04), (0.84, 0.94), (-0.4, 2.3), TINTE_RAND, 0.02)
+    for k in range(7):
+        x = -0.92 + k * 0.263
+        ton = farbwert(HOLZ if k % 2 else HOLZ_HELL) * wuerfel.uniform(0.75, 1.0)
+        r.kasten((x + 0.008, x + 0.255), (0.93, 0.985), (-0.36, 2.22), ton, 0.012, "y-")
+    for s in (-1, 1):
+        a, b = sorted((s * 1.05, s * 0.96))
+        r.tafel([(s * 1.045, 0.96, -0.36), (s * 1.045, 0.96, 2.26), (s * 1.045, 1.26, 2.26), (s * 1.045, 1.26, -0.36)], PAPIER_MATT, 3, 1, 0.01, 0.012, 0.01, SIGNAL, zu=(s * 9, 1, 1))
+        r.kasten(sorted((s * 1.044, s * 0.98)), (0.94, 1.27), (-0.38, 2.28), SIGNAL_DUNKEL, 0, "y- " + ("x+" if s > 0 else "x-"))
+        r.kasten((a - 0.01, b + 0.01), (1.255, 1.3), (-0.4, 2.3), SIGNAL, 0.014)
+        for z in (-0.38, 0.5, 1.4, 2.27):
+            r.kasten(sorted((s * 1.04, s * 1.075)), (0.86, 1.28), (z - 0.035, z + 0.035), TINTE_RAND, 0.012)
+        # Rücklichter
+        r.kasten(sorted((s * 0.74, s * 0.96)), (0.7, 0.82), (2.28, 2.33), TINTE_RAND, 0.012)
+        r.kasten(sorted((s * 0.77, s * 0.93)), (0.73, 0.79), (2.328, 2.336), SIGNAL, 0, "z-", leuchten=(1.5, 0))
+    r.kasten((-0.98, 0.98), (0.96, 1.27), (2.23, 2.31), SIGNAL, 0.02)
+    r.tafel([(-0.9, 1.0, 2.31), (0.9, 1.0, 2.31), (0.9, 1.23, 2.31), (-0.9, 1.23, 2.31)], PAPIER_MATT, 2, 1, 0.012, 0.012, 0.01, None, zu=(0, 1, 9))
+    r.kasten((-0.98, 0.98), (0.96, 1.36), (-0.42, -0.35), TINTE_RAND, 0.02)
+    # Anhängerkupplung
+    r.kasten((-0.12, 0.12), (0.66, 0.8), (2.26, 2.38), TINTE_RAND, 0.02)
+    r.zylinder((0, 0.74, 2.36), 0.04, 0.09, STAHL, 8, 0.01, achse="z")
+    return r
+
+
+def fahrzeug_rad():
+    """Ein Reifen mit Stollen, die Achse liegt auf x."""
+    r = Raum()
+    liegen = (drehmatrix("z", -90), (0, 0, 0))
+    r.drehkoerper([(0.24, 0.02), (0.36, 0.0), (0.42, 0.04), (0.435, 0.1), (0.435, 0.24), (0.42, 0.3), (0.36, 0.34), (0.24, 0.32)], (-0.17, 0, 0), [GUMMI, GUMMI, GUMMI, "#15181b", GUMMI, GUMMI, GUMMI], 16, liegen)
+    for k in range(16):
+        s = 1 if k % 2 else -1
+        r.kasten(sorted((s * 0.012, s * 0.175)), (0.35, 0.462), (-0.055, 0.055), GUMMI, 0.012, "y-", (drehmatrix("x", k * 22.5), (0, 0, 0)), kante=0.18)
+    for s in (-1, 1):
+        r.drehkoerper([(0.27, -0.03), (0.26, 0.0), (0.21, 0.0), (0.19, -0.05), (0.08, -0.04), (0.07, 0.02), (0.05, 0.03), (0, 0.03)], (s * 0.17, 0, 0),
+                      [abgewetzt(PAPIER), PAPIER, abgewetzt(PAPIER), STAHL, STAHL, SIGNAL, SIGNAL], 14, (drehmatrix("z", -90 * s), (0, 0, 0)))
+        for k in range(5):
+            w = k * 2 * np.pi / 5
+            r.zylinder((s * 0.128 - (0.012 if s < 0 else 0), np.sin(w) * 0.13, np.cos(w) * 0.13), 0.018, 0.012, TINTE_RAND, 6, 0.002, achse="x")
+    return r
+
+
+def kran_sockel():
+    r = Raum()
+    r.zylinder((0, 0, 0), 0.27, 0.07, STAHL, 14, 0.015)
+    r.zylinder((0, 0.07, 0), 0.22, 0.12, TINTE_RAND, 14, 0.02, 0.18)
+    unten, oben = 0.13, 0.095
+    r.koerper([(x * unten, 0.17, z * unten) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(x * oben, 1.12, z * oben) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))], SIGNAL, 0.3)
+    r.kasten((-0.12, 0.12), (0.52, 0.6), (-0.125, 0.125), TINTE_RAND, 0.015)
+    for s in (-1, 1):
+        r.kasten(sorted((s * 0.1, s * 0.14)), (1.02, 1.34), (-0.09, 0.09), TINTE_RAND, 0.02)
+    r.zylinder((-0.17, 1.25, 0), 0.04, 0.34, STAHL, 10, 0.008, achse="x")
+    r.kasten((0.13, 0.2), (0.62, 0.86), (-0.06, 0.06), PAPIER, 0.012)
+    return r
+
+
+def kran_ausleger():
+    """Er reicht vom Drehpunkt bei z = 0 nach +z. Schräge Stäbe zwischen zwei Gurten machen ihn leicht."""
+    r = Raum()
+    r.kasten((-0.075, 0.075), (-0.13, 0.13), (-0.12, 0.2), SIGNAL, 0.02)
+    r.kasten((-0.1, 0.1), (-0.1, 0.1), (-0.3, -0.12), TINTE_RAND, 0.025)
+    laenge = 2.0
+    for y, h in ((-0.1, 0.05), (0.085, 0.05)):
+        r.koerper([(-0.06, y - h / 2, 0.18), (0.06, y - h / 2, 0.18), (0.06, y + h / 2, 0.18), (-0.06, y + h / 2, 0.18)],
+                  [(-0.05, y * 0.6 - h / 2, laenge), (0.05, y * 0.6 - h / 2, laenge), (0.05, y * 0.6 + h / 2, laenge), (-0.05, y * 0.6 + h / 2, laenge)], SIGNAL, 0.4)
+    for k in range(6):
+        a, b = 0.22 + k * 0.3, 0.52 + k * 0.3
+        u, o = (-0.08 if k % 2 else 0.08) * (1 - k * 0.05), (0.08 if k % 2 else -0.08) * (1 - k * 0.05)
+        r.rohr([(0, u, a), (0, o, min(b, 1.98))], 0.02, TINTE_RAND, 6, None)
+    r.kasten((-0.09, 0.09), (-0.1, 0.11), (1.96, 2.1), TINTE_RAND, 0.02)
+    r.zylinder((-0.05, 0.0, 2.1), 0.085, 0.1, STAHL, 12, 0.015, achse="x")
+    r.zylinder((-0.11, 0.0, 2.1), 0.025, 0.22, TINTE, 8, 0.005, achse="x")
+    return r
+
+
+def kran_haken():
+    r = Raum()
+    r.kasten((-0.06, 0.06), (0.0, 0.13), (-0.05, 0.05), SIGNAL, 0.02)
+    r.zylinder((-0.075, 0.075, 0), 0.03, 0.15, STAHL, 8, 0.006, achse="x")
+    r.zylinder((0, -0.03, 0), 0.02, 0.04, STAHL, 8, 0.004)
+    w = np.radians(np.linspace(90, -150, 9))
+    r.rohr([(0, -0.02, 0)] + [(np.cos(v) * 0.052, np.sin(v) * 0.052 - 0.085, 0) for v in w], 0.017, STAHL, 8, None)
+    return r
+
+
+# --- Werkzeuge --------------------------------------------------------------------------------------------------
+# Der Stiel steht senkrecht, die Schneide der Axt zeigt nach -x. In der Hand dreht das Spiel sie nach vorn.
+
+def klinge(r, umriss, dicke, farbe, kern=0.55, mitte=None):
+    """Eine flache Klinge aus einem Umriss in (x, y), innen dick und am Rand dünn. dicke sind die halben Stärken pro Punkt."""
+    p, d = np.array(umriss, float), np.array(dicke, float)
+    m = p.mean(0) if mitte is None else np.array(mitte)
+    innen = m + (p - m) * kern
+    voll = d.max()
+    n = len(p)
+    for s in (-1, 1):
+        aussen_ = np.column_stack([p, s * d])
+        flach = np.column_stack([innen, np.full(n, s * voll)])
+        herz = np.array([*m, 0.0])
+        r.dazu(nach_aussen(np.array([[[*m, s * voll], flach[i], flach[(i + 1) % n]] for i in range(n)]), herz), farbe, fein=None)
+        for i in range(n):
+            j = (i + 1) % n
+            duenn = d[i] + d[j] < voll
+            ton = abgewetzt(farbe, 0.8 if duenn else 0.35)
+            r.dazu(nach_aussen(np.array([[flach[i], flach[j], aussen_[j]], [flach[i], aussen_[j], aussen_[i]]]), herz), ton, fein=None)
+    for i in range(n):
+        j = (i + 1) % n
+        a, b = np.array([*p[i], d[i]]), np.array([*p[j], d[j]])
+        u, v = a * [1, 1, -1], b * [1, 1, -1]
+        r.dazu(nach_aussen(np.array([[a, b, v], [a, v, u]]), np.array([*m, 0.0])), abgewetzt(farbe, 0.6), fein=None)
+
+
+def stiel(r, farbe, eisern=False):
+    profil = [(0, 0), (0.014, 0), (0.02, 0.012), (0.0185, 0.035), (0.0145, 0.12), (0.013, 0.28), (0.0145, 0.44), (0.0155, 0.53), (0.012, 0.545), (0, 0.545)]
+    r.drehkoerper(profil, (0, 0, 0), farbe, 8, fein=None)
+    if eisern:
+        for k in range(7):
+            r.zylinder((0, 0.04 + k * 0.017, 0), 0.021, 0.015, SIGNAL_DUNKEL, 8, 0.004)
+
+
+def bindung(r, hoehen, farbe=SEIL):
+    for h in hoehen:
+        r.zylinder((0, h, 0), 0.0245, 0.013, farbe, 8, 0.004)
+
+
+def axt(art):
+    r = Raum()
+    if art == "holz":
+        stiel(r, HOLZ)
+        klinge(r, [(0.04, 0.44), (0.045, 0.515), (-0.03, 0.525), (-0.1, 0.545), (-0.118, 0.47), (-0.095, 0.4), (-0.03, 0.435)], [0.02, 0.02, 0.022, 0.006, 0.004, 0.006, 0.022], HOLZ_HELL)
+        bindung(r, (0.418, 0.432, 0.527))
+    elif art == "stein":
+        stiel(r, HOLZ)
+        klinge(r, [(0.05, 0.43), (0.055, 0.5), (0.01, 0.53), (-0.06, 0.535), (-0.112, 0.552), (-0.13, 0.49), (-0.122, 0.42), (-0.095, 0.385), (-0.045, 0.425)],
+               [0.018, 0.02, 0.024, 0.018, 0.004, 0.003, 0.003, 0.004, 0.024], STEIN, 0.5)
+        bindung(r, (0.4, 0.414, 0.428, 0.535))
+    else:
+        stiel(r, HOLZ, True)
+        klinge(r, [(0.035, 0.45), (0.035, 0.52), (-0.03, 0.522), (-0.1, 0.55), (-0.138, 0.552), (-0.156, 0.47), (-0.138, 0.372), (-0.1, 0.385), (-0.03, 0.445)],
+               [0.021, 0.021, 0.021, 0.01, 0.0025, 0.0015, 0.0025, 0.01, 0.021], EISEN, 0.62, (-0.045, 0.475))
+        r.kasten((0.03, 0.075), (0.455, 0.515), (-0.02, 0.02), EISEN, 0.008)
+        r.zylinder((0, 0.436, 0), 0.024, 0.016, SIGNAL, 8, 0.004)
+        r.zylinder((0, 0.522, 0), 0.02, 0.012, STAHL, 8, 0.004)
+    return r
+
+
+def spitzhacke(art):
+    r = Raum()
+    farbe = {"holz": HOLZ_HELL, "stein": STEIN, "eisen": EISEN}[art]
+    stiel(r, HOLZ, art == "eisen")
+    schnitte = [(-0.205, 0.418, 0.005, 0.004), (-0.15, 0.462, 0.014, 0.011), (-0.085, 0.489, 0.02, 0.016), (-0.026, 0.499, 0.025, 0.021),
+                (0.026, 0.499, 0.025, 0.021), (0.085, 0.489, 0.02, 0.016), (0.15, 0.462, 0.014, 0.011), (0.205, 0.418, 0.005, 0.004)]
+    if art == "stein":
+        schnitte = [(x * 0.97, y + wuerfel.uniform(-0.006, 0.006), h * wuerfel.uniform(1.0, 1.35), b * wuerfel.uniform(1.0, 1.3)) for x, y, h, b in schnitte]
+
+    def rand(x, y, h, b):
+        return np.array([(x, y - h, 0), (x, y - h * 0.2, b), (x, y + h * 0.8, b * 0.7), (x, y + h * 0.8, -b * 0.7), (x, y - h * 0.2, -b)])
+
+    for i, (a, b) in enumerate(zip(schnitte[:-1], schnitte[1:])):
+        r.koerper(rand(*a), rand(*b), abgewetzt(farbe, 0.7) if i in (0, 6) else farbe, None, i in (0, 6))
+    if art == "eisen":
+        r.kasten((-0.03, 0.03), (0.462, 0.538), (-0.026, 0.026), STAHL, 0.008)
+        r.zylinder((0, 0.446, 0), 0.024, 0.016, SIGNAL, 8, 0.004)
+    else:
+        bindung(r, (0.442, 0.456, 0.527))
+        for w in (35, -35):
+            r.kasten((-0.03, 0.03), (-0.006, 0.006), (-0.0265, 0.0265), SEIL, 0.003, lage=(drehmatrix("z", w), (0, 0.497, 0)))
+    return r
+
+
+def lasergeraet():
+    """Handgerät mit Griff, vorn (-z) die Linse, seitlich die Energiezelle."""
+    r = Raum()
+    gepresst(r, [(-0.12, 0.155), (-0.12, 0.215), (-0.08, 0.235), (0.1, 0.235), (0.15, 0.2), (0.15, 0.15), (0.12, 0.135), (-0.09, 0.135)], 0.07, PAPIER, 0.01, None)
+    r.kasten((-0.018, 0.018), (0.232, 0.248), (-0.09, 0.09), TINTE_RAND, 0.005)
+    r.kasten((-0.01, 0.01), (0.246, 0.262), (-0.085, -0.065), SIGNAL, 0.004)
+    r.kasten((-0.012, 0.012), (0.246, 0.258), (0.05, 0.085), TINTE, 0.004)
+    # Lauf mit Spulen
+    r.zylinder((0, 0.188, -0.19), 0.02, 0.08, STAHL, 12, 0.004, achse="z")
+    for z in (-0.185, -0.162, -0.139):
+        r.zylinder((0, 0.188, z), 0.0275, 0.012, SIGNAL if z == -0.162 else TINTE_RAND, 12, 0.003, achse="z")
+    r.zylinder((0, 0.188, -0.2025), 0.0235, 0.014, TINTE, 12, 0.003, achse="z")
+    r.drehkoerper([(0.016, 0), (0, 0.005)], (0, 0.188, -0.203), LUFT, 12, (drehmatrix("x", -90), (0, 0, 0)), (0, 2.6), None)
+    # Energiezellen links und rechts
+    for s in (-1, 1):
+        r.zylinder((s * 0.038, 0.186, -0.05), 0.014, 0.1, LUFT, 8, 0.002, achse="z", leuchten=(0, 1.5))
+        for z in (-0.056, -0.004, 0.046):
+            r.zylinder((s * 0.038, 0.186, z), 0.0165, 0.01, TINTE_RAND, 8, 0.002, achse="z")
+        r.kasten(sorted((s * 0.034, s * 0.037)), (0.15, 0.162), (0.06, 0.13), SIGNAL, 0.001)
+    # Griff und Abzug
+    griff = lambda y, z, b, t: [(-b, y, z - t), (b, y, z - t), (b, y, z + t), (-b, y, z + t)]
+    r.koerper(griff(0.14, 0.055, 0.02, 0.028), griff(0.006, 0.1027, 0.021, 0.027), TINTE_HELL, None)
+    r.koerper(griff(0.0, 0.105, 0.023, 0.03), griff(0.014, 0.1, 0.023, 0.03), TINTE_RAND, None)
+    for k in range(4):
+        r.koerper(griff(0.035 + k * 0.022, 0.0925 - k * 0.0079, 0.0225, 0.029), griff(0.045 + k * 0.022, 0.089 - k * 0.0079, 0.0225, 0.029), TINTE, None)
+    r.rohr([(0, 0.138, -0.035), (0, 0.095, -0.03), (0, 0.082, 0.0), (0, 0.082, 0.05)], 0.005, TINTE_RAND, 6, None)
+    r.kasten((-0.005, 0.005), (0.1, 0.138), (0.0, 0.012), SIGNAL, 0.003)
+    return r
+
+
+# --- Figur ------------------------------------------------------------------------------------------------------
+
+def astronaut():
+    """Die Spielfigur, 1,85 m groß, schaut nach -z. Man sieht sie auf den Bildern der Verbesserungen."""
+    r = Raum()
+    for s in (-1, 1):
+        x = s * 0.14
+        # Stiefel, Beine mit Knieschutz
+        r.kasten((x - 0.095, x + 0.095), (0, 0.05), (-0.17, 0.14), TINTE, 0.015, "y-")
+        r.kasten((x - 0.088, x + 0.088), (0.05, 0.17), (-0.16, 0.13), TINTE_HELL, 0.03)
+        r.kasten((x - 0.085, x + 0.085), (0.15, 0.4), (-0.095, 0.115), TINTE_HELL, 0.03)
+        r.kasten((x - 0.092, x + 0.092), (0.36, 0.41), (-0.102, 0.122), SIGNAL, 0.012)
+        r.koerper([(x + a * 0.075, 0.4, b * 0.08 + 0.01) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))],
+                  [(x + a * 0.09, 0.88, b * 0.1) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], PAPIER, 0.3)
+        r.kasten((x - 0.055, x + 0.055), (0.53, 0.66), (-0.112, -0.07), PAPIER_MATT, 0.02)
+        # Arme: Schulter, Oberarm, Ellbogen, Unterarm nach vorn, Handschuh
+        r.kasten((-0.085, 0.085), (-0.09, 0.075), (-0.09, 0.09), PAPIER, 0.035, lage=(drehmatrix("z", s * 14), (s * 0.29, 1.38, 0)))
+        r.kasten((-0.062, 0.062), (-0.3, -0.05), (-0.066, 0.066), PAPIER, 0.025, lage=(drehmatrix("z", s * 11), (s * 0.3, 1.37, 0)))
+        r.kasten((-0.07, 0.07), (-0.2, -0.15), (-0.074, 0.074), SIGNAL, 0.012, lage=(drehmatrix("z", s * 11), (s * 0.3, 1.37, 0)))
+        unten = (drehmatrix("x", 28), (s * 0.357, 1.1, 0.0))
+        r.kasten((-0.068, 0.068), (-0.055, 0.045), (-0.07, 0.07), PAPIER_MATT, 0.03, lage=unten)
+        r.kasten((-0.058, 0.058), (-0.24, -0.02), (-0.06, 0.06), PAPIER, 0.022, lage=unten)
+        r.kasten((-0.066, 0.066), (-0.265, -0.225), (-0.068, 0.068), TINTE_RAND, 0.012, lage=unten)
+        r.kasten((-0.048, 0.048), (-0.37, -0.26), (-0.055, 0.05), TINTE_HELL, 0.025, lage=unten)
+        r.kasten(sorted((-s * 0.04, -s * 0.075)), (-0.34, -0.27), (-0.07, -0.02), TINTE_HELL, 0.014, lage=unten)
+    # Becken mit Gürtel und Rumpf
+    r.kasten((-0.215, 0.215), (0.82, 0.98), (-0.125, 0.125), PAPIER, 0.04)
+    r.kasten((-0.225, 0.225), (0.95, 1.01), (-0.135, 0.135), TINTE_RAND, 0.015)
+    for x in (-0.13, 0.13):
+        r.kasten((x - 0.05, x + 0.05), (0.9, 1.0), (-0.165, -0.12), STOFF, 0.014)
+    r.kasten((-0.04, 0.04), (0.955, 1.005), (-0.148, -0.12), SIGNAL, 0.01)
+    r.koerper([(x * 0.2, 1.0, z * 0.12) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(x * 0.235, 1.36, z * 0.145) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))], PAPIER, 0.3, False)
+    r.koerper([(x * 0.235, 1.36, z * 0.145) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(x * 0.15, 1.47, z * 0.11) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))], PAPIER, 0.3, True)
+    # Brusttafel mit Anzeige und Schläuchen
+    r.kasten((-0.12, 0.12), (1.14, 1.3), (-0.185, -0.12), TINTE_RAND, 0.02)
+    r.kasten((-0.095, 0.01), (1.2, 1.28), (-0.191, -0.183), LUFT, 0, "z+", leuchten=(0, 1.2))
+    tasten(r, 0.045, 1.26, -0.187, (SIGNAL, MOOS), abstand=0.04)
+    tasten(r, 0.045, 1.215, -0.187, (PAPIER_MATT, PAPIER_MATT), abstand=0.04)
+    r.kasten((-0.095, 0.095), (1.155, 1.175), (-0.19, -0.18), SIGNAL_DUNKEL, 0.004, "z+")
+    for s in (-1, 1):
+        r.rohr([(s * 0.11, 1.18, -0.15), (s * 0.19, 1.14, -0.17), (s * 0.23, 1.2, -0.05), (s * 0.2, 1.24, 0.14)], 0.018, TINTE_RAND, 8, None)
+        r.kasten(sorted((s * 0.13, s * 0.175)), (1.0, 1.4), (-0.15, -0.115), TINTE_HELL, 0.01)
+    # Helm: eine Kugel, vorn das dunkle Visier mit Rahmen
+    r.zylinder((0, 1.45, 0), 0.155, 0.05, STAHL, 16, 0.012)
+    mitte, weit = np.array([0, 1.655, 0.0]), 0.2
+    breiten, laengen = np.radians(np.linspace(-66, 90, 10)), np.radians(np.linspace(-180, 180, 25))
+
+    def helm(b, l, radius):
+        return mitte + radius * np.array([np.sin(l) * np.cos(b), np.sin(b) * 0.96, -np.cos(l) * np.cos(b)])
+
+    for u, o in zip(breiten[:-1], breiten[1:]):
+        for a, b in zip(laengen[:-1], laengen[1:]):
+            hoch, quer = np.degrees((u + o) / 2), abs(np.degrees((a + b) / 2))
+            visier = quer < 60 and -38 < hoch < 34
+            rahmen = not visier and quer < 75 and -55 < hoch < 51
+            dick = weit - 0.012 if visier else weit + (0.008 if rahmen else 0)
+            ton = (LUFT_TIEF if hoch - quer * 0.3 > 8 else TINTE) if visier else SIGNAL if rahmen else PAPIER
+            r.dazu(nach_aussen(np.array([[helm(u, a, dick), helm(u, b, dick), helm(o, b, dick)], [helm(u, a, dick), helm(o, b, dick), helm(o, a, dick)]]), mitte), ton, fein=None)
+    # Die Ränder zwischen Visier, Rahmen und Helm schließen
+    for grenze_q, grenze_h, innen, aussen in ((60, (-40.0, 38.0), weit - 0.012, weit + 0.008), (75, (-57.3, 55.3), weit + 0.008, weit)):
+        us, ls = [b for b in breiten if grenze_h[0] - 1 <= np.degrees(b) <= grenze_h[1] + 1], [l for l in laengen if abs(np.degrees(l)) <= grenze_q + 1]
+        for l in (ls[0], ls[-1]):
+            for u, o in zip(us[:-1], us[1:]):
+                q = [helm(u, l, innen), helm(u, l, aussen), helm(o, l, aussen), helm(o, l, innen)]
+                r.dazu(np.array([[q[0], q[1], q[2]], [q[0], q[2], q[3]], [q[2], q[1], q[0]], [q[3], q[2], q[0]]]), SIGNAL_DUNKEL, fein=None)
+        for u in (us[0], us[-1]):
+            for a, b in zip(ls[:-1], ls[1:]):
+                q = [helm(u, a, innen), helm(u, a, aussen), helm(u, b, aussen), helm(u, b, innen)]
+                r.dazu(np.array([[q[0], q[1], q[2]], [q[0], q[2], q[3]], [q[2], q[1], q[0]], [q[3], q[2], q[0]]]), SIGNAL_DUNKEL, fein=None)
+    for s in (-1, 1):
+        r.zylinder((s * 0.2 - 0.02, 1.66, 0.02), 0.055, 0.04, TINTE_RAND, 12, 0.01, achse="x")
+    r.kasten(sorted((0.205, 0.25)), (1.7, 1.75), (-0.06, 0.02), TINTE_HELL, 0.01)
+    r.kasten((0.212, 0.243), (1.71, 1.74), (-0.066, -0.058), WARM, 0, "z+", leuchten=(1.8, 0))
+    # Tornister
+    r.kasten((-0.17, 0.17), (0.98, 1.46), (0.13, 0.29), PAPIER_MATT, 0.035)
+    r.kasten((-0.175, 0.175), (1.12, 1.17), (0.125, 0.298), TINTE_RAND, 0.012)
+    r.kasten((-0.175, 0.175), (1.33, 1.38), (0.125, 0.298), TINTE_RAND, 0.012)
+    r.kasten((-0.07, 0.07), (1.19, 1.31), (0.285, 0.302), SIGNAL, 0.008)
+    r.zylinder((-0.12, 1.45, 0.2), 0.012, 0.3, STAHL, 6, 0.002)
+    r.zylinder((-0.12, 1.75, 0.2), 0.02, 0.03, SIGNAL, 8, 0.004)
+    return r
+
+
+# --- Hände ------------------------------------------------------------------------------------------------------
+
+def finger(r, glieder, dicke, farbe):
+    """Ein Finger aus Gliedern. glieder sind die Gelenke im Raum, jedes Glied ist ein Stück dünner als das davor."""
+    p = np.array(glieder, float)
+    for i, (a, b) in enumerate(zip(p[:-1], p[1:])):
+        d = dicke * (1 - 0.1 * i)
+        vor = (b - a) / np.linalg.norm(b - a)
+        quer = np.cross(vor, [0, 1, 0]) if abs(vor[1]) < 0.9 else np.cross(vor, [0, 0, 1])
+        quer /= np.linalg.norm(quer)
+        lage = (np.stack([quer, np.cross(vor, quer), vor], 1), (a + b) / 2)
+        lang = np.linalg.norm(b - a) / 2 + d * 0.28
+        r.kasten((-d / 2, d / 2), (-d / 2, d / 2), (-lang, lang), farbe if i else abgewetzt(farbe, 0.1), d * 0.28, lage=lage, fein=None)
+
+
+def linke_hand():
+    """Die offene Hand mit der Handfläche nach oben, der Unterarm zeigt schräg nach hinten unten (+z)."""
+    r = Raum()
+    schraeg = (drehmatrix("x", 20), (0, -0.05, 0.16))
+    # Ärmel mit Falten und Bund
+    for z, w in ((0.02, 0.064), (0.12, 0.069), (0.22, 0.074), (0.32, 0.079)):
+        r.kasten((-w, w), (-w * 0.86, w * 0.86), (z, z + 0.095), PAPIER, 0.022, lage=schraeg)
+    r.kasten((-0.074, 0.074), (-0.062, 0.062), (-0.035, 0.025), TINTE_RAND, 0.016, lage=schraeg)
+    r.kasten((-0.08, 0.08), (-0.068, 0.068), (-0.018, 0.004), SIGNAL, 0.012, lage=schraeg)
+    r.kasten((-0.03, 0.03), (0.058, 0.075), (0.09, 0.19), TINTE, 0.008, lage=schraeg)
+    r.kasten((-0.022, 0.022), (0.074, 0.08), (0.1, 0.18), LUFT_TIEF, 0, "y-", schraeg, (0, 1.0))
+    # Handfläche mit Polster
+    r.kasten((-0.072, 0.072), (-0.03, 0.018), (-0.075, 0.105), TINTE_HELL, 0.018)
+    r.kasten((-0.055, 0.055), (0.014, 0.024), (-0.05, 0.07), STOFF, 0.008, "y-")
+    for i in range(4):
+        x = -0.054 + i * 0.036
+        lang = (0.88, 1.0, 1.0, 0.82)[i]
+        finger(r, [(x, -0.004, -0.07), (x * 1.06, 0.004, -0.07 - 0.052 * lang), (x * 1.1, 0.022, -0.07 - 0.092 * lang), (x * 1.12, 0.046, -0.07 - 0.12 * lang)], 0.033, TINTE_HELL)
+    finger(r, [(0.062, -0.002, 0.045), (0.108, 0.012, 0.005), (0.125, 0.034, -0.035)], 0.037, TINTE_HELL)
+    return r
+
+
+def rechte_hand():
+    """Eine Faust um einen Stiel, der senkrecht durch den Nullpunkt geht. Der Unterarm zeigt nach hinten unten (+z)."""
+    r = Raum()
+    schraeg = (drehmatrix("x", 38), (0.012, -0.03, 0.085))
+    for z, w in ((0.03, 0.05), (0.115, 0.054), (0.2, 0.058), (0.285, 0.062)):
+        r.kasten((-w, w), (-w * 0.9, w * 0.9), (z, z + 0.08), PAPIER, 0.018, lage=schraeg)
+    r.kasten((-0.055, 0.055), (-0.048, 0.048), (-0.02, 0.035), TINTE_RAND, 0.014, lage=schraeg)
+    r.kasten((-0.057, 0.057), (-0.05, 0.05), (-0.004, 0.014), SIGNAL, 0.01, lage=schraeg)
+    # Handrücken rechts vom Stiel, die Finger greifen vorn herum
+    r.kasten((0.014, 0.05), (-0.055, 0.055), (-0.035, 0.075), TINTE_HELL, 0.014)
+    for i in range(4):
+        y = 0.041 - i * 0.027
+        finger(r, [(0.036, y, -0.028), (0.012, y, -0.047), (-0.024, y, -0.036), (-0.031, y, 0.0)], 0.0265, TINTE_HELL)
+    finger(r, [(0.03, 0.045, 0.045), (-0.006, 0.05, 0.037), (-0.034, 0.045, 0.012)], 0.028, TINTE_HELL)
+    return r
+
+
+# --- Anbauten ---------------------------------------------------------------------------------------------------
+# Was man nach einer Verbesserung am Gerät sieht (skripte/anbauten.gd). Der Nullpunkt liegt in der Mitte.
+
+def mittig(teil, hoehe):
+    return Raum().einfuegen(teil, 0, (0, -hoehe / 2, 0))
+
+
+def anbau_kiste():
+    k = Raum().einfuegen(kiste(0.46, 0.32, 0.56, HOLZ_HELL, TINTE_RAND), 0, (0, 0, 0.28))
+    return mittig(k, 0.33)
+
+
+def anbau_rippen():
+    """Ein Wärmetauscher für den Generator: Er spart Holz."""
+    r = Raum()
+    r.kasten((-0.085, 0.085), (-0.1, -0.05), (-0.2, 0.2), TINTE_RAND, 0.012)
+    for k in range(6):
+        z = -0.165 + k * 0.066
+        r.kasten((-0.095, 0.095), (-0.06, 0.09), (z - 0.018, z + 0.018), MOOS, 0.008)
+    r.zylinder((0, 0.03, -0.215), 0.03, 0.43, STAHL, 8, 0.006, achse="z")
+    return r
+
+
+def anbau_filter():
+    r = Raum()
+    r.kasten((-0.05, 0.06), (-0.11, 0.11), (-0.48, 0.48), TINTE_RAND, 0.015)
+    r.tafel([(0.06, -0.09, -0.45), (0.06, -0.09, 0.45), (0.06, 0.09, 0.45), (0.06, 0.09, -0.45)], LUFT, 6, 1, 0.008, 0.016, 0.01, None, zu=(9, 0, 0))
+    return r
+
+
+def anbau_duenger():
+    r = Raum()
+    r.zylinder((0, -0.27, 0), 0.128, 0.46, MOOS, 12, 0.03)
+    ringe(r, (0, 0, 0), 0.136, (-0.18, 0.1), 0.04, TINTE_RAND, 12, "y")
+    r.zylinder((0, 0.18, 0), 0.06, 0.05, STAHL, 10, 0.01)
+    r.zylinder((0, 0.22, 0), 0.045, 0.05, SIGNAL, 8, 0.01)
+    for s in (-1, 1):
+        r.kasten((-0.06, 0.06), (-0.12, 0.02), sorted((s * 0.134, s * 0.11)), PAPIER, 0.006, "z+" if s < 0 else "z-")
+    return r
+
+
+def anbau_auspuff():
+    r = Raum()
+    r.zylinder((0, -0.65, 0), 0.05, 1.2, STAHL, 10, 0.006)
+    r.zylinder((0, -0.45, 0), 0.066, 0.72, PAPIER, 10, 0.012)
+    for k in range(5):
+        r.kasten((-0.03, 0.03), (-0.3 + k * 0.1, -0.26 + k * 0.1), (-0.07, 0.07), TINTE, 0.004)
+        r.kasten((-0.07, 0.07), (-0.294 + k * 0.1, -0.266 + k * 0.1), (-0.03, 0.03), TINTE, 0.004)
+    r.zylinder((0, 0.53, 0), 0.058, 0.12, TINTE, 10, 0.01, 0.066)
+    return r
+
+
+def anbau_ring():
+    r = Raum()
+    r.drehkoerper([(0.66, -0.02), (0.72, -0.035), (0.75, -0.01), (0.75, 0.01), (0.72, 0.035), (0.66, 0.02), (0.66, -0.02)], (0, 0, 0), [TINTE_RAND, STAHL, STAHL, STAHL, TINTE_RAND, TINTE_RAND], 24)
+    r.drehkoerper([(0.751, -0.008), (0.758, 0), (0.751, 0.008)], (0, 0, 0), LUFT, 24, leuchten=(0, 2.4))
+    for k in range(3):
+        m = drehmatrix("y", k * 120 + 30)
+        r.kasten((-0.05, 0.05), (-0.045, 0.045), (0.64, 0.765), SIGNAL, 0.014, lage=(m, (0, 0, 0)))
+    return r
+
+
+def anbau_speicher():
+    r = Raum()
+    r.kasten((-0.14, 0.14), (-0.2, 0.16), (-0.2, 0.2), PAPIER, 0.02)
+    r.kasten((-0.15, 0.15), (0.13, 0.21), (-0.21, 0.21), SIGNAL, 0.02)
+    r.kasten((-0.15, 0.15), (-0.21, -0.13), (-0.21, 0.21), STAHL, 0.015)
+    for s in (-1, 1):
+        r.kasten(sorted((s * 0.138, s * 0.152)), (-0.08, 0.08), (-0.13, 0.13), MOOS_TIEF, 0.008)
+        r.kasten((-0.09, 0.09), (-0.08, 0.08), sorted((s * 0.198, s * 0.212)), MOOS_TIEF, 0.008)
+    return r
+
+
+def anbau_duese():
+    r = Raum()
+    r.zylinder((0, 0, -0.15), 0.042, 0.2, PAPIER, 10, 0.012, achse="z")
+    r.zylinder((0, 0, 0.03), 0.034, 0.1, TINTE_RAND, 10, 0.006, 0.05, achse="z")
+    r.drehkoerper([(0.04, 0), (0, 0.004)], (0, 0, 0.128), LUFT, 10, (drehmatrix("x", 90), (0, 0, 0)), (0, 2.4), None)
+    r.zylinder((0, 0, -0.06), 0.047, 0.025, SIGNAL, 10, 0.005, achse="z")
+    return r
+
+
+def anbau_greifer():
+    r = Raum()
+    r.zylinder((0, 0, -0.02), 0.02, 0.19, STAHL, 8, 0.004, achse="z")
+    r.zylinder((0, 0, -0.05), 0.028, 0.04, TINTE_RAND, 8, 0.006, achse="z")
+    for s in (-1, 1):
+        r.kasten((-0.009, 0.009), (-0.009, 0.009), (-0.07, 0.0), PAPIER, 0.004, lage=(drehmatrix("y", -s * 28), (s * 0.018, 0, -0.045)))
+        r.kasten((-0.009, 0.009), (-0.009, 0.009), (-0.065, 0.0), SIGNAL, 0.004, lage=(drehmatrix("y", s * 24), (s * 0.05, 0, -0.104)))
+    return r
+
+
+def anbau_rucksack():
+    r = Raum()
+    r.kasten((-0.27, 0.27), (-0.08, 0.08), (-0.12, 0.12), STOFF, 0.035)
+    r.kasten((-0.24, 0.24), (0.02, 0.085), (-0.03, 0.13), HOLZ, 0.02)
+    for x in (-0.14, 0.14):
+        r.kasten((x - 0.02, x + 0.02), (-0.085, 0.09), (-0.125, 0.135), TINTE_RAND, 0.008)
+        r.kasten((x - 0.026, x + 0.026), (-0.02, 0.02), (0.128, 0.142), STAHL, 0.006)
+    return r
+
+
+def anbau_sohle():
+    r = Raum()
+    r.kasten((-0.108, 0.108), (-0.022, 0.022), (-0.178, 0.148), MOOS, 0.014)
+    for k in range(5):
+        r.kasten((-0.113, 0.113), (-0.012, 0.012), (-0.14 + k * 0.06, -0.12 + k * 0.06), MOOS_TIEF, 0.004)
+    return r
+
+
+def anbau_flasche():
+    r = Raum()
+    r.drehkoerper([(0, -0.17), (0.04, -0.17), (0.062, -0.145), (0.062, 0.09), (0.045, 0.125), (0.02, 0.135), (0.02, 0.15), (0, 0.15)], (0, 0, 0), [LUFT, LUFT, LUFT, LUFT, STAHL, STAHL, STAHL], 10)
+    ringe(r, (0, 0, 0), 0.066, (-0.1, 0.05), 0.022, TINTE_RAND, 10, "y")
+    r.kasten((-0.03, 0.03), (0.145, 0.17), (-0.012, 0.012), SIGNAL, 0.005)
+    return r
+
+
+# --- Alles ------------------------------------------------------------------------------------------------------
+
+def gedreht(teil, grad):
+    return Raum().einfuegen(teil, grad)
+
+
+# Name: Funktion, Drehung beim Speichern, Höhe des Bodens darunter (None: schwebt)
+MODELLE = {
+    "wand": (wand, 90, 0), "tuerrahmen": (tuerrahmen, 90, 0), "boden": (boden, 0, None), "dach": (dach, 0, None),
+    "generator": (generator, 180, 0), "lager": (lager, 180, 0), "kraftfeldgenerator": (kraftfeldgenerator, 180, 0),
+    "reinigungsmaschine": (reinigungsmaschine, 180, 0), "drohnenstation": (drohnenstation, 180, 0), "drohne": (drohne, 0, None),
+    "fahrzeug": (fahrzeug, 0, 0), "fahrzeug_rad": (fahrzeug_rad, 0, None),
+    "kran_sockel": (kran_sockel, 0, 0), "kran_ausleger": (kran_ausleger, 0, None), "kran_haken": (kran_haken, 0, None),
+    "holzaxt": (lambda: axt("holz"), 0, None), "steinaxt": (lambda: axt("stein"), 0, None), "eisenaxt": (lambda: axt("eisen"), 0, None),
+    "holzspitzhacke": (lambda: spitzhacke("holz"), 0, None), "steinspitzhacke": (lambda: spitzhacke("stein"), 0, None),
+    "eisenspitzhacke": (lambda: spitzhacke("eisen"), 0, None), "lasergeraet": (lasergeraet, 0, None),
+    "linke_hand": (linke_hand, 0, None), "rechte_hand": (rechte_hand, 0, None), "astronaut": (astronaut, 0, 0),
+    "fundament_boden": (lambda: fundament(1.94, 1.94, 2.18, 0.0), 0, None), "fundament_wand": (lambda: fundament(2.0, 0.08, 0.8), 0, None),
+    "fundament_generator": (lambda: fundament(1.72, 1.24, 0.8), 0, None), "fundament_lager": (lambda: fundament(1.7, 1.2, 0.8), 0, None),
+    "fundament_kraftfeldgenerator": (lambda: fundament(2.1, 1.9, 0.8), 0, None),
+    "fundament_reinigungsmaschine": (lambda: fundament(2.1, 2.1, 0.8), 0, None), "fundament_drohnenstation": (lambda: fundament(1.8, 1.8, 0.8), 0, None),
+    **{f.__name__: (f, 0, None) for f in (anbau_kiste, anbau_rippen, anbau_filter, anbau_duenger, anbau_auspuff, anbau_ring, anbau_speicher,
+                                          anbau_duese, anbau_greifer, anbau_rucksack, anbau_sohle, anbau_flasche)},
+}
+
+
+def alles_bauen(namen):
+    for name in namen or MODELLE:
+        bauen, drehung, boden_ = MODELLE[name]
+        teil = bauen()
+        teil, glas = teil if isinstance(teil, tuple) else (teil, None)
+        teil = gedreht(teil, drehung)
+        fertig = backen([teil], lampen=teil.lampen, strahlen=128, runden=2, boden=boden_, schmutz=0.3, nahbereich=0.12 if "hacke" in name or "axt" in name else 0.3, feinheit=1)
+        speichern(name, fertig[0], *([glas] if glas else []))
+
+
+if __name__ == "__main__":
+    alles_bauen(sys.argv[1:])

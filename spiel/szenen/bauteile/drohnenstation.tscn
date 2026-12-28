@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://skripte/drohnenstation.gd" id="1"]
 [ext_resource type="PackedScene" path="res://modelle/drohnenstation.glb" id="2"]
+[ext_resource type="PackedScene" path="res://modelle/fundament_drohnenstation.glb" id="fundament"]
 
 [sub_resource type="BoxShape3D" id="form"]
 size = Vector3(1.8, 1.4, 0.7)
@@ -9,25 +10,15 @@ size = Vector3(1.8, 1.4, 0.7)
 [sub_resource type="BoxShape3D" id="platte"]
 size = Vector3(1.8, 0.25, 1.8)
 
-[sub_resource type="StandardMaterial3D" id="beton"]
-albedo_color = Color(0.42, 0.42, 0.41, 1)
-roughness = 0.95
-
-[sub_resource type="BoxMesh" id="sockel"]
-material = SubResource("beton")
-size = Vector3(1.8, 0.8, 1.8)
-
 [sub_resource type="BoxMesh" id="lampe"]
-size = Vector3(0.16, 0.12, 0.05)
+size = Vector3(0.15, 0.07, 0.03)
 
 [node name="Drohnenstation" type="StaticBody3D"]
 script = ExtResource("1")
 
 [node name="Modell" parent="." instance=ExtResource("2")]
 
-[node name="Sockel" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
-mesh = SubResource("sockel")
+[node name="Sockel" parent="." instance=ExtResource("fundament")]
 
 [node name="Form" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -0.55)
@@ -38,5 +29,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
 shape = SubResource("platte")
 
 [node name="Lampe" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.05, -0.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.08, -0.2)
 mesh = SubResource("lampe")

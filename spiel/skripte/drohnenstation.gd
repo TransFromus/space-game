@@ -24,6 +24,7 @@ var holz: int = 0
 var brennrest: float = 0.0
 var drohne: Drohne
 var _licht := StandardMaterial3D.new()
+var _hell: bool = true
 
 @onready var spieler: Spieler = get_tree().get_first_node_in_group("spieler")
 
@@ -39,7 +40,12 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	_licht.albedo_color = Farben.MOOS if hat_saft() else Farben.SIGNAL
+	var saft := hat_saft()
+	_licht.albedo_color = Farben.MOOS if saft else Farben.SIGNAL
+	if saft != _hell:
+		_hell = saft
+		for ding: Node in [$Modell, drohne]:
+			Modelle.beleuchten(ding, 1.0, 1.0 if saft else 0.12)
 
 
 func stufe(titel: String) -> int:

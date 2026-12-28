@@ -4,15 +4,20 @@ extends Node3D
 
 var _bewegung: Tween
 var _gezeigt: String = ""
+## Daran hängen Werkzeug und Faust. Er steht etwas schräg, wie man eine Axt wirklich hält.
+var _griff := Node3D.new()
 var _bild := MeshInstance3D.new()
+var _faust := MeshInstance3D.new()
 
 @onready var spieler: Spieler = owner
 
 
 func _ready() -> void:
-	_bild.position.y = -0.25
-	_bild.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_bild)
+	_faust.mesh = Modelle.netz("rechte_hand")
+	add_child(_griff)
+	for bild: MeshInstance3D in [_bild, _faust]:
+		bild.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_griff.add_child(bild)
 	(owner.get_node("Verbesserungen") as Verbesserungen).geaendert.connect(_auffrischen)
 
 
@@ -24,14 +29,19 @@ func zeigen(werkzeug: String) -> void:
 
 
 func _auffrischen() -> void:
-	_bild.visible = not _gezeigt.is_empty()
-	if not _bild.visible:
+	_griff.visible = not _gezeigt.is_empty()
+	if not _griff.visible:
 		return
 	_bild.mesh = Modelle.netz(Werkzeuge.LISTE[_gezeigt].modell)
 	_bild.material_overlay = Anbauten.glanz(_gezeigt, spieler.verbesserungen.stufen)
 	# Äxte und Hacken zeigen mit der Schneide nach vorn, das Lasergerät mit der Mündung.
-	_bild.rotation.y = 0.0 if _gezeigt == Laser.GERAET else -PI / 2.0
-	_bild.position.y = -0.15 if _gezeigt == Laser.GERAET else -0.25
+	var laser := _gezeigt == Laser.GERAET
+	_griff.rotation = Vector3.ZERO if laser else Vector3(-0.2, 0.15, 0.2)
+	_bild.rotation.y = 0.0 if laser else -PI / 2.0
+	_bild.position.y = -0.15 if laser else -0.25
+	# Die Faust sitzt am Griff: beim Lasergerät hinten und schräg, sonst unten am Stiel.
+	_faust.position = Vector3(0, -0.075, 0.08) if laser else Vector3(0, -0.13, 0)
+	_faust.rotation.x = -0.35 if laser else 0.0
 
 
 func schwingen() -> void:

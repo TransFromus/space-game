@@ -26,7 +26,7 @@ static func bauteil(rezept: Dictionary, stufen: Dictionary = {}) -> Node3D:
 			kind.free()
 	if rezept.name == "Drohnenstation":
 		var drohne := Aussehen.drohne(stufen)
-		drohne.position = Vector3(0, Drohne.LANDEHOEHE, 0.15)
+		drohne.position = Drohne.LANDEPLATZ
 		ding.add_child(drohne)
 	Anbauten.auffrischen(ding, rezept.name, stufen)
 	return ding

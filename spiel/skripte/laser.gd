@@ -9,6 +9,8 @@ const GERAET := "Lasergerät"
 const REICHWEITE := 12.0
 ## So nah muss der Strahl an der Mitte der Stelle sein, in Metern.
 const TREFFER := 1.6
+## Hier sitzt die Spitze des Geräts im Bild (von der Kamera aus), dort beginnt der Strahl.
+const MUENDUNG := Vector3(0.35, -0.31, -0.8)
 
 ## art ist der Rohstoff, bei dem der Laser wirkt, titel sein Name im Spiel.
 ## Chronostrahl ist ein Arbeitstitel: Für einen anderen Namen reicht es, hier den titel zu ändern.
@@ -127,7 +129,7 @@ func _physics_process(delta: float) -> void:
 		_strahl.aus()
 		return
 	var punkt := _treffpunkt()
-	_strahl.ziehen(spieler.kamera.global_transform * Vector3(0.3, -0.2, -0.75), punkt, farbe())
+	_strahl.ziehen(spieler.kamera.global_transform * MUENDUNG, punkt, farbe())
 	var neues := _ziel_suchen(punkt)
 	if neues and neues != ziel and aktiv == "Baumstrahl":
 		neues.modell_wechseln()

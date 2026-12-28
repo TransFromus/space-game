@@ -14,32 +14,8 @@ var _bewegung: Tween
 func _ready() -> void:
 	position = UNTEN
 	visible = false
-	var stoff := _farbe(Farben.PAPIER)
-	var handschuh := _farbe(Farben.SIGNAL)
-	# Unterarm, Handfläche nach oben, vier Finger und der Daumen.
-	_klotz(Vector3(0.0, -0.1, 0.27), Vector3(0.13, 0.12, 0.4), stoff, Vector3(0.35, 0, 0))
-	_klotz(Vector3(0.0, -0.025, 0.09), Vector3(0.15, 0.09, 0.06), handschuh, Vector3(0.35, 0, 0))
-	_klotz(Vector3.ZERO, Vector3(0.15, 0.045, 0.16), handschuh)
-	for i in 4:
-		_klotz(Vector3(-0.057 + i * 0.038, 0.012, -0.125), Vector3(0.032, 0.036, 0.1), handschuh, Vector3(0.3, 0, 0))
-	_klotz(Vector3(0.095, 0.015, -0.02), Vector3(0.036, 0.038, 0.1), handschuh, Vector3(0.2, -0.6, 0))
-
-
-func _farbe(farbe: Color) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = farbe
-	material.roughness = 0.85
-	return material
-
-
-func _klotz(ort: Vector3, groesse: Vector3, material: Material, drehung := Vector3.ZERO) -> void:
-	var netz := BoxMesh.new()
-	netz.size = groesse
-	netz.material = material
 	var bild := MeshInstance3D.new()
-	bild.mesh = netz
-	bild.position = ort
-	bild.rotation = drehung
+	bild.mesh = Modelle.netz("linke_hand")
 	bild.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	bild.layers = Begleiter.EIGENE_EBENE
 	add_child(bild)

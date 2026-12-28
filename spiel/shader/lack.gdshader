@@ -11,6 +11,9 @@ uniform vec3 lampenfarbe = vec3(1.0, 0.89, 0.73);
 uniform vec3 schirmfarbe = vec3(0.27, 0.69, 1.0);
 uniform float lampen : hint_range(0.0, 2.0) = 1.0;
 uniform float schirme : hint_range(0.0, 2.0) = 1.0;
+/// Damit gehen Feuer und Bildschirm eines einzelnen Geräts an und aus (Modelle.beleuchten).
+instance uniform float lampen_an : hint_range(0.0, 2.0) = 1.0;
+instance uniform float schirme_an : hint_range(0.0, 2.0) = 1.0;
 /// 0 ist fabrikneu, 1 ist sehr abgenutzt.
 uniform float abnutzung : hint_range(0.0, 1.0) = 0.6;
 
@@ -44,5 +47,5 @@ void fragment() {
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	AO = COLOR.a;
-	EMISSION = abgeben(farbe * (lampenfarbe * UV.x * lampen + schirmfarbe * UV.y * schirme));
+	EMISSION = abgeben(farbe * (lampenfarbe * UV.x * lampen * lampen_an + schirmfarbe * UV.y * schirme * schirme_an));
 }

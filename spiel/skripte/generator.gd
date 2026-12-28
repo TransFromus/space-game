@@ -10,6 +10,7 @@ signal ausgegangen
 
 var brennzeit: float = 0.0
 var _auslaufen: Tween
+var _glut: float = -1.0
 
 @onready var luftzone: Luftzone = $Luftzone
 @onready var brummen: AudioStreamPlayer3D = $Brummen
@@ -26,6 +27,7 @@ func _process(delta: float) -> void:
 		if brennzeit == 0.0:
 			ausgegangen.emit()
 	luftzone.aktiv = brennzeit > 0.0
+	_glut_zeigen()
 	if luftzone.aktiv:
 		if _auslaufen:
 			_auslaufen.kill()
@@ -35,6 +37,15 @@ func _process(delta: float) -> void:
 			brummen.play()
 	elif brummen.playing and _auslaufen == null:
 		_auslaufen_lassen()
+
+
+## Brennt er, flackert das Feuer hinter dem Gitter, und die Anzeige leuchtet.
+func _glut_zeigen() -> void:
+	var zeit := Time.get_ticks_msec() / 1000.0
+	var glut := 1.0 + 0.16 * sin(zeit * 11.0) * sin(zeit * 4.3) if luftzone.aktiv else 0.0
+	if glut != _glut:
+		_glut = glut
+		Modelle.beleuchten($Modell, glut, 1.0 if luftzone.aktiv else 0.12)
 
 
 ## Ohne Holz dreht er langsam aus, statt plötzlich zu schweigen.

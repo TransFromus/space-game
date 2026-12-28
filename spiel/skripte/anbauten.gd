@@ -2,64 +2,64 @@ class_name Anbauten
 ## Was man von einer gekauften Verbesserung sieht. Jede Stufe bringt ein weiteres Stück an.
 ##
 ##   an:      Gerät, Werkzeug oder "Figur", an dem die Stücke sitzen
-##   form:    kasten, rohr oder ring. glanz färbt stattdessen das ganze Modell ein
-##   groesse: Breite, Höhe und Tiefe. Beim Ring zählt nur die Breite
+##   modell: das Stück aus res://modelle/ (gebaut von werkzeuge/geraete.py)
+##   glanz:   Statt eines Stücks bekommt das ganze Werkzeug diese Farbe, mit jeder Stufe stärker
 ##   orte:    wo das Stück für Stufe 1, 2, 3 ... sitzt. paar: true setzt es links und rechts
 
 const LISTE: Dictionary[String, Dictionary] = {
 	"Lagerraum": {
-		"an": "Lager", "form": "kasten", "groesse": Vector3(0.5, 0.34, 0.62), "farbe": Color(0.72, 0.5, 0.28),
-		"orte": [Vector3(-0.54, 1.18, 0), Vector3(0, 1.18, 0), Vector3(0.54, 1.18, 0), Vector3(-0.27, 1.53, 0)],
+		"an": "Lager", "modell": "anbau_kiste",
+		"orte": [Vector3(-0.54, 1.165, 0), Vector3(0, 1.165, 0), Vector3(0.54, 1.165, 0), Vector3(-0.27, 1.495, 0)],
 	},
 	"Sparsamer Generator": {
-		"an": "Generator", "form": "kasten", "groesse": Vector3(0.2, 0.2, 0.4), "farbe": Farben.MOOS,
-		"orte": [Vector3(-0.6, 1.08, 0), Vector3(-0.3, 1.08, 0), Vector3(0, 1.08, 0), Vector3(0.3, 1.08, 0), Vector3(0.6, 1.08, 0)],
+		"an": "Generator", "modell": "anbau_rippen",
+		"orte": [Vector3(0.3, 1.005, 0.04), Vector3(0.1, 1.005, 0.04), Vector3(-0.1, 1.005, 0.04), Vector3(0.73, 1.005, 0.04), Vector3(-0.62, 0.935, -0.06)],
 	},
 	"Reinigungsfilter": {
-		"an": "Reinigungsmaschine", "form": "kasten", "groesse": Vector3(0.14, 0.24, 1.0), "farbe": Farben.LUFT,
-		"orte": [Vector3(1.12, 0.35, 0), Vector3(1.12, 0.67, 0), Vector3(1.12, 0.99, 0), Vector3(1.12, 1.31, 0)],
+		"an": "Reinigungsmaschine", "modell": "anbau_filter",
+		"orte": [Vector3(0.91, 0.47, 0.02), Vector3(0.91, 0.7, 0.02), Vector3(0.91, 0.93, 0.02), Vector3(0.91, 1.16, 0.02)],
 	},
 	"Dünger": {
-		"an": "Reinigungsmaschine", "form": "rohr", "groesse": Vector3(0.36, 0.55, 0.36), "farbe": Farben.MOOS,
-		"orte": [Vector3(-1.25, 0.3, -0.8), Vector3(-1.25, 0.3, -0.4), Vector3(-1.25, 0.3, 0), Vector3(-1.25, 0.3, 0.4), Vector3(-1.25, 0.3, 0.8)],
+		"an": "Reinigungsmaschine", "modell": "anbau_duenger",
+		"orte": [Vector3(-0.36, 0.44, -0.94), Vector3(-0.08, 0.44, -0.94), Vector3(0.2, 0.44, -0.94), Vector3(0.48, 0.44, -0.94), Vector3(0.76, 0.44, -0.94)],
 	},
 	"Stärkerer Motor": {
-		"an": "Fahrzeug", "form": "rohr", "groesse": Vector3(0.13, 1.3, 0.13), "farbe": Farben.PAPIER, "paar": true,
-		"orte": [Vector3(1.0, 1.7, -0.35), Vector3(1.0, 1.7, -0.15), Vector3(1.0, 1.7, 0.05), Vector3(1.0, 1.7, 0.25)],
+		"an": "Fahrzeug", "modell": "anbau_auspuff", "paar": true,
+		"orte": [Vector3(0.84, 1.5, -0.85), Vector3(0.84, 1.5, -0.7), Vector3(0.84, 1.5, -0.55), Vector3(0.69, 1.5, -0.85)],
 	},
 	"Größeres Kraftfeld": {
-		"an": "Kraftfeldgenerator", "form": "ring", "groesse": Vector3(1.5, 0, 0), "farbe": Farben.LUFT,
-		"orte": [Vector3(0, 2.3, 0), Vector3(0, 2.5, 0), Vector3(0, 2.7, 0), Vector3(0, 2.9, 0)],
+		"an": "Kraftfeldgenerator", "modell": "anbau_ring",
+		"orte": [Vector3(0, 2.38, 0), Vector3(0, 2.54, 0), Vector3(0, 2.7, 0), Vector3(0, 2.86, 0)],
 	},
 	"Speicher": {
-		"an": "Drohnenstation", "form": "kasten", "groesse": Vector3(0.3, 0.42, 0.42), "farbe": Farben.PAPIER,
-		"orte": [Vector3(-1.02, 0.25, -0.6), Vector3(1.02, 0.25, -0.6), Vector3(-1.02, 0.25, -0.12), Vector3(1.02, 0.25, -0.12)],
+		"an": "Drohnenstation", "modell": "anbau_speicher",
+		"orte": [Vector3(-0.93, 0.39, -0.6), Vector3(0.93, 0.39, -0.6), Vector3(-0.93, 0.81, -0.6), Vector3(0.93, 0.81, -0.6)],
 	},
 	"Drohnenmotor": {
-		"an": "Drohne", "form": "kasten", "groesse": Vector3(0.12, 0.1, 0.3), "farbe": Farben.LUFT,
-		"orte": [Vector3(0, 0.34, 0.5), Vector3(-0.17, 0.3, 0.5), Vector3(0.17, 0.3, 0.5), Vector3(-0.34, 0.24, 0.5), Vector3(0.34, 0.24, 0.5)],
+		"an": "Drohne", "modell": "anbau_duese",
+		"orte": [Vector3(0, 0.1, 0.36), Vector3(-0.2, 0.13, 0.36), Vector3(0.2, 0.13, 0.36), Vector3(-0.09, 0.345, 0.3), Vector3(0.09, 0.345, 0.3)],
 	},
 	"Drohnengreifer": {
-		"an": "Drohne", "form": "kasten", "groesse": Vector3(0.05, 0.05, 0.34), "farbe": Farben.PAPIER,
-		"orte": [Vector3(0, 0.06, -0.75), Vector3(-0.13, 0.08, -0.72), Vector3(0.13, 0.08, -0.72), Vector3(-0.26, 0.12, -0.66), Vector3(0.26, 0.12, -0.66)],
+		"an": "Drohne", "modell": "anbau_greifer",
+		"orte": [Vector3(0, 0.05, -0.44), Vector3(-0.1, 0.06, -0.41), Vector3(0.1, 0.06, -0.41), Vector3(-0.17, 0.1, -0.37), Vector3(0.17, 0.1, -0.37)],
 	},
 	"Rucksack": {
-		"an": "Figur", "form": "kasten", "groesse": Vector3(0.56, 0.17, 0.26), "farbe": Color(0.62, 0.42, 0.24),
-		"orte": [Vector3(0, 0.72, 0.42), Vector3(0, 0.9, 0.42), Vector3(0, 1.08, 0.42), Vector3(0, 1.26, 0.42)],
+		"an": "Figur", "modell": "anbau_rucksack",
+		"orte": [Vector3(0, 0.78, 0.29), Vector3(0, 1.04, 0.43), Vector3(0, 1.22, 0.43), Vector3(0, 1.4, 0.43)],
 	},
 	"Leichte Stiefel": {
-		"an": "Figur", "form": "kasten", "groesse": Vector3(0.27, 0.045, 0.36), "farbe": Farben.MOOS, "paar": true,
-		"orte": [Vector3(0.17, 0.05, 0.02), Vector3(0.17, 0.12, 0.02), Vector3(0.17, 0.19, 0.02), Vector3(0.17, 0.26, 0.02), Vector3(0.17, 0.33, 0.02)],
+		"an": "Figur", "modell": "anbau_sohle", "paar": true,
+		"orte": [Vector3(0.14, 0.036, 0), Vector3(0.14, 0.106, 0), Vector3(0.14, 0.176, 0), Vector3(0.14, 0.246, 0), Vector3(0.14, 0.316, 0)],
 	},
 	"Sauerstoffflasche": {
-		"an": "Figur", "form": "rohr", "groesse": Vector3(0.13, 0.34, 0.13), "farbe": Farben.LUFT, "paar": true,
+		"an": "Figur", "modell": "anbau_flasche", "paar": true,
 		"orte": [
-			Vector3(0.36, 1.2, 0.36), Vector3(0.36, 0.84, 0.36), Vector3(0.36, 1.2, 0.5), Vector3(0.36, 0.84, 0.5),
-			Vector3(0.5, 1.2, 0.42), Vector3(0.5, 0.84, 0.42), Vector3(0.36, 0.48, 0.36), Vector3(0.5, 0.48, 0.42),
+			Vector3(0.24, 1.27, 0.23), Vector3(0.24, 0.93, 0.23), Vector3(0.24, 1.27, 0.37), Vector3(0.24, 0.93, 0.37),
+			Vector3(0.38, 1.27, 0.3), Vector3(0.38, 0.93, 0.3), Vector3(0.24, 0.57, 0.3), Vector3(0.38, 0.57, 0.3),
 		],
 	},
-	"Scharfe Klingen": {"an": "Werkzeug", "form": "glanz", "farbe": Color(1.0, 0.95, 0.75), "stark": 0.07},
-	"Gehärtetes Eisen": {"an": "Werkzeug", "form": "glanz", "farbe": Farben.LUFT, "stark": 0.4},
+	"Scharfe Klingen": {"an": "Werkzeug", "glanz": Color(1.0, 0.95, 0.75, 0.07)},
+	"Gehärtetes Eisen": {"an": "Werkzeug", "glanz": Color(Farben.LUFT, 0.4)},
 }
 
 
@@ -85,35 +85,9 @@ static func _anbringen(ziel: Node3D, titel: String, stufe: int) -> void:
 	for i in range(halter.get_child_count() / seiten.size(), stufe):
 		for seite in seiten:
 			var bild := MeshInstance3D.new()
-			bild.mesh = _netz(teil)
+			bild.mesh = Modelle.netz(teil.modell)
 			bild.position = teil.orte[i] * Vector3(seite, 1, 1)
 			halter.add_child(bild)
-
-
-static func _netz(teil: Dictionary) -> Mesh:
-	var netz: PrimitiveMesh
-	match teil.form:
-		"kasten":
-			netz = BoxMesh.new()
-			netz.size = teil.groesse
-		"rohr":
-			netz = CylinderMesh.new()
-			netz.top_radius = teil.groesse.x / 2.0
-			netz.bottom_radius = teil.groesse.x / 2.0
-			netz.height = teil.groesse.y
-			netz.radial_segments = 10
-			netz.rings = 1
-		"ring":
-			netz = TorusMesh.new()
-			netz.outer_radius = teil.groesse.x / 2.0
-			netz.inner_radius = teil.groesse.x / 2.0 - 0.07
-			netz.rings = 20
-			netz.ring_segments = 6
-	var material := StandardMaterial3D.new()
-	material.albedo_color = teil.farbe
-	material.roughness = 0.95
-	netz.material = material
-	return netz
 
 
 ## Der Schimmer auf Werkzeugen: geschärft hell, gehärtet blau. Gibt null zurück, wenn es keinen gibt.
@@ -125,5 +99,6 @@ static func glanz(werkzeug: String, stufen: Dictionary) -> Material:
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = Color(LISTE[titel].farbe, LISTE[titel].stark * stufe)
+	var farbe: Color = LISTE[titel].glanz
+	material.albedo_color = Color(farbe, farbe.a * stufe)
 	return material

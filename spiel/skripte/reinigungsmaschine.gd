@@ -6,6 +6,8 @@ extends Bauteil
 const FASSUNG := 200
 ## Sekunden, bis ein Stück sauber ist. Das Upgrade "Reinigungsfilter" macht es schneller.
 const DAUER := 1.5
+## So hell ist die Anzeige, wenn sie nichts zu tun hat.
+const RUHELICHT := 0.35
 
 ## Was noch schmutzig ist und was schon sauber ist, nach Art.
 var schmutzig: Dictionary = {}
@@ -19,12 +21,14 @@ var _zeit: float = 0.0
 func _ready() -> void:
 	super()
 	(summen.stream as AudioStreamOggVorbis).loop = true
+	Modelle.beleuchten($Modell, 1.0, RUHELICHT)
 
 
 func _process(delta: float) -> void:
 	var arbeitet := _summe(schmutzig) > 0
 	if arbeitet != summen.playing:
 		summen.playing = arbeitet
+		Modelle.beleuchten($Modell, 1.0, 1.0 if arbeitet else RUHELICHT)
 	if not arbeitet:
 		return
 	_zeit += delta * (1.0 + 0.5 * spieler.verbesserungen.stufe("Reinigungsfilter"))

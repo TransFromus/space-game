@@ -3,6 +3,7 @@
 Flächen flackern, wenn sie fast auf derselben Höhe liegen und sich überdecken.
 Die Grafikkarte kann dann nicht entscheiden, welche vorn ist, und zeigt mal die eine und mal die andere (Z-Fighting).
 Aufruf: python3 flaechen_pruefen.py [ORDNER]   (ohne Ordner: spiel/modelle)
+        python3 flaechen_pruefen.py geraete    prüft statt des Schiffs alle Modelle aus geraete.py
 Gibt für jede gefundene Stelle Ort, Richtung, Abstand und Größe aus und endet mit Fehler, wenn es welche gibt.
 """
 import json
@@ -153,7 +154,26 @@ def durchblicke(ecken, namen):
     return loecher + hinten > gesamt * 0.0001
 
 
+def geraete_pruefen(ordner):
+    """Jedes Gerät für sich, zusammen mit dem Fundament, auf dem es im Spiel steht."""
+    from geraete import MODELLE
+
+    schlecht = 0
+    for name in MODELLE:
+        fundament = "fundament_" + {"tuerrahmen": "wand"}.get(name, name)
+        teile = [name] + ([fundament] if fundament in MODELLE else [])
+        listen = [ecken_lesen(ordner / f"{teil}.glb") for teil in teile]
+        funde = pruefen(np.concatenate(listen), np.repeat(teile, [len(x) for x in listen]))
+        schlecht += len(funde)
+        for n, abstand, f, ort, a, b in sorted(funde, key=lambda x: -x[2])[:4]:
+            print(f"  {name}: {len(funde)} Stellen, {f * 10000:.0f} cm2, Abstand {abstand * 1000:.1f} mm, Richtung {n}, bei {np.round(ort, 2).tolist()}, {a} / {b}")
+    print(f"{len(MODELLE)} Modelle, {schlecht} deckungsgleiche Stellen")
+    sys.exit(1 if schlecht else 0)
+
+
 def main():
+    if sys.argv[1:] == ["geraete"]:
+        geraete_pruefen(pathlib.Path(__file__).parent.parent / "spiel" / "modelle")
     ordner = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).parent.parent / "spiel" / "modelle"
     # Alle Modelle, die im Schiff an derselben Stelle stehen, zusammen und auf einmal.
     namen = sorted(p.stem for p in ordner.glob("*.glb") if (p.stem.startswith(("schiff_", "innen_")) or p.stem in EINZELN) and not p.stem.endswith(("rampe", "kollision")))

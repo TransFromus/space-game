@@ -1,10 +1,10 @@
-"""Bereitet die freien Kenney-Modelle fürs Spiel vor und speichert sie in spiel/modelle/.
+"""Bereitet die freien Kenney-Modelle der Natur fürs Spiel vor und speichert sie in spiel/modelle/.
 
 Jedes Modell bekommt die richtige Größe, seinen Nullpunkt unten in der Mitte und natürlichere
 Farben. Die Farben stecken danach in den Eckpunkten, deshalb braucht kein Modell eine Textur.
 
 Aufruf: python3 modelle.py QUELLORDNER   (Unterordner nature-kit, space-kit-remade, ...)
-Braucht numpy und Pillow. Das Raumschiff und seine Räume baut schiff.py.
+Braucht numpy und Pillow. Das Raumschiff und seine Räume baut schiff.py, alle Geräte und Werkzeuge geraete.py.
 """
 import json
 import pathlib
@@ -51,10 +51,6 @@ LISTE = [
     ("stumpf_5", "nature-kit", "stump_squareDetailed", 0.45, {}),
     ("eisenerz_a", "space-kit-remade", "rock_crystalsLargeA", 1.3, ERZ),
     ("eisenerz_b", "space-kit-remade", "rock_crystalsLargeB", 1.3, ERZ),
-    ("eisenaxt", "survival-kit", "tool-axe-upgraded", 0.55, {}),
-    ("eisenspitzhacke", "survival-kit", "tool-pickaxe-upgraded", 0.55, {}),
-    ("lasergeraet", "space-kit-remade", "weapon_gun", 0.26, {}),
-    ("astronaut", "space-kit-remade", "astronautA", 1.8, {"skin": "#d9a27c", "rock": "#7d8794", "rockDark": "#4a3426"}),
     ("stein_a", "nature-kit", "stone_largeA", 1.0, {}),
     ("stein_b", "nature-kit", "stone_largeC", 1.0, {}),
     ("stein_c", "nature-kit", "stone_largeE", 1.0, {}),
@@ -73,18 +69,6 @@ LISTE = [
     ("pilz_braun", "nature-kit", "mushroom_tanGroup", 0.35, {}),
     ("stamm", "nature-kit", "log_large", 0.7, {}),
     ("stumpf", "nature-kit", "stump_roundDetailed", 0.55, {}),
-    ("holzaxt", "survival-kit", "tool-axe", 0.55, {}),
-    ("holzspitzhacke", "survival-kit", "tool-pickaxe", 0.55, {}),
-    ("steinaxt", "survival-kit", "tool-axe", 0.55, {}),
-    ("steinspitzhacke", "survival-kit", "tool-pickaxe", 0.55, {}),
-    ("reinigungsmaschine", "space-kit-remade", "machine_barrelLarge", 1.7, {}),
-    ("kraftfeldgenerator", "space-kit-remade", "machine_wirelessCable", 2.2, {}),
-    ("generator", "space-kit-remade", "machine_generator", 0.95, {}),
-    ("drohne", "space-kit-remade", "craft_miner", 0.36, {}),
-    ("boden", "building-kit", "floor", 0.12, {}),
-    ("wand", "building-kit", "wall", 2.5, {}),
-    ("tuerrahmen", "building-kit", "wall-doorway-square", 2.5, {}),
-    ("dach", "building-kit", "roof-flat-center", 0.2, {}),
 ]
 
 
@@ -189,94 +173,14 @@ def speichern(name, ecken, farben, doppelseitig=False):
     print(f"{name}: {anzahl // 3} Dreiecke, {np.round(np.ptp(felder[0], axis=0), 2)} m")
 
 
-def quader(mitte, groesse, farbe, oben=1.0):
-    """Ein Quader, dessen Oberseite in der Länge (z) schmaler sein darf."""
-    p = np.array([[x, y, z] for y in (-1, 1) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))], float)
-    p[4:, 2] = np.where(p[4:, 2] < 0, 1 - 2 * oben, 1)
-    p = p * np.array(groesse) / 2 + np.array(mitte)
-    seiten = [(0, 1, 2, 3), (7, 6, 5, 4), (4, 5, 1, 0), (5, 6, 2, 1), (6, 7, 3, 2), (7, 4, 0, 3)]
-    ecken = np.array([[p[s[0]], p[s[i]], p[s[i + 1]]] for s in seiten for i in (1, 2)])
-    return ecken, np.tile(hexfarbe(farbe), (len(ecken), 3, 1))
-
-
-def zylinder(mitte, radius, breite, farbe, ecken=12):
-    """Ein liegender Zylinder entlang der x-Achse, zum Beispiel ein Reifen."""
-    winkel = np.linspace(0, 2 * np.pi, ecken + 1)
-    kreis = np.stack([np.zeros(ecken + 1), np.cos(winkel) * radius, np.sin(winkel) * radius], 1)
-    a, b = kreis + [-breite / 2, 0, 0], kreis + [breite / 2, 0, 0]
-    dreiecke = []
-    for i in range(ecken):
-        dreiecke += [[a[i], a[i + 1], b[i]], [a[i + 1], b[i + 1], b[i]]]
-        dreiecke += [[[-breite / 2, 0, 0], a[i + 1], a[i]], [[breite / 2, 0, 0], b[i], b[i + 1]]]
-    dreiecke = np.array(dreiecke, float) + np.array(mitte)
-    return dreiecke, np.tile(hexfarbe(farbe), (len(dreiecke), 3, 1))
-
-
-def eigenbau(name, *teile):
-    speichern(name, *(np.concatenate(x) for x in zip(*teile)), True)
-
-
-def fahrzeug():
-    """Der Transporter ist selbst gebaut. Vorne ist -z, der Boden liegt bei y = 0."""
-    hell, orange, dunkel, grau = "#d5dbe2", "#e08a2e", "#2b3038", "#98a2af"
-    eigenbau(
-        "fahrzeug",
-        quader((0, 0.72, 0), (1.5, 0.22, 4.6), dunkel),
-        quader((0, 1.2, -1.55), (2.0, 0.8, 1.4), hell), quader((0, 1.95, -1.4), (1.8, 0.75, 1.05), hell, 0.8),
-        quader((0, 1.98, -1.68), (1.6, 0.5, 0.7), "#3f6f8f", 0.75),
-        quader((0.0, 1.98, -1.38), (1.84, 0.42, 0.6), "#3f6f8f"),
-        quader((0, 2.35, -1.3), (1.5, 0.08, 0.7), orange), quader((0, 0.78, -2.35), (2.0, 0.28, 0.16), orange),
-        quader((-0.7, 1.15, -2.27), (0.32, 0.2, 0.06), "#fff1b8"), quader((0.7, 1.15, -2.27), (0.32, 0.2, 0.06), "#fff1b8"),
-        # Ladefläche mit niedrigen Wänden
-        quader((0, 0.92, 0.95), (2.1, 0.14, 2.7), grau),
-        quader((-1.0, 1.1, 0.95), (0.1, 0.28, 2.7), orange), quader((1.0, 1.1, 0.95), (0.1, 0.28, 2.7), orange),
-        quader((0, 1.1, 2.27), (2.1, 0.28, 0.1), orange),
-    )
-    eigenbau("fahrzeug_rad", zylinder((0, 0, 0), 0.46, 0.36, dunkel), zylinder((0, 0, 0), 0.24, 0.4, hell, 8))
-    # Der Kran: Sockel mit Drehpunkt unten, Ausleger mit Drehpunkt an seinem hinteren Ende.
-    eigenbau("kran_sockel", quader((0, 0.12, 0), (0.5, 0.24, 0.5), dunkel), quader((0, 0.75, 0), (0.26, 1.1, 0.26), orange))
-    eigenbau("kran_ausleger", quader((0, 0, 1.0), (0.18, 0.2, 2.2), orange), quader((0, 0, 2.08), (0.24, 0.26, 0.2), dunkel))
-    eigenbau("kran_haken", quader((0, 0.06, 0), (0.2, 0.12, 0.2), dunkel), quader((0, -0.06, 0), (0.07, 0.16, 0.07), grau))
-    eigenbau(
-        "lager",
-        quader((0, 0.07, 0), (1.7, 0.14, 1.2), dunkel),
-        quader((0, 0.5, 0), (1.5, 0.76, 1.0), hell), quader((0, 0.94, 0), (1.6, 0.14, 1.1), orange),
-        quader((0, 0.66, 0.52), (0.36, 0.2, 0.06), dunkel), quader((0.5, 0.66, 0.51), (0.14, 0.14, 0.05), "#7be07b"),
-        quader((-0.62, 0.5, 0.51), (0.1, 0.76, 0.04), grau), quader((0.68, 0.5, 0.51), (0.1, 0.76, 0.04), grau),
-    )
-
-
-def drohnenstation():
-    """Vorn (+z) der Landeplatz, hinten der Speicher mit Holzklappe und Lampe."""
-    hell, orange, dunkel, grau = "#d5dbe2", "#e08a2e", "#2b3038", "#98a2af"
-    eigenbau(
-        "drohnenstation",
-        quader((0, 0.09, 0), (1.8, 0.18, 1.8), dunkel), quader((0, 0.21, 0.28), (1.3, 0.06, 1.1), grau),
-        *[quader((x, 0.25, 0.28), (0.12, 0.03, 0.8), orange) for x in (-0.4, 0.4)], quader((0, 0.25, 0.28), (0.8, 0.03, 0.12), orange),
-        quader((0, 0.58, -0.6), (1.5, 0.8, 0.5), hell), quader((0, 1.0, -0.6), (1.56, 0.08, 0.56), orange),
-        quader((-0.4, 0.62, -0.34), (0.5, 0.36, 0.04), dunkel), quader((0.42, 0.62, -0.34), (0.4, 0.26, 0.04), "#6fd0ff"),
-        quader((0.62, 1.2, -0.72), (0.05, 0.4, 0.05), grau), quader((0.62, 1.44, -0.72), (0.14, 0.1, 0.14), orange),
-    )
-
-
 def main():
     ZIEL.mkdir(exist_ok=True)
     for name, kit, original, hoehe, eigene in LISTE:
         e, f, _ = laden(kit, original, eigene)
-        if name.startswith("holz"):
-            # Bei den Holzwerkzeugen ist auch die Klinge aus Holz: Alles Graue wird braun.
-            grau = np.ptp(f, axis=2, keepdims=True) < 0.12
-            f = np.where(grau, hexfarbe("#a9825a") * (0.5 + f.mean(axis=2, keepdims=True)), f)
-        if kit == "building-kit":
-            # Das Original ist fliederfarben. Fast grau passt besser zum Raumschiff.
-            f = f * 0.2 + f.mean(axis=2, keepdims=True) * 0.8 * np.array([1.0, 0.97, 0.92])
         p = e.reshape(-1, 3)
         unten, oben = p.min(0), p.max(0)
         masse = hoehe / (oben[1] - unten[1])
-        faktor = np.array([1.0, masse, 1.0]) if kit == "building-kit" else masse
-        speichern(name, (e - [(unten[0] + oben[0]) / 2, unten[1], (unten[2] + oben[2]) / 2]) * faktor, f)
-    fahrzeug()
-    drohnenstation()
+        speichern(name, (e - [(unten[0] + oben[0]) / 2, unten[1], (unten[2] + oben[2]) / 2]) * masse, f)
 
 
 if __name__ == "__main__":

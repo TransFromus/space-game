@@ -5,8 +5,8 @@ extends Node3D
 const SCHLAGPAUSE := 1.0
 ## Mit so vielen Schlägen ist ein ganzer Baum oder Stein abgebaut.
 const SCHLAEGE := 5
-## So hoch über dem Boden der Station landet sie.
-const LANDEHOEHE := 0.3
+## Hier landet sie, von der Mitte der Station aus gesehen.
+const LANDEPLATZ := Vector3(0, 0.215, 0.28)
 ## Hat sie nichts gefunden, sucht sie erst nach so vielen Sekunden wieder.
 const SUCHPAUSE := 1.0
 
@@ -36,7 +36,7 @@ func _exit_tree() -> void:
 
 
 func _heimat() -> Vector3:
-	return station.global_transform * Vector3(0, LANDEHOEHE, 0.15)
+	return station.global_transform * LANDEPLATZ
 
 
 func _physics_process(delta: float) -> void:

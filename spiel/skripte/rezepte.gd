@@ -19,7 +19,7 @@ const LISTE: Array[Dictionary] = [
 	{
 		"name": "Generator", "text": "Verbrennt Holz und macht in seiner Kuppel Luft und Strom.",
 		"art": "feld", "kosten": {"Holz": 20, "Stein": 20},
-		"szene": "res://szenen/bauteile/generator.tscn", "groesse": Vector3(1.3, 1.0, 1.1),
+		"szene": "res://szenen/bauteile/generator.tscn", "groesse": Vector3(1.6, 1.0, 1.1),
 	},
 	{
 		"name": "Boden", "text": "Eine ebene Platte.",
