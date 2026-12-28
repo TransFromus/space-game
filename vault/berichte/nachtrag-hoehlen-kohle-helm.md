@@ -13,7 +13,7 @@ Vorheriger Bericht: [[grosser-lauf-bericht]]
 
 **Alte Spielstände passen nicht mehr.** Die Höhlen werden mit gespeichert, deshalb ist es jetzt Version 8. Das Spiel sagt Bescheid, legt den alten Stand zur Seite und beginnt neu. Gelöscht wird nichts.
 
-**Die übrigen Phasen aus dem Plan:** A bis J sind fertig. Offen ist nur noch Phase F (Steam), und die ruht. Es gibt also gerade keine weitere Phase zu bauen.
+**Die übrigen Phasen aus dem Plan:** Alle sind schon fertig, nur Phase F (Steam) fehlt, und die ruht auf deinen Wunsch. Es gibt also gerade keine weitere Phase zu bauen.
 
 ## 1. Status je Teilaufgabe
 
@@ -24,10 +24,10 @@ Vorheriger Bericht: [[grosser-lauf-bericht]]
 | 3. Kohleverdichter | fertig, Modell danach noch einmal verbessert | [e9284f5](https://github.com/tfrommichen-source/space-game/commit/e9284f5) |
 | 4. Helm-Taschenlampen | fertig | [012de4f](https://github.com/tfrommichen-source/space-game/commit/012de4f) |
 
-Die Verbesserung am Kohleverdichter, dieser Bericht und die Anleitungen stecken im Commit „Phase K: Bericht und Anleitungen“.
+Die Verbesserung am Kohleverdichter, die Anleitungen und dieser Bericht kamen danach mit [37a69f1](https://github.com/tfrommichen-source/space-game/commit/37a69f1) dazu.
 
 ## 2. So probierst du es aus
-1. **Erste Höhle:** Geh aus der Luke geradeaus. Nach etwa 90 m kommt ein felsiger Hügel, der Eingang zeigt zum Schiff. Drinnen liegen sieben Brocken Eisen und Kohle.
+1. **Erste Höhle:** Geh aus der Luke geradeaus. Nach etwa 80 m kommt ein felsiger Hügel, der Eingang zeigt zum Schiff. Drinnen liegen sieben Brocken Eisen und Kohle. Hin und zurück kostet etwa die Hälfte deiner Luft. Länger bleibst du mit einem Generator vor dem Eingang.
 2. **Kohle verbrennen:** Generator ansehen, rechte Maustaste, Kohle hineinlegen. Er läuft sofort.
 3. **Kohleverdichter:** Q drücken und für 60 Stein und 20 Eisen bauen, in die blaue Kuppel eines laufenden Generators. Rechte Maustaste öffnet ihn.
 4. **Helmlampen:** I drücken und für 20 Stein und 8 Eisen herstellen. Danach schaltet L beide Lampen ein und aus.
@@ -119,14 +119,16 @@ Jede Sorte hat ihr eigenes Fach. Zuerst verbrennt Holz, dann Kohle, zuletzt verd
 | Aussehen | Zwei Lampen am Helm. Die kleine Zierlampe, die dort vorher war, ist weg | Sonst wären es drei |
 
 ## 6. Was geprüft wurde
+Zuerst im Projekt, danach noch einmal mit der fertigen Windows-Datei: 25 Testprogramme und ein Rundgang durch alle Höhlen, alles ohne Fehler.
+
 | Bereich | Geprüft |
 | --- | --- |
-| Höhlen | Eine Figur lief in drei verschiedenen Spielen durch alle fünf Höhlen, baute jedes Erz ab und ging wieder hinaus. Danach rannte und sprang sie wild herum. Sie blieb nirgends hängen und fiel nirgends durch |
+| Höhlen | Eine Figur lief in vier verschiedenen Spielen durch alle fünf Höhlen, baute jedes Erz ab und ging wieder hinaus. Danach rannte und sprang sie wild herum. Sie blieb nirgends hängen und fiel nirgends durch |
 | Höhlen, Regeln | See, Licht, Ton, Bauverbot, Drohnen, Fahrzeug, Wegweiser, Nachwachsen, Speichern und Laden |
 | Kohle | Ein Stück genügt, damit der Generator läuft. Reihenfolge, Drohnenstation, Upgrade, Speichern, Abreißen |
 | Kohleverdichter | Zeit pro Block auf die Sekunde, mit und ohne Strom, volle Rutsche, Upgrade, doppelte Brenndauer, Speichern, Abreißen |
 | Helmlampen | Herstellen, Schalten, neue Taste, vergebene Taste, Fahrzeug, Tod, Speichern |
-| Alles andere | 23 ältere Testprogramme laufen noch ohne Fehler, dazu Bilder aus allen Höhlen mit dem echten Renderer |
+| Alles andere | 23 ältere Testprogramme laufen noch ohne Fehler. Dazu habe ich Bilder aus allen Höhlen angeschaut, gerechnet mit demselben Renderer wie auf einem Spielerechner |
 | Modelle | Das Prüfskript findet an Schiff und Geräten keine Flächen, die flackern könnten. Beim Kohleverdichter gab es zuerst welche, das ist behoben |
 | Leistung | In einer Höhle braucht ein Bild nicht länger als draußen. Die Lampen kosten 1 bis 8 % Zeit pro Bild. Alle Werte stehen in `docs/leistung.md` |
 

@@ -7,7 +7,7 @@ Ein kleines 3D-Survival-Spiel in Ego-Sicht und Low-Poly-Stil. Du bist mit einem 
 | | |
 | --- | --- |
 | ![Der Gang im Raumschiff](bilder/innenraum.jpg) | ![Die Brücke im Weltraum](bilder/bruecke.jpg) |
-| ![Eine Basis mit Fahrzeug, Generator und Drohnenstation](bilder/basis.jpg) | |
+| ![Eine Basis mit Fahrzeug, Generator und Drohnenstation](bilder/basis.jpg) | ![Eine Höhle mit See, beleuchtet von den Helmlampen](bilder/hoehle.jpg) |
 
 Das Spiel beginnt in deinem Raumschiff im Weltraum. Vom Cockpit aus fliegst du zu einem Planeten und wählst ihn aus. Auf dem ersten, einem erdähnlichen Planeten mit Wäldern, Flüssen und Bergen, sammelst du Holz und Steine, baust Werkzeuge, Generatoren und eine Basis. Schwere Schiffsteile holst du mit einem Fahrzeug mit Kran. In dunklen Höhlen findest du Eisen und Kohle. Aus Eisen werden bessere Werkzeuge, Helmlampen und Laser, die Bäume und Steine zurückholen, und Kohle hält deine Generatoren viel länger am Laufen als Holz. Drohnen aus eigenen Stationen nehmen dir nach und nach Arbeit ab, und ein vorlauter Begleiter kommentiert alles. Wenn du alle sechs Schiffsteile gefunden und eingebaut hast, fliegst du nach Hause.
 
