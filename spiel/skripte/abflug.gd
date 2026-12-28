@@ -60,20 +60,22 @@ func starten() -> void:
 	triebwerk.volume_linear = 0.0
 	triebwerk.play()
 
-	# Der erste Satz ist lang. Der zweite wartet, bis er zu Ende ist.
+	# Der Bordcomputer zählt herunter, dann spricht der Begleiter. Jeder Satz wartet, bis der davor zu Ende ist.
+	var zuendung := maxf(Klang.computer_meldet("abflug"), 3.0)
 	var abheben: String = Sprueche.zufaellig(Sprueche.ABHEBEN)
-	var warten := maxf(0.0, 0.5 + Klang.sprechdauer(abheben) + 0.4 - 6.0)
+	var warten := maxf(0.0, 0.3 + Klang.sprechdauer(abheben) + 0.4 - 3.0)
+	var danach := maxf(6.0, warten + Klang.sprechdauer(Sprueche.ENDE[0]) + 0.4)
 
 	var ablauf := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	ablauf.tween_property(triebwerk, "volume_linear", 1.0, 3.0)
-	ablauf.parallel().tween_callback(begleiter.sagen.bind(abheben)).set_delay(0.5)
+	ablauf.tween_property(triebwerk, "volume_linear", 1.0, zuendung)
+	ablauf.parallel().tween_callback(begleiter.sagen.bind(abheben)).set_delay(zuendung + 0.3)
 	# Erst aufrichten, dann langsam und immer schneller steigen.
 	ablauf.tween_property(raumschiff, "global_position:y", _start.origin.y + 2.4, 3.0).set_trans(Tween.TRANS_SINE)
 	ablauf.parallel().tween_property(raumschiff.get_node("Neigung"), "rotation:z", 0.0, 3.0)
 	ablauf.tween_property(raumschiff, "global_position", _start.origin + Vector3(0, 90, -160), 11.0) \
 			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	ablauf.parallel().tween_callback(begleiter.sagen.bind(Sprueche.ENDE[0])).set_delay(warten)
-	ablauf.parallel().tween_callback(begleiter.sagen.bind(Sprueche.ENDE[1])).set_delay(6.0)
+	ablauf.parallel().tween_callback(begleiter.sagen.bind(Sprueche.ENDE[1])).set_delay(danach)
 	ablauf.parallel().tween_property(dunkel, "color:a", 1.0, 3.0).set_delay(8.0)
 	ablauf.parallel().tween_property(triebwerk, "volume_linear", 0.0, 3.0).set_delay(8.0)
 	ablauf.tween_callback(_tafel_zeigen)

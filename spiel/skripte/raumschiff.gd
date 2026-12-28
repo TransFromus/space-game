@@ -53,7 +53,7 @@ func fliegt(ja: bool) -> void:
 
 ## Ist dieser Punkt in einem der Räume?
 func ist_drinnen(punkt: Vector3) -> bool:
-	return AABB(Vector3(-3.2, -0.4, -8.6), Vector3(6.4, 3.2, 11.2)).has_point(neigung.to_local(punkt))
+	return raum.ist_drinnen(punkt)
 
 
 func hinweis_text(spieler: Spieler) -> String:

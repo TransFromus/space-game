@@ -1,11 +1,9 @@
 class_name Bordcomputer
 extends Node
 ## Der Computer des Raumschiffs meldet, was wichtig ist. Er hat eine eigene Stimme, getrennt vom Begleiter.
-## Die Aufnahmen heißen assets/audio/voice/computer/<ereignis>.mp3. Fehlt eine, bleibt er bei diesem Ereignis still.
+## Seine Texte stehen in sprueche.gd unter COMPUTER. Fehlt eine Aufnahme, zeigt er nur den Text. In der Lobby
+## und beim Abflug melden sich die Szenen selbst bei ihm.
 
-const EREIGNISSE: Array[String] = [
-	"schiff_status", "sauerstoff_niedrig", "leben_niedrig", "teil_gefunden", "teil_eingebaut", "weg_aktiv",
-]
 ## Unter diesem Anteil warnt er vor zu wenig Leben. Erst wenn man wieder über ERHOLT war, warnt er noch einmal.
 const LEBEN_NIEDRIG := 0.3
 const ERHOLT := 0.5
@@ -15,9 +13,11 @@ const STATUSPAUSE := 120.0
 var _leben_gemeldet: bool = false
 var _war_drinnen: bool = false
 var _seit_status: float = INF
+var _erster_status: bool = true
 
 @onready var spieler: Spieler = $"../Spieler"
 @onready var raumschiff: Raumschiff = $"../Raumschiff"
+@onready var reparatur: Reparatur = $"../Reparatur"
 @onready var abflug: Abflug = $"../Abflug"
 @onready var ankunft: Ankunft = $"../Ankunft"
 @onready var wegweiser: Wegweiser = $"../Wegweiser"
@@ -50,5 +50,15 @@ func _process(delta: float) -> void:
 	var drinnen := raumschiff.ist_drinnen(spieler.global_position) and not abflug.laeuft and not ankunft.laeuft
 	if drinnen and not _war_drinnen and _seit_status > STATUSPAUSE:
 		_seit_status = 0.0
-		melden("schiff_status")
+		melden(_status())
 	_war_drinnen = drinnen
+
+
+## Beim ersten Mal sagt er nur, dass das Schiff kaputt ist, danach zählt er die fehlenden Teile.
+func _status() -> String:
+	if reparatur.fertig():
+		return "schiff_bereit"
+	if _erster_status:
+		_erster_status = false
+		return "schiff_status"
+	return "es_fehlen_%d" % (reparatur.zustand.size() - reparatur.anzahl("eingebaut"))

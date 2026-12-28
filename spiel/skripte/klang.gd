@@ -2,6 +2,9 @@ extends Node
 ## Spielt alle Töne ab. Von überall aufrufbar, zum Beispiel mit Klang.spielen("holz").
 ## Woher die Aufnahmen stammen, steht in vault/areas/space-game-quellen.md.
 
+## Der Bordcomputer spricht gerade diesen Text, und nach so vielen Sekunden ist er fertig.
+signal computer_sagt(text: String, dauer: float)
+
 ## Name des Tons und wie viele Varianten es gibt. Bei 0 heißt die Datei wie der Ton,
 ## sonst holz_1.ogg, holz_2.ogg und so weiter.
 const TOENE: Dictionary[String, int] = {
@@ -22,6 +25,8 @@ const EFFEKTE: Dictionary[String, String] = {
 var _varianten: Dictionary[String, Array] = {}
 var _spieler: Array[AudioStreamPlayer] = []
 var _naechster: int = 0
+## Welchen Satz der Bordcomputer zu jedem Ereignis zuletzt gesagt hat.
+var _zuletzt: Dictionary[String, int] = {}
 ## Der Begleiter und der Bordcomputer haben jeder eine eigene Stimme und einen eigenen Bus.
 var geist := Sprecher.new("Sprache_Begleiter")
 var computer := Sprecher.new("Sprache_Computer")
@@ -79,10 +84,20 @@ func sprechdauer(text: String) -> float:
 	return aufnahme.get_length() if aufnahme else 0.0
 
 
-## Der Bordcomputer meldet ein Ereignis. Die Aufnahme heißt wie das Ereignis.
-func computer_meldet(ereignis: String, ersatztext: String = "") -> void:
-	var aufnahme := Assets.ton("audio/voice/computer/" + ereignis)
-	computer.sprechen(ereignis, aufnahme if aufnahme else _vorlaeufig(ersatztext))
+## Der Bordcomputer meldet ein Ereignis. Was er dazu sagt, steht in sprueche.gd unter COMPUTER, oder man gibt
+## den Text gleich mit. Meldet er dasselbe gerade schon, passiert nichts. Gibt zurück, wie viele Sekunden es dauert.
+func computer_meldet(ereignis: String, text: String = "") -> float:
+	if computer.satz == ereignis and computer.beschaeftigt():
+		return computer.rest()
+	var texte: Array = [text] if text else Sprueche.COMPUTER[ereignis]
+	# Der Reihe nach, damit er nicht zweimal hintereinander dasselbe sagt.
+	var nummer: int = _zuletzt.get(ereignis, -1) + 1
+	nummer = 0 if nummer >= texte.size() else nummer
+	_zuletzt[ereignis] = nummer
+	var aufnahme := Assets.ton("audio/voice/computer/" + (ereignis if nummer == 0 else "%s_%d" % [ereignis, nummer + 1]))
+	var dauer := computer.sprechen(ereignis, aufnahme if aufnahme else _vorlaeufig(texte[nummer]))
+	computer_sagt.emit(texte[nummer], maxf(dauer, 3.0))
+	return dauer
 
 
 func _geist_aufnahme(text: String) -> AudioStream:

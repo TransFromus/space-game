@@ -223,7 +223,40 @@ const INTRO: Array[Dictionary] = [
 	{"sekunde": 14.4, "text": "Achtung, Aufprall in wenigen Sekunden."},
 ]
 
-## Einen dieser Sätze sagt er, wenn das Schiff abhebt. Der letzte ist ein Platzhalter für die Zeile „noch nie geflogen“.
+## Was der Bordcomputer sonst noch meldet. Die Texte sind Platzhalter, bis es endgültige gibt. Stehen zu einem Ereignis
+## mehrere da, wechselt er ab. Die Aufnahme zum ersten Satz heißt assets/audio/voice/computer/<ereignis>.mp3,
+## die zum zweiten <ereignis>_2.mp3 und so weiter.
+const COMPUTER: Dictionary[String, Array] = {
+	"schiff_status": ["Schiffsstatus: Reparatur nicht abgeschlossen."],
+	"schiff_bereit": [
+		"Schiffsstatus: Alle Systeme bereit. Start ist möglich.",
+		"Alle Teile sind eingebaut. Das Schiff ist startklar.",
+	],
+	"es_fehlen_6": ["Schiffsstatus: Es fehlen sechs Teile."],
+	"es_fehlen_5": ["Schiffsstatus: Es fehlen noch fünf Teile."],
+	"es_fehlen_4": ["Schiffsstatus: Es fehlen noch vier Teile."],
+	"es_fehlen_3": ["Schiffsstatus: Es fehlen noch drei Teile."],
+	"es_fehlen_2": ["Schiffsstatus: Es fehlen noch zwei Teile."],
+	"es_fehlen_1": ["Schiffsstatus: Es fehlt noch ein Teil."],
+	"sauerstoff_niedrig": [
+		"Warnung. Sauerstoff niedrig.",
+		"Achtung. Der Sauerstoffvorrat geht zur Neige.",
+		"Warnung. Bitte zur nächsten Luftzone zurückkehren.",
+	],
+	"leben_niedrig": ["Warnung. Lebensenergie niedrig.", "Achtung. Vitalwerte kritisch."],
+	"teil_gefunden": ["Schiffsteil gefunden.", "Schiffsteil erkannt. Bergung möglich."],
+	"teil_eingebaut": ["Schiffsteil eingebaut. System wird geprüft.", "Einbau bestätigt. Systemprüfung läuft."],
+	"weg_aktiv": ["Route zum Schiff ist aktiv.", "Route berechnet. Folge der Markierung."],
+	"abflug": ["Triebwerke bereit. Start in drei, zwei, eins."],
+	"im_weltraum": ["Atmosphäre verlassen. Alle Systeme stabil."],
+	"lobby_willkommen": ["Willkommen an Bord."],
+	"lobby_zurueck": ["Willkommen zurück an Bord."],
+	"planet_nah": ["Planet in Reichweite."],
+	"planet_gesperrt": ["Für dieses Ziel liegt noch keine Flugroute vor."],
+	"landeanflug": ["Ziel erfasst. Landeanflug beginnt.", "Kurs gesetzt. Bitte festhalten."],
+}
+
+## Einen dieser Sätze sagt der Begleiter, wenn das Schiff abhebt. Der letzte ist ein Platzhalter für die Zeile „noch nie geflogen“.
 ## Texte in eckigen Klammern sagt er nicht, bis dort ein richtiger Satz steht.
 const ABHEBEN: Array[String] = [
 	"Der Boden kam ganz schön schnell auf uns zu letztes Mal. Vielleicht gucken wir diesmal vorher aufs Display.",

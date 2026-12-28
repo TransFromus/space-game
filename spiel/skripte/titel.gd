@@ -8,6 +8,7 @@ extends Node3D
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Musik.zustand = "titel"
 	Spielstand.unbrauchbares_melden(self, Spielstand.PFAD)
 	# Die Abkürzung zum angefangenen Planeten, ohne Umweg über die Lobby.
 	weiter.visible = Spielstand.stand() == Spielstand.Stand.ANGEFANGEN

@@ -58,6 +58,7 @@ var _kugeln: Array[MeshInstance3D] = []
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	Musik.zustand = "lobby"
 	pilotenkamera.position = AUGEN_IM_SITZ
 	raum.steuer = self
 	raum.figur = figur
@@ -71,7 +72,12 @@ func _ready() -> void:
 	_triebwerk.play()
 	if zurueck_von >= 0:
 		_vom_planeten_wegfliegen(Planeten.LISTE[zurueck_von])
+		# Dass er in Reichweite ist, muss der Bordcomputer jetzt nicht melden.
+		planet = zurueck_von
 		zurueck_von = -1
+		Klang.computer_meldet("im_weltraum")
+	else:
+		Klang.computer_meldet("lobby_willkommen" if Spielstand.stand() == Spielstand.Stand.NEU else "lobby_zurueck")
 	_weltall_stellen()
 
 
@@ -147,7 +153,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	_fliegen(delta)
 	if sitzt and not startet:
+		var vorher := planet
 		planet = _naher_planet()
+		if planet >= 0 and planet != vorher:
+			Klang.computer_meldet("planet_nah" if Planeten.LISTE[planet].spielbar else "planet_gesperrt")
 		_tasten_halten(delta)
 	_weltall_stellen()
 	_triebwerk.pitch_scale = 0.7 + tempo / flugtempo * 0.25
@@ -233,6 +242,7 @@ func _starten() -> void:
 	startet = true
 	Planeten.aktuell = planet
 	Klang.spielen("kraftfeld")
+	Klang.computer_meldet("landeanflug")
 	var ziel := "res://szenen/intro.tscn" if Spielstand.stand() == Spielstand.Stand.NEU else "res://szenen/insel.tscn"
 	await anzeige.abdunkeln()
 	get_tree().change_scene_to_file(ziel)

@@ -98,6 +98,7 @@ func rufen() -> void:
 		sagen(Sprueche.ZIELE[spieler.anzeige.naechstes_ziel()].rat)
 		return
 	_gerufen = true
+	Klang.spielen("begleiter_da")
 	spieler.linke_hand.heben(true)
 	auftreten(true)
 	sagen(Sprueche.ZIELE[spieler.anzeige.naechstes_ziel()].rat)

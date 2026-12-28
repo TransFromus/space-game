@@ -35,6 +35,7 @@ var _wackeln: float = 0.0
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	Musik.zustand = "lobby"
 	untertitel.text = ""
 	$Bild/Hinweis.text = Tasten.einsetzen("{springen}: überspringen")
 	_triebwerk = Klang.dauerton("triebwerk")
@@ -52,6 +53,7 @@ func _process(delta: float) -> void:
 	zeit += delta
 	_texte_zeigen()
 	if zeit < AUFPRALL:
+		Musik.zustand = "lobby" if zeit < FEHLFUNKTION else "gefahr"
 		_schiff_bewegen()
 		_teile_abreissen(delta)
 		_alarm_geben(delta)
@@ -59,6 +61,7 @@ func _process(delta: float) -> void:
 	elif not _aufgeprallt:
 		_aufgeprallt = true
 		_triebwerk.stop()
+		Musik.zustand = ""
 		Klang.spielen("absturz")
 		untertitel.text = ""
 	dunkel.color.a = maxf(1.0 - zeit / 1.5, smoothstep(AUFPRALL - 0.12, AUFPRALL, zeit))

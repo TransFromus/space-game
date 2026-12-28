@@ -43,7 +43,7 @@ func aufheben(nummer: int) -> void:
 	if getragen() >= 0 or zustand[nummer] != "verloren" or Schiffsteile.LISTE[nummer].groesse != "klein":
 		return
 	_setzen(nummer, "getragen", "teil_gefunden")
-	Klang.spielen("teil")
+	Klang.spielen("teil_hoch")
 
 
 ## Der Kran hat das Teil aufgeladen oder angehängt.
@@ -66,7 +66,7 @@ func ablegen() -> void:
 		if teil.nummer == nummer:
 			teil.hinlegen(platz)
 	_setzen(nummer, "verloren", "teil_abgelegt")
-	Klang.spielen("teil", 0.8)
+	Klang.spielen("teil_ab")
 
 
 ## Ist der Spieler so nah am Raumschiff, dass ein Teil dort bleiben kann?
@@ -105,7 +105,7 @@ func abladen() -> void:
 
 func _bergen(nummer: int) -> void:
 	_setzen(nummer, "geborgen", "teil_geborgen")
-	Klang.spielen("bauen")
+	Klang.spielen("teil_ab")
 
 
 ## Das geborgene Teil, das als Nächstes eingebaut wird: das günstigste. -1, wenn keins da ist.
@@ -130,7 +130,8 @@ func einbauen() -> void:
 		return
 	var letztes := anzahl("eingebaut") == zustand.size() - 1
 	_setzen(nummer, "eingebaut", "alle_teile" if letztes else "teil_eingebaut")
-	Klang.spielen("teil", 1.2)
+	Klang.spielen("bauen")
+	Klang.spielen("geschafft")
 
 
 func laden(neu: Array) -> void:

@@ -126,3 +126,33 @@ Ohne Eintrag bleibt sie still, das Spiel läuft trotzdem weiter. Ausgenommen sin
 | audio/effekte/teil_ab.ogg | Higgsfield (Mirelo SFX 2.0), dazu selbst berechnete Töne | Starter | 2026-12-28 | ja |
 | audio/effekte/begleiter_da.ogg | Higgsfield (Mirelo SFX 2.0), dazu selbst berechnete Töne | Starter | 2026-12-28 | ja |
 | audio/effekte/geschafft.ogg | Higgsfield (Mirelo SFX 2.0), dazu selbst berechnete Töne | Starter | 2026-12-28 | ja |
+| audio/voice/computer/abflug.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
+| audio/voice/computer/es_fehlen_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
+| audio/voice/computer/es_fehlen_2.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
+| audio/voice/computer/es_fehlen_3.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
+| audio/voice/computer/es_fehlen_4.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
+| audio/voice/computer/es_fehlen_5.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
+| audio/voice/computer/es_fehlen_6.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
+| audio/voice/computer/im_weltraum.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
+| audio/voice/computer/landeanflug_2.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
+| audio/voice/computer/leben_niedrig_2.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
+| audio/voice/computer/lobby_zurueck.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
+| audio/voice/computer/planet_gesperrt.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
+| audio/voice/computer/planet_nah.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
+| audio/voice/computer/sauerstoff_niedrig_2.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
+| audio/voice/computer/sauerstoff_niedrig_3.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
+| audio/voice/computer/schiff_bereit_2.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
+| audio/voice/computer/teil_eingebaut_2.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
+| audio/voice/computer/teil_gefunden_2.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
+| audio/voice/computer/weg_aktiv_2.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
+| audio/music/titel.ogg | Higgsfield (Eleven Music v2.5), nicht im öffentlichen Repository | Starter | 2026-12-28 | ja |
+| audio/music/lobby.ogg | Higgsfield (Eleven Music v2.5), nicht im öffentlichen Repository | Starter | 2026-12-28 | ja |
+| audio/music/erkundung_2.ogg | Higgsfield (Eleven Music v2.5), nicht im öffentlichen Repository | Starter | 2026-12-28 | ja |
+| audio/music/erkundung_3.ogg | Higgsfield (Eleven Music v2.5), nicht im öffentlichen Repository | Starter | 2026-12-28 | ja |
+| audio/music/erkundung_4.ogg | Higgsfield (Eleven Music v2.5), nicht im öffentlichen Repository | Starter | 2026-12-28 | ja |
+| audio/music/bau.ogg | Higgsfield (Eleven Music v2.5), nicht im öffentlichen Repository | Starter | 2026-12-28 | ja |
+| audio/music/bau_2.ogg | Higgsfield (Eleven Music v2.5), nicht im öffentlichen Repository | Starter | 2026-12-28 | ja |
+| audio/music/gefahr.ogg | Higgsfield (Eleven Music v2.5), nicht im öffentlichen Repository | Starter | 2026-12-28 | ja |
+| audio/music/ruhe.ogg | Higgsfield (Eleven Music v2.5), nicht im öffentlichen Repository | Starter | 2026-12-28 | ja |
+| audio/music/ruhe_2.ogg | Higgsfield (Eleven Music v2.5), nicht im öffentlichen Repository | Starter | 2026-12-28 | ja |
+| audio/music/abflug.ogg | Higgsfield (Eleven Music v2.5), nicht im öffentlichen Repository | Starter | 2026-12-28 | ja |

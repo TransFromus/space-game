@@ -16,3 +16,10 @@ vault/.obsidian/workspace*.json
 .DS_Store
 Thumbs.db
 __pycache__/
+
+# Musik aus Eleven Music darf im fertigen Spiel laufen, aber nicht als einzelne Datei zum Herunterladen angeboten
+# werden. Deshalb liegt sie nicht in diesem Repository. Ohne sie spielt das Spiel überall "erkundung.ogg".
+spiel/assets/audio/music/*
+!spiel/assets/audio/music/LIESMICH.md
+!spiel/assets/audio/music/erkundung.ogg
+!spiel/assets/audio/music/erkundung.ogg.import

@@ -5,6 +5,10 @@ extends Node3D
 ## Sie startet auch allein: in Godot innenraum.tscn öffnen und F6 drücken. Dann stellt sie selbst eine Figur hinein.
 
 const EINGANG := Vector3(0, 0.05, 0.6)
+## Der Platz in allen Räumen zusammen.
+const PLATZ := AABB(Vector3(-3.2, -0.4, -8.6), Vector3(6.4, 3.2, 11.2))
+## So laut ist das Rauschen der Lüftung.
+const RAUSCHEN := 0.45
 
 ## Bestimmt, was der Pilotensitz tut: die Lobby oder das Raumschiff.
 ## Dieser Knoten braucht die Funktionen sitz_hinweis() und hinsetzen().
@@ -14,6 +18,7 @@ var figur: Node3D:
 	set(neu):
 		figur = neu
 		$Tuer.figur = neu
+var _rauschen: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -24,6 +29,22 @@ func _ready() -> void:
 ## Gibt Wänden und Möbeln eine Kollision, die genau ihrer Form folgt. Im Titelbild geht niemand hinein, dort fehlt sie.
 func begehbar_machen() -> void:
 	fest_machen($Raum)
+	_rauschen = Klang.dauerton("schiffsraum")
+	_rauschen.volume_linear = 0.0
+	add_child(_rauschen)
+	_rauschen.play()
+
+
+## Drinnen hört man die Lüftung, draußen nicht.
+func _process(delta: float) -> void:
+	if _rauschen and figur:
+		var ziel := RAUSCHEN if ist_drinnen(figur.global_position) else 0.0
+		_rauschen.volume_linear = move_toward(_rauschen.volume_linear, ziel, delta * 0.6)
+
+
+## Ist dieser Punkt in einem der Räume?
+func ist_drinnen(punkt: Vector3) -> bool:
+	return PLATZ.has_point(to_local(punkt))
 
 
 static func fest_machen(koerper: CollisionObject3D) -> void:

@@ -9,6 +9,7 @@ signal ausgegangen
 @export var hoechstzeit: float = 180.0
 
 var brennzeit: float = 0.0
+var _auslaufen: Tween
 
 @onready var luftzone: Luftzone = $Luftzone
 @onready var brummen: AudioStreamPlayer3D = $Brummen
@@ -25,8 +26,22 @@ func _process(delta: float) -> void:
 		if brennzeit == 0.0:
 			ausgegangen.emit()
 	luftzone.aktiv = brennzeit > 0.0
-	if luftzone.aktiv != brummen.playing:
-		brummen.playing = luftzone.aktiv
+	if luftzone.aktiv:
+		if _auslaufen:
+			_auslaufen.kill()
+			_auslaufen = null
+			brummen.pitch_scale = 1.0
+		if not brummen.playing:
+			brummen.play()
+	elif brummen.playing and _auslaufen == null:
+		_auslaufen_lassen()
+
+
+## Ohne Holz dreht er langsam aus, statt plötzlich zu schweigen.
+func _auslaufen_lassen() -> void:
+	_auslaufen = create_tween()
+	_auslaufen.tween_property(brummen, "pitch_scale", 0.3, 1.6).set_trans(Tween.TRANS_SINE)
+	_auslaufen.tween_callback(brummen.stop)
 
 
 func daten() -> Dictionary:

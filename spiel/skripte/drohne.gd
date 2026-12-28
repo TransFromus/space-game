@@ -20,12 +20,15 @@ var _ziel: Rohstoff
 var _ladung: int = 0
 var _ladung_art: String = ""
 var _pause: float = 0.0
+var _summen: AudioStreamPlayer3D
 
 
 func _ready() -> void:
 	# Sie fliegt frei herum und nicht mit der Station mit.
 	top_level = true
 	global_position = _heimat()
+	_summen = Klang.dauerton_im_raum("drohne", 25.0)
+	add_child(_summen)
 
 
 func _exit_tree() -> void:
@@ -37,6 +40,10 @@ func _heimat() -> Vector3:
 
 
 func _physics_process(delta: float) -> void:
+	# Ohne Strom und auf ihrem Platz ist sie still.
+	var fliegt := not global_position.is_equal_approx(_heimat())
+	if fliegt != _summen.playing:
+		_summen.playing = fliegt
 	if not station.hat_saft():
 		_loslassen()
 		if _fliegen(_heimat(), delta):

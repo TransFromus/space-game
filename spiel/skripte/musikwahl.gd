@@ -1,6 +1,7 @@
 class_name Musikwahl
 extends Node
 ## Entscheidet auf dem Planeten, welche Musik gerade passt. Gefahr geht vor Bauen, Bauen vor Ruhe.
+## Beim Abflug läuft ein eigenes Stück.
 
 ## So nah am Raumschiff ist Ruhe, in Metern. Erst etwas weiter weg endet sie, sonst wechselt die Musik ständig.
 const NAH := 14.0
@@ -13,6 +14,7 @@ var _ruhe: bool = false
 
 @onready var spieler: Spieler = $"../Spieler"
 @onready var raumschiff: Raumschiff = $"../Raumschiff"
+@onready var abflug: Abflug = $"../Abflug"
 
 
 func _process(delta: float) -> void:
@@ -23,13 +25,10 @@ func _process(delta: float) -> void:
 
 
 func passend() -> String:
+	if abflug.laeuft:
+		return "abflug"
 	if spieler.sauerstoff.ist_knapp() and not spieler.tot:
 		return "gefahr"
 	if _bauzeit > 0.0:
 		return "bau"
 	return "ruhe" if _ruhe else "erkundung"
-
-
-## Im Titelbild und in der Lobby läuft wieder das normale Stück.
-func _exit_tree() -> void:
-	Musik.zustand = "erkundung"
