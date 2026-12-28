@@ -71,12 +71,6 @@ func _anwenden() -> void:
 	Anbauten.auffrischen(drohne, "Drohne", stufen)
 
 
-## Der Strom kommt nur vom Generator, nicht vom Kraftfeld und nicht vom Raumschiff.
-func hat_strom() -> bool:
-	return get_tree().get_nodes_in_group("bauteile").any(func(bauteil: Bauteil) -> bool:
-		return bauteil is Generator and bauteil.luftzone.enthaelt(global_position))
-
-
 ## Kann die Drohne arbeiten?
 func hat_saft() -> bool:
 	return (holz > 0 or brennrest > 0.0) and hat_strom()

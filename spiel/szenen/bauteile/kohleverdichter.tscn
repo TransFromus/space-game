@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://skripte/kohleverdichter.gd" id="1"]
+[ext_resource type="PackedScene" path="res://modelle/kohleverdichter.glb" id="2"]
+[ext_resource type="PackedScene" path="res://modelle/kohleverdichter_stempel.glb" id="3"]
+[ext_resource type="PackedScene" path="res://modelle/kohleverdichter_kohle.glb" id="4"]
+[ext_resource type="PackedScene" path="res://modelle/kohleblock.glb" id="5"]
+[ext_resource type="AudioStream" path="res://klaenge/presse.ogg" id="6"]
+[ext_resource type="PackedScene" path="res://modelle/fundament_kohleverdichter.glb" id="fundament"]
+
+[sub_resource type="BoxShape3D" id="unten"]
+size = Vector3(1.76, 1, 1.48)
+
+[sub_resource type="BoxShape3D" id="oben"]
+size = Vector3(1.76, 1, 0.9)
+
+[node name="Kohleverdichter" type="StaticBody3D"]
+script = ExtResource("1")
+
+[node name="Modell" parent="." instance=ExtResource("2")]
+
+[node name="Sockel" parent="." instance=ExtResource("fundament")]
+
+[node name="Stempel" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.02, -0.25)
+
+[node name="Kohle" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57, 1.46, -0.25)
+
+[node name="Bloecke" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.2, 0.555)
+
+[node name="Block1" parent="Bloecke" instance=ExtResource("5")]
+transform = Transform3D(0.0523, 0, 0.9986, 0, 1, 0, -0.9986, 0, 0.0523, -0.1, 0, 0)
+
+[node name="Block2" parent="Bloecke" instance=ExtResource("5")]
+transform = Transform3D(-0.0698, 0, 0.9976, 0, 1, 0, -0.9976, 0, -0.0698, 0.1, 0, 0)
+
+[node name="Block3" parent="Bloecke" instance=ExtResource("5")]
+transform = Transform3D(0.9848, 0, 0.1736, 0, 1, 0, -0.1736, 0, 0.9848, 0, 0.105, 0)
+
+[node name="Unten" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("unten")
+
+[node name="Oben" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, -0.25)
+shape = SubResource("oben")
+
+[node name="Geraeusch" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1, -0.25)
+bus = &"Effekte"
+stream = ExtResource("6")
+volume_db = -2.0
+unit_size = 3.0
+max_distance = 25.0

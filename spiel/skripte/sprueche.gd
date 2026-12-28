@@ -118,6 +118,10 @@ const SITUATIONEN: Dictionary[String, Array] = {
 	"Kraftfeldgenerator": [
 		"Ein Kraftfeld! So viel Luft, und alles nur für dich.",
 	],
+	"Kohleverdichter": [
+		"Er drückt so lange auf die Kohle, bis sie aufgibt.",
+		"Eine Maschine, die Kohle quetscht. Frag nicht, wer auf so etwas kommt.",
+	],
 	"teil_geladen": [
 		"Hängt. Fahr vorsichtig, das war teuer.",
 		"Aufgeladen! Und jetzt keine scharfen Kurven.",

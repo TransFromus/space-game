@@ -2,7 +2,7 @@ class_name Karte
 extends Button
 ## Eine Karte in der Vorschaugalerie: Bild, Name, Kosten und was noch fehlt.
 
-const GROESSE := Vector2(132, 134)
+const GROESSE := Vector2(118, 134)
 
 var bild := TextureRect.new()
 ## Steht unten im Fenster, solange die Maus auf der Karte ist.
@@ -24,7 +24,7 @@ func _init() -> void:
 	liste.add_theme_constant_override("separation", 0)
 	liste.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(liste)
-	bild.custom_minimum_size = Vector2(122, 62)
+	bild.custom_minimum_size = Vector2(GROESSE.x - 10.0, 55)
 	bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	bild.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -50,7 +50,7 @@ static func _schild(groesse: int) -> Label:
 static func _einpassen(schild: Label, text: String, groesse: int) -> void:
 	schild.text = text
 	var schrift := schild.get_theme_font("font")
-	while groesse > 8 and schrift.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse).x > GROESSE.x - 12.0:
+	while groesse > 8 and schrift.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse).x > GROESSE.x - 12.0:
 		groesse -= 1
 	schild.add_theme_font_size_override("font_size", groesse)
 

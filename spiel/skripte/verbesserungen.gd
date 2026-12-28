@@ -21,6 +21,7 @@ const LISTE: Array[Dictionary] = [
 	{"name": "Dünger", "ort": "geraet", "text": "Bäume, Steine und Erz wachsen 25 % schneller nach.", "braucht": "Reinigungsmaschine", "kosten": {"Holz": 30, "Stein": 30}, "teurer": 1.6, "hoechstens": 5},
 	{"name": "Stärkerer Motor", "ort": "geraet", "text": "Das Fahrzeug fährt 15 % schneller.", "braucht": "Fahrzeug", "kosten": {"Holz": 50, "Stein": 60}, "teurer": 1.6, "hoechstens": 4},
 	{"name": "Größeres Kraftfeld", "ort": "geraet", "text": "4 Meter mehr Luft.", "braucht": "Kraftfeldgenerator", "kosten": {"Holz": 60, "Stein": 80}, "teurer": 1.6, "hoechstens": 4},
+	{"name": "Stärkere Presse", "ort": "geraet", "text": "Der Kohleverdichter presst 50 % schneller.", "braucht": "Kohleverdichter", "kosten": {"Stein": 40, "Eisen": 10}, "teurer": 1.6, "hoechstens": 4},
 ]
 
 var stufen: Dictionary[String, int] = {}

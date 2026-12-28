@@ -30,6 +30,9 @@ const LISTE: Dictionary[String, Dictionary] = {
 	},
 }
 
+## Was man nicht findet, sondern herstellt, und wie sein Bild in res://icons/ heißt. So etwas ist immer sauber.
+const ERZEUGNISSE: Dictionary[String, String] = {"Verdichtete Kohle": "kohle_verdichtet"}
+
 const UNREIN := " unrein"
 ## So viel braucht man von einem verunreinigten Rohstoff statt eines rohen.
 const MEHRBEDARF := 3
@@ -38,6 +41,8 @@ const ANTEIL_UNREIN := 0.35
 
 
 static func icon(art: String) -> Texture2D:
+	if ERZEUGNISSE.has(art):
+		return load("res://icons/%s.svg" % ERZEUGNISSE[art])
 	var datei: String = LISTE[art.trim_suffix(UNREIN)].icon
 	return load("res://icons/%s%s.svg" % [datei, "_unrein" if ist_unrein(art) else ""])
 

@@ -3,6 +3,9 @@ extends Fenster
 ## Bauen und Verbessern als Galerie. Q öffnet und schließt sie.
 ## Was der Spieler an sich selbst verbessert, steht im Inventar (inventarfenster.gd).
 
+## Mehr Karten passen bei einem Bildschirm im Format 16 zu 9 nicht nebeneinander.
+const SPALTEN := 9
+
 var _baukarten: Array[Karte] = []
 var _kaufkarten: Array[Karte] = []
 var _angebote: Array[Dictionary] = []
@@ -11,11 +14,11 @@ var _angebote: Array[Dictionary] = []
 func _ready() -> void:
 	super()
 	titel.text = "Bauen und Verbessern"
-	var bauen := galerie(8)
+	var bauen := galerie(SPALTEN)
 	for rezept in Rezepte.LISTE:
 		_baukarten.append(karte_anlegen(bauen, rezept.text, _bauen.bind(rezept)))
 	inhalt.add_child(schild("Geräte verbessern", "Ueberschrift"))
-	var verbessern := galerie(8)
+	var verbessern := galerie(SPALTEN)
 	for eintrag in Verbesserungen.LISTE:
 		if eintrag.ort == "geraet":
 			_angebote.append(eintrag)

@@ -66,6 +66,17 @@ func galerie(spalten: int, wohin: Control = inhalt) -> GridContainer:
 	return gitter
 
 
+## Ein Knopf, nach dessen Klick sich das Fenster neu füllt.
+func knopf(wohin: Control, aktion: Callable) -> Button:
+	var neu := Button.new()
+	neu.focus_mode = Control.FOCUS_NONE
+	neu.pressed.connect(func() -> void:
+		aktion.call()
+		auffrischen())
+	wohin.add_child(neu)
+	return neu
+
+
 func karte_anlegen(gitter: Control, beschreibung: String, aktion: Callable) -> Karte:
 	var karte := Karte.new()
 	karte.beschreibung = beschreibung
@@ -84,11 +95,17 @@ func verbesserung_zeigen(karte: Karte, eintrag: Dictionary, stufe: int, braucht:
 	var voll: bool = stufe >= eintrag.hoechstens
 	var status := "Stufe %d von %d" % [stufe, eintrag.hoechstens]
 	if not braucht.is_empty():
-		status = "braucht " + braucht
+		status = "braucht\n" + braucht
 	var naechste: int = mini(stufe + 1, eintrag.hoechstens)
 	karte.bild_setzen(eintrag.name, naechste)
 	karte.zeigen(eintrag.name, {} if voll else Verbesserungen.kosten_fuer(eintrag, stufe),
 			"fertig ausgebaut" if voll else status, braucht.is_empty(), spieler.inventar)
+
+
+## Macht aus Sekunden zum Beispiel "85 Sekunden" oder "5:20 Minuten".
+static func dauer_text(sekunden: float) -> String:
+	var ganze := ceili(sekunden)
+	return "%d Sekunden" % ganze if ganze < 100 else "%d:%02d Minuten" % [floori(ganze / 60.0), ganze % 60]
 
 
 ## Steht unten, solange die Maus auf keiner Karte ist.
@@ -101,10 +118,10 @@ func auffrischen() -> void:
 	for kind in bestand.get_children():
 		kind.free()
 	var inventar := spieler.inventar
-	for art: String in Planeten.rohstoffe():
+	for art: String in Planeten.rohstoffe() + Rohstoffe.ERZEUGNISSE.keys():
 		for name_: String in [art, art + Rohstoffe.UNREIN]:
 			var menge := inventar.verfuegbar(name_)
-			if menge > 0 or name_ == art:
+			if menge > 0 or Planeten.rohstoffe().has(name_):
 				bestand.add_child(Karte.icon(name_, 26))
 				bestand.add_child(schild(str(menge), "Ueberschrift"))
 	bestand.tooltip_text = "Rucksack und Lager" if inventar.lager_ist_nah() else "Rucksack"

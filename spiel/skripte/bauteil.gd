@@ -27,6 +27,12 @@ func daten_laden(_neu: Dictionary) -> void:
 	pass
 
 
+## Strom gibt es nur in der Kuppel eines laufenden Generators, nicht vom Kraftfeld und nicht vom Raumschiff.
+func hat_strom() -> bool:
+	return get_tree().get_nodes_in_group("generatoren").any(func(generator: Generator) -> bool:
+		return generator.luftzone.enthaelt(global_position))
+
+
 ## Manche Geräte muss man erst leer räumen, bevor man sie abreißen darf.
 func darf_weg() -> bool:
 	return true

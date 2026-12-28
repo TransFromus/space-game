@@ -32,22 +32,14 @@ func _ready() -> void:
 		zeilen.add_child(name_)
 		_mengen[art] = schild("")
 		zeilen.add_child(_mengen[art])
-		_eins[art] = _knopf(zeilen, func() -> void: _einlegen(art, 1))
+		_eins[art] = knopf(zeilen, func() -> void: generator.einlegen(spieler, art, 1))
 		_eins[art].text = "1 einlegen"
-		_voll[art] = _knopf(zeilen, func() -> void: _einlegen(art, _passt(art)))
+		_voll[art] = knopf(zeilen, func() -> void: generator.einlegen(spieler, art, _passt(art)))
 	inhalt.add_child(schild("Rucksack", "Ueberschrift"))
 	_rucksack.columns = Inventarfenster.SPALTEN
 	inhalt.add_child(_rucksack)
 	inhalt.add_child(schild("Generator verbessern", "Ueberschrift"))
 	_karte = karte_anlegen(galerie(1), _ausbau.text, func() -> void: spieler.verbesserungen.kaufen(_ausbau))
-
-
-func _knopf(wohin: Control, aktion: Callable) -> Button:
-	var knopf := Button.new()
-	knopf.focus_mode = Control.FOCUS_NONE
-	knopf.pressed.connect(aktion)
-	wohin.add_child(knopf)
-	return knopf
 
 
 func zeigen(neuer: Generator) -> void:
@@ -64,17 +56,13 @@ func _passt(art: String) -> int:
 	return mini(generator.platz(art), spieler.inventar.verfuegbar(art))
 
 
-func _einlegen(art: String, menge: int) -> void:
-	generator.einlegen(spieler, art, menge)
-	auffrischen()
-
-
 func _fach_geklickt(event: InputEvent, nummer: int) -> void:
 	if not event is InputEventMouseButton or not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
 		return
 	var fach := spieler.inventar.rucksack.inhalt[nummer]
 	if not fach.is_empty() and Generator.BRENNSTOFFE.has(fach.art):
-		_einlegen(fach.art, _passt(fach.art) if event.shift_pressed else 1)
+		generator.einlegen(spieler, fach.art, _passt(fach.art) if event.shift_pressed else 1)
+		auffrischen()
 
 
 func auffrischen() -> void:

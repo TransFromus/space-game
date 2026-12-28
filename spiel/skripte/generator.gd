@@ -7,7 +7,7 @@ extends Bauteil
 signal ausgegangen
 
 ## So viele Sekunden brennt ein Stück. Das Upgrade "Sparsamer Generator" verlängert alle gleich.
-const BRENNSTOFFE: Dictionary[String, float] = {"Holz": 20.0, "Kohle": 60.0}
+const BRENNSTOFFE: Dictionary[String, float] = {"Holz": 20.0, "Kohle": 60.0, "Verdichtete Kohle": 120.0}
 ## So viele Stücke passen von jeder Sorte hinein. Das Stück im Feuer zählt nicht mit.
 const FASSUNG := 10
 
@@ -26,6 +26,7 @@ var _glut: float = -1.0
 
 func _ready() -> void:
 	super()
+	add_to_group("generatoren")
 	(brummen.stream as AudioStreamOggVorbis).loop = true
 
 
@@ -119,10 +120,7 @@ func hinweis_text(_spieler: Spieler) -> String:
 func lage() -> String:
 	if not laeuft():
 		return "Der Generator ist aus. Er braucht Holz oder Kohle"
-	var sekunden := ceili(restzeit())
-	if sekunden < 100:
-		return "Läuft noch %d Sekunden" % sekunden
-	return "Läuft noch %d:%02d Minuten" % [floori(sekunden / 60.0), sekunden % 60]
+	return "Läuft noch " + Fenster.dauer_text(restzeit())
 
 
 func oeffnen(wer: Spieler) -> void:

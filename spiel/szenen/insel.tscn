@@ -25,6 +25,7 @@
 [ext_resource type="Script" path="res://skripte/werkbankfenster.gd" id="22"]
 [ext_resource type="Script" path="res://skripte/stationsfenster.gd" id="23"]
 [ext_resource type="Script" path="res://skripte/generatorfenster.gd" id="30"]
+[ext_resource type="Script" path="res://skripte/verdichterfenster.gd" id="verdichterfenster"]
 [ext_resource type="Script" path="res://skripte/entwickler.gd" id="24"]
 [ext_resource type="Script" path="res://skripte/bordcomputer.gd" id="25"]
 [ext_resource type="Script" path="res://skripte/musikwahl.gd" id="26"]
@@ -102,6 +103,9 @@ script = ExtResource("23")
 
 [node name="Generatorfenster" type="CanvasLayer" parent="."]
 script = ExtResource("30")
+
+[node name="Verdichterfenster" type="CanvasLayer" parent="."]
+script = ExtResource("verdichterfenster")
 
 [node name="Entwickler" type="Node" parent="."]
 script = ExtResource("24")

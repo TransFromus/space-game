@@ -337,6 +337,125 @@ def reinigungsmaschine():
     return r
 
 
+# Beim Kohleverdichter sitzt die Presse links von der Mitte, so weit in x und z.
+PRESSE = (-0.3, 0.25)
+KOHLE, KOHLE_HELL = "#2b2d35", "#555b69"
+
+
+def brocken(r, ort, groesse, wo):
+    """Ein kantiges Stück Kohle, zufällig gedreht. wo ist der Zufall dafür."""
+    lage = (drehmatrix("y", wo.uniform(0, 90)) @ drehmatrix("x", wo.uniform(-40, 40)) @ drehmatrix("z", wo.uniform(-40, 40)), ort)
+    b, h, t = groesse * wo.uniform(0.75, 1.1, 3) / 2
+    r.kasten((-b, b), (-h, h), (-t, t), KOHLE if wo.uniform() < 0.7 else "#383b45", groesse * 0.2, lage=lage, fein=None, kante=0.22)
+
+
+def kohleverdichter():
+    """Presst Kohle zu Blöcken: die Presse mit ihren zwei Säulen, daneben der Trichter, vorn die Rutsche und der Schaltkasten.
+
+    Der Stempel, die Kohle im Trichter und die fertigen Blöcke sind eigene Modelle, weil das Spiel sie bewegt oder versteckt.
+    """
+    r = Raum()
+    x, z = PRESSE
+    r.kasten((-0.88, 0.88), (0, 0.1), (-0.74, 0.74), TINTE_RAND, 0.03, "y-")
+    # Tisch mit der Form, in die der Stempel drückt
+    r.kasten((x - 0.42, x + 0.42), (0.09, 0.56), (z - 0.36, z + 0.38), PAPIER, 0.04, "y-")
+    r.kasten((x - 0.45, x + 0.45), (0.09, 0.22), (z - 0.39, z + 0.41), STAHL, 0.02, "y-")
+    r.kasten((x - 0.46, x + 0.46), (0.55, 0.64), (z - 0.4, z + 0.42), TINTE_RAND, 0.02)
+    for s in (-1, 1):
+        r.kasten(sorted((x + s * 0.18, x + s * 0.24)), (0.63, 0.8), (z - 0.21, z + 0.21), STAHL, 0.012, "y-")
+        r.kasten((x - 0.18, x + 0.18), (0.63, 0.8), sorted((z + s * 0.15, z + s * 0.21)), STAHL, 0.012, "y- x- x+")
+        r.kasten(sorted((x + s * 0.4, x + s * 0.44)), (0.27, 0.51), (z - 0.26, z + 0.28), MOOS_TIEF, 0.012)
+    r.kasten((x - 0.18, x + 0.18), (0.63, 0.7), (z - 0.15, z + 0.15), KOHLE, 0, "y- x- x+ z- z+")
+    # Säulen, Querbalken und der Zylinder, aus dem der Stempel kommt
+    for s in (-1, 1):
+        r.zylinder((x + s * 0.35, 0.63, z), 0.05, 0.86, STAHL, 12, 0.004)
+        r.zylinder((x + s * 0.35, 0.63, z), 0.075, 0.06, TINTE, 12, 0.012)
+        r.zylinder((x + s * 0.35, 1.41, z), 0.075, 0.06, TINTE, 12, 0.012)
+    r.kasten((x - 0.46, x + 0.46), (1.46, 1.7), (z - 0.23, z + 0.25), SIGNAL, 0.04)
+    r.kasten((x - 0.2, x + 0.2), (1.45, 1.71), (z - 0.245, z + 0.265), TINTE_RAND, 0.02)
+    for s in (-1, 1):
+        for h in (1.52, 1.64):
+            schraube(r, (x + s * 0.33, h, z - 0.243), "z", 0.026)
+    r.zylinder((x, 1.28, z), 0.12, 0.19, TINTE_RAND, 14, 0.02)
+    r.zylinder((x, 1.7, z), 0.17, 0.22, PAPIER, 14, 0.03)
+    ringe(r, (x, 0, z), 0.178, (1.75, 1.87), 0.03, STAHL, 14, "y")
+    r.zylinder((x, 1.92, z), 0.07, 0.05, TINTE_RAND, 10, 0.01)
+    # Motor mit der Pumpe, darauf der Trichter
+    r.kasten((0.32, 0.82), (0.09, 0.66), (-0.14, 0.62), PAPIER_MATT, 0.03, "y-")
+    r.kasten((0.3, 0.84), (0.63, 0.7), (-0.16, 0.64), SIGNAL_DUNKEL, 0.02)
+    for k in range(5):
+        r.kasten((0.812, 0.828), (0.22 + k * 0.07, 0.25 + k * 0.07), (0.0, 0.48), TINTE, 0.004, "x-")
+    m = np.array([0.57, 0.0, 0.25])
+    rechteck = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+    for a, b in rechteck:
+        r.kasten((m[0] + a * 0.23, m[0] + a * 0.19), (0.69, 1.34), (m[2] + b * 0.29, m[2] + b * 0.25), TINTE_RAND, 0.006, "y- y+")
+    oben, unten = [m + (a * 0.3, 1.46, b * 0.33) for a, b in rechteck], [m + (a * 0.09, 0.98, b * 0.09) for a, b in rechteck]
+    r.koerper(oben, unten, STAHL, 0.4, False)
+    innen = Bau().koerper([m + (a * 0.285, 1.46, b * 0.315) for a, b in rechteck], [m + (a * 0.09, 1.05, b * 0.09) for a, b in rechteck], TINTE_RAND, 0.4, False)
+    e, f, _, _ = innen.alles()
+    r.dazu(e[:, ::-1], f, fein=0.4)
+    r.viereck([m + (a * 0.09, 1.05, b * 0.09) for a, b in rechteck], TINTE, zu=(0, 9, 0))
+    for s in (-1, 1):
+        r.kasten((m[0] - 0.325, m[0] + 0.325), (1.43, 1.5), sorted((m[2] + s * 0.315, m[2] + s * 0.36)), SIGNAL, 0.014)
+        r.kasten(sorted((m[0] + s * 0.28, m[0] + s * 0.325)), (1.43, 1.5), (m[2] - 0.315, m[2] + 0.315), SIGNAL, 0.014, "z- z+")
+    # Die Schnecke bringt die Kohle vom Trichter in die Form.
+    r.kasten((m[0] - 0.11, m[0] + 0.11), (0.7, 1.0), (m[2] - 0.11, m[2] + 0.11), TINTE_RAND, 0.02, "y-")
+    r.zylinder((x + 0.23, 0.79, z + 0.11), 0.055, 0.6, STAHL, 10, 0.006, achse="x")
+    r.zylinder((x + 0.24, 0.79, z + 0.11), 0.07, 0.03, TINTE_RAND, 10, 0.008, achse="x")
+    r.zylinder((0.68, 0.84, m[2]), 0.06, 0.1, SIGNAL_DUNKEL, 10, 0.012, achse="x")
+    # Druckleitung von der Pumpe zum Zylinder
+    r.rohr([(0.34, 0.5, 0.55), (0.22, 0.5, 0.6), (0.22, 1.2, 0.6), (0.16, 1.82, 0.5), (0.0, 1.86, 0.36), (x + 0.14, 1.83, z + 0.03)], 0.03, SIGNAL_DUNKEL, 8, 0.4)
+    # Rutsche für die fertigen Blöcke
+    gepresst(r, [(-0.14, 0.6), (-0.14, 0.09), (-0.7, 0.09), (-0.7, 0.2), (-0.42, 0.2)], 0.44, BLECH, 0.012, mitte=x)
+    for s in (-1, 1):
+        gepresst(r, [(-0.13, 0.7), (-0.13, 0.12), (-0.72, 0.12), (-0.72, 0.3), (-0.44, 0.3)], 0.04, SIGNAL, 0.008, mitte=x + s * 0.24)
+    r.kasten((x - 0.22, x + 0.22), (0.12, 0.27), (-0.725, -0.69), SIGNAL_DUNKEL, 0.01)
+    # Schaltkasten
+    r.kasten((0.36, 0.82), (0.09, 0.98), (-0.68, -0.3), PAPIER_MATT, 0.03, "y-")
+    r.kasten((0.34, 0.84), (0.97, 1.03), (-0.7, -0.28), SIGNAL, 0.02)
+    bildschirm(r, 0.59, 0.78, -0.702, 0.36, 0.26, 6, 1.3)
+    r.licht((0.59, 0.78, -0.75), 0.12, 1, (0.2, 0.1, 0), (0, 0, -1), True)
+    tasten(r, 0.48, 0.55, -0.684, (SIGNAL, MOOS, PAPIER), abstand=0.1)
+    r.zylinder((0.59, 0.42, -0.71), 0.07, 0.035, STAHL, 14, 0.01, achse="z")
+    r.zylinder((0.59, 0.42, -0.716), 0.055, 0.01, PAPIER, 14, 0.002, achse="z")
+    r.kasten((-0.004, 0.004), (0, 0.045), (-0.006, 0), SIGNAL_DUNKEL, 0, lage=(drehmatrix("z", -35), (0.59, 0.42, -0.717)), fein=None)
+    for k in range(3):
+        r.kasten((0.45, 0.73), (0.18 + k * 0.05, 0.2 + k * 0.05), (-0.688, -0.67), TINTE_RAND, 0.004, "z+")
+    return r
+
+
+def kohleverdichter_stempel():
+    """Fährt im Spiel auf und ab. Der Nullpunkt liegt in der Mitte der Druckfläche, ganz unten."""
+    r = Raum()
+    r.kasten((-0.165, 0.165), (0, 0.13), (-0.135, 0.135), STAHL, 0.012)
+    r.kasten((-0.42, 0.42), (0.12, 0.23), (-0.15, 0.15), SIGNAL_DUNKEL, 0.025)
+    for s in (-1, 1):
+        r.zylinder((s * 0.35, 0.09, 0), 0.075, 0.17, TINTE_RAND, 12, 0.012)
+    r.zylinder((0, 0.22, 0), 0.1, 0.04, TINTE_RAND, 14, 0.012)
+    r.zylinder((0, 0.24, 0), 0.065, 0.5, BLECH, 12, 0.004)
+    return r
+
+
+def kohleverdichter_kohle():
+    """Der Haufen im Trichter. Der Nullpunkt liegt in der Mitte der Trichteröffnung."""
+    r, wo = Raum(), np.random.default_rng(12)
+    r.koerper([(a * 0.27, -0.05, b * 0.3) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(a * 0.16, -0.22, b * 0.18) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], KOHLE)
+    for a in np.linspace(-0.19, 0.19, 4):
+        for b in np.linspace(-0.22, 0.22, 4):
+            weg = np.hypot(a / 0.27, b / 0.3)
+            brocken(r, (a + wo.uniform(-0.02, 0.02), 0.05 - weg * 0.09, b + wo.uniform(-0.02, 0.02)), 0.17, wo)
+    return r
+
+
+def kohleblock():
+    """Ein Stück verdichtete Kohle: ein glatter Block mit einer eingedrückten Rille."""
+    r = Raum()
+    r.kasten((-0.12, 0.12), (0, 0.1), (-0.085, 0.085), KOHLE, 0.028, fein=None, kante=0.25)
+    for s in (-1, 1):
+        r.kasten(sorted((s * 0.075, s * 0.02)), (0.09, 0.112), (-0.05, 0.05), KOHLE_HELL, 0.008, "y-", fein=None, kante=0.25)
+    return r
+
+
 def drohnenstation():
     """Vorn der Landeplatz, hinten der Schrank mit Holzklappe, Anzeige und Antenne."""
     r = Raum()
@@ -871,6 +990,16 @@ def anbau_auspuff():
     return r
 
 
+def anbau_druck():
+    """Ein Druckspeicher für den Kohleverdichter. Der Nullpunkt liegt unten, wo er auf dem Balken steht."""
+    r = Raum()
+    r.zylinder((0, -0.01, 0), 0.075, 0.05, TINTE_RAND, 12, 0.012)
+    r.drehkoerper([(0.062, 0.03), (0.07, 0.05), (0.07, 0.25), (0.05, 0.3), (0.022, 0.31), (0.022, 0.34), (0, 0.34)], (0, 0, 0), [MOOS, MOOS, MOOS, MOOS, STAHL, STAHL], 12)
+    ringe(r, (0, 0, 0), 0.074, (0.1, 0.21), 0.02, STAHL, 12, "y")
+    r.kasten((-0.035, 0.035), (0.33, 0.36), (-0.014, 0.014), SIGNAL, 0.006)
+    return r
+
+
 def anbau_ring():
     r = Raum()
     r.drehkoerper([(0.66, -0.02), (0.72, -0.035), (0.75, -0.01), (0.75, 0.01), (0.72, 0.035), (0.66, 0.02), (0.66, -0.02)], (0, 0, 0), [TINTE_RAND, STAHL, STAHL, STAHL, TINTE_RAND, TINTE_RAND], 24)
@@ -948,6 +1077,8 @@ MODELLE = {
     "wand": (wand, 90, 0), "tuerrahmen": (tuerrahmen, 90, 0), "boden": (boden, 0, None), "dach": (dach, 0, None),
     "generator": (generator, 180, 0), "lager": (lager, 180, 0), "kraftfeldgenerator": (kraftfeldgenerator, 180, 0),
     "reinigungsmaschine": (reinigungsmaschine, 180, 0), "drohnenstation": (drohnenstation, 180, 0), "drohne": (drohne, 0, None),
+    "kohleverdichter": (kohleverdichter, 180, 0), "kohleverdichter_stempel": (kohleverdichter_stempel, 180, None),
+    "kohleverdichter_kohle": (kohleverdichter_kohle, 180, None), "kohleblock": (kohleblock, 0, 0),
     "fahrzeug": (fahrzeug, 0, 0), "fahrzeug_rad": (fahrzeug_rad, 0, None),
     "kran_sockel": (kran_sockel, 0, 0), "kran_ausleger": (kran_ausleger, 0, None), "kran_haken": (kran_haken, 0, None),
     "holzaxt": (lambda: axt("holz"), 0, None), "steinaxt": (lambda: axt("stein"), 0, None), "eisenaxt": (lambda: axt("eisen"), 0, None),
@@ -958,7 +1089,8 @@ MODELLE = {
     "fundament_generator": (lambda: fundament(1.72, 1.24, 0.8), 0, None), "fundament_lager": (lambda: fundament(1.7, 1.2, 0.8), 0, None),
     "fundament_kraftfeldgenerator": (lambda: fundament(2.1, 1.9, 0.8), 0, None),
     "fundament_reinigungsmaschine": (lambda: fundament(2.1, 2.1, 0.8), 0, None), "fundament_drohnenstation": (lambda: fundament(1.8, 1.8, 0.8), 0, None),
-    **{f.__name__: (f, 0, None) for f in (anbau_kiste, anbau_rippen, anbau_filter, anbau_duenger, anbau_auspuff, anbau_ring, anbau_speicher,
+    "fundament_kohleverdichter": (lambda: fundament(1.8, 1.52, 0.8), 0, None),
+    **{f.__name__: (f, 0, None) for f in (anbau_kiste, anbau_rippen, anbau_filter, anbau_duenger, anbau_auspuff, anbau_ring, anbau_speicher, anbau_druck,
                                           anbau_duese, anbau_greifer, anbau_rucksack, anbau_sohle, anbau_flasche)},
 }
 

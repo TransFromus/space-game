@@ -68,6 +68,11 @@ const LISTE: Array[Dictionary] = [
 	},
 	{"name": "Eisenaxt", "art": "werkzeug", "text": "Fällt Bäume mit 2 Schlägen. Eisen findest du vor allem in Höhlen.", "kosten": {"Holz": 20, "Eisen": 15}},
 	{"name": "Eisenspitzhacke", "art": "werkzeug", "text": "Baut Steine, Eisen und Kohle mit 2 Schlägen ab. Eisen findest du vor allem in Höhlen.", "kosten": {"Holz": 20, "Eisen": 15}},
+	{
+		"name": "Kohleverdichter", "text": "Presst Kohle, damit sie im Generator doppelt so lange brennt. Braucht Strom aus einer Generator-Kuppel.",
+		"art": "feld", "kosten": {"Stein": 60, "Eisen": 20}, "hoechstens": 1,
+		"szene": "res://szenen/bauteile/kohleverdichter.tscn", "groesse": Vector3(1.8, 2.0, 1.5),
+	},
 ]
 
 

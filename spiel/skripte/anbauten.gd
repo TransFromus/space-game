@@ -35,6 +35,10 @@ const LISTE: Dictionary[String, Dictionary] = {
 		"an": "Drohnenstation", "modell": "anbau_speicher",
 		"orte": [Vector3(-0.93, 0.39, -0.6), Vector3(0.93, 0.39, -0.6), Vector3(-0.93, 0.81, -0.6), Vector3(0.93, 0.81, -0.6)],
 	},
+	"Stärkere Presse": {
+		"an": "Kohleverdichter", "modell": "anbau_druck",
+		"orte": [Vector3(-0.04, 1.7, -0.12), Vector3(0.64, 1.7, -0.12), Vector3(-0.04, 1.7, -0.39), Vector3(0.64, 1.7, -0.39)],
+	},
 	"Drohnenmotor": {
 		"an": "Drohne", "modell": "anbau_duese",
 		"orte": [Vector3(0, 0.1, 0.36), Vector3(-0.2, 0.13, 0.36), Vector3(0.2, 0.13, 0.36), Vector3(-0.09, 0.345, 0.3), Vector3(0.09, 0.345, 0.3)],
