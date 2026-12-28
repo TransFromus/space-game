@@ -364,13 +364,14 @@ func _platz_nehmen() -> void:
 	if begleiter and begleiter.ist_da():
 		begleiter.wegschicken()
 	$Kollision.disabled = true
-	hand.zeigen("")
+	hand.hide()
 
 
 func aussteigen(ort: Vector3) -> void:
 	var blick := fahrzeug.global_rotation.y
 	fahrzeug = null
 	$Kollision.disabled = false
+	hand.show()
 	versetzen(Transform3D(Basis(Vector3.UP, blick), ort))
 
 
@@ -379,6 +380,7 @@ func aufstehen(lage: Transform3D) -> void:
 	var blick := kopf.global_rotation
 	sitz = null
 	$Kollision.disabled = false
+	hand.show()
 	kopf.rotation = Vector3(blick.x, 0.0, 0.0)
 	versetzen(Transform3D(Basis(Vector3.UP, blick.y), lage.origin))
 
@@ -391,7 +393,7 @@ func _sterben() -> void:
 		fahrzeug.kran_laeuft = false
 		fahrzeug.aussteigen()
 	if sitz:
-		sitz.aufstehen()
+		sitz.zuruecksetzen()
 	tot = true
 	rennt = false
 	baumeister.abbrechen()

@@ -187,8 +187,9 @@ func _auf_sprint_achten() -> void:
 	_rannte = spieler.rennt
 
 
+## Wer im Raumschiff sitzt, ist nicht weit weg davon, egal wo es fliegt.
 func _auf_ferne_achten() -> void:
-	if spieler.sauerstoff.entfernung() > 45.0 and not erlebt.has("weit_draussen"):
+	if spieler.sitz == null and spieler.sauerstoff.entfernung() > 45.0 and not erlebt.has("weit_draussen"):
 		reagieren("weit_draussen")
 
 

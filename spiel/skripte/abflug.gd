@@ -48,7 +48,6 @@ func starten() -> void:
 	begleiter.set_process(false)
 	begleiter.scale = Vector3.ONE
 	begleiter.auftreten(true)
-	raumschiff.luft_geben(false)
 	raumschiff.fliegt(true)
 	_start = raumschiff.global_transform
 	kamera.global_position = _start.origin + Vector3(16, 5.5, 14)
@@ -96,11 +95,7 @@ func _tafel_zeigen() -> void:
 func _weiterspielen() -> void:
 	laeuft = false
 	visible = false
-	raumschiff.global_transform = _start
-	raumschiff.reset_physics_interpolation()
-	raumschiff.get_node("Neigung").rotation.z = Raumschiff.NEIGUNG
-	raumschiff.luft_geben(true)
-	raumschiff.fliegt(false)
+	$"../Cockpit".zuruecksetzen()
 	spieler.process_mode = Node.PROCESS_MODE_INHERIT
 	spieler.visible = true
 	spieler.anzeige.visible = true

@@ -2,6 +2,11 @@ class_name Cockpit
 extends Node
 ## Das Cockpit auf dem Planeten: Man setzt sich in den Pilotensitz, sieht sich um und bedient das Pult.
 ## In der Lobby gibt es das nicht, dort fliegt lobby.gd das Schiff.
+##
+## Die Knöpfe kommen immer in derselben Reihenfolge dran: Triebwerke starten, abheben, Rundflug (wer will), in den Orbit.
+## Ein Knopf wird erst frei, wenn der Schritt davor erledigt ist. Wie das Schiff sich bewegt, steht in schiffsflug.gd.
+
+enum Schritt { AUS, STARTET, BEREIT, HEBT_AB, SCHWEBT, RUNDFLUG, LANDET, ORBIT }
 
 ## So weit kann man den Kopf drehen. Weiter sähe man nur die Rückenlehne und die Wand.
 const SEITLICH := deg_to_rad(100.0)
@@ -9,26 +14,52 @@ const NACH_OBEN := deg_to_rad(35.0)
 const NACH_UNTEN := deg_to_rad(-50.0)
 ## Beim Hinsetzen schaut man leicht nach unten, dann hat man Fenster und Pult im Blick.
 const ANFANGSBLICK := deg_to_rad(-13.0)
+## Beim Rundflug schaut man mehr aus dem Fenster.
+const RUNDFLUGBLICK := deg_to_rad(-9.0)
 ## Im Sitz ist das Blickfeld etwas enger als beim Laufen. So kann man das Pult besser lesen.
 const BLICKFELD := 70.0
 ## So viele Sekunden braucht die Kamera vom Stehen in den Sitz.
 const HINSETZDAUER := 0.7
+## So lange laufen die Triebwerke hoch, in Sekunden.
+const STARTDAUER := 5.0
+## So lange vibriert das Schiff vor dem Abheben mindestens, in Sekunden. Zählt der Bordcomputer länger, wartet es auf ihn.
+const ZUENDUNG := 2.5
+## Was der Bildschirm beim Hochfahren der Reihe nach prüft.
+const PRUEFUNGEN: Array[String] = ["Energie ist da", "Sauerstoff ist gut", "Steuerdüsen laufen", "Haupttriebwerk läuft hoch"]
 
+var schritt: Schritt = Schritt.AUS
+
+## Sekunden seit dem Beginn dieses Schritts.
+var _seit: float = 0.0
+## So lange zählt der Bordcomputer vor dem Abheben herunter.
+var _countdown: float = 0.0
 ## Wohin der Kopf zeigt: nach links und nach oben.
 var _blick := Vector2.ZERO
 ## Die Kamera beim Hinsetzen, vom Schiff aus gesehen, und wie viele Sekunden das her ist.
 var _davor := Transform3D.IDENTITY
 var _seit_hinsetzen: float = 0.0
+## Wie stark das Bild gerade wackelt, von 0 bis 1.
+var _wackeln: float = 0.0
+## Leistung der Triebwerke, von 0 bis 1.
+var _haupt: float = 0.0
+var _duesen: float = 0.0
+var _motor: AudioStreamPlayer
 
 @onready var spieler: Spieler = $"../Spieler"
 @onready var raumschiff: Raumschiff = $"../Raumschiff"
 @onready var reparatur: Reparatur = $"../Reparatur"
+@onready var spielstand: Spielstand = $"../Spielstand"
+@onready var abflug: Abflug = $"../Abflug"
+@onready var flug: Schiffsflug = $Flug
 @onready var pult: Bedienpult = raumschiff.get_node("Neigung/Bedienpult")
 @onready var _blickfeld_zu_fuss: float = spieler.kamera.fov
 
 
 func _ready() -> void:
 	pult.steuer = self
+	_motor = Klang.dauerton("triebwerk")
+	_motor.volume_linear = 0.0
+	add_child(_motor)
 	reparatur.geaendert.connect(_pult_stellen)
 	_pult_stellen()
 
@@ -37,6 +68,13 @@ func _ready() -> void:
 func besetzt() -> bool:
 	return spieler.sitz == self
 
+
+## Ist das Schiff gerade in der Luft?
+func fliegt() -> bool:
+	return schritt in [Schritt.HEBT_AB, Schritt.SCHWEBT, Schritt.RUNDFLUG, Schritt.LANDET, Schritt.ORBIT]
+
+
+# Hinsetzen, umsehen, aufstehen
 
 func hinsetzen() -> void:
 	if spieler.sitzt() or spieler.traegt_teil:
@@ -49,9 +87,15 @@ func hinsetzen() -> void:
 	_pult_stellen()
 
 
+## Wer aufsteht, schaltet die Triebwerke aus. In der Luft geht das nicht.
 func aufstehen() -> void:
-	if not besetzt() or not darf_aufstehen():
+	if not besetzt():
 		return
+	if not darf_aufstehen():
+		spieler.anzeige.melden("Aufstehen geht erst, wenn das Schiff wieder am Boden steht")
+		return
+	if schritt != Schritt.AUS:
+		_wechseln(Schritt.AUS)
 	spieler.kamera.fov = _blickfeld_zu_fuss
 	spieler.aufstehen(standplatz())
 	Klang.spielen("holz_nachlegen", 0.8)
@@ -59,12 +103,24 @@ func aufstehen() -> void:
 
 
 func darf_aufstehen() -> bool:
-	return true
+	return schritt == Schritt.AUS or schritt == Schritt.BEREIT
 
 
-## Hinter dem Sitz, mit Blick zum Pult. Hier steht man nach dem Aufstehen und nach dem Laden eines Spielstands.
+## Bringt alles sofort in den Zustand vor dem Start: Das Schiff steht auf seinem Platz, die Triebwerke sind aus.
+func zuruecksetzen() -> void:
+	flug.abstellen()
+	raumschiff.reset_physics_interpolation()
+	_wechseln(Schritt.AUS)
+	_motor.volume_linear = 0.0
+	_haupt = 0.0
+	_duesen = 0.0
+	aufstehen()
+
+
+## Hinter dem Sitz im geparkten Schiff. Hier steht man nach dem Aufstehen und nach dem Laden eines Spielstands.
 func standplatz() -> Transform3D:
-	return Transform3D(Basis(Vector3.UP, raumschiff.global_rotation.y), raumschiff.neigung.global_transform * Innenraum.HINTER_DEM_SITZ)
+	var geparkt := flug.parkplatz * Transform3D(Basis(Vector3.BACK, Raumschiff.NEIGUNG), Vector3.ZERO)
+	return Transform3D(flug.parkplatz.basis, geparkt * Innenraum.HINTER_DEM_SITZ)
 
 
 ## Die Stelle am Boden unter dem Sitz.
@@ -72,8 +128,12 @@ func platz() -> Vector3:
 	return raumschiff.neigung.global_transform * Vector3(Innenraum.AUGEN_IM_SITZ.x, 0.0, Innenraum.AUGEN_IM_SITZ.z)
 
 
+## Beim Rundflug dreht die Maus links und rechts das Schiff, sonst nur den Kopf.
 func umsehen(maus: Vector2) -> void:
-	_blick.x = clampf(_blick.x - maus.x, -SEITLICH, SEITLICH)
+	if schritt == Schritt.RUNDFLUG:
+		flug.drehen(-maus.x)
+	else:
+		_blick.x = clampf(_blick.x - maus.x, -SEITLICH, SEITLICH)
 	_blick.y = clampf(_blick.y - maus.y, NACH_UNTEN, NACH_OBEN)
 
 
@@ -82,6 +142,9 @@ func augen() -> Transform3D:
 	var im_schiff := Transform3D(Basis.from_euler(Vector3(_blick.y, _blick.x, 0.0)), Innenraum.AUGEN_IM_SITZ)
 	if _seit_hinsetzen < HINSETZDAUER:
 		im_schiff = _davor.interpolate_with(im_schiff, smoothstep(0.0, 1.0, _seit_hinsetzen / HINSETZDAUER))
+	if _wackeln > 0.0:
+		var t := Time.get_ticks_msec() / 1000.0
+		im_schiff.origin += Vector3(sin(t * 47.0), sin(t * 59.0 + 1.0), sin(t * 41.0 + 2.0)) * 0.006 * _wackeln
 	return _schiffslage() * im_schiff
 
 
@@ -93,57 +156,190 @@ func _process(delta: float) -> void:
 	if besetzt() and _seit_hinsetzen < HINSETZDAUER:
 		_seit_hinsetzen += delta
 		spieler.kamera.fov = lerpf(_blickfeld_zu_fuss, BLICKFELD, smoothstep(0.0, 1.0, _seit_hinsetzen / HINSETZDAUER))
+	# Beim Rundflug schaut man nach vorn, denn die Maus lenkt. Am Anfang hebt sich der Blick vom Pult zum Fenster.
+	if schritt == Schritt.RUNDFLUG:
+		_blick.x = lerpf(_blick.x, 0.0, 1.0 - exp(-6.0 * delta))
+		if _seit < 0.8:
+			_blick.y = lerpf(_blick.y, RUNDFLUGBLICK, 1.0 - exp(-6.0 * delta))
+	if schritt != Schritt.AUS:
+		_bildschirm_zeigen()
 
 
-## Die Taste zum Benutzen: Sieht man einen Knopf an, drückt sie ihn, sonst steht man auf.
+# Das Pult
+
+## Die Taste zum Benutzen: Sieht man einen Knopf an, drückt sie ihn. Sonst beendet sie den Rundflug, oder man steht auf.
 func benutzen() -> void:
-	if not druecken():
+	if schritt == Schritt.RUNDFLUG:
+		Klang.spielen("klick")
+		_wechseln(Schritt.SCHWEBT)
+	elif not druecken():
 		aufstehen()
 
 
 ## Drückt den angesehenen Knopf. Gibt false zurück, wenn man keinen ansieht.
 func druecken() -> bool:
 	var knopf := spieler.angesehenes() as Cockpitknopf
-	if knopf:
+	if knopf and schritt != Schritt.RUNDFLUG:
 		pult.druecken(knopf)
 	return knopf != null
 
 
 ## Das Pult meldet, dass ein freier Knopf gedrückt wurde.
 func gedrueckt(knopf: Cockpitknopf) -> void:
-	if knopf == pult.starten:
-		aufstehen()
-		$"../Abflug".starten()
+	match knopf:
+		pult.starten: _wechseln(Schritt.STARTET)
+		pult.abheben: _wechseln(Schritt.LANDET if schritt == Schritt.SCHWEBT else Schritt.HEBT_AB)
+		pult.rundflug: _wechseln(Schritt.RUNDFLUG)
+		pult.orbit: _wechseln(Schritt.ORBIT)
 
+
+# Der Ablauf
+
+func _wechseln(neu: Schritt) -> void:
+	schritt = neu
+	_seit = 0.0
+	match neu:
+		Schritt.AUS:
+			raumschiff.fliegt(false)
+		Schritt.STARTET:
+			raumschiff.fliegt(true)
+			Klang.computer_meldet("cockpit_start")
+		Schritt.HEBT_AB:
+			_countdown = maxf(Klang.computer_meldet("cockpit_abheben"), ZUENDUNG)
+		Schritt.ORBIT:
+			Klang.computer_meldet("cockpit_orbit")
+	_pult_stellen()
+
+
+func _physics_process(delta: float) -> void:
+	_seit += delta
+	match schritt:
+		Schritt.STARTET:
+			if _seit > STARTDAUER:
+				_wechseln(Schritt.BEREIT)
+		Schritt.HEBT_AB:
+			if _seit > _countdown and flug.steigen(delta):
+				_wechseln(Schritt.SCHWEBT)
+		Schritt.SCHWEBT:
+			flug.schweben(delta)
+		Schritt.RUNDFLUG:
+			flug.fliegen(delta, Input.get_vector("links", "rechts", "vorwaerts", "zurueck"), Input.is_action_pressed("rennen"))
+		Schritt.LANDET:
+			if flug.landen(delta):
+				_wackeln = 1.0
+				Klang.spielen("absturz", 1.5)
+				_wechseln(Schritt.BEREIT)
+		Schritt.ORBIT:
+			flug.schweben(delta)
+			if _seit > 2.0:
+				abflug.starten()
+	_triebwerke_regeln(delta)
+
+
+## Leistung, Ton und Vibration der Triebwerke. Die Steuerdüsen laufen zuerst hoch, dann das Haupttriebwerk.
+func _triebwerke_regeln(delta: float) -> void:
+	var an := schritt != Schritt.AUS
+	var hochlauf := clampf(_seit / STARTDAUER, 0.0, 1.0) if schritt == Schritt.STARTET else 1.0
+	var last := 0.25 if schritt in [Schritt.STARTET, Schritt.BEREIT] else 0.6
+	if schritt == Schritt.HEBT_AB:
+		last = 0.9
+	elif schritt == Schritt.RUNDFLUG:
+		last = 0.5 + 0.4 * flug.tempo.length() / Schiffsflug.TEMPO_SCHNELL
+	_duesen = move_toward(_duesen, smoothstep(0.3, 0.6, hochlauf) if an else 0.0, delta)
+	_haupt = move_toward(_haupt, last * smoothstep(0.55, 1.0, hochlauf) if an else 0.0, delta * 0.6)
+	var laut := 0.12 * _duesen + 0.4 * _haupt
+	_motor.volume_linear = move_toward(_motor.volume_linear, laut, delta * 0.5)
+	_motor.pitch_scale = 0.6 + 0.25 * _duesen + 0.25 * _haupt
+	if _motor.playing != (_motor.volume_linear > 0.0):
+		_motor.playing = _motor.volume_linear > 0.0
+	# Am Boden zittert das Schiff, je mehr Leistung es hat. In der Luft liegt es ruhig.
+	var zittern := _haupt * 0.5 * (1.0 - smoothstep(1.0, 8.0, flug.hoehe)) if an else 0.0
+	_wackeln = move_toward(_wackeln, zittern, delta * 1.2)
+
+
+# Was man sieht und liest
 
 func sitz_hinweis() -> String:
 	return "{benutzen}: in den Pilotensitz setzen"
 
 
-## Text für die Anzeige, solange man sitzt.
+## Text in der Bildmitte, solange man sitzt.
 func hinweis() -> String:
 	var knopf := spieler.angesehenes() as Cockpitknopf
-	return knopf.hinweis_text(spieler) if knopf else ""
+	return knopf.hinweis_text(spieler) if knopf and schritt != Schritt.RUNDFLUG else ""
 
 
 ## Steht rechts unten.
 func tasten_text() -> String:
-	return "Maus: umsehen\n{abbauen} oder {benutzen}: Knopf drücken\n{benutzen}: aufstehen"
+	if schritt == Schritt.RUNDFLUG:
+		return "Maus: Schiff drehen\n{vorwaerts}, {zurueck}: vor und zurück\n{links}, {rechts}: zur Seite\n{rennen}: schneller\n{benutzen}: Rundflug beenden"
+	return "Maus: umsehen\n{abbauen} oder {benutzen}: Knopf drücken" + ("\n{benutzen}: aufstehen" if darf_aufstehen() else "")
 
 
 func ziel_text() -> String:
-	return "Drück auf dem Pult den Knopf, der orange leuchtet" if reparatur.fertig() else "Baue erst alle Schiffsteile ein"
+	match schritt:
+		Schritt.AUS: return "Starte die Triebwerke" if reparatur.fertig() else "Baue erst alle Schiffsteile ein"
+		Schritt.STARTET: return "Warte, bis die Triebwerke laufen"
+		Schritt.BEREIT: return "Heb ab"
+		Schritt.RUNDFLUG: return "Sieh dir die Insel von oben an"
+		Schritt.HEBT_AB, Schritt.LANDET: return "Lehn dich zurück, der Autopilot fliegt"
+		Schritt.ORBIT: return "Auf nach Hause"
+	return "Dreh eine Runde über der Insel oder flieg in den Orbit"
 
 
-## Stellt Knöpfe und Bildschirm so ein, wie es zum aktuellen Schritt passt.
+## Stellt die vier Knöpfe so ein, wie es zum aktuellen Schritt passt.
 func _pult_stellen() -> void:
 	var fehlen := reparatur.zustand.size() - reparatur.anzahl("eingebaut")
-	if fehlen > 0:
-		pult.starten.stellen("Triebwerke\nstarten", Cockpitknopf.Licht.AUS, "", "Gesperrt: Es fehlen noch %d Schiffsteile" % fehlen)
+	var aus := Cockpitknopf.Licht.AUS
+	var frei := Cockpitknopf.Licht.FREI
+	var an := Cockpitknopf.Licht.AN
+	var starten := "Triebwerke\nstarten"
+	if schritt != Schritt.AUS:
+		pult.starten.stellen(starten, an, "", "Die Triebwerke laufen")
+	elif fehlen > 0:
+		pult.starten.stellen(starten, aus, "", "Gesperrt: Es fehlen noch %d Schiffsteile" % fehlen if fehlen > 1 else "Gesperrt: Es fehlt noch ein Schiffsteil")
 	else:
-		pult.starten.stellen("Triebwerke\nstarten", Cockpitknopf.Licht.FREI, "Triebwerke starten")
-	pult.abheben.stellen("Abheben", Cockpitknopf.Licht.AUS, "", "Gesperrt: Erst die Triebwerke starten")
-	pult.rundflug.stellen("Rundflug", Cockpitknopf.Licht.AUS, "", "Gesperrt: Erst abheben")
-	pult.orbit.stellen("In den\nOrbit", Cockpitknopf.Licht.AUS, "", "Gesperrt: Erst abheben")
-	pult.anzeige.zeigen("Bereitschaft", "Triebwerke aus" if fehlen == 0 else "Es fehlen %d Teile" % fehlen,
-			Cockpitanzeige.Art.RUHE, 0.0, 0.0, -1.0, -1.0)
+		pult.starten.stellen(starten, frei, "Triebwerke starten")
+	match schritt:
+		Schritt.AUS: pult.abheben.stellen("Abheben", aus, "", "Gesperrt: Erst die Triebwerke starten")
+		Schritt.STARTET: pult.abheben.stellen("Abheben", aus, "", "Gesperrt: Die Triebwerke laufen noch hoch")
+		Schritt.BEREIT: pult.abheben.stellen("Abheben", frei, "Abheben")
+		Schritt.HEBT_AB: pult.abheben.stellen("Abheben", an, "", "Das Schiff hebt gerade ab")
+		Schritt.SCHWEBT: pult.abheben.stellen("Landen", an, "Zurückfliegen und landen")
+		Schritt.LANDET: pult.abheben.stellen("Landen", an, "", "Das Schiff landet gerade")
+		_: pult.abheben.stellen("Abheben", an, "", "Das Schiff ist in der Luft")
+	var grund := "Gesperrt: Erst abheben"
+	if schritt == Schritt.LANDET:
+		grund = "Gesperrt: Das Schiff landet gerade"
+	match schritt:
+		Schritt.SCHWEBT:
+			pult.rundflug.stellen("Rundflug", frei, "Selbst über die Insel fliegen")
+			pult.orbit.stellen("In den\nOrbit", frei, "In den Orbit fliegen")
+		Schritt.RUNDFLUG:
+			pult.rundflug.stellen("Rundflug", an, "")
+			pult.orbit.stellen("In den\nOrbit", aus, "")
+		Schritt.ORBIT:
+			pult.rundflug.stellen("Rundflug", aus, "")
+			pult.orbit.stellen("In den\nOrbit", an, "")
+		_:
+			pult.rundflug.stellen("Rundflug", aus, "", grund)
+			pult.orbit.stellen("In den\nOrbit", aus, "", grund)
+	_bildschirm_zeigen()
+
+
+func _bildschirm_zeigen() -> void:
+	var normal := Cockpitanzeige.Art.NORMAL
+	var hoehe := flug.hoehe if fliegt() else 0.0
+	match schritt:
+		Schritt.AUS:
+			var text := "Triebwerke aus" if reparatur.fertig() else "Es fehlen Schiffsteile"
+			pult.anzeige.zeigen("Bereitschaft", text, Cockpitanzeige.Art.RUHE, 0.0, 0.0, -1.0, -1.0)
+		Schritt.STARTET:
+			var stelle := mini(floori(_seit / STARTDAUER * PRUEFUNGEN.size()), PRUEFUNGEN.size() - 1)
+			pult.anzeige.zeigen("Startet", PRUEFUNGEN[stelle], normal, _haupt, _duesen, hoehe, -1.0)
+		Schritt.BEREIT: pult.anzeige.zeigen("Bereit", "Alle Systeme laufen. Abheben ist frei", normal, _haupt, _duesen, hoehe, -1.0)
+		Schritt.HEBT_AB: pult.anzeige.zeigen("Hebt ab", "Steigt auf %d Meter" % Schiffsflug.SCHWEBEHOEHE, normal, _haupt, _duesen, hoehe, -1.0)
+		Schritt.SCHWEBT: pult.anzeige.zeigen("Schwebt", "Rundflug, landen oder in den Orbit", normal, _haupt, _duesen, hoehe, -1.0)
+		Schritt.RUNDFLUG: pult.anzeige.zeigen("Rundflug", "%d Meter pro Sekunde" % roundi(flug.tempo.length()), normal, _haupt, _duesen, hoehe, -1.0)
+		Schritt.LANDET: pult.anzeige.zeigen("Landet", "Der Autopilot fliegt zum Landeplatz", normal, _haupt, _duesen, hoehe, -1.0)
+		Schritt.ORBIT: pult.anzeige.zeigen("Orbit", "Kurs gesetzt. Bitte festhalten", normal, _haupt, _duesen, hoehe, -1.0)

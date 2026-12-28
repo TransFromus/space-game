@@ -149,7 +149,7 @@ func _hinweis_text() -> String:
 	if spieler.fahrzeug:
 		return spieler.fahrzeug.fahrhinweis()
 	if spieler.sitz:
-		return spieler.sitz.hinweis()
+		return _meldung if _meldezeit > 0.0 else spieler.sitz.hinweis()
 	if spieler.laser.rad_offen:
 		return ""
 	if _meldezeit > 0.0:

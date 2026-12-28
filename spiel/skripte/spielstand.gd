@@ -153,7 +153,8 @@ func speichern() -> void:
 		var eintrag := rohstoff.daten()
 		if not eintrag.is_empty():
 			natur.append(eintrag)
-	var ort := spieler.global_position
+	# Wer im Pilotensitz sitzt, vielleicht sogar in der Luft, steht nach dem Laden wieder im geparkten Schiff.
+	var ort := spieler.sitz.standplatz().origin if spieler.sitz else spieler.global_position
 	var daten := {
 		"version": VERSION,
 		"planet": Planeten.aktuell,

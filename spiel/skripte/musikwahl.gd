@@ -15,6 +15,7 @@ var _ruhe: bool = false
 @onready var spieler: Spieler = $"../Spieler"
 @onready var raumschiff: Raumschiff = $"../Raumschiff"
 @onready var abflug: Abflug = $"../Abflug"
+@onready var cockpit: Cockpit = $"../Cockpit"
 @onready var hoehlen: Hoehlen = $"../Hoehlen"
 
 
@@ -34,4 +35,6 @@ func passend() -> String:
 		return "bau"
 	if hoehlen.drinnen > 0.5:
 		return "hoehle"
+	if cockpit.fliegt():
+		return "erkundung"
 	return "ruhe" if _ruhe else "erkundung"

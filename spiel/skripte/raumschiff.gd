@@ -47,15 +47,16 @@ func _ready() -> void:
 		_auffrischen()
 
 
-## Beim Fliegen ist die Luke zu und die Rampe eingefahren.
+## Beim Fliegen ist die Luke zu und die Rampe eingefahren. Die Kuppel mit Luft draußen fällt weg, drinnen bleibt Luft.
 func fliegt(ja: bool) -> void:
+	$Luftzone.aktiv = not ja
 	$Neigung/Luke.visible = ja
 	$Neigung/Rumpf/Rampe.visible = not ja
 	raum.get_node("Lichter").visible = not immer_heil
 	neigung.rotation.z = 0.0 if ja and immer_heil else NEIGUNG
 
 
-## Rund um die Luke und in allen Räumen gibt es Luft. Beim Fliegen braucht es die Kuppel nicht.
+## Rund um die Luke und in allen Räumen gibt es Luft, nur nicht im Titelbild.
 func luft_geben(ja: bool) -> void:
 	$Luftzone.aktiv = ja
 	$LuftzoneBug.aktiv = ja
