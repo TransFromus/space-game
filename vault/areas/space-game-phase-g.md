@@ -40,4 +40,9 @@ aliases: [Phase G]
 ## Begleiter
 - Zwei bis drei Voicelines für wiederkehrende Situationen, zum Beispiel wenn der Sauerstoff knapp wird oder er dem Spieler den Weg zum Raumschiff zeigt
 
+## Nachtrag (Testfeedback)
+- Lager: Das Lager ist ein eigenes Lagergerät, ähnlich wie der Generator. Es wird mit Rechtsklick geöffnet, nicht mit E. Im UI schiebt man Holz von Hand hinein
+- Alte Spielstände: Der Spielstand hat eine Versionsnummer, bei alten Ständen kommt ein Hinweis
+- Entwickler-Cheat, siehe [[space-game-entwickler]]
+
 Zurück zum Plan: [[space-game-plan]]

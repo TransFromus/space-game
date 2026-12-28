@@ -1,6 +1,6 @@
 ---
 name: space-game-plan
-description: Entwicklungsplan für das Weltraumspiel in den Phasen A bis H, plus Vorgaben für Claude Code und Berichte
+description: Entwicklungsplan für das Weltraumspiel in den Phasen A bis I, plus Vorgaben für Claude Code und Berichte
 sources: [chat]
 aliases: [Entwicklungsplan Weltraumspiel, Space Game Plan]
 ---
@@ -8,6 +8,14 @@ aliases: [Entwicklungsplan Weltraumspiel, Space Game Plan]
 - Der Plan liegt im Vault, Claude Code liest ihn und arbeitet ihn Phase für Phase in dieser Reihenfolge ab
 - Nach jeder Phase schreibt Claude Code einen Bericht in den Ordner `vault/berichte/`, mit Datum und Links zu den betroffenen Notizen
 - Die fünf Etappen von vorher sind fertig, siehe [[2026-12-27-etappe-5]]
+
+## Wichtige Notizen
+- [[space-game-entscheidungen|Entscheidungen und Arbeitsweise]]
+- [[space-game-offene-punkte|Alle offenen Punkte]]
+- [[space-game|Konzept]], [[space-game-begleiter|Begleiter]] und [[space-game-spieler|Spieler]]
+- [[space-game-quellen|Quellen und Lizenzen]]
+- [[space-game-entwickler|Schnelleres Testen]], vor dem Release entfernen
+- [[space-game-steam|Entwurf für Steam]], ruht
 
 ## Phasen
 - [[space-game-phase-a|Phase A: Grafik und Sound]]: fertig, [[2026-12-27-phase-a|Bericht]]
@@ -17,12 +25,15 @@ aliases: [Entwicklungsplan Weltraumspiel, Space Game Plan]
 - [[space-game-phase-e|Phase E: Rohstoffe]]: fertig, [[2026-12-28-phase-e|Bericht]]
 - [[space-game-phase-f|Phase F: Steam]]: ruht bis auf Weiteres
 - [[space-game-phase-g|Phase G: Kernmechaniken]]: fertig, [[2026-12-28-phase-g|Bericht]]
-- [[space-game-phase-h|Phase H: 3D-Lobby]]: gebaut, wartet auf Timons Test, [[2026-12-28-phase-h|Bericht]]
+- [[space-game-phase-h|Phase H: 3D-Lobby]]: fertig, [[2026-12-28-phase-h|Bericht]]
+- [[space-game-phase-i|Phase I: Drohnenstationen, Laser, Werkzeuge und Raumschiff]]: in Arbeit
 
 ## Offen, nicht bauen
 - Belohnungen (Münzen bei Meilensteinen)
 - Shop
-- Schwerkraftwerte pro Planet
+- Schwerkraft pro Planet
+- Name des Zeit-Werkzeugs (Chronostrahl gesetzt, aber nicht bestätigt)
+- Spielstände nach Änderungen (Versionsnummer oder Neustart)
 - Planetenluft und Regen (Werte sind in der Planetenauswahl sichtbar)
 - Texturen des Begleiters
 - Zweiter Planet

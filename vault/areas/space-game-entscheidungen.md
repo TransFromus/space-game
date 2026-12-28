@@ -1,0 +1,47 @@
+---
+name: space-game-entscheidungen
+description: Alles, was Timon für das Weltraumspiel fest entschieden hat, und wie Claude daran arbeiten soll
+sources: [chat]
+aliases: [Entscheidungen, Arbeitsweise]
+---
+
+# Entscheidungen
+
+Was im Spiel vorkommt, steht in den Phasen im [[space-game-plan]]. Hier stehen die Festlegungen, die für das ganze Projekt gelten. Was noch nicht entschieden ist, steht in [[space-game-offene-punkte]].
+
+## Projekt
+- Engine: Godot 4.8 mit GDScript
+- Das Spiel ist Open Source und liegt in einem öffentlichen Repository: [github.com/tfrommichen-source/space-game](https://github.com/tfrommichen-source/space-game)
+- Lizenz des Repositorys: GPL 3 (27.12.2026)
+- Das Spiel soll verkauft werden. Deshalb nur lizenzfreie Assets und Libraries, jede Quelle steht in [[space-game-quellen]]
+- Phase F (Steam) ruht bis auf Weiteres, für Steam wird nichts vorbereitet (28.12.2026). Der Entwurf von vorher liegt in [[space-game-steam]]
+- Multiplayer kommt später. Es gibt keine eigenen Server, sie laufen auf den Geräten der Spieler. Der erste Plan sah dafür GodotSteam vor
+
+## Arbeitsweise
+- Claude arbeitet den Plan Phase für Phase ab und schreibt nach jeder Phase einen Bericht nach `vault/berichte/`, mit Datum und Links zu den betroffenen Notizen
+- Offene Punkte markiert Claude im Bericht, statt sie selbst festzulegen
+- Zu jeder Phase gehört eine eigene Datei, der Plan verlinkt auf jede
+- Die Entwicklungssprünge sollen groß sein (27.12.2026). Aus sieben Etappen wurden dafür fünf, danach kamen die Phasen
+- Claude legt alles Übliche selbstständig auf GitHub ab, ohne dass Timon es jedes Mal sagen muss
+- Claude fragt nur nach, wenn etwas wirklich unklar ist
+- Jeder Schritt wird kurz erklärt, weil Timon keine Programmiererfahrung hat
+- Nach jedem großen Schritt gibt es eine Testversion für Windows, die Timon selbst ausprobiert
+- Alle Informationen zum Projekt werden außerdem im Obsidian-Vault gespeichert (28.12.2026)
+
+## Stimme des Begleiters
+- Vorgabe von Timon: lizenzfrei, läuft unter Windows und offline. Die Auswahl steht im Bericht, siehe [[space-game-phase-d]]
+- Eingebaut hat Claude die Stimme „Thorsten“ von Coqui, der Vergleich steht in [[2026-12-28-phase-d]]. Timon hat sie noch nicht bestätigt
+
+## Wo die Wünsche aus den Nachträgen stehen
+| Wunsch | Notiz |
+| --- | --- |
+| Begleiter mit Tab an der linken Hand, Wegweisung mit E, die drei neuen Sätze, linke Maustaste, Tasten umbelegbar | [[space-game-phase-d]] |
+| Lagergerät mit Rechtsklick, Versionsnummer für Spielstände | [[space-game-phase-g]] |
+| Cheat für schnelleres Testen | [[space-game-entwickler]] |
+| Drohnenstationen, Laser, Bäume und Steine, Werkzeuge, begehbares Raumschiff, Vorschaugalerie | [[space-game-phase-i]] |
+
+## Nicht mehr gültig
+- „Ändere keine Abbau-, Werkzeug- oder Sauerstoff-Logik, bis ich den Test von G abgeschlossen habe“ (28.12.2026). Danach hat Timon mit [[space-game-phase-i|Phase I]] neue Regeln für Abbau und Werkzeuge bestellt. Zum Sauerstoff kam nichts Neues, dort bleibt alles, wie es ist
+- Der erste Plan mit sieben Etappen, ersetzt durch die Phasen A bis I
+
+Verknüpft mit [[space-game]] und [[space-game-plan]].

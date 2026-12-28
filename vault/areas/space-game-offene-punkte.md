@@ -1,0 +1,46 @@
+---
+name: space-game-offene-punkte
+description: Alles, was beim Weltraumspiel noch nicht entschieden ist oder bewusst noch nicht gebaut wird
+sources: [chat]
+aliases: [Offene Punkte, Offene Fragen]
+---
+
+# Offene Punkte
+
+Claude entscheidet hier nichts selbst. Ist etwas entschieden, kommt es nach [[space-game-entscheidungen]] oder in die passende Phase.
+
+## Von Timon als offen festgelegt
+- Anzahl der Planeten am Anfang (1 bis 3)
+- Ob andere Planeten am Himmel zu sehen sind
+- Art der Fehlfunktion und Backstory der Cutscene, siehe [[space-game-phase-c]]
+- Lore des Spiels und ihr Zusammenhang mit dem Begleiter, siehe [[space-game-begleiter]]
+- Hintergrund des Spielers, siehe [[space-game-spieler]]
+- Taste für den Entwickler-Cheat, Vorschlag F10, siehe [[space-game-entwickler]]
+
+## Offen, nicht bauen
+- Name des Zeit-Werkzeugs (Chronostrahl gesetzt, aber nicht bestätigt), siehe [[space-game-phase-i]]
+- Belohnungen (Münzen bei Meilensteinen)
+- Schwerkraft pro Planet
+- Spielstände nach Änderungen (Versionsnummer oder Neustart). Versionsnummer und Hinweis sind schon gebaut, siehe [[2026-12-28-begleiter-und-spielstand]]
+- Shop
+- Planetenluft und Regen (Werte sind in der Planetenauswahl sichtbar)
+- Texturen des Begleiters
+- Zweiter Planet
+- Multiplayer
+
+## Für später vorgesehen
+- Kleiderschrank im Schiff, wo man für Echtgeld kosmetische Skins kaufen kann, siehe [[space-game-phase-i]]
+- Zu mehreren tragen: Hebt mehr als ein Spieler ein mittleres Teil an, können sie es tragen, siehe [[space-game-phase-g]]
+- Vier Betten im Schiff für den lokalen Multiplayer, siehe [[space-game-phase-h]]
+- Handy, erst kommt der PC, siehe [[space-game]]
+
+## Beim Bauen aufgefallen
+Diese Fragen hat Claude in den Berichten gestellt, Timon hat sie noch nicht beantwortet:
+- Endgültiger Name des Spiels
+- Eigener Name des Begleiters. „Geist“ ist ein Platzhalter und heißt in Destiny 2 auch so
+- Gefällt die Stimme? Siehe [[2026-12-28-phase-d]]
+- Ob der Begleiter in den beiden Filmszenen ohne Tab zu sehen sein soll, siehe [[2026-12-28-begleiter-und-spielstand]]
+- Name, Inhalt und Preis der Erweiterungen im Werbebanner, siehe [[2026-12-28-phase-h]]
+- Warum die Luft auf einem erdähnlichen Planeten nicht reicht, gehört zur Backstory, siehe [[2026-12-27-phase-a]]
+
+Verknüpft mit [[space-game-plan]] und [[space-game]].
