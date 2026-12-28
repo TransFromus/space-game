@@ -90,7 +90,7 @@ func _gras_kachel(mitte: Vector3) -> void:
 	for i in GRAS_JE_KACHEL:
 		var ort := _zufallsort(mitte)
 		var wald := _gelaende.walddichte(ort.x, ort.z)
-		if ort.y < 1.0 or ort.y > 24.0 or Raumschiff.im_weg(Vector2(ort.x, ort.z), -1.0) or _zufall.randf() < wald * 0.75 or _gelaende.steigung(ort.x, ort.z) > 0.6:
+		if ort.y < 1.0 or ort.y > 24.0 or Raumschiff.im_weg(Vector2(ort.x, ort.z), -1.0) or Hoehlen.im_weg(Vector2(ort.x, ort.z), -2.0) or _zufall.randf() < wald * 0.75 or _gelaende.steigung(ort.x, ort.z) > 0.6:
 			continue
 		var hoch := _zufall.randf_range(0.6, 1.25)
 		var breit := _zufall.randf_range(0.8, 1.3)
@@ -115,7 +115,8 @@ func _pflanzen_kachel(mitte: Vector3, pflanze: Dictionary, netz: Mesh) -> void:
 func _waechst_hier(wo: String, ort: Vector3) -> bool:
 	if wo == "ufer":
 		return ort.y > -0.35 and ort.y < 0.25 and Vector2(ort.x, ort.z).length() < 215.0
-	if ort.y < 1.3 or ort.y > 22.0 or _gelaende.steigung(ort.x, ort.z) > 0.55 or Raumschiff.im_weg(Vector2(ort.x, ort.z), 1.0) or Vector2(ort.x, ort.z).length() < 7.0:
+	if ort.y < 1.3 or ort.y > 22.0 or _gelaende.steigung(ort.x, ort.z) > 0.55 or Raumschiff.im_weg(Vector2(ort.x, ort.z), 1.0) \
+			or Hoehlen.im_weg(Vector2(ort.x, ort.z), -1.0) or Vector2(ort.x, ort.z).length() < 7.0:
 		return false
 	var wald := _gelaende.walddichte(ort.x, ort.z)
 	match wo:

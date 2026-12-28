@@ -24,6 +24,10 @@ const LISTE: Dictionary[String, Dictionary] = {
 		"szene": "res://szenen/eisenerz.tscn", "icon": "eisen", "faellt_um": false,
 		"schlag": "stein", "bruch": "stein_bricht", "erster_fund": "erstes_eisen",
 	},
+	"Kohle": {
+		"szene": "res://szenen/kohle.tscn", "icon": "kohle", "faellt_um": false,
+		"schlag": "stein", "bruch": "stein_bricht", "erster_fund": "erste_kohle",
+	},
 }
 
 const UNREIN := " unrein"

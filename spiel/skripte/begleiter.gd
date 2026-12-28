@@ -73,6 +73,7 @@ func _process(delta: float) -> void:
 		_schweben()
 	_auf_sprint_achten()
 	_auf_ferne_achten()
+	_auf_hoehlen_achten()
 	_auf_stillstand_achten(delta)
 	_geschichte_erzaehlen()
 
@@ -189,6 +190,11 @@ func _auf_sprint_achten() -> void:
 func _auf_ferne_achten() -> void:
 	if spieler.sauerstoff.entfernung() > 45.0 and not erlebt.has("weit_draussen"):
 		reagieren("weit_draussen")
+
+
+func _auf_hoehlen_achten() -> void:
+	if spieler.hoehlen and spieler.hoehlen.drinnen > 0.5 and not erlebt.has("erste_hoehle"):
+		reagieren("erste_hoehle")
 
 
 func _auf_stillstand_achten(delta: float) -> void:

@@ -8,12 +8,14 @@ const BAUMABSTAND := 5.5
 const LAUBBAEUME: Array[String] = ["baum_eiche", "baum_buche", "baum_linde", "baum_ahorn", "baum_birke"]
 const NADELBAEUME: Array[String] = ["baum_fichte", "baum_tanne", "baum_kiefer"]
 const STEINE: Array[String] = ["stein_a", "stein_b", "stein_c", "stein_d"]
-const ERZE: Array[String] = ["eisenerz_a", "eisenerz_b"]
+const ERZE: Dictionary[String, Array] = {"Eisen": ["eisenerz_a", "eisenerz_b"], "Kohle": ["kohle_a", "kohle_b"]}
 const FELSEN: Array[String] = ["fels_a", "fels_b", "fels_c"]
 const SCHIFFSTEIL := preload("res://szenen/schiffsteil.tscn")
 
 @export var anzahl_steine: int = 290
-@export var anzahl_erze: int = 70
+## Eisen und Kohle gibt es an der Oberfläche nur selten. Das meiste liegt in den Höhlen (hoehlen.gd).
+@export var anzahl_eisen: int = 8
+@export var anzahl_kohle: int = 6
 @export var anzahl_felsen: int = 80
 
 var _zufall := RandomNumberGenerator.new()
@@ -27,12 +29,15 @@ var _freihalten: Array[Vector2] = []
 
 ## Läuft vor allen anderen Skripten der Szene, denn die brauchen den fertigen Boden.
 func _enter_tree() -> void:
-	# Wo die Schiffsteile liegen, muss vor den Bäumen feststehen.
+	# Wo Schiffsteile und Höhlen liegen, muss vor den Bäumen feststehen.
 	var spielstand := ($Spielstand as Spielstand).lesen()
+	$Boden.hoehen_berechnen()
 	if spielstand.is_empty():
 		Schiffsteile.auslosen()
+		Hoehlen.auslosen($Boden)
 	else:
-		Schiffsteile.lage_laden(spielstand.get("fundorte", []))
+		Schiffsteile.lage_laden(spielstand.fundorte)
+		Hoehlen.lage_laden(spielstand.hoehlen)
 	$Boden.bauen()
 
 
@@ -42,7 +47,9 @@ func _ready() -> void:
 		_schiffsteil_ablegen(nummer)
 	_baeume_verteilen()
 	_steine_verteilen()
-	_erze_verteilen()
+	_erze_verteilen("Eisen", anzahl_eisen)
+	_erze_verteilen("Kohle", anzahl_kohle)
+	_hoehlen_fuellen()
 	_felsen_verteilen()
 	$Bewuchs.pflanzen(gelaende, $Spieler)
 
@@ -91,30 +98,41 @@ func _steine_verteilen() -> void:
 			gesetzt += 1
 
 
-## Eisenerz liegt nicht am Raumschiff, sondern weiter draußen und vor allem in den Bergen.
-func _erze_verteilen() -> void:
+## Erz liegt nicht am Raumschiff, sondern weiter draußen und vor allem in den Bergen.
+func _erze_verteilen(art: String, anzahl: int) -> void:
 	var gesetzt := 0
-	while gesetzt < anzahl_erze:
+	while gesetzt < anzahl:
 		var ort := Vector2.from_angle(_zufall.randf() * TAU) * lerpf(45.0, 240.0, sqrt(_zufall.randf()))
 		if gelaende.hoehe(ort.x, ort.y) < 8.0 and _zufall.randf() > 0.12:
 			continue
 		if _ist_platz(ort, 0.8, 2.5):
-			_rohstoff_setzen("Eisen", ERZE, ort, _zufall.randf_range(0.7, 1.0), 0.15)
+			_rohstoff_setzen(art, ERZE[art], ort, _zufall.randf_range(0.7, 1.0), 0.15)
 			gesetzt += 1
 
 
-func _rohstoff_setzen(art: String, sorten: Array[String], ort: Vector2, groesse: float, tief: float) -> void:
+## An jeder Erzstelle einer Höhle wächst, was dafür ausgelost wurde.
+func _hoehlen_fuellen() -> void:
+	for hoehle: Hoehle in $Hoehlen.get_children():
+		for nummer in hoehle.erze.size():
+			var art: String = hoehle.erze[nummer]
+			_rohstoff_setzen(art, ERZE[art], Vector2.ZERO, _zufall.randf_range(0.6, 0.85), 0.1, hoehle, nummer)
+
+
+## Setzt einen Rohstoff ins Gelände. Mit hoehle und stelle kommt er stattdessen an diese Erzstelle.
+func _rohstoff_setzen(art: String, sorten: Array, ort: Vector2, groesse: float, tief: float, hoehle: Hoehle = null, stelle: int = 0) -> void:
 	if not _szenen.has(art):
 		_szenen[art] = load(Rohstoffe.LISTE[art].szene)
 	var rohstoff: Rohstoff = _szenen[art].instantiate()
 	rohstoff.modell = sorten[_zufall.randi() % sorten.size()]
+	rohstoff.hoehle = hoehle
 	if art == "Holz" and _zufall.randf() < 0.5:
 		rohstoff.modell += "_2"
 	rohstoff.groesse = groesse
 	# Direkt am Raumschiff ist alles sauber, damit der Anfang leicht ist.
-	rohstoff.unrein = ort.length() > 22.0 and _zufall.randf() < Rohstoffe.ANTEIL_UNREIN
+	rohstoff.unrein = (hoehle != null or ort.length() > 22.0) and _zufall.randf() < Rohstoffe.ANTEIL_UNREIN
 	# Etwas im Boden versenkt, damit am Hang nichts schwebt.
-	rohstoff.position = Vector3(ort.x, gelaende.hoehe(ort.x, ort.y) - tief, ort.y)
+	var platz := hoehle.stelle(stelle) if hoehle else gelaende.auf_boden(Vector3(ort.x, 0, ort.y))
+	rohstoff.position = platz + Vector3.DOWN * tief
 	rohstoff.rotation.y = _zufall.randf() * TAU
 	add_child(rohstoff)
 
@@ -124,7 +142,7 @@ func _felsen_verteilen() -> void:
 	for versuch in anzahl_felsen * 30:
 		var ort := Vector2.from_angle(_zufall.randf() * TAU) * lerpf(30.0, 245.0, sqrt(_zufall.randf()))
 		var hoehe := gelaende.hoehe(ort.x, ort.y)
-		if hoehe < 10.0 and _zufall.randf() > 0.06 or not _ist_platz(ort, 1.2, 6.0):
+		if hoehe < 10.0 and _zufall.randf() > 0.06 or not _ist_platz(ort, 1.2, 6.0) or Hoehlen.darunter(ort):
 			continue
 		var netz := Modelle.netz(FELSEN[_zufall.randi() % FELSEN.size()])
 		var fels := StaticBody3D.new()
@@ -146,8 +164,8 @@ func _felsen_verteilen() -> void:
 
 
 func _ist_platz(ort: Vector2, steil: float, abstand: float) -> bool:
-	# Rund um das Raumschiff und vor seiner Rampe bleibt es frei.
-	if Raumschiff.im_weg(ort, 4.0) or ort.length() < 12.0:
+	# Rund um das Raumschiff und vor seiner Rampe bleibt es frei, genauso vor den Höhlen.
+	if Raumschiff.im_weg(ort, 4.0) or ort.length() < 12.0 or Hoehlen.im_weg(ort, abstand * 0.5):
 		return false
 	if gelaende.hoehe(ort.x, ort.y) < 1.2 or gelaende.steigung(ort.x, ort.y) > steil:
 		return false

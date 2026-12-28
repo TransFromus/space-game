@@ -522,21 +522,27 @@ def speichern(name, *teile, ziel=ZIEL):
 
 
 def schreiben(name, flaechen, ziel=ZIEL):
-    """Schreibt eine GLB-Datei. Jede Fläche ist (Material, Ecken, Normalen, Farben, UV), alles mit je drei Ecken pro Dreieck."""
+    """Schreibt eine GLB-Datei. Jede Fläche ist (Material, Ecken, Normalen, Farben, UV), alles mit je drei Ecken pro Dreieck.
+
+    UV hat zwei Werte pro Ecke. Sind es vier, landen die letzten beiden in UV2 (für die Höhlen, siehe hoehlen.py).
+    """
     bloecke, teile, zugriff, zahlen, material = [], [], [], [], []
     for stoff, ecken, richtung, farben, licht in flaechen:
         # Dunkle Farben brauchen feine Stufen. Deshalb stehen die Farben so in der Datei, wie der Bildschirm sie zählt.
         farben = np.dstack([schirmwert(np.clip(farben[..., :3], 0, 1)), farben[..., 3]])
-        alles = np.concatenate([ecken, richtung, farben, licht], 2).reshape(-1, 12).astype("<f4")
+        alles = np.concatenate([ecken, richtung, farben, licht], 2)
+        alles = alles.reshape(-1, alles.shape[2]).astype("<f4")
         _, erste, index = np.unique(np.round(alles * 4096).astype(np.int64), axis=0, return_index=True, return_inverse=True)
         alles, index = alles[erste], index.ravel().astype("<u4")
         a = len(zugriff)
-        felder = [alles[:, 0:3], alles[:, 3:6], alles[:, 6:10], alles[:, 10:12]]
-        zugriff += [{"bufferView": a + i, "componentType": 5126, "count": len(alles), "type": t} for i, t in enumerate(("VEC3", "VEC3", "VEC4", "VEC2"))]
-        zugriff[a]["min"], zugriff[a]["max"] = felder[0].min(0).tolist(), felder[0].max(0).tolist()
-        zugriff.append({"bufferView": a + 4, "componentType": 5125, "count": len(index), "type": "SCALAR"})
-        bloecke += [np.ascontiguousarray(f).tobytes() for f in felder] + [index.tobytes()]
-        teile.append({"attributes": {"POSITION": a, "NORMAL": a + 1, "COLOR_0": a + 2, "TEXCOORD_0": a + 3}, "indices": a + 4, "material": len(material)})
+        felder = {"POSITION": alles[:, 0:3], "NORMAL": alles[:, 3:6], "COLOR_0": alles[:, 6:10], "TEXCOORD_0": alles[:, 10:12]}
+        if alles.shape[1] == 14:
+            felder["TEXCOORD_1"] = alles[:, 12:14]
+        zugriff += [{"bufferView": a + i, "componentType": 5126, "count": len(alles), "type": f"VEC{f.shape[1]}"} for i, f in enumerate(felder.values())]
+        zugriff[a]["min"], zugriff[a]["max"] = alles[:, 0:3].min(0).tolist(), alles[:, 0:3].max(0).tolist()
+        zugriff.append({"bufferView": a + len(felder), "componentType": 5125, "count": len(index), "type": "SCALAR"})
+        bloecke += [np.ascontiguousarray(f).tobytes() for f in felder.values()] + [index.tobytes()]
+        teile.append({"attributes": {name_: a + i for i, name_ in enumerate(felder)}, "indices": a + len(felder), "material": len(material)})
         material.append({"name": stoff, **({"alphaMode": "BLEND"} if stoff == "glas" else {}), "pbrMetallicRoughness": {"metallicFactor": 0}})
         zahlen.append(len(index) // 3)
     starts = np.cumsum([0] + [len(b) for b in bloecke])

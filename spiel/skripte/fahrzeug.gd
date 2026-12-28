@@ -244,7 +244,8 @@ func _fahren(delta: float) -> void:
 	# Bergauf wird es langsamer, sehr steile Hänge schafft es nicht.
 	var steigung := (bodenhoehe - gelaende.hoehe(global_position.x, global_position.z)) / 2.5
 	ziel *= 1.0 - smoothstep(0.45, 1.0, steigung)
-	if bodenhoehe < TIEFSTES_WASSER and steigung < 0.0:
+	# Vor tiefem Wasser und vor einem Höhleneingang bleibt es stehen.
+	if (bodenhoehe < TIEFSTES_WASSER and steigung < 0.0) or Hoehlen.im_tor(Vector2(naechster.x, naechster.z)):
 		ziel = 0.0
 		_tempo = 0.0
 	var rate := bremse if absf(ziel) < absf(_tempo) or ziel * _tempo < 0.0 else beschleunigung

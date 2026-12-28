@@ -5,13 +5,19 @@ render_mode cull_disabled, specular_disabled, world_vertex_coords;
 // Farbe an den Ecken: rgb, a sagt, wie viel Himmel man von dort sieht. UV.x ist die Bewegung im Wind,
 // UV.y das Durchlicht (0 bei Holz und Stein, 1 bei Blättern).
 
+#include "res://shader/hoehlenlicht.gdshaderinc"
+
 uniform float wind : hint_range(0.0, 3.0) = 1.0;
 uniform vec3 schmutzfarbe : source_color = vec3(0.34, 0.2, 0.09);
 /// 1 heißt verunreinigt: braune Flecken über dem ganzen Modell (rohstoff.gd).
 instance uniform float unrein : hint_range(0.0, 1.0) = 0.0;
+/// In einer Höhle ist dunkel 1, und statt des Himmels zählt das Licht der Höhle (hoehlen.gd).
+instance uniform float dunkel : hint_range(0.0, 1.0) = 0.0;
+instance uniform float tageslicht : hint_range(0.0, 1.0) = 1.0;
 
 varying vec3 farbe;
 varying vec3 ort;
+varying float oben;
 
 // Siehe lack.gdshader: Der einfache Renderer erwartet die Farbe so, wie der Bildschirm sie zählt.
 vec3 abgeben(vec3 licht) {
@@ -29,6 +35,7 @@ void vertex() {
 	vec3 zittern = sin(TIME * vec3(3.1, 4.3, 3.7) + VERTEX.yzx * 2.7);
 	VERTEX += (vec3(0.075, 0.0, 0.05) * boee + zittern * 0.018) * UV.x * wind;
 	ort = VERTEX - fuss;
+	oben = NORMAL.y;
 }
 
 void fragment() {
@@ -39,8 +46,9 @@ void fragment() {
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	// Auch mitten in der Krone kommt noch etwas Himmelslicht an, sonst wäre sie von unten schwarz.
-	AO = mix(0.4, 1.0, COLOR.a);
-	AO_LIGHT_AFFECT = 0.35;
+	AO = mix(0.4, 1.0, COLOR.a) * (1.0 - dunkel);
+	AO_LIGHT_AFFECT = 0.35 * (1.0 - dunkel);
+	EMISSION = abgeben(f * hoehlenlicht(tageslicht) * COLOR.a * (0.85 + 0.15 * oben) * dunkel);
 	BACKLIGHT = abgeben(f * 0.55 * UV.y);
 	// Beide Seiten eines Blatts bekommen dasselbe Licht.
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;

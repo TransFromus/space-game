@@ -13,9 +13,9 @@ class_name Rezepte
 
 const LISTE: Array[Dictionary] = [
 	{"name": "Holzaxt", "art": "werkzeug", "text": "Fällt Bäume mit 4 Schlägen statt 5.", "kosten": {"Holz": 5}},
-	{"name": "Holzspitzhacke", "art": "werkzeug", "text": "Baut Steine und Eisenerz mit 4 Schlägen ab statt 5.", "kosten": {"Holz": 8}},
+	{"name": "Holzspitzhacke", "art": "werkzeug", "text": "Baut Steine, Eisen und Kohle mit 4 Schlägen ab statt 5.", "kosten": {"Holz": 8}},
 	{"name": "Steinaxt", "art": "werkzeug", "text": "Fällt Bäume mit 3 Schlägen.", "kosten": {"Holz": 10, "Stein": 10}},
-	{"name": "Steinspitzhacke", "art": "werkzeug", "text": "Baut Steine und Eisenerz mit 3 Schlägen ab.", "kosten": {"Holz": 10, "Stein": 15}},
+	{"name": "Steinspitzhacke", "art": "werkzeug", "text": "Baut Steine, Eisen und Kohle mit 3 Schlägen ab.", "kosten": {"Holz": 10, "Stein": 15}},
 	{
 		"name": "Generator", "text": "Verbrennt Holz und macht in seiner Kuppel Luft und Strom.",
 		"art": "feld", "kosten": {"Holz": 20, "Stein": 20},
@@ -66,8 +66,8 @@ const LISTE: Array[Dictionary] = [
 		"art": "feld", "kosten": {"Holz": 40, "Stein": 40}, "hoechstens": 5,
 		"szene": "res://szenen/bauteile/drohnenstation.tscn", "groesse": Vector3(1.8, 1.5, 1.8),
 	},
-	{"name": "Eisenaxt", "art": "werkzeug", "text": "Fällt Bäume mit 2 Schlägen.", "kosten": {"Holz": 20, "Eisen": 15}},
-	{"name": "Eisenspitzhacke", "art": "werkzeug", "text": "Baut Steine und Eisenerz mit 2 Schlägen ab.", "kosten": {"Holz": 20, "Eisen": 15}},
+	{"name": "Eisenaxt", "art": "werkzeug", "text": "Fällt Bäume mit 2 Schlägen. Eisen findest du vor allem in Höhlen.", "kosten": {"Holz": 20, "Eisen": 15}},
+	{"name": "Eisenspitzhacke", "art": "werkzeug", "text": "Baut Steine, Eisen und Kohle mit 2 Schlägen ab. Eisen findest du vor allem in Höhlen.", "kosten": {"Holz": 20, "Eisen": 15}},
 ]
 
 

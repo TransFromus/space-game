@@ -6,6 +6,7 @@ extends Node
 ## Jeder Zustand und welcher ihn vertritt, solange es für ihn kein Stück gibt. Ohne Vertretung ist es dann still.
 const ZUSTAENDE: Dictionary[String, String] = {
 	"erkundung": "", "bau": "", "gefahr": "", "ruhe": "", "titel": "lobby", "lobby": "erkundung", "abflug": "ruhe",
+	"hoehle": "ruhe",
 }
 ## Diese Stücke fangen jedes Mal von vorn an. Alle anderen machen dort weiter, wo sie zuletzt aufgehört haben.
 const VON_VORN: Array[String] = ["titel", "abflug"]

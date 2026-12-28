@@ -109,7 +109,7 @@ func holt() -> String:
 
 
 ## Wählt den freien Rohstoff, der sich am meisten lohnt: Er liegt nah, und der Spieler hat wenig davon.
-## Ein Meter Weg zählt so viel wie ein Stück Vorrat.
+## Ein Meter Weg zählt so viel wie ein Stück Vorrat. In Höhlen fliegt sie nicht.
 func _ziel_suchen() -> void:
 	_pause = SUCHPAUSE
 	var vorrat: Dictionary[String, int] = {}
@@ -117,7 +117,7 @@ func _ziel_suchen() -> void:
 		vorrat[art] = station.vorrat(art)
 	var bester := INF
 	for rohstoff: Rohstoff in get_tree().get_nodes_in_group("rohstoffe"):
-		if rohstoff.vergeben or not rohstoff.ist_ganz() or not station.will(rohstoff):
+		if rohstoff.vergeben or rohstoff.hoehle or not rohstoff.ist_ganz() or not station.will(rohstoff):
 			continue
 		var wert := station.global_position.distance_to(rohstoff.global_position) + vorrat[rohstoff.art]
 		if wert < bester:

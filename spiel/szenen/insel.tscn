@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://skripte/bewuchs.gd" id="16"]
 [ext_resource type="Script" path="res://skripte/natur.gd" id="17"]
 [ext_resource type="PackedScene" path="res://szenen/ankunft.tscn" id="18"]
+[ext_resource type="Script" path="res://skripte/hoehlen.gd" id="31"]
 
 [ext_resource type="Script" path="res://skripte/baumenue.gd" id="19"]
 [ext_resource type="Script" path="res://skripte/wegweiser.gd" id="20"]
@@ -55,6 +56,9 @@ material_override = SubResource("erde")
 material_override = SubResource("wasser")
 cast_shadow = 0
 mesh = SubResource("flaeche")
+
+[node name="Hoehlen" type="Node3D" parent="."]
+script = ExtResource("31")
 
 [node name="Bewuchs" type="Node3D" parent="."]
 script = ExtResource("16")

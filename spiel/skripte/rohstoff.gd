@@ -31,6 +31,8 @@ var modell: String
 var groesse: float = 1.0
 ## Wie schnell er nachwächst. 2.0 heißt doppelt so schnell.
 var wachstum: float = 1.0
+## Die Höhle, in der er wächst, oder null.
+var hoehle: Hoehle
 ## Eine Drohne ist schon unterwegs hierher.
 var vergeben: bool = false
 ## Wie viel noch da ist, von 1 (ganz) bis 0 (abgebaut).
@@ -44,7 +46,8 @@ var _wartezeit: float = 0.0
 ## Bruchteile von Material, die beim letzten Schlag übrig blieben.
 var _rest: float = 0.0
 var _bewegung: Tween
-static var _abdruckfarbe: StandardMaterial3D
+## Die Farbe der Mulde, einmal für draußen (false) und einmal für Höhlen (true).
+static var _abdruckfarben: Dictionary[bool, StandardMaterial3D] = {}
 
 @onready var netz: MeshInstance3D = $Netz
 @onready var kollision: CollisionShape3D = $Kollision
@@ -65,9 +68,13 @@ func faellt_um() -> bool:
 	return Rohstoffe.LISTE[art].faellt_um
 
 
-## Verunreinigte Rohstoffe bekommen braune Flecken (shader/natur.gdshader).
+## Verunreinigte Rohstoffe bekommen braune Flecken (shader/natur.gdshader). In einer Höhle wird es außerdem dunkel.
 func _einfaerben(bild: GeometryInstance3D) -> void:
 	bild.set_instance_shader_parameter("unrein", 1.0 if unrein else 0.0)
+	if hoehle:
+		bild.layers = Hoehlen.EBENE
+		bild.set_instance_shader_parameter("dunkel", 1.0)
+		bild.set_instance_shader_parameter("tageslicht", hoehle.tageslicht(global_position))
 
 
 ## So heißt das Material im Inventar.
@@ -249,7 +256,7 @@ func platz_belegt() -> bool:
 	frage.transform = kollision.global_transform
 	frage.exclude = [get_rid()]
 	for treffer in get_world_3d().direct_space_state.intersect_shape(frage):
-		if not treffer.collider.is_in_group("gelaende") and not treffer.collider is Rohstoff:
+		if not treffer.collider.is_in_group("gelaende") and not treffer.collider is Rohstoff and not treffer.collider is Hoehle:
 			return true
 	return false
 
@@ -271,11 +278,12 @@ func _stumpf_setzen() -> void:
 	stumpf.add_to_group("stuempfe")
 
 
-## Wo ein Stein lag, bleibt eine grob kreisförmige Mulde aus dunkler Erde, bis er wieder da ist.
+## Wo ein Stein lag, bleibt eine grob kreisförmige Mulde aus dunkler Erde, bis er wieder da ist. In Höhlen ist es Geröll.
 func _abdruck_setzen() -> void:
 	if _abdruck:
 		return
 	var gelaende: Gelaende = $"../Boden"
+	var farbe := Color(0.17, 0.165, 0.16) if hoehle else Color(0.25, 0.17, 0.1)
 	var masse := netz.mesh.get_aabb().size
 	var radius := (masse.x + masse.z) / 4.0 * groesse
 	var werkzeug_ := SurfaceTool.new()
@@ -288,24 +296,30 @@ func _abdruck_setzen() -> void:
 		var unrund := 1.0 + 0.07 * sin(ecke % ecken * 2.1 + position.x) + 0.05 * sin(ecke % ecken * 4.3)
 		var flach := Vector2.from_angle(ecke * TAU / ecken) * radius * ringe[ring].x * unrund
 		var welt := global_position + Vector3(flach.x, 0, flach.y)
-		var hell := 1.0 if ring < 3 else 0.6
-		werkzeug_.set_color(Color(0.25 * hell, 0.17 * hell, 0.1 * hell, ringe[ring].y))
+		var boden := hoehle.bodenhoehe(welt) if hoehle else gelaende.hoehe(welt.x, welt.z)
+		werkzeug_.set_color(Color(farbe * (1.0 if ring < 3 else 0.6), ringe[ring].y))
 		werkzeug_.set_normal(Vector3.UP)
-		werkzeug_.add_vertex(Vector3(flach.x, gelaende.hoehe(welt.x, welt.z) + 0.09 - global_position.y, flach.y))
+		werkzeug_.add_vertex(Vector3(flach.x, boden + (0.04 if hoehle else 0.09) - global_position.y, flach.y))
 	for ring in ringe.size() - 1:
 		for i in ecken:
 			for ecke: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 0), Vector2i(1, 1), Vector2i(0, 1)]:
 				punkt.call(ring + ecke.x, i + ecke.y)
-	if _abdruckfarbe == null:
-		_abdruckfarbe = StandardMaterial3D.new()
-		_abdruckfarbe.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_abdruckfarbe.vertex_color_use_as_albedo = true
-		_abdruckfarbe.vertex_color_is_srgb = true
-		_abdruckfarbe.cull_mode = BaseMaterial3D.CULL_DISABLED
-		_abdruckfarbe.roughness = 1.0
+	var drinnen := hoehle != null
+	if not _abdruckfarben.has(drinnen):
+		var neu := StandardMaterial3D.new()
+		neu.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		neu.vertex_color_use_as_albedo = true
+		neu.vertex_color_is_srgb = true
+		neu.cull_mode = BaseMaterial3D.CULL_DISABLED
+		neu.roughness = 1.0
+		# In der Höhle kommt kein Himmelslicht an. Da ist die Mulde schwarz, bis eine Lampe darauf scheint.
+		neu.disable_ambient_light = drinnen
+		_abdruckfarben[drinnen] = neu
 	_abdruck = MeshInstance3D.new()
 	_abdruck.mesh = werkzeug_.commit()
-	_abdruck.material_override = _abdruckfarbe
+	_abdruck.material_override = _abdruckfarben[drinnen]
+	if drinnen:
+		_abdruck.layers = Hoehlen.EBENE
 	_abdruck.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_abdruck)
 	_abdruck.global_rotation = Vector3.ZERO

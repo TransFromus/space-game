@@ -25,6 +25,14 @@ const SITUATIONEN: Dictionary[String, Array] = {
 	"erstes_eisen": [
 		"Eisen! Endlich etwas, das mehr kann als herumliegen.",
 	],
+	"erste_kohle": [
+		"Kohle! Schwarz, staubig und brennt länger als jedes Stück Holz.",
+		"Jetzt hast du schwarze Finger. Aber dein Generator wird sich freuen.",
+	],
+	"erste_hoehle": [
+		"Eine Höhle. Dunkel, feucht, unheimlich. Du gehst vor.",
+		"Schau dich gut um. Hier unten gibt es mehr Eisen als oben. Und Kohle.",
+	],
 	"laser": [
 		"Ein Laser. Bitte nicht auf mich zielen.",
 	],

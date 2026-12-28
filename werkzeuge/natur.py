@@ -449,7 +449,9 @@ def kiefer_2():
 # --- Steine -----------------------------------------------------------------------------------------------------
 
 STEIN, STEIN_DUNKEL, KANTE = "#83857f", "#5f625f", "#aeb0a6"
-MOOS, MOOS_HELL, ERDE, ROST = "#48642f", "#74903f", "#54483a", "#9c5530"
+MOOS, MOOS_HELL, ERDE = "#48642f", "#74903f", "#54483a"
+# Farben der Erzbrocken: zwei Töne für die Flächen und einer für die blanken Kanten.
+ROST, KOHLE = ("#9c5530", "#b87846", "#cc956a"), ("#1b1c21", "#2b2d35", "#6d7687")
 
 
 def huelle(punkte):
@@ -554,7 +556,7 @@ def gestein(netz, teile, samen, fein, moos=0.5, ton=STEIN, fleck=None):
         netz.dazu(e, farbe * (1 - bewachsen) + gruen * bewachsen)
 
 
-def stein(name, teile, samen, fein=0.3, moos=0.5, erz=(), polster=(), fase=0.06, **mehr):
+def stein(name, teile, samen, fein=0.3, moos=0.5, erz=(), polster=(), fase=0.06, erzfarben=ROST, **mehr):
     """teile sind (Radien, Ort, Drehung, Kippen), erz und polster sind (Richtung, Größe) von der Mitte des ersten Brockens aus."""
     stufen, hindernis = [], []
     mitte = np.asarray(teile[0][1], float)
@@ -568,8 +570,8 @@ def stein(name, teile, samen, fein=0.3, moos=0.5, erz=(), polster=(), fase=0.06,
         for i, (r, gross) in enumerate(erz):
             ort, n = oberflaeche(e, mitte, r)
             x, kante = brocken((gross, gross * 0.75, gross * 0.85), ort - n * gross * 0.25, samen + 300 + i, 9 if stufe == 0 else 7, 0.1 if stufe == 0 else 0.0001, i * 40)
-            ton = mischen(ROST, "#b87846", w.uniform(0, 0.6))
-            netz.dazu(x, np.where((kante & (stufe == 0))[:, None, None], mischen(ROST, "#e0b083", 0.7), ton) * w.uniform(0.85, 1.12, (len(x), 1, 1)))
+            ton = mischen(erzfarben[0], erzfarben[1], w.uniform(0, 0.6))
+            netz.dazu(x, np.where((kante & (stufe == 0))[:, None, None], farbwert(erzfarben[2]), ton) * w.uniform(0.85, 1.12, (len(x), 1, 1)))
         for i, (r, gross) in enumerate(polster):
             ort, n = oberflaeche(e, mitte, r)
             k = kugel(1 if stufe == 0 else 0)
@@ -605,6 +607,16 @@ def eisenerz_a():
 def eisenerz_b():
     stein("eisenerz_b", [((0.64, 0.98, 0.62), (-0.1, 0.5, 0), -15, 8), ((0.56, 0.52, 0.56), (0.5, 0.2, -0.3), 20, 0), ((0.3, 0.32, 0.32), (-0.35, 0.08, 0.62), 0, 0)], 62, moos=0.0, ton="#6f6a68", fleck="#7c4a30",
           erz=[((0.05, 1, 0.1), 0.23), ((-0.8, 0.5, 0.6), 0.25), ((0.6, 0.6, 0.7), 0.24), ((0.05, -0.05, 1), 0.25), ((1, 0.25, -0.5), 0.22), ((-1, 0.2, -0.6), 0.24), ((1, -0.2, 0.3), 0.19), ((0.2, 0.7, -0.9), 0.22), ((-0.2, 0.05, -1), 0.22)])
+
+
+def kohle_a():
+    stein("kohle_a", [((0.9, 0.7, 0.8), (0, 0.34, 0), 24, -6), ((0.5, 0.56, 0.46), (-0.6, 0.2, 0.36), 60, 10)], 64, moos=0.0, ton="#64636a", fleck="#26262b", erzfarben=KOHLE,
+          erz=[((0.1, 1, 0.1), 0.34), ((0.7, 0.7, 0.4), 0.3), ((-0.5, 0.8, -0.4), 0.29), ((0.3, 0.3, 1), 0.33), ((-0.75, 0.5, 0.8), 0.27), ((1, 0.1, -0.3), 0.3), ((-1, 0.2, -0.3), 0.29), ((0.2, 0.3, -1), 0.3), ((0.75, -0.05, 0.9), 0.2)])
+
+
+def kohle_b():
+    stein("kohle_b", [((0.7, 0.86, 0.66), (0.08, 0.44, 0), 35, 9), ((0.6, 0.46, 0.56), (-0.52, 0.16, -0.28), 10, 0), ((0.34, 0.34, 0.34), (0.5, 0.08, 0.55), 0, 0)], 65, moos=0.0, ton="#64636a", fleck="#26262b", erzfarben=KOHLE,
+          erz=[((-0.05, 1, 0.15), 0.3), ((0.8, 0.5, 0.5), 0.31), ((-0.6, 0.6, 0.6), 0.29), ((0, 0.0, 1), 0.32), ((-1, 0.2, -0.4), 0.28), ((1, 0.15, -0.5), 0.28), ((-0.2, 0.7, -0.9), 0.29), ((0.4, -0.05, -1), 0.27)])
 
 
 def fels_a():
@@ -916,7 +928,7 @@ def pilz_braun():
 
 
 BAEUME = (eiche, eiche_2, buche, buche_2, linde, linde_2, ahorn, ahorn_2, birke, birke_2, fichte, fichte_2, tanne, tanne_2, kiefer, kiefer_2)
-REST = (stein_a, stein_b, stein_c, stein_d, eisenerz_a, eisenerz_b, fels_a, fels_b, fels_c, stumpf_1, stumpf_2, stumpf_3, stumpf_4, stumpf_5, stamm,
+REST = (stein_a, stein_b, stein_c, stein_d, eisenerz_a, eisenerz_b, kohle_a, kohle_b, fels_a, fels_b, fels_c, stumpf_1, stumpf_2, stumpf_3, stumpf_4, stumpf_5, stamm,
         busch_a, busch_b, farn, schilf, blume_rot, blume_gelb, blume_lila, pilz_rot, pilz_braun)
 MODELLE = {"baum_" + f.__name__: f for f in BAEUME} | {f.__name__: f for f in REST}
 

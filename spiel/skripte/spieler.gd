@@ -55,6 +55,8 @@ var _seit_sprungtaste: float = INF
 var _kamera_hoehe: float = 0.0
 ## So viele Sekunden gleitet die Kamera noch weich eine Stufe hinauf.
 var _gleitzeit: float = 0.0
+## Höhe des Wassers dort, wo die Figur steht: draußen das Meer, in einer Höhle der See.
+var _wasser: float = Gelaende.WASSER
 
 @onready var gelaende: Gelaende = $"../Boden"
 @onready var kopf: Node3D = $Kopf
@@ -64,9 +66,10 @@ var _gleitzeit: float = 0.0
 @onready var dachstrahl: RayCast3D = $Dachstrahl
 @onready var hand: Hand = $Kopf/Kamera/Hand
 @onready var linke_hand: LinkeHand = $Kopf/Kamera/LinkeHand
-## Diese beiden fehlen im Testraum.
+## Diese drei fehlen im Testraum.
 @onready var begleiter: Begleiter = get_node_or_null("../Begleiter")
 @onready var reparatur: Reparatur = get_node_or_null("../Reparatur")
+@onready var hoehlen: Hoehlen = get_node_or_null("../Hoehlen")
 @onready var inventar: Inventar = $Inventar
 @onready var sauerstoff: Sauerstoff = $Sauerstoff
 @onready var gesundheit: Gesundheit = $Gesundheit
@@ -126,8 +129,9 @@ func _physics_process(delta: float) -> void:
 	# In tiefem Wasser trägt stattdessen der Auftrieb.
 	_seit_boden = 0.0 if is_on_floor() else _seit_boden + delta
 	_seit_sprungtaste = 0.0 if Input.is_action_just_pressed("springen") else _seit_sprungtaste + delta
-	if global_position.y < Gelaende.WASSER - schwimmtiefe:
-		var auftrieb := (Gelaende.WASSER - schwimmtiefe - global_position.y) * 3.0
+	_wasser = hoehlen.wasserspiegel(global_position) if hoehlen else Gelaende.WASSER
+	if global_position.y < _wasser - schwimmtiefe:
+		var auftrieb := (_wasser - schwimmtiefe - global_position.y) * 3.0
 		velocity.y = move_toward(velocity.y, minf(auftrieb, 2.5), 15.0 * delta)
 	elif not is_on_floor():
 		velocity += get_gravity() * delta
@@ -161,7 +165,7 @@ func _physics_process(delta: float) -> void:
 	_stufe_steigen(delta)
 	var fallend := -velocity.y if not is_on_floor() else 0.0
 	move_and_slide()
-	if is_on_floor() and global_position.y > Gelaende.WASSER - 0.5:
+	if is_on_floor() and global_position.y > _wasser - 0.5:
 		gesundheit.landen(fallend)
 	_am_weltrand_halten()
 
@@ -215,7 +219,7 @@ func _am_weltrand_halten() -> void:
 
 ## Mindestens bis zu den Knien im Wasser.
 func im_wasser() -> bool:
-	return global_position.y < Gelaende.WASSER - 0.3
+	return global_position.y < _wasser - 0.3
 
 
 ## Gibt zurück, was die Figur gerade aus der Nähe ansieht, oder null.
@@ -306,13 +310,13 @@ func _schritte(delta: float) -> void:
 
 
 func _untergrund() -> String:
-	if global_position.y < Gelaende.WASSER - 0.05:
+	if global_position.y < _wasser - 0.05:
 		return "wasser"
 	var kontakt := get_last_slide_collision()
 	if kontakt and (kontakt.get_collider() is Bauteil or kontakt.get_collider().owner is Raumschiff
 			or kontakt.get_collider().owner is Innenraum):
 		return "bau"
-	if get_floor_normal().y < 0.8 or global_position.y > 18.0:
+	if get_floor_normal().y < 0.8 or global_position.y > 18.0 or (kontakt and kontakt.get_collider() is Hoehle):
 		return "fels"
 	return "gras"
 

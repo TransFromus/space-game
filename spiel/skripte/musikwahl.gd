@@ -15,6 +15,7 @@ var _ruhe: bool = false
 @onready var spieler: Spieler = $"../Spieler"
 @onready var raumschiff: Raumschiff = $"../Raumschiff"
 @onready var abflug: Abflug = $"../Abflug"
+@onready var hoehlen: Hoehlen = $"../Hoehlen"
 
 
 func _process(delta: float) -> void:
@@ -31,4 +32,6 @@ func passend() -> String:
 		return "gefahr"
 	if _bauzeit > 0.0:
 		return "bau"
+	if hoehlen.drinnen > 0.5:
+		return "hoehle"
 	return "ruhe" if _ruhe else "erkundung"

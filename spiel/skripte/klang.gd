@@ -19,7 +19,7 @@ const TOENE: Dictionary[String, int] = {
 ## oder ihr Eintrag in assets/LIZENZ.md fehlt.
 const EFFEKTE: Dictionary[String, String] = {
 	"laser_stein": "reinigung", "laser_holz": "reinigung", "drohne": "reinigung", "schiffsraum": "triebwerk",
-	"teil_hoch": "teil", "teil_ab": "teil", "begleiter_da": "klick", "geschafft": "kaufen",
+	"teil_hoch": "teil", "teil_ab": "teil", "begleiter_da": "klick", "geschafft": "kaufen", "hoehle": "hoehle",
 }
 
 var _varianten: Dictionary[String, Array] = {}

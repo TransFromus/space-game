@@ -4,7 +4,7 @@ extends Node
 
 ## Steht in jeder Datei. Ändert sich, was gespeichert wird, kommt hier eins dazu.
 ## Stände mit einer anderen Zahl lädt das Spiel nicht. Es legt sie als nicht kompatibel zur Seite.
-const VERSION := 7
+const VERSION := 8
 const PFAD := "user://spielstand.json"
 
 @export var pfad: String = PFAD
@@ -58,6 +58,7 @@ static func _vollstaendig(daten: Dictionary) -> bool:
 		"ort": TYPE_ARRAY, "drehung": TYPE_FLOAT, "sauerstoff": TYPE_FLOAT, "leben": TYPE_FLOAT,
 		"rucksack": TYPE_ARRAY, "lager": TYPE_ARRAY, "hotbar": TYPE_DICTIONARY, "laser": TYPE_DICTIONARY,
 		"fahrzeuge": TYPE_ARRAY, "natur": TYPE_ARRAY, "fundorte": TYPE_ARRAY, "schiffsteile": TYPE_ARRAY,
+		"hoehlen": TYPE_ARRAY,
 	}
 	for name_: String in noetig:
 		if typeof(daten.get(name_)) != noetig[name_]:
@@ -67,7 +68,7 @@ static func _vollstaendig(daten: Dictionary) -> bool:
 			return false
 	return daten.ort.size() == 3 and daten.begleiter.has_all(["zeit", "erzaehlt", "erlebt"]) \
 			and daten.fundorte.size() == Schiffsteile.LISTE.size() and daten.schiffsteile.size() == Schiffsteile.LISTE.size() \
-			and int(daten.get("planet", 0)) in range(Planeten.LISTE.size())
+			and int(daten.get("planet", 0)) in range(Planeten.LISTE.size()) and Hoehlen.daten_passen(daten.hoehlen)
 
 
 ## Legt einen Stand, der sich nicht laden lässt, zur Seite und sagt es dem Spieler. Gelöscht wird nichts.
@@ -171,6 +172,7 @@ func speichern() -> void:
 		"natur": natur,
 		"fundorte": Schiffsteile.lage_als_daten(),
 		"schiffsteile": reparatur.zustand,
+		"hoehlen": Hoehlen.lage_als_daten(),
 		"geschafft": abflug.geschafft,
 		"begleiter": {
 			"zeit": begleiter.gemeinsame_zeit,

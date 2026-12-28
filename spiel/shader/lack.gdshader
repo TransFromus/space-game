@@ -6,6 +6,8 @@ render_mode cull_back, specular_disabled;
 // Farbe an den Ecken: rgb ist der Lack, a sagt, wie viel Himmel man von dort sieht (0 bis 1).
 // UV.x ist warmes Lampenlicht, UV.y das blaue Licht von Bildschirmen.
 
+#include "res://shader/hoehlenlicht.gdshaderinc"
+
 uniform sampler2D schmutz : filter_linear_mipmap, repeat_enable, hint_default_white;
 uniform vec3 lampenfarbe = vec3(1.0, 0.89, 0.73);
 uniform vec3 schirmfarbe = vec3(0.27, 0.69, 1.0);
@@ -14,6 +16,9 @@ uniform float schirme : hint_range(0.0, 2.0) = 1.0;
 /// Damit gehen Feuer und Bildschirm eines einzelnen Geräts an und aus (Modelle.beleuchten).
 instance uniform float lampen_an : hint_range(0.0, 2.0) = 1.0;
 instance uniform float schirme_an : hint_range(0.0, 2.0) = 1.0;
+/// In einer Höhle ist dunkel 1, und statt des Himmels zählt das Licht der Höhle (hoehlen.gd).
+instance uniform float dunkel : hint_range(0.0, 1.0) = 0.0;
+instance uniform float tageslicht : hint_range(0.0, 1.0) = 1.0;
 /// 0 ist fabrikneu, 1 ist sehr abgenutzt.
 uniform float abnutzung : hint_range(0.0, 1.0) = 0.6;
 
@@ -46,6 +51,8 @@ void fragment() {
 	ALBEDO = abgeben(farbe);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
-	AO = COLOR.a;
-	EMISSION = abgeben(farbe * (lampenfarbe * UV.x * lampen * lampen_an + schirmfarbe * UV.y * schirme * schirme_an));
+	AO = COLOR.a * (1.0 - dunkel);
+	vec3 licht = lampenfarbe * UV.x * lampen * lampen_an + schirmfarbe * UV.y * schirme * schirme_an;
+	licht += hoehlenlicht(tageslicht) * COLOR.a * (0.85 + 0.15 * richtung.y) * dunkel;
+	EMISSION = abgeben(farbe * licht);
 }

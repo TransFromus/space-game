@@ -9,7 +9,7 @@ class_name Planeten
 const LISTE: Array[Dictionary] = [
 	{
 		"name": "Erster Planet", "spielbar": true, "schild": "Tutorial-Planet, kostenlos",
-		"rohstoffe": ["Holz", "Stein", "Eisen"],
+		"rohstoffe": ["Holz", "Stein", "Eisen", "Kohle"],
 		"text": "Der Tutorial-Planet. Er ist kostenlos und immer verfügbar.",
 		"vorteile": [
 			"Wälder und viele Steine direkt am Landeplatz", "Rund um das Raumschiff ist alles sauber",

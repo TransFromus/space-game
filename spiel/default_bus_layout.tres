@@ -1,5 +1,12 @@
 [gd_resource type="AudioBusLayout" format=3]
 
+[sub_resource type="AudioEffectReverb" id="hall"]
+resource_name = "Hall"
+room_size = 0.72
+damping = 0.55
+hipass = 0.1
+wet = 0.0
+
 [resource]
 bus/1/name = &"Musik"
 bus/1/solo = false
@@ -25,3 +32,5 @@ bus/4/mute = false
 bus/4/bypass_fx = false
 bus/4/volume_db = 0.0
 bus/4/send = &"Master"
+bus/4/effect/0/effect = SubResource("hall")
+bus/4/effect/0/enabled = false

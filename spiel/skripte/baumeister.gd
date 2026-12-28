@@ -229,6 +229,8 @@ func _hindernis_pruefen(platz: Transform3D) -> String:
 		return "Zu wenig Rohstoffe"
 	if Raumschiff.im_weg(Vector2(platz.origin.x, platz.origin.z), 0.6):
 		return "Zu nah am Raumschiff"
+	if Hoehlen.im_weg(Vector2(platz.origin.x, platz.origin.z), 0.0) or (spieler.hoehlen and spieler.hoehlen.bei(platz.origin)):
+		return "In und vor Höhlen lässt sich nicht bauen"
 	if auswahl.art == "dach" and is_inf(_dachstuetze(platz.origin - Vector3.UP * WANDHOEHE)):
 		return "Ein Dach braucht eine Wand"
 	var form := BoxShape3D.new()
