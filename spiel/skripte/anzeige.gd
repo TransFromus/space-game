@@ -179,7 +179,7 @@ func naechstes_ziel() -> String:
 
 func _ein_generator_laeuft() -> bool:
 	return get_tree().get_nodes_in_group("bauteile").any(
-			func(bauteil: Bauteil) -> bool: return bauteil is Generator and bauteil.brennzeit > 0.0)
+			func(bauteil: Bauteil) -> bool: return bauteil is Generator and bauteil.laeuft())
 
 
 func _reparatur_ziel() -> String:

@@ -16,7 +16,7 @@ const LISTE: Array[Dictionary] = [
 	{"name": "Scharfe Klingen", "ort": "spieler", "text": "Mit dem passenden Werkzeug geben Bäume, Steine und Erz 3 mehr.", "braucht": "Steinaxt", "kosten": {"Holz": 20, "Stein": 20}, "teurer": 1.6, "hoechstens": 5},
 	{"name": "Gehärtetes Eisen", "ort": "spieler", "text": "Eisenwerkzeuge brauchen nur noch 1 Schlag.", "braucht": "Eisenaxt", "kosten": {"Stein": 60, "Eisen": 40}, "teurer": 1.0, "hoechstens": 1},
 	{"name": "Sauerstoffflasche", "ort": "spieler", "text": "25 mehr Sauerstoff.", "braucht": "Generator", "kosten": {"Holz": 10, "Stein": 20}, "teurer": 1.5, "hoechstens": 8},
-	{"name": "Sparsamer Generator", "ort": "geraet", "text": "Ein Holz brennt 5 Sekunden länger.", "braucht": "Generator", "kosten": {"Holz": 20, "Stein": 30}, "teurer": 1.5, "hoechstens": 5},
+	{"name": "Sparsamer Generator", "ort": "geraet", "text": "Holz und Kohle brennen 25 % länger.", "braucht": "Generator", "kosten": {"Holz": 20, "Stein": 30}, "teurer": 1.5, "hoechstens": 5},
 	{"name": "Reinigungsfilter", "ort": "geraet", "text": "Die Maschine reinigt 50 % schneller.", "braucht": "Reinigungsmaschine", "kosten": {"Holz": 30, "Stein": 40}, "teurer": 1.6, "hoechstens": 4},
 	{"name": "Dünger", "ort": "geraet", "text": "Bäume, Steine und Erz wachsen 25 % schneller nach.", "braucht": "Reinigungsmaschine", "kosten": {"Holz": 30, "Stein": 30}, "teurer": 1.6, "hoechstens": 5},
 	{"name": "Stärkerer Motor", "ort": "geraet", "text": "Das Fahrzeug fährt 15 % schneller.", "braucht": "Fahrzeug", "kosten": {"Holz": 50, "Stein": 60}, "teurer": 1.6, "hoechstens": 4},
@@ -90,6 +90,6 @@ func anwenden() -> void:
 	geaendert.emit()
 
 
-## So viele Sekunden brennt ein Holz im Generator.
-func brenndauer() -> float:
-	return 20.0 + 5.0 * stufe("Sparsamer Generator")
+## So viel länger brennt alles im Generator. 1.0 heißt: ohne Ausbau.
+func brennfaktor() -> float:
+	return 1.0 + 0.25 * stufe("Sparsamer Generator")

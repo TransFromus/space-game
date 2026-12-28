@@ -17,7 +17,7 @@ const LISTE: Array[Dictionary] = [
 	{"name": "Steinaxt", "art": "werkzeug", "text": "Fällt Bäume mit 3 Schlägen.", "kosten": {"Holz": 10, "Stein": 10}},
 	{"name": "Steinspitzhacke", "art": "werkzeug", "text": "Baut Steine, Eisen und Kohle mit 3 Schlägen ab.", "kosten": {"Holz": 10, "Stein": 15}},
 	{
-		"name": "Generator", "text": "Verbrennt Holz und macht in seiner Kuppel Luft und Strom.",
+		"name": "Generator", "text": "Verbrennt Holz oder Kohle und macht in seiner Kuppel Luft und Strom.",
 		"art": "feld", "kosten": {"Holz": 20, "Stein": 20},
 		"szene": "res://szenen/bauteile/generator.tscn", "groesse": Vector3(1.6, 1.0, 1.1),
 	},
@@ -52,7 +52,7 @@ const LISTE: Array[Dictionary] = [
 		"szene": "res://szenen/fahrzeug.tscn", "groesse": Vector3(2.2, 2.2, 4.8),
 	},
 	{
-		"name": "Kraftfeldgenerator", "text": "Macht in einer großen Kuppel Luft, ganz ohne Holz.",
+		"name": "Kraftfeldgenerator", "text": "Macht in einer großen Kuppel Luft, ganz ohne Brennstoff.",
 		"art": "feld", "kosten": {"Holz": 180, "Stein": 220}, "hoechstens": 1,
 		"szene": "res://szenen/bauteile/kraftfeldgenerator.tscn", "groesse": Vector3(2.0, 2.2, 1.6),
 	},

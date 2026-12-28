@@ -181,7 +181,7 @@ const ZIELE: Dictionary[String, Dictionary] = {
 		"rat": "Bau einen Generator. Er macht Luft, und Luft ist gerade sehr beliebt.",
 	},
 	"brennholz": {
-		"ziel": "Lege Holz in den Generator (ansehen und {abbrechen})",
+		"ziel": "Lege Holz oder Kohle in den Generator (ansehen und {abbrechen})",
 		"rat": "Dein Generator ist aus. Leg Holz hinein, dann hast du wieder Luft.",
 	},
 	"drohne": {
