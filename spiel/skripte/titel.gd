@@ -11,8 +11,8 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Musik.zustand = "titel"
 	Spielstand.unbrauchbares_melden(self, Spielstand.PFAD)
-	# Die Abkürzung zum angefangenen Planeten, ohne Umweg über die Lobby.
-	weiter.visible = Spielstand.stand() == Spielstand.Stand.ANGEFANGEN
+	# Die Abkürzung zum eigenen Planeten, ohne Umweg über die Lobby. Auch nach dem Ende kann man dort weiterspielen.
+	weiter.visible = Spielstand.stand() != Spielstand.Stand.NEU
 	einstellungsfeld.visible = false
 	$Oberflaeche/Liste/Starten.pressed.connect(_starten)
 	weiter.pressed.connect(func() -> void:

@@ -35,6 +35,8 @@ const STOTTERHOEHE := 1.3
 const AUSSETZER: Array[Vector2] = [Vector2(0.0, 0.14), Vector2(0.34, 0.42), Vector2(0.68, 0.9)]
 ## So lange vibriert das Schiff vor dem Abheben mindestens, in Sekunden. Zählt der Bordcomputer länger, wartet es auf ihn.
 const ZUENDUNG := 2.5
+## So lange sitzt man nach dem letzten Knopf mindestens noch im Cockpit, bevor man das Schiff von außen sieht.
+const ORBITPAUSE := 2.6
 ## Was der Bildschirm beim Hochfahren der Reihe nach prüft.
 const PRUEFUNGEN: Array[String] = ["Energie ist da", "Sauerstoff ist gut", "Steuerdüsen laufen", "Haupttriebwerk läuft hoch"]
 
@@ -187,13 +189,27 @@ func umsehen(maus: Vector2) -> void:
 
 ## Wo die Kamera gerade ist. Sie sitzt am Schiff fest und macht jede Bewegung mit.
 func augen() -> Transform3D:
+	return _schiffslage() * _augen_im_schiff()
+
+
+## Der Knopf, den man gerade ansieht, oder null. Er wird im Schiff ausgerechnet,
+## denn der Greifstrahl der Figur hinkt im Flug etwas hinterher und trifft daneben.
+func angesehener_knopf() -> Cockpitknopf:
+	var auge := raumschiff.neigung.global_transform * _augen_im_schiff()
+	for knopf: Cockpitknopf in pult.get_node("Knoepfe").get_children():
+		if knopf.getroffen(auge):
+			return knopf
+	return null
+
+
+func _augen_im_schiff() -> Transform3D:
 	var im_schiff := Transform3D(Basis.from_euler(Vector3(_blick.y, _blick.x, 0.0)), Innenraum.AUGEN_IM_SITZ)
 	if _seit_hinsetzen < HINSETZDAUER:
 		im_schiff = _davor.interpolate_with(im_schiff, smoothstep(0.0, 1.0, _seit_hinsetzen / HINSETZDAUER))
 	if _wackeln > 0.0:
 		var t := Time.get_ticks_msec() / 1000.0
 		im_schiff.origin += Vector3(sin(t * 47.0), sin(t * 59.0 + 1.0), sin(t * 41.0 + 2.0)) * 0.006 * _wackeln
-	return _schiffslage() * im_schiff
+	return im_schiff
 
 
 func _schiffslage() -> Transform3D:
@@ -226,7 +242,7 @@ func benutzen() -> void:
 
 ## Drückt den angesehenen Knopf. Gibt false zurück, wenn man keinen ansieht.
 func druecken() -> bool:
-	var knopf := spieler.angesehenes() as Cockpitknopf
+	var knopf := angesehener_knopf()
 	if knopf and schritt != Schritt.RUNDFLUG:
 		pult.druecken(knopf)
 	return knopf != null
@@ -294,8 +310,12 @@ func _physics_process(delta: float) -> void:
 				_wechseln(Schritt.AUS)
 				spielstand.speichern()
 		Schritt.HEBT_AB:
-			if _seit > _countdown and flug.steigen(delta):
-				_wechseln(Schritt.SCHWEBT)
+			if _seit > _countdown:
+				# Genau in diesem Schritt ist der Countdown vorbei.
+				if _seit - delta <= _countdown:
+					spieler.begleiter.sagen(Sprueche.zufaellig(Sprueche.ABHEBEN))
+				if flug.steigen(delta):
+					_wechseln(Schritt.SCHWEBT)
 		Schritt.SCHWEBT:
 			flug.schweben(delta)
 		Schritt.RUNDFLUG:
@@ -306,8 +326,9 @@ func _physics_process(delta: float) -> void:
 				Klang.spielen("absturz", 1.5)
 				_wechseln(Schritt.BEREIT)
 		Schritt.ORBIT:
-			flug.schweben(delta)
-			if _seit > 2.0:
+			if abflug.laeuft:
+				flug.in_den_orbit(delta)
+			elif flug.ausrichten(delta) and _seit > ORBITPAUSE:
 				abflug.starten()
 	_auf_grenze_achten()
 	_licht_regeln()
@@ -345,9 +366,15 @@ func _triebwerke_regeln(delta: float) -> void:
 		last = 0.0
 	elif schritt == Schritt.RUNDFLUG:
 		last = 0.5 + 0.4 * flug.tempo.length() / Schiffsflug.TEMPO_SCHNELL
+	elif schritt == Schritt.ORBIT:
+		last = 1.0
 	_duesen = move_toward(_duesen, smoothstep(0.3, 0.6, hochlauf) if an else 0.0, delta)
 	_haupt = move_toward(_haupt, last * smoothstep(0.55, 1.0, hochlauf) if an else 0.0, delta * (4.0 if schritt == Schritt.STOTTERT else 0.6))
+	raumschiff.schub_zeigen(_haupt)
 	var laut := 0.12 * _duesen + 0.4 * _haupt
+	if abflug.laeuft:
+		# Wird am Ende das Bild schwarz, verstummt auch das Triebwerk.
+		laut *= 1.0 - abflug.dunkel.color.a
 	_motor.volume_linear = move_toward(_motor.volume_linear, laut, delta * 0.5)
 	_motor.pitch_scale = 0.6 + 0.25 * _duesen + 0.25 * _haupt
 	if _motor.playing != (_motor.volume_linear > 0.0):
@@ -365,7 +392,7 @@ func sitz_hinweis() -> String:
 
 ## Text in der Bildmitte, solange man sitzt.
 func hinweis() -> String:
-	var knopf := spieler.angesehenes() as Cockpitknopf
+	var knopf := angesehener_knopf()
 	return knopf.hinweis_text(spieler) if knopf and schritt != Schritt.RUNDFLUG else ""
 
 

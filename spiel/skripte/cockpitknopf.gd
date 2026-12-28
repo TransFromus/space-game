@@ -43,6 +43,13 @@ func stellen(aufschrift: String, licht: Licht, neue_aufgabe: String, grund: Stri
 		kappe.set_instance_shader_parameter("lampen_an", 1.0)
 
 
+## Schaut jemand mit diesen Augen genau auf den Knopf?
+func getroffen(augen: Transform3D) -> bool:
+	var von_hier: Transform3D = $Form.global_transform.affine_inverse() * augen
+	var groesse: Vector3 = $Form.shape.size
+	return AABB(-groesse / 2.0, groesse).intersects_ray(von_hier.origin, -von_hier.basis.z) != null
+
+
 func hinweis_text(_figur: Node3D) -> String:
 	return pult.knopf_hinweis(self)
 

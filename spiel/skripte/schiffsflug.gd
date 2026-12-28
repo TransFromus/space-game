@@ -23,7 +23,12 @@ const DREHTEMPO := 0.9
 ## So viele Sekunden schaut es voraus, ob ein Berg kommt.
 const VORAUSSCHAU := 3.0
 ## Beim Rundflug zeigt die Nase etwas nach unten, in Radiant. So sieht man durch das Fenster mehr von der Insel.
-const NASE_RUNTER := 0.09
+## Vor dem Flug in den Orbit hebt sie sich ein wenig, danach steil nach oben.
+const NASE_RUNTER := -0.09
+const NASE_HOCH := 0.14
+const NASE_STEIL := 0.6
+## Schub in den Orbit nach vorn und nach oben (Meter pro Sekunde, pro Sekunde).
+const ORBITSCHUB := Vector2(3.4, 3.0)
 ## Fällt das Haupttriebwerk aus, sackt das Schiff hinten rechts ab: Nase nach oben und Neigung zur Seite, in Radiant.
 const WEGSACKEN := Vector2(0.05, -0.07)
 ## Von der Mitte des Schiffs bis zu den Kufen, in Metern.
@@ -49,7 +54,8 @@ var _schraeg := Vector2.ZERO
 ## Wie weit es schon weggesackt ist, von 0 bis 1.
 var _gesackt: float = 0.0
 var _zeit: float = 0.0
-var _rundflug: bool = false
+## Wohin die Nase im nächsten Schritt zeigen soll. Über 0 heißt nach oben.
+var _nase: float = 0.0
 
 @onready var raumschiff: Raumschiff = $"../../Raumschiff"
 @onready var gelaende: Gelaende = $"../../Boden"
@@ -82,7 +88,7 @@ func fliegen(delta: float, eingabe: Vector2, schnell: bool) -> void:
 	var rechts := Vector2(cos(gier), -sin(gier))
 	var wunsch := rechts * eingabe.x * ZUR_SEITE - vorn * eingabe.y * (1.0 if eingabe.y < 0.0 else ZURUECK)
 	wunsch *= TEMPO_SCHNELL if schnell else TEMPO
-	_rundflug = true
+	_nase = NASE_RUNTER
 	# Kommt ein steiler Berg, steigt es erst und fliegt so lange langsamer.
 	var fehlt := _fehlt(tempo)
 	_bewegen(delta, wunsch * clampf(1.0 - (fehlt - 6.0) / 12.0, 0.1, 1.0), mitte.y - KUFEN + fehlt)
@@ -116,6 +122,24 @@ func landen(delta: float) -> bool:
 		return false
 	abstellen()
 	return true
+
+
+## Macht sich bereit für den Orbit: Die Nase zeigt über die Insel und hebt sich. Gibt true zurück, sobald sie das tut.
+func ausrichten(delta: float) -> bool:
+	if Vector2(mitte.x, mitte.z).length() > 60.0:
+		_ziel_gier = gier + wrapf(atan2(mitte.x, mitte.z) - gier, -PI, PI)
+	_nase = NASE_HOCH
+	schweben(delta)
+	return absf(_ziel_gier - gier) < 0.03
+
+
+## Steigt immer schneller in den Himmel. Die Flugzone gilt hier nicht mehr.
+func in_den_orbit(delta: float) -> void:
+	_nase = NASE_STEIL
+	tempo += Vector2(-sin(gier), -cos(gier)) * ORBITSCHUB.x * delta
+	steigtempo += ORBITSCHUB.y * delta
+	mitte += Vector3(tempo.x, steigtempo, tempo.y) * delta
+	_stellen(delta)
 
 
 ## Stellt das Schiff sofort auf seinen Platz, schief wie nach dem Absturz.
@@ -182,8 +206,8 @@ func _stellen(delta: float) -> void:
 	# Beim Fliegen neigt es sich ein wenig nach vorn und in die Kurve, und beim Schweben schaukelt es sanft.
 	var vorwaerts := -tempo.x * sin(gier) - tempo.y * cos(gier)
 	var seitwaerts := tempo.x * cos(gier) - tempo.y * sin(gier)
-	var ziel := Vector2(-vorwaerts * 0.0022 - (NASE_RUNTER if _rundflug else 0.0), drehung * 0.05 - seitwaerts * 0.003)
-	_rundflug = false
+	var ziel := Vector2(_nase - vorwaerts * 0.0022, drehung * 0.05 - seitwaerts * 0.003)
+	_nase = 0.0
 	_schraeg = _schraeg.lerp(ziel, 1.0 - exp(-2.0 * delta))
 	_gesackt = move_toward(_gesackt, 1.0 if sackt_weg else 0.0, 3.0 * delta)
 	# Wenn es wieder aufsetzt, steht es auf allen Kufen.

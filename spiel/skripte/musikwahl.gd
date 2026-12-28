@@ -14,7 +14,6 @@ var _ruhe: bool = false
 
 @onready var spieler: Spieler = $"../Spieler"
 @onready var raumschiff: Raumschiff = $"../Raumschiff"
-@onready var abflug: Abflug = $"../Abflug"
 @onready var cockpit: Cockpit = $"../Cockpit"
 @onready var hoehlen: Hoehlen = $"../Hoehlen"
 
@@ -27,7 +26,7 @@ func _process(delta: float) -> void:
 
 
 func passend() -> String:
-	if abflug.laeuft:
+	if cockpit.schritt == Cockpit.Schritt.ORBIT:
 		return "abflug"
 	if spieler.sauerstoff.ist_knapp() and not spieler.tot:
 		return "gefahr"

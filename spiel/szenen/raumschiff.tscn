@@ -31,6 +31,34 @@ point_count = 2
 offsets = PackedFloat32Array(0, 0.15, 1)
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.5, 1, 1, 1, 0)
 
+[sub_resource type="StandardMaterial3D" id="schubfarbe"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+disable_fog = true
+albedo_color = Color(0.357, 0.655, 0.78, 0.4)
+
+[sub_resource type="CylinderMesh" id="schub_aussen"]
+material = SubResource("schubfarbe")
+top_radius = 0.12
+bottom_radius = 0.72
+height = 5.0
+radial_segments = 14
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="CylinderMesh" id="schub_innen"]
+material = SubResource("schubfarbe")
+top_radius = 0.05
+bottom_radius = 0.46
+height = 3.2
+radial_segments = 12
+rings = 1
+cap_top = false
+cap_bottom = false
+
 [node name="Raumschiff" type="Node3D"]
 script = ExtResource("2")
 
@@ -55,6 +83,20 @@ visible = false
 
 [node name="Reparaturpunkt" parent="Neigung" instance=ExtResource("12")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.18, 1, 3.5)
+
+[node name="Strahl" type="Node3D" parent="Neigung"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.35, 5.05)
+visible = false
+
+[node name="Aussen" type="MeshInstance3D" parent="Neigung/Strahl"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 2.5)
+cast_shadow = 0
+mesh = SubResource("schub_aussen")
+
+[node name="Innen" type="MeshInstance3D" parent="Neigung/Strahl"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 1.6)
+cast_shadow = 0
+mesh = SubResource("schub_innen")
 
 [node name="Luftzone" parent="." instance=ExtResource("1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)

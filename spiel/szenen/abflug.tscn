@@ -1,7 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://skripte/abflug.gd" id="1"]
-[ext_resource type="AudioStream" path="res://klaenge/triebwerk.ogg" id="2"]
+[ext_resource type="Script" path="res://skripte/abspann.gd" id="2"]
+[ext_resource type="Script" path="res://skripte/computerzeile.gd" id="3"]
 
 [node name="Abflug" type="CanvasLayer"]
 layer = 5
@@ -11,42 +12,45 @@ script = ExtResource("1")
 physics_interpolation_mode = 2
 fov = 60.0
 
-[node name="Triebwerk" type="AudioStreamPlayer" parent="."]
-bus = &"Effekte"
-stream = ExtResource("2")
-
 [node name="Dunkel" type="ColorRect" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+mouse_filter = 2
 color = Color(0, 0, 0, 0)
 
-[node name="Mitte" type="CenterContainer" parent="."]
+[node name="Abspann" type="Control" parent="."]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2")
 
-[node name="Liste" type="VBoxContainer" parent="Mitte"]
-layout_mode = 2
-theme_override_constants/separation = 16
+[node name="Liste" type="VBoxContainer" parent="Abspann"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+theme_override_constants/separation = 14
 
-[node name="Titel" type="Label" parent="Mitte/Liste"]
-theme_type_variation = &"Grosstitel"
-layout_mode = 2
-text = "Geschafft!"
+[node name="Computerzeile" type="Label" parent="."]
+theme_type_variation = &"AnzeigeKlein"
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 28.0
+offset_bottom = 50.0
 horizontal_alignment = 1
+script = ExtResource("3")
 
-[node name="Bilanz" type="Label" parent="Mitte/Liste"]
-theme_type_variation = &"Ueberschrift"
-layout_mode = 2
-horizontal_alignment = 1
-
-[node name="Lobby" type="Button" parent="Mitte/Liste"]
-layout_mode = 2
-focus_mode = 0
-text = "Zurück in den Weltraum"
-
-[node name="Weiter" type="Button" parent="Mitte/Liste"]
-layout_mode = 2
-focus_mode = 0
-text = "Auf dem Planeten weiterspielen"
+[node name="Hinweis" type="Label" parent="."]
+modulate = Color(1, 1, 1, 0.6)
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -240.0
+offset_top = -40.0
+offset_right = -20.0
+offset_bottom = -14.0
+horizontal_alignment = 2

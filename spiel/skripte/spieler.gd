@@ -245,7 +245,7 @@ func sitzt() -> bool:
 
 ## Gibt zurück, was die Figur gerade aus der Nähe ansieht, oder null.
 func angesehenes() -> Object:
-	return greifstrahl.get_collider()
+	return sitz.angesehener_knopf() if sitz else greifstrahl.get_collider()
 
 
 ## Beim Bauen setzt dieselbe Taste Bauteile. Nach dem letzten Bauteil muss man sie erst loslassen.

@@ -57,6 +57,13 @@ func fliegt(ja: bool) -> void:
 	neigung.rotation.z = 0.0 if ja and immer_heil else NEIGUNG
 
 
+## Der Strahl hinter dem Haupttriebwerk, je nach Leistung von 0 bis 1.
+func schub_zeigen(leistung: float) -> void:
+	var strahl: Node3D = $Neigung/Strahl
+	strahl.visible = leistung > 0.05
+	strahl.scale = Vector3(1.0, 1.0, maxf(leistung, 0.05) * randf_range(0.94, 1.0))
+
+
 ## Rund um die Luke und in allen Räumen gibt es Luft, nur nicht im Titelbild.
 func luft_geben(ja: bool) -> void:
 	$Luftzone.aktiv = ja
