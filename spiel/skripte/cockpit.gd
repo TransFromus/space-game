@@ -5,8 +5,14 @@ extends Node
 ##
 ## Die Knöpfe kommen immer in derselben Reihenfolge dran: Triebwerke starten, abheben, Rundflug (wer will), in den Orbit.
 ## Ein Knopf wird erst frei, wenn der Schritt davor erledigt ist. Wie das Schiff sich bewegt, steht in schiffsflug.gd.
+##
+## Beim Starten fällt immer ein Triebwerk aus, bis man draußen am Reparaturpunkt (reparaturpunkt.gd) das fehlende Teil
+## eingebaut hat. Danach läuft der Start ohne Ausfall durch.
 
-enum Schritt { AUS, STARTET, BEREIT, HEBT_AB, SCHWEBT, RUNDFLUG, LANDET, ORBIT }
+## Das Triebwerk ist ausgefallen oder wieder heil.
+signal zustand_geaendert
+
+enum Schritt { AUS, STARTET, STOTTERT, FAELLT_AUS, BEREIT, HEBT_AB, SCHWEBT, RUNDFLUG, LANDET, ORBIT }
 
 ## So weit kann man den Kopf drehen. Weiter sähe man nur die Rückenlehne und die Wand.
 const SEITLICH := deg_to_rad(100.0)
@@ -22,12 +28,23 @@ const BLICKFELD := 70.0
 const HINSETZDAUER := 0.7
 ## So lange laufen die Triebwerke hoch, in Sekunden.
 const STARTDAUER := 5.0
+## Vor dem Ausfall läuft das Haupttriebwerk unrund: so viele Sekunden, und so viele Meter hebt das Schiff dabei ab.
+const STOTTERDAUER := 2.4
+const STOTTERHOEHE := 1.3
+## Beim Ausfall wird es an Bord dreimal kurz dunkel: von wann bis wann, in Sekunden.
+const AUSSETZER: Array[Vector2] = [Vector2(0.0, 0.14), Vector2(0.34, 0.42), Vector2(0.68, 0.9)]
 ## So lange vibriert das Schiff vor dem Abheben mindestens, in Sekunden. Zählt der Bordcomputer länger, wartet es auf ihn.
 const ZUENDUNG := 2.5
 ## Was der Bildschirm beim Hochfahren der Reihe nach prüft.
 const PRUEFUNGEN: Array[String] = ["Energie ist da", "Sauerstoff ist gut", "Steuerdüsen laufen", "Haupttriebwerk läuft hoch"]
 
 var schritt: Schritt = Schritt.AUS
+## Das fehlende Teil ist eingebaut, der nächste Start läuft durch. Diese drei Werte stehen im Spielstand.
+var ship_repaired: bool = false
+## Der Start nach der Reparatur ist durchgelaufen. Ab jetzt fällt nie wieder ein Triebwerk aus.
+var final_repair_done: bool = false
+## Ein Triebwerk ist ausgefallen und noch nicht repariert.
+var ausgefallen: bool = false
 
 ## Sekunden seit dem Beginn dieses Schritts.
 var _seit: float = 0.0
@@ -44,6 +61,8 @@ var _wackeln: float = 0.0
 var _haupt: float = 0.0
 var _duesen: float = 0.0
 var _motor: AudioStreamPlayer
+## Wie hell Lampen und Bildschirme an Bord gerade sind.
+var _bordlicht: float = 1.0
 ## Ist das Schiff nah an der Grenze der Flugzone?
 var _gewarnt: bool = false
 
@@ -63,6 +82,7 @@ func _ready() -> void:
 	_motor.volume_linear = 0.0
 	add_child(_motor)
 	reparatur.geaendert.connect(_pult_stellen)
+	zustand_geaendert.connect(_pult_stellen)
 	_pult_stellen()
 
 
@@ -74,6 +94,32 @@ func besetzt() -> bool:
 ## Ist das Schiff gerade in der Luft?
 func fliegt() -> bool:
 	return schritt in [Schritt.HEBT_AB, Schritt.SCHWEBT, Schritt.RUNDFLUG, Schritt.LANDET, Schritt.ORBIT]
+
+
+# Ausfall und Reparatur
+
+func faellt_aus() -> bool:
+	return not ship_repaired and not final_repair_done
+
+
+## Das fehlende Teil ist eingebaut.
+func reparieren() -> void:
+	ausgefallen = false
+	ship_repaired = true
+	zustand_geaendert.emit()
+	spielstand.speichern()
+
+
+func daten() -> Dictionary:
+	return {"ship_repaired": ship_repaired, "final_repair_done": final_repair_done, "triebwerk_ausgefallen": ausgefallen}
+
+
+## In älteren Spielständen fehlen diese Werte. Dann ist noch nichts ausgefallen und noch nichts repariert.
+func daten_laden(gespeichert: Dictionary) -> void:
+	ship_repaired = gespeichert.get("ship_repaired", false)
+	final_repair_done = gespeichert.get("final_repair_done", false)
+	ausgefallen = gespeichert.get("triebwerk_ausgefallen", false) and faellt_aus()
+	zustand_geaendert.emit()
 
 
 # Hinsetzen, umsehen, aufstehen
@@ -207,6 +253,21 @@ func _wechseln(neu: Schritt) -> void:
 			flug.zone.vermessen(flug.gelaende)
 			raumschiff.fliegt(true)
 			Klang.computer_meldet("cockpit_start")
+		Schritt.STOTTERT:
+			Klang.spielen("stoerung")
+		Schritt.FAELLT_AUS:
+			ausgefallen = true
+			flug.sackt_weg = true
+			_haupt = 0.0
+			_wackeln = 2.5
+			Klang.spielen("absturz", 1.2)
+			Klang.computer_meldet("cockpit_ausfall")
+			zustand_geaendert.emit()
+		Schritt.BEREIT:
+			if not final_repair_done:
+				final_repair_done = true
+				zustand_geaendert.emit()
+				spielstand.speichern()
 		Schritt.HEBT_AB:
 			_countdown = maxf(Klang.computer_meldet("cockpit_abheben"), ZUENDUNG)
 		Schritt.ORBIT:
@@ -219,7 +280,19 @@ func _physics_process(delta: float) -> void:
 	match schritt:
 		Schritt.STARTET:
 			if _seit > STARTDAUER:
-				_wechseln(Schritt.BEREIT)
+				_wechseln(Schritt.STOTTERT if faellt_aus() else Schritt.BEREIT)
+		Schritt.STOTTERT:
+			flug.anheben(delta, STOTTERHOEHE)
+			if _seit > STOTTERDAUER:
+				_wechseln(Schritt.FAELLT_AUS)
+		Schritt.FAELLT_AUS:
+			if fmod(_seit, 0.9) < delta:
+				Klang.spielen("alarm", 0.8)
+			if flug.landen(delta):
+				_wackeln = 1.5
+				Klang.spielen("absturz", 0.9)
+				_wechseln(Schritt.AUS)
+				spielstand.speichern()
 		Schritt.HEBT_AB:
 			if _seit > _countdown and flug.steigen(delta):
 				_wechseln(Schritt.SCHWEBT)
@@ -237,6 +310,7 @@ func _physics_process(delta: float) -> void:
 			if _seit > 2.0:
 				abflug.starten()
 	_auf_grenze_achten()
+	_licht_regeln()
 	_triebwerke_regeln(delta)
 
 
@@ -250,6 +324,14 @@ func _auf_grenze_achten() -> void:
 		_gewarnt = false
 
 
+func _licht_regeln() -> void:
+	var weg := schritt == Schritt.FAELLT_AUS and AUSSETZER.any(func(zeit: Vector2) -> bool: return _seit >= zeit.x and _seit < zeit.y)
+	var ziel := 0.15 if weg else 1.0
+	if ziel != _bordlicht:
+		_bordlicht = ziel
+		Modelle.beleuchten(raumschiff.raum, ziel, ziel)
+
+
 ## Leistung, Ton und Vibration der Triebwerke. Die Steuerdüsen laufen zuerst hoch, dann das Haupttriebwerk.
 func _triebwerke_regeln(delta: float) -> void:
 	var an := schritt != Schritt.AUS
@@ -257,17 +339,21 @@ func _triebwerke_regeln(delta: float) -> void:
 	var last := 0.25 if schritt in [Schritt.STARTET, Schritt.BEREIT] else 0.6
 	if schritt == Schritt.HEBT_AB:
 		last = 0.9
+	elif schritt == Schritt.STOTTERT:
+		last = 0.75 + 0.35 * sin(_seit * 11.0) * sin(_seit * 4.3)
+	elif schritt == Schritt.FAELLT_AUS:
+		last = 0.0
 	elif schritt == Schritt.RUNDFLUG:
 		last = 0.5 + 0.4 * flug.tempo.length() / Schiffsflug.TEMPO_SCHNELL
 	_duesen = move_toward(_duesen, smoothstep(0.3, 0.6, hochlauf) if an else 0.0, delta)
-	_haupt = move_toward(_haupt, last * smoothstep(0.55, 1.0, hochlauf) if an else 0.0, delta * 0.6)
+	_haupt = move_toward(_haupt, last * smoothstep(0.55, 1.0, hochlauf) if an else 0.0, delta * (4.0 if schritt == Schritt.STOTTERT else 0.6))
 	var laut := 0.12 * _duesen + 0.4 * _haupt
 	_motor.volume_linear = move_toward(_motor.volume_linear, laut, delta * 0.5)
 	_motor.pitch_scale = 0.6 + 0.25 * _duesen + 0.25 * _haupt
 	if _motor.playing != (_motor.volume_linear > 0.0):
 		_motor.playing = _motor.volume_linear > 0.0
 	# Am Boden zittert das Schiff, je mehr Leistung es hat. In der Luft liegt es ruhig.
-	var zittern := _haupt * 0.5 * (1.0 - smoothstep(1.0, 8.0, flug.hoehe)) if an else 0.0
+	var zittern := _haupt * (1.4 if schritt == Schritt.STOTTERT else 0.5) * (1.0 - smoothstep(1.0, 8.0, flug.hoehe)) if an else 0.0
 	_wackeln = move_toward(_wackeln, zittern, delta * 1.2)
 
 
@@ -292,8 +378,12 @@ func tasten_text() -> String:
 
 func ziel_text() -> String:
 	match schritt:
-		Schritt.AUS: return "Starte die Triebwerke" if reparatur.fertig() else "Baue erst alle Schiffsteile ein"
+		Schritt.AUS:
+			if ausgefallen:
+				return "Steh auf und bau draußen am Triebwerk das fehlende Teil ein"
+			return "Starte die Triebwerke" if reparatur.fertig() else "Baue erst alle Schiffsteile ein"
 		Schritt.STARTET: return "Warte, bis die Triebwerke laufen"
+		Schritt.STOTTERT, Schritt.FAELLT_AUS: return "Halt dich fest"
 		Schritt.BEREIT: return "Heb ab"
 		Schritt.RUNDFLUG: return "Dreh um, hier endet die Flugzone" if _gewarnt else "Sieh dir die Insel von oben an"
 		Schritt.HEBT_AB, Schritt.LANDET: return "Lehn dich zurück, der Autopilot fliegt"
@@ -317,6 +407,7 @@ func _pult_stellen() -> void:
 	match schritt:
 		Schritt.AUS: pult.abheben.stellen("Abheben", aus, "", "Gesperrt: Erst die Triebwerke starten")
 		Schritt.STARTET: pult.abheben.stellen("Abheben", aus, "", "Gesperrt: Die Triebwerke laufen noch hoch")
+		Schritt.STOTTERT, Schritt.FAELLT_AUS: pult.abheben.stellen("Abheben", aus, "", "Gesperrt: Mit dem Haupttriebwerk stimmt etwas nicht")
 		Schritt.BEREIT: pult.abheben.stellen("Abheben", frei, "Abheben")
 		Schritt.HEBT_AB: pult.abheben.stellen("Abheben", an, "", "Das Schiff hebt gerade ab")
 		Schritt.SCHWEBT: pult.abheben.stellen("Landen", an, "Zurückfliegen und landen")
@@ -343,17 +434,23 @@ func _pult_stellen() -> void:
 
 func _bildschirm_zeigen() -> void:
 	var normal := Cockpitanzeige.Art.NORMAL
-	var hoehe := flug.hoehe if fliegt() else 0.0
+	var hoehe := flug.hoehe
 	var grenze := flug.bis_zur_grenze if fliegt() and flug.hoehe > 1.0 else -1.0
 	if _gewarnt:
 		# Die Warnung blinkt zweimal in der Sekunde.
 		var art := Cockpitanzeige.Art.WARNUNG if fmod(_seit, 0.5) < 0.3 else normal
 		pult.anzeige.zeigen("Grenze", "Ende der Flugzone. Bitte umkehren", art, _haupt, _duesen, hoehe, grenze)
 		return
+	# Beim Ausfall blinkt sie schneller, und danach bleibt sie rot, bis das Triebwerk repariert ist.
+	var alarm := Cockpitanzeige.Art.WARNUNG if fmod(_seit, 0.45) < 0.3 else normal
 	match schritt:
+		Schritt.AUS when ausgefallen:
+			pult.anzeige.zeigen("Ausfall", "Haupttriebwerk defekt. Bitte reparieren", Cockpitanzeige.Art.WARNUNG, 0.0, 0.0, -1.0, -1.0)
 		Schritt.AUS:
 			var text := "Triebwerke aus" if reparatur.fertig() else "Es fehlen Schiffsteile"
 			pult.anzeige.zeigen("Bereitschaft", text, Cockpitanzeige.Art.RUHE, 0.0, 0.0, -1.0, -1.0)
+		Schritt.STOTTERT: pult.anzeige.zeigen("Achtung", "Haupttriebwerk läuft unrund", alarm, _haupt, _duesen, hoehe, -1.0)
+		Schritt.FAELLT_AUS: pult.anzeige.zeigen("Ausfall", "Haupttriebwerk ausgefallen. Notlandung", alarm, _haupt, _duesen, hoehe, -1.0)
 		Schritt.STARTET:
 			var stelle := mini(floori(_seit / STARTDAUER * PRUEFUNGEN.size()), PRUEFUNGEN.size() - 1)
 			pult.anzeige.zeigen("Startet", PRUEFUNGEN[stelle], normal, _haupt, _duesen, hoehe, -1.0)

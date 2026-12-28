@@ -24,6 +24,8 @@ const DREHTEMPO := 0.9
 const VORAUSSCHAU := 3.0
 ## Beim Rundflug zeigt die Nase etwas nach unten, in Radiant. So sieht man durch das Fenster mehr von der Insel.
 const NASE_RUNTER := 0.09
+## Fällt das Haupttriebwerk aus, sackt das Schiff hinten rechts ab: Nase nach oben und Neigung zur Seite, in Radiant.
+const WEGSACKEN := Vector2(0.05, -0.07)
 ## Von der Mitte des Schiffs bis zu den Kufen, in Metern.
 const KUFEN := Raumschiff.MITTE.y + 0.6
 
@@ -38,10 +40,14 @@ var hoehe: float = 0.0
 ## Weiter als bis zur Grenze dieser Zone geht es nicht, und so viele Meter sind es noch dorthin.
 var zone := Flugzone.new()
 var bis_zur_grenze: float = INF
+## Ist das Haupttriebwerk gerade ausgefallen?
+var sackt_weg: bool = false
 
 var _ziel_gier: float = 0.0
 ## Kleine Neigung nach vorn und zur Seite, wenn es beschleunigt oder sich dreht.
 var _schraeg := Vector2.ZERO
+## Wie weit es schon weggesackt ist, von 0 bis 1.
+var _gesackt: float = 0.0
 var _zeit: float = 0.0
 var _rundflug: bool = false
 
@@ -59,6 +65,11 @@ func _ready() -> void:
 func steigen(delta: float) -> bool:
 	_bewegen(delta, Vector2.ZERO, mitte.y - KUFEN + _fehlt(Vector2.ZERO))
 	return absf(_fehlt(Vector2.ZERO)) < 0.3
+
+
+## Hebt sich nur ein kleines Stück vom Landeplatz ab.
+func anheben(delta: float, meter: float) -> void:
+	_bewegen(delta, Vector2.ZERO, (parkplatz * Raumschiff.MITTE).y - KUFEN + meter)
 
 
 func schweben(delta: float) -> void:
@@ -118,6 +129,8 @@ func abstellen() -> void:
 	steigtempo = 0.0
 	hoehe = 0.0
 	bis_zur_grenze = INF
+	sackt_weg = false
+	_gesackt = 0.0
 	_schraeg = Vector2.ZERO
 
 
@@ -172,8 +185,11 @@ func _stellen(delta: float) -> void:
 	var ziel := Vector2(-vorwaerts * 0.0022 - (NASE_RUNTER if _rundflug else 0.0), drehung * 0.05 - seitwaerts * 0.003)
 	_rundflug = false
 	_schraeg = _schraeg.lerp(ziel, 1.0 - exp(-2.0 * delta))
+	_gesackt = move_toward(_gesackt, 1.0 if sackt_weg else 0.0, 3.0 * delta)
+	# Wenn es wieder aufsetzt, steht es auf allen Kufen.
+	var schief := _schraeg + WEGSACKEN * _gesackt * smoothstep(0.0, 0.8, hoehe)
 	var schaukeln := smoothstep(1.0, 10.0, hoehe)
 	var lage := Basis.from_euler(Vector3(
-			_schraeg.x + sin(_zeit * 0.7) * 0.004 * schaukeln, gier, _schraeg.y + sin(_zeit * 0.9) * 0.006 * schaukeln))
+			schief.x + sin(_zeit * 0.7) * 0.004 * schaukeln, gier, schief.y + sin(_zeit * 0.9) * 0.006 * schaukeln))
 	var hoch := Vector3.UP * sin(_zeit * 1.1) * 0.12 * schaukeln
 	raumschiff.global_transform = Transform3D(lage, mitte + hoch - lage * Raumschiff.MITTE)

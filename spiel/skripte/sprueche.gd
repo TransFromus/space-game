@@ -216,6 +216,10 @@ const ZIELE: Dictionary[String, Dictionary] = {
 		"ziel": "Alles repariert! Setz dich im Cockpit auf den Pilotensitz ({benutzen})",
 		"rat": "Das Schiff ist fertig. Steig ein, ich komme mit.",
 	},
+	"ausfall": {
+		"ziel": "Ein Triebwerk ist ausgefallen. Bau draußen am Reparaturpunkt das fehlende Teil ein ({benutzen})",
+		"rat": "Das Triebwerk ist hin. Geh raus und sieh hinten rechts am Schiff nach, da fehlt ein Teil.",
+	},
 	"ausprobieren": {"ziel": "Probiere alles aus", "rat": "Probier einfach alles aus."},
 }
 

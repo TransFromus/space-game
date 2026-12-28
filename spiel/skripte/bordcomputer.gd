@@ -18,6 +18,7 @@ var _erster_status: bool = true
 @onready var spieler: Spieler = $"../Spieler"
 @onready var raumschiff: Raumschiff = $"../Raumschiff"
 @onready var reparatur: Reparatur = $"../Reparatur"
+@onready var cockpit: Cockpit = $"../Cockpit"
 @onready var abflug: Abflug = $"../Abflug"
 @onready var ankunft: Ankunft = $"../Ankunft"
 @onready var wegweiser: Wegweiser = $"../Wegweiser"
@@ -56,6 +57,8 @@ func _process(delta: float) -> void:
 
 ## Beim ersten Mal sagt er nur, dass das Schiff kaputt ist, danach zählt er die fehlenden Teile.
 func _status() -> String:
+	if cockpit.ausgefallen:
+		return "schiff_status"
 	if reparatur.fertig():
 		return "schiff_bereit"
 	if _erster_status:

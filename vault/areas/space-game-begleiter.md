@@ -108,6 +108,7 @@ Die Zeile „noch nie geflogen“ wird nicht verwendet, bis ein Ersatz da ist. D
 | `rat_tragen_1.mp3` | Du hast da etwas Wichtiges dabei. Bring es zurück zum Schiff. |
 | `rat_einbauen_1.mp3` | Das Teil liegt schon am Schiff. Sammle genug Holz und Stein, dann bau es ein. |
 | `rat_abflug_1.mp3` | Das Schiff ist fertig. Steig ein, ich komme mit. |
+| `rat_ausfall_1.mp3` | Das Triebwerk ist hin. Geh raus und sieh hinten rechts am Schiff nach, da fehlt ein Teil. |
 | `rat_ausprobieren_1.mp3` | Probier einfach alles aus. |
 | `ankunft_2.mp3` | Halt kurz still. Ich sehe mir dein Schiff an. |
 | `ankunft_3.mp3` | Es fehlen sechs Teile. Sie liegen da draußen verstreut. Folge den orangen Lichtern. |

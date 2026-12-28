@@ -88,11 +88,13 @@ def beleuchtet(bau, hell):
 def reparaturpunkt():
     """Platzhalter: eine offene Wartungsklappe an der Seite des Triebwerks. Zwischen den zwei Anschlüssen fehlt das Teil.
 
-    Der Nullpunkt ist die Mitte der Rückwand, offen ist sie nach +z.
+    Der Nullpunkt ist die Mitte der Rückwand, offen ist sie nach +z. Der Sockel dahinter steckt im Triebwerk.
     """
     r = Raum()
     b, h, t = 0.34, 0.25, 0.22
     r.kasten((-b, b), (-h, h), (0, 0.03), TINTE, 0.006, "z-")
+    # Der Sockel steckt im runden Triebwerk, sonst wäre an den Rändern ein Spalt.
+    r.kasten((-b + 0.01, b - 0.01), (-h + 0.01, h - 0.01), (-0.3, 0.01), TINTE_RAND, 0.01, "z- z+")
     for s in (-1, 1):
         r.kasten(sorted((s * (b - 0.035), s * (b + 0.02))), (-h - 0.02, h + 0.02), (0, t), SIGNAL, 0.01, "z-")
         r.kasten((-b + 0.035, b - 0.035), sorted((s * (h - 0.03), s * (h + 0.02))), (0, t), SIGNAL, 0.01, "z- x- x+")

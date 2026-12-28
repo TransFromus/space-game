@@ -17,6 +17,7 @@ var _meldezeit: float = 0.0
 @onready var baumeister: Baumeister = $"../Baumeister"
 ## Fehlt im Testraum, dort gibt es kein Raumschiff.
 @onready var reparatur: Reparatur = get_node_or_null("../../Reparatur")
+@onready var cockpit: Cockpit = get_node_or_null("../../Cockpit")
 @onready var materialien: VBoxContainer = $Materialien
 @onready var luftleiste: ProgressBar = $Leisten/Sauerstoff/Leiste
 @onready var lebensleiste: ProgressBar = $Leisten/Leben/Leiste
@@ -207,7 +208,7 @@ func _reparatur_ziel() -> String:
 	if reparatur == null:
 		return "ausprobieren"
 	if reparatur.fertig():
-		return "abflug"
+		return "ausfall" if cockpit.ausgefallen else "abflug"
 	if reparatur.getragen() >= 0 or reparatur.geladen() >= 0:
 		return "tragen"
 	if reparatur.anzahl("geborgen") > 0:

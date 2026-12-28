@@ -2,8 +2,9 @@ class_name Spielstand
 extends Node
 ## Speichert alle 20 Sekunden und beim Beenden. Beim Start wird der Spielstand wieder geladen.
 
-## Steht in jeder Datei. Ändert sich, was gespeichert wird, kommt hier eins dazu.
+## Steht in jeder Datei. Lassen sich alte Stände nach einer Änderung nicht mehr laden, kommt hier eins dazu.
 ## Stände mit einer anderen Zahl lädt das Spiel nicht. Es legt sie als nicht kompatibel zur Seite.
+## Kommt nur ein Wert dazu, der auch fehlen darf (wie bei cockpit.gd), bleibt die Zahl gleich.
 const VERSION := 8
 const PFAD := "user://spielstand.json"
 
@@ -15,6 +16,7 @@ var _bereit: bool = false
 @onready var spieler: Spieler = $"../Spieler"
 @onready var begleiter: Begleiter = $"../Begleiter"
 @onready var reparatur: Reparatur = $"../Reparatur"
+@onready var cockpit: Cockpit = $"../Cockpit"
 @onready var abflug: Abflug = $"../Abflug"
 
 
@@ -154,7 +156,7 @@ func speichern() -> void:
 		if not eintrag.is_empty():
 			natur.append(eintrag)
 	# Wer im Pilotensitz sitzt, vielleicht sogar in der Luft, steht nach dem Laden wieder im geparkten Schiff.
-	var ort := spieler.sitz.standplatz().origin if spieler.sitz else spieler.global_position
+	var ort := cockpit.standplatz().origin if spieler.sitz else spieler.global_position
 	var daten := {
 		"version": VERSION,
 		"planet": Planeten.aktuell,
@@ -181,6 +183,7 @@ func speichern() -> void:
 			"erlebt": begleiter.erlebt,
 		},
 	}
+	daten.merge(cockpit.daten())
 	# Erst in eine zweite Datei schreiben und dann tauschen. So geht der alte Stand nicht verloren,
 	# falls mitten im Speichern der Strom ausfällt.
 	var datei := FileAccess.open(pfad + ".neu", FileAccess.WRITE)
@@ -223,6 +226,7 @@ func laden() -> bool:
 	for eintrag in daten.fahrzeuge:
 		spieler.baumeister.setzen(Rezepte.finden("Fahrzeug"), _lage(eintrag))
 	_natur_laden(daten.natur)
+	cockpit.daten_laden(daten)
 	abflug.geschafft = daten.get("geschafft", false)
 	spieler.sauerstoff.vorrat = daten.sauerstoff
 	spieler.gesundheit.leben = daten.leben

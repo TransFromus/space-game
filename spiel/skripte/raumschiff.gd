@@ -44,6 +44,7 @@ func _ready() -> void:
 	fliegt(false)
 	if reparatur:
 		reparatur.geaendert.connect(_auffrischen)
+		cockpit.zustand_geaendert.connect(_auffrischen)
 		_auffrischen()
 
 
@@ -76,6 +77,8 @@ func hinweis_text(spieler: Spieler) -> String:
 		if spieler.inventar.reicht_fuer(kosten):
 			return "{benutzen}: %s einbauen (%s)" % [Schiffsteile.titel(nummer), Rezepte.kosten_text(kosten)]
 		return "%s einbauen kostet %s" % [Schiffsteile.titel(nummer), Rezepte.kosten_text(kosten)]
+	if cockpit.ausgefallen:
+		return "Das Haupttriebwerk ist defekt. Bau am Reparaturpunkt das fehlende Teil ein"
 	if reparatur.fertig():
 		return "Alles repariert. Setz dich im Cockpit auf den Pilotensitz"
 	return "Es fehlen noch %d Schiffsteile" % (reparatur.anzahl("verloren") + reparatur.anzahl("geladen"))
@@ -101,7 +104,7 @@ func _auffrischen() -> void:
 	# Beim Start ist die Reparatur noch nicht bereit. Sie meldet sich gleich noch einmal.
 	if reparatur.zustand.is_empty():
 		return
-	# Der Rauch kommt aus dem Loch, in dem das Triebwerk fehlt.
-	$Rauch.emitting = reparatur.zustand[-1] != "eingebaut"
+	# Der Rauch kommt aus dem Loch, in dem das Triebwerk fehlt, und nach einem Ausfall aus dem Triebwerk selbst.
+	$Rauch.emitting = reparatur.zustand[-1] != "eingebaut" or cockpit.ausgefallen
 	for i in reparatur.zustand.size():
 		einbau.get_child(i).visible = reparatur.zustand[i] == "eingebaut"
