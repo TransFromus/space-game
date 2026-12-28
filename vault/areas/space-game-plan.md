@@ -14,7 +14,7 @@ aliases: [Entwicklungsplan Weltraumspiel, Space Game Plan]
 - [[space-game-offene-punkte|Alle offenen Punkte]]
 - [[space-game|Konzept]], [[space-game-begleiter|Begleiter]] und [[space-game-spieler|Spieler]]
 - [[space-game-quellen|Quellen und Lizenzen]]
-- [[space-game-entwickler|Schnelleres Testen]], vor dem Release entfernen
+- [[space-game-entwickler|Schnelleres Testen]] (unendlich Material und F10), vor dem Release entfernen
 - [[space-game-steam|Entwurf für Steam]], ruht
 
 ## Phasen

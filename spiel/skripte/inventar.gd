@@ -15,6 +15,8 @@ const FAECHER := 6
 const LAGERFAECHER := 9
 ## So nah (in Metern) muss man am Lagergerät sein, damit beim Bauen auch das Lager zählt.
 const LAGER_REICHWEITE := 14.0
+## So viel gilt als da, wenn etwas unendlich ist.
+const GENUG := 1000000
 ## Welche Werkzeuge es gibt, das beste zuerst.
 const WERKZEUGE: Dictionary[String, Array] = {
 	"Axt": ["Eisenaxt", "Steinaxt", "Holzaxt"],
@@ -25,6 +27,9 @@ var rucksack := Faecher.new(FAECHER)
 ## Benutzen kann man es erst, wenn das Gerät "Lager" gebaut ist.
 var lager := Faecher.new(LAGERFAECHER)
 var werkzeuge: Array[String] = []
+## Nur in der Entwicklerversion an, vor dem Release entfernen (siehe entwickler.gd): Material reicht dann immer, und
+## beim Kaufen wird nichts abgezogen. Was man abbaut, kommt trotzdem ganz normal in den Rucksack.
+var unendlich: bool = false
 
 ## Alles im Rucksack, zusammengezählt nach Art.
 var mengen: Dictionary[String, int]:
@@ -57,7 +62,19 @@ func lager_ist_nah() -> bool:
 		return bauteil is Lager and bauteil.global_position.distance_to(spieler.global_position) < LAGER_REICHWEITE)
 
 
+## Verunreinigtes ist nie unendlich, davon zählt immer nur, was wirklich da ist.
+func ist_unendlich(art: String) -> bool:
+	return unendlich and not Rohstoffe.ist_unrein(art)
+
+
+## Die Menge für die Anzeigen. Ist etwas unendlich, steht dort ∞.
+func mengentext(art: String, menge: int) -> String:
+	return "∞" if ist_unendlich(art) else str(menge)
+
+
 func verfuegbar(art: String) -> int:
+	if ist_unendlich(art):
+		return GENUG
 	return rucksack.anzahl(art) + (lager.anzahl(art) if lager_ist_nah() else 0)
 
 
@@ -74,6 +91,8 @@ func reicht_fuer(kosten: Dictionary) -> bool:
 func bezahlen(kosten: Dictionary) -> bool:
 	if not reicht_fuer(kosten):
 		return false
+	if unendlich:
+		return true
 	for art: String in kosten:
 		var fehlt: int = kosten[art] - _nehmen(art, kosten[art])
 		if fehlt > 0:

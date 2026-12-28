@@ -31,7 +31,7 @@ Die Verbesserung am Kohleverdichter, die Anleitungen und dieser Bericht kamen da
 2. **Kohle verbrennen:** Generator ansehen, rechte Maustaste, Kohle hineinlegen. Er läuft sofort.
 3. **Kohleverdichter:** Q drücken und für 60 Stein und 20 Eisen bauen, in die blaue Kuppel eines laufenden Generators. Rechte Maustaste öffnet ihn.
 4. **Helmlampen:** I drücken und für 20 Stein und 8 Eisen herstellen. Danach schaltet L beide Lampen ein und aus.
-5. Zum schnellen Testen gibt F10 jetzt auch 50 Kohle und 50 verdichtete Kohle.
+5. Zum schnellen Testen gibt F10 jetzt auch 50 Kohle und 50 verdichtete Kohle. Bauen und kaufen kannst du in der Testversion auch ohne Material, siehe Abschnitt 9.
 
 ## 3. Höhlen
 Es gibt vier fertige Formen als eigene Räume. Pro Spiel liegen fünf Höhlen im Planeten.
@@ -148,5 +148,18 @@ Zuerst im Projekt, danach noch einmal mit der fertigen Windows-Datei: 25 Testpro
 
 ## 8. Bedarf an Assets
 Die Liste steht in `docs/assets-bedarf.md`, Abschnitt 6. Es fehlen sechs Sprachaufnahmen und ein Musikstück. Zwei Geräusche (Höhle und Presse) rechnet ein eigenes Skript aus, `werkzeuge/geraeusche.py`. Modelle und Vorschaubilder sind selbst gemacht.
+
+## 9. Danach dazugekommen: unendlich Material zum Testen
+Auftrag vom 28.12.2026, 18:15 Uhr: In der Entwicklerversion ist die Anzeige der Rohstoffe unendlich, und Kaufen geht immer. Abbauen füllt den Rucksack trotzdem normal. Das kommt später wieder raus, die Schritte dafür stehen in [[space-game-entwickler]].
+
+| Thema | Entscheidung | Warum |
+| --- | --- | --- |
+| Wofür es gilt | Bauen, Werkzeuge, Upgrades, Laser, Helmlampen, Schiffsteile einbauen und alles, was man in Generator, Kohleverdichter und Drohnenstation füllt | „Upgrades oder so“ habe ich als alles verstanden, was sonst Material kostet |
+| Rucksack | Beim Kaufen wird nichts abgezogen | Es ist ja unendlich. Voll werden kann er weiterhin, dann im Inventar einen Stapel anklicken und neben das Fenster klicken |
+| Verunreinigtes | Zeigt die echte Zahl | Damit die Reinigungsmaschine etwas zu tun hat |
+| Reihenfolge | Was ein Gebäude oder Gerät braucht, bleibt so. Den Sparsamen Generator gibt es erst nach dem Generator | Es ging nur ums Material |
+| Preise | Stehen weiter auf den Karten | So siehst du, was es später kostet |
+
+Geprüft mit einem eigenen Testprogramm, 32 Prüfungen, alle ohne Fehler.
 
 Verknüpft mit [[space-game-plan]], [[space-game-offene-punkte]] und [[space-game-entscheidungen]].

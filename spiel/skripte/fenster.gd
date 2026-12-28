@@ -123,8 +123,10 @@ func auffrischen() -> void:
 			var menge := inventar.verfuegbar(name_)
 			if menge > 0 or Planeten.rohstoffe().has(name_):
 				bestand.add_child(Karte.icon(name_, 26))
-				bestand.add_child(schild(str(menge), "Ueberschrift"))
+				bestand.add_child(schild(inventar.mengentext(name_, menge), "Ueberschrift"))
 	bestand.tooltip_text = "Rucksack und Lager" if inventar.lager_ist_nah() else "Rucksack"
+	if inventar.unendlich:
+		bestand.tooltip_text = "Unendlich viel, nur in der Entwicklerversion"
 
 
 ## Darf man jetzt ein Fenster öffnen?

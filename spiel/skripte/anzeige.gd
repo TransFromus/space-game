@@ -122,7 +122,11 @@ func _inventar_zeigen() -> void:
 	for art in mengen:
 		if not _zeilen.has(art):
 			_zeilen[art] = _zeile_anlegen(Rohstoffe.icon(art), art)
-		_zeilen[art].get_node("Zahl").text = str(mengen[art])
+		var zahl: Label = _zeilen[art].get_node("Zahl")
+		zahl.text = inventar.mengentext(art, mengen[art])
+		if inventar.unendlich:
+			# Das Zeichen ∞ ist in der Schrift viel kleiner als eine Zahl.
+			zahl.add_theme_font_size_override("font_size", 30 if inventar.ist_unendlich(art) else 18)
 	for art in _zeilen:
 		_zeilen[art].visible = mengen.has(art)
 	if _teile_zahl:

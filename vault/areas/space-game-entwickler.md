@@ -7,11 +7,13 @@ aliases: [Entwickler-Cheat, Cheats, schnelleres Testen]
 
 # Schnelleres Testen
 
+- **Unendlich Material** (28.12.2026): In der Anzeige, wie viele Rohstoffe man hat, steht ∞. Abbauen geht trotzdem und füllt den Rucksack ganz normal. Wer Upgrades oder Ähnliches kauft, kann das immer, egal wie viel er dabei hat. Das kommt später wieder raus
 - **F10** gibt von allen Rohstoffen +50, zurzeit Holz, Stein, Eisen, Kohle und verdichtete Kohle (28.12.2026). Die Taste ist ein Vorschlag und noch nicht festgelegt
-- Der Cheat gilt nur für die Entwicklerversion und muss vor dem Release raus. Im Spiel wird er nirgends angezeigt
+- Beides gilt nur für die Entwicklerversion und muss vor dem Release raus. Die Taste F10 wird im Spiel nirgends angezeigt
 
 ## Vor dem Release entfernen
-1. In `spiel/export_presets.cfg` bei `custom_features` das Wort `entwickler` löschen. Danach reagiert das fertige Spiel nicht mehr auf die Taste
+1. In `spiel/export_presets.cfg` bei `custom_features` das Wort `entwickler` löschen. Danach kostet im fertigen Spiel wieder alles Material, und F10 macht nichts mehr
 2. Die Datei `spiel/skripte/entwickler.gd` und den Knoten `Entwickler` in `spiel/szenen/insel.tscn` löschen
+3. In `spiel/skripte/inventar.gd` alles zu `unendlich` löschen: die Variable, `GENUG`, `ist_unendlich`, `mengentext` und die beiden Abfragen in `verfuegbar` und `bezahlen`. In `anzeige.gd` und `fenster.gd` kommen die Zeilen mit `unendlich` weg, und statt `mengentext` steht dort wieder die Zahl
 
 Verknüpft mit [[space-game-plan]] und [[space-game-phase-g]].

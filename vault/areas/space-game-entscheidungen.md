@@ -45,7 +45,7 @@ Aus [[space-game-phase-j|Phase J]], 28.12.2026:
 | --- | --- |
 | Begleiter mit Tab an der linken Hand, Wegweisung mit E, die drei neuen Sätze, linke Maustaste, Tasten umbelegbar | [[space-game-phase-d]] |
 | Lagergerät mit Rechtsklick, Versionsnummer für Spielstände | [[space-game-phase-g]] |
-| Cheat für schnelleres Testen | [[space-game-entwickler]] |
+| Cheats für schnelleres Testen: F10 und unendlich Material | [[space-game-entwickler]] |
 | Drohnenstationen, Laser, Bäume und Steine, Werkzeuge, begehbares Raumschiff, Vorschaugalerie | [[space-game-phase-i]] |
 | Höhlen, Kohle als Brennstoff, Kohleverdichter, Helm-Taschenlampen mit Taste L | [[space-game-phase-k]] |
 

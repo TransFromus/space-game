@@ -1,6 +1,6 @@
 extends Node
-## Hilfe für schnelleres Testen. Nur in der Entwicklerversion, vor dem Release entfernen.
-## Wie das geht, steht im Vault in space-game-entwickler.md.
+## Hilfen für schnelleres Testen: Material ist unendlich, und F10 füllt den Rucksack.
+## Nur in der Entwicklerversion, vor dem Release entfernen. Wie das geht, steht im Vault in space-game-entwickler.md.
 
 const TASTE := KEY_F10
 const MENGE := 50
@@ -9,7 +9,9 @@ const MENGE := 50
 
 
 func _ready() -> void:
-	set_process_unhandled_key_input(OS.has_feature("editor") or OS.has_feature("entwickler"))
+	var an := OS.has_feature("editor") or OS.has_feature("entwickler")
+	set_process_unhandled_key_input(an)
+	spieler.inventar.unendlich = an
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
