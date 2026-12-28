@@ -1,6 +1,6 @@
 ---
 name: space-game-plan
-description: Entwicklungsplan für das Weltraumspiel in den Phasen A bis F, plus Vorgaben für Claude Code und Berichte
+description: Entwicklungsplan für das Weltraumspiel in den Phasen A bis H, plus Vorgaben für Claude Code und Berichte
 sources: [chat]
 aliases: [Entwicklungsplan Weltraumspiel, Space Game Plan]
 ---
@@ -9,37 +9,24 @@ aliases: [Entwicklungsplan Weltraumspiel, Space Game Plan]
 - Nach jeder Phase schreibt Claude Code einen Bericht in den Ordner `vault/berichte/`, mit Datum und Links zu den betroffenen Notizen
 - Die fünf Etappen von vorher sind fertig, siehe [[2026-12-27-etappe-5]]
 
-## Phase A: Grafik und Sound
-- Die groben Blöcke durch gutes Low Poly ersetzen
-- Die Erde braucht Gras, Bodentextur, Wälder und Flüsse
-- Die Sounds ersetzen
-- Nur lizenzfreie Assets und Libraries, weil das Spiel verkauft werden soll
-- Liste aller Quellen und Lizenzen: [[space-game-quellen]]
+## Phasen
+- [[space-game-phase-a|Phase A: Grafik und Sound]]: fertig, [[2026-12-27-phase-a|Bericht]]
+- [[space-game-phase-b|Phase B: Erster Planet]]: fertig, [[2026-12-28-phase-b|Bericht]]
+- [[space-game-phase-c|Phase C: Intro]]: fertig, [[2026-12-28-phase-c|Bericht]]
+- [[space-game-phase-d|Phase D: Steuerung und Begleiter]]: fertig, [[2026-12-28-phase-d|Bericht]] und [[2026-12-28-phase-d-nachtrag|Bericht zum Nachtrag]]
+- [[space-game-phase-e|Phase E: Rohstoffe]]: fertig, [[2026-12-28-phase-e|Bericht]]
+- [[space-game-phase-f|Phase F: Steam]]: ruht bis auf Weiteres
+- [[space-game-phase-g|Phase G: Kernmechaniken]]: in Arbeit
+- [[space-game-phase-h|Phase H: 3D-Lobby]]: beginnt erst, wenn Timon Phase G getestet hat
 
-## Phase B: Erster Planet
-- Erdähnlich, mit echtem Gelände statt der Blockscheibe mit Inseln
-- Die Bewegung muss flüssig sein, man darf nicht bei jedem Schritt springen müssen
-- Stufen und Hänge sollen automatisch funktionieren
-
-## Phase C: Intro
-- Kurze Cutscene im Weltraum: Fehlfunktion, Absturz auf dem Planeten
-- Fehlfunktion und Backstory sind noch offen, dafür stehen Platzhalter
-- Beim Absturz scannt der Begleiter das Schiff und zeigt eine Liste der Teile, die man finden muss
-
-## Phase D: Steuerung und Begleiter
-- Das Bau- und Upgrade-Menü liegt auf Q
-- Mit Tab ruft man den Begleiter, er kommt ins Bild und spricht mit dem Spieler
-- Im normalen Spiel schwebt er weiter weg, nicht im Gesicht
-- Zufällige Kommentare kommen deutlich seltener, und der seltsame Sound fällt weg
-- Sprachausgabe: eine lizenzfreie Text-to-Speech-Option prüfen, die unter Windows läuft und offline funktioniert. Die Auswahl steht im Bericht
-
-## Phase E: Rohstoffe
-- Am Anfang gibt es nur Holz und Stein
-- Später hat jeder Planet andere Rohstoffe
-- Eine Minimap gibt es nicht
-
-## Phase F: Steam
-Für Steam wird nichts vorbereitet, bevor Phase A bis E fertig und getestet sind. Das ist ausdrücklich so gewollt.
+## Offen, nicht bauen
+- Belohnungen (Münzen bei Meilensteinen)
+- Shop
+- Schwerkraftwerte pro Planet
+- Planetenluft und Regen (Werte sind in der Planetenauswahl sichtbar)
+- Texturen des Begleiters
+- Zweiter Planet
+- Multiplayer
 
 ## Offene Punkte
 Dazu trifft Claude Code keine Entscheidung, sondern markiert sie im Bericht:

@@ -36,6 +36,7 @@ var _wackeln: float = 0.0
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	untertitel.text = ""
+	$Bild/Hinweis.text = Tasten.einsetzen("{springen}: überspringen")
 	_triebwerk = Klang.dauerton("triebwerk")
 	_triebwerk.volume_linear = 0.35
 	add_child(_triebwerk)

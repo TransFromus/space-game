@@ -23,7 +23,7 @@ func hinweis_text(spieler: Spieler) -> String:
 		return "%s steckt fest. Du brauchst eine Spitzhacke." % titel
 	if reparatur.getragen() >= 0:
 		return "Du trägst schon ein Teil"
-	return "E: %s aufheben" % titel
+	return "{benutzen}: %s aufheben" % titel
 
 
 func benutzen(spieler: Spieler) -> void:

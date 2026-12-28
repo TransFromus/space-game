@@ -10,4 +10,4 @@ func _ready() -> void:
 
 
 func hinweis_text(_spieler: Spieler) -> String:
-	return "X: %s abreißen" % rezept.name
+	return "{abreissen}: %s abreißen" % rezept.name

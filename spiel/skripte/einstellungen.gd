@@ -1,5 +1,5 @@
 extends Node
-## Lautstärke, Maus und Vollbild. Bleibt gespeichert, auch wenn man ein neues Spiel beginnt.
+## Lautstärke, Maus, Tasten und Vollbild. Bleibt gespeichert, auch wenn man ein neues Spiel beginnt.
 
 const PFAD := "user://einstellungen.cfg"
 
@@ -19,6 +19,8 @@ func _ready() -> void:
 		stimme = datei.get_value("ton", "stimme", stimme)
 		maus = datei.get_value("steuerung", "maus", maus)
 		vollbild = datei.get_value("bild", "vollbild", vollbild)
+		for aktion in Tasten.LISTE:
+			Tasten.aus_text(aktion, datei.get_value("tasten", aktion, ""))
 	anwenden()
 
 
@@ -43,4 +45,6 @@ func speichern() -> void:
 	datei.set_value("ton", "stimme", stimme)
 	datei.set_value("steuerung", "maus", maus)
 	datei.set_value("bild", "vollbild", vollbild)
+	for aktion in Tasten.LISTE:
+		datei.set_value("tasten", aktion, Tasten.als_text(aktion))
 	datei.save(PFAD)

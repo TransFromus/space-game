@@ -65,4 +65,3 @@ text = "Verbesserungen"
 [node name="Tasten" type="Label" parent="Mitte/Kasten/Rand/Liste"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-text = "Q schließt das Menü. Die Tasten 1 bis 7 wählen auch ohne Menü ein Bauteil."

@@ -43,7 +43,11 @@ func starten() -> void:
 	spieler.process_mode = Node.PROCESS_MODE_DISABLED
 	spieler.visible = false
 	spieler.anzeige.visible = false
+	if begleiter.ist_da():
+		begleiter.wegschicken()
 	begleiter.set_process(false)
+	begleiter.scale = Vector3.ONE
+	begleiter.auftreten(true)
 	raumschiff.get_node("Luftzone").aktiv = false
 	_start = raumschiff.global_transform
 	kamera.global_position = _start.origin + Vector3(9, 4, 13)
@@ -95,6 +99,7 @@ func _weiterspielen() -> void:
 	spieler.kamera.current = true
 	spieler.zurueck_zum_start()
 	begleiter.set_process(true)
+	begleiter.auftreten(false)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 

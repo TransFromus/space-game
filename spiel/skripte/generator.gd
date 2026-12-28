@@ -30,8 +30,8 @@ func _process(delta: float) -> void:
 
 
 func hinweis_text(_spieler: Spieler) -> String:
-	var befehl := "E: 1 Holz nachlegen" if brennzeit < hoechstzeit else "Voll"
-	return "%s (läuft noch %d s), X: abreißen" % [befehl, ceili(brennzeit)]
+	var befehl := "{benutzen}: 1 Holz nachlegen" if brennzeit < hoechstzeit else "Voll"
+	return "%s (läuft noch %d s), {abreissen}: abreißen" % [befehl, ceili(brennzeit)]
 
 
 ## Legt ein Holz nach.

@@ -38,7 +38,7 @@ func _ready() -> void:
 
 
 func hinweis_text(_spieler: Spieler) -> String:
-	return "E: %s sammeln" % art
+	return "{abbauen}: %s abbauen" % art
 
 
 ## Ein Schlag. Gibt false zurück, wenn schon alles abgebaut ist.

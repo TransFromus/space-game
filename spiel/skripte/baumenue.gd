@@ -65,6 +65,8 @@ func _kaufen(eintrag: Dictionary) -> void:
 
 func _auffrischen() -> void:
 	var inventar := spieler.inventar
+	$Mitte/Kasten/Rand/Liste/Tasten.text = Tasten.einsetzen(
+			"{baumenue} schließt das Menü. Die Schnellwahl {wahl_1} bis {wahl_9} geht auch ohne Menü.")
 	vorrat.text = "Du hast " + Rezepte.kosten_text(inventar.mengen)
 	for i in _bauknoepfe.size():
 		var rezept := Rezepte.LISTE[i]

@@ -90,7 +90,6 @@ offset_top = -44.0
 offset_right = -40.0
 offset_bottom = -16.0
 theme_override_constants/outline_size = 6
-text = "Leertaste: weiter"
 horizontal_alignment = 2
 
 [node name="Dunkel" type="ColorRect" parent="."]

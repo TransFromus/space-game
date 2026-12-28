@@ -1,7 +1,8 @@
 class_name Begleiter
 extends Node3D
-## Der Begleiter schwebt mit etwas Abstand mit und sagt nur selten von selbst etwas.
-## Mit Tab ruft man ihn: Dann kommt er ins Bild und sagt, was als Nächstes hilft.
+## Der Begleiter ist normalerweise nicht zu sehen, man hört ihn nur ab und zu.
+## Mit Tab hebt der Spieler die linke Hand, und der Begleiter erscheint darüber. Er sagt, was als Nächstes hilft,
+## und zeigt auf Wunsch den Weg zum Raumschiff. Noch einmal Tab schickt ihn weg.
 
 ## Mindestens so viele Sekunden Ruhe zwischen zwei zufälligen Sprüchen.
 @export var redepause: float = 150.0
@@ -9,12 +10,8 @@ extends Node3D
 @export var kurze_pause: float = 25.0
 ## Nach so vielen Sekunden Stillstand wird er ungeduldig.
 @export var geduld: float = 180.0
-## So lange bleibt er in der Nähe, nachdem er auf einen Ruf geantwortet hat.
-@export var besuchszeit: float = 4.0
-
-## Plätze vom Kopf des Spielers aus: rechts, hoch, nach vorn (negativ).
-const PLATZ_FERN := Vector3(5.0, 2.2, -7.5)
-const PLATZ_NAH := Vector3(0.75, -0.05, -2.3)
+## So klein ist er, wenn er über der Hand schwebt.
+const GROESSE_AUF_DER_HAND := 0.5
 
 ## Diese Ereignisse sind so wichtig, dass sie einen anderen Spruch unterbrechen dürfen.
 const WICHTIG: Array[String] = [
@@ -30,12 +27,14 @@ var erlebt: Array[String] = []
 
 ## Sekunden seit dem letzten Spruch.
 var _ruhe: float = INF
-## So lange bleibt er noch beim Spieler. Bei 0 schwebt er wieder weiter weg.
-var _besuch: float = 0.0
+## Hat ihn der Spieler gerade gerufen?
+var _gerufen: bool = false
+var _auftritt: Tween
 var _stillstand: float = 0.0
 var _letzter_spruch: String = ""
 
 @onready var spieler: Spieler = $"../Spieler"
+@onready var wegweiser: Wegweiser = $"../Wegweiser"
 @onready var koerper: Node3D = $Koerper
 @onready var sprechblase: Control = $Sprechblase/Kasten
 @onready var text: Label = $Sprechblase/Kasten/Rand/Text
@@ -48,14 +47,14 @@ func _ready() -> void:
 	spieler.erlebnis.connect(reagieren)
 	spieler.sauerstoff.wird_knapp.connect(reagieren.bind("luft_knapp"))
 	spieler.inventar.geaendert.connect(_auf_erste_funde_achten)
-	global_position = _wunschplatz()
+	koerper.visible = false
 
 
 func _process(delta: float) -> void:
 	gemeinsame_zeit += delta
 	_ruhe += delta
-	_besuch = maxf(_besuch - delta, 0.0)
-	_schweben(delta)
+	if koerper.visible:
+		_schweben()
 	_auf_ferne_achten()
 	_auf_stillstand_achten(delta)
 	_geschichte_erzaehlen()
@@ -65,20 +64,51 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("begleiter") and is_processing():
 		get_viewport().set_input_as_handled()
 		if ist_da():
-			_besuch = 0.0
+			wegschicken()
 		else:
 			rufen()
 
 
-## Ist er gerade beim Spieler, weil der ihn gerufen hat?
+## Schwebt er gerade über der Hand des Spielers?
 func ist_da() -> bool:
-	return _besuch > 0.0
+	return _gerufen
 
 
-## Kommt ins Bild und sagt, was als Nächstes hilft. Noch einmal Tab schickt ihn wieder weg.
+## Erscheint über der linken Hand und sagt, was als Nächstes hilft.
 func rufen() -> void:
+	_gerufen = true
+	spieler.linke_hand.heben(true)
+	auftreten(true)
 	sagen(Sprueche.ZIELE[spieler.anzeige.naechstes_ziel()].rat)
-	_besuch = ausblenden.time_left + besuchszeit
+
+
+func wegschicken() -> void:
+	_gerufen = false
+	spieler.linke_hand.heben(false)
+	auftreten(false)
+
+
+## Lässt ihn aus einem Punkt heraus erscheinen oder wieder verschwinden.
+func auftreten(da: bool) -> void:
+	if _auftritt:
+		_auftritt.kill()
+	if da and not koerper.visible:
+		koerper.scale = Vector3.ONE * 0.01
+		koerper.visible = true
+	_auftritt = create_tween()
+	_auftritt.tween_property(koerper, "scale", Vector3.ONE * (1.0 if da else 0.01), 0.35) \
+			.set_trans(Tween.TRANS_BACK if da else Tween.TRANS_SINE)
+	if not da:
+		_auftritt.tween_callback(koerper.hide)
+
+
+## Zeigt eine leuchtende Spur zum Raumschiff.
+func weg_zeigen() -> void:
+	if spieler.sauerstoff.entfernung() < Wegweiser.ANGEKOMMEN:
+		sagen(Sprueche.SITUATIONEN["weg_schon_da"].pick_random())
+		return
+	wegweiser.zeigen()
+	sagen(Sprueche.SITUATIONEN["weg_zum_schiff"].pick_random())
 
 
 ## Sagt etwas zu einem Ereignis, falls es wichtig ist oder er lange genug still war.
@@ -108,22 +138,13 @@ func sagen(spruch: String) -> void:
 	ausblenden.start(maxf(2.5 + spruch.length() * 0.06, Klang.sprechen(spruch) + 0.8))
 
 
-## Meist schwebt er weiter weg am Rand. Ist er gerufen, kommt er schräg vor den Spieler.
-func _wunschplatz() -> Vector3:
-	var platz := spieler.kopf.global_position + spieler.basis * (PLATZ_NAH if ist_da() else PLATZ_FERN)
-	platz.y = maxf(platz.y, spieler.gelaende.hoehe(platz.x, platz.z) + 0.8)
-	return platz
-
-
-func _schweben(delta: float) -> void:
-	var platz := _wunschplatz()
-	if global_position.distance_to(platz) > 25.0:
-		global_position = platz
-	global_position = global_position.lerp(platz, 1.0 - exp(-2.5 * delta))
-	koerper.position.y = sin(gemeinsame_zeit * 2.0) * 0.12
-	var blickziel := spieler.global_position + Vector3.UP * 1.6
-	if global_position.distance_to(blickziel) > 0.3:
-		look_at(blickziel)
+func _schweben() -> void:
+	var hand := spieler.linke_hand
+	var platz := hand.global_position + hand.global_basis.y * (LinkeHand.SCHWEBEHOEHE + sin(gemeinsame_zeit * 2.0) * 0.012)
+	var kamera := spieler.kamera.global_transform
+	# Er schaut in die Kamera und bleibt im Bild aufrecht, egal wohin man blickt.
+	var blick := Basis.looking_at(kamera.origin - platz, kamera.basis.y)
+	global_transform = Transform3D(blick.scaled(Vector3.ONE * GROESSE_AUF_DER_HAND), platz)
 
 
 func _auf_ferne_achten() -> void:

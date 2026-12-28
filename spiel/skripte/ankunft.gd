@@ -40,6 +40,9 @@ func starten() -> void:
 	spieler.process_mode = Node.PROCESS_MODE_DISABLED
 	spieler.anzeige.visible = false
 	begleiter.set_process(false)
+	begleiter.scale = Vector3.ONE
+	begleiter.auftreten(true)
+	weiter.text = Tasten.einsetzen("{springen}: weiter")
 	var schiff := raumschiff.global_position
 	kamera.global_position = schiff + Vector3(5.5, 1.3, 6.5)
 	kamera.look_at(schiff + Vector3(0, 1.2, 0))
@@ -105,6 +108,7 @@ func _uebergeben() -> void:
 	spieler.kamera.current = true
 	spieler.anzeige.visible = true
 	begleiter.set_process(true)
+	begleiter.auftreten(false)
 
 
 func _scan_beginnen() -> void:

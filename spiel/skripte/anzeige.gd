@@ -11,6 +11,7 @@ extends CanvasLayer
 @onready var balken: ProgressBar = $Rand/Liste/Balken
 @onready var ziel: Label = $Ziel
 @onready var hinweis: Label = $Hinweis
+@onready var tasten: Label = $Tasten
 
 
 func _ready() -> void:
@@ -26,8 +27,9 @@ func _process(_delta: float) -> void:
 	balken.value = sauerstoff.vorrat
 	# Unter einem Viertel wird der Balken rot.
 	balken.modulate = Color(1.0, 0.35, 0.3) if sauerstoff.ist_knapp() else Color(0.45, 0.8, 1.0)
-	hinweis.text = _hinweis_text()
-	ziel.text = "Ziel: " + Sprueche.ZIELE[naechstes_ziel()].ziel
+	hinweis.text = Tasten.einsetzen(_hinweis_text())
+	ziel.text = "Ziel: " + Tasten.einsetzen(Sprueche.ZIELE[naechstes_ziel()].ziel)
+	tasten.text = Tasten.einsetzen("{baumenue}: Bauen und Verbessern\n{begleiter}: Begleiter rufen")
 
 
 func _inventar_zeigen() -> void:
@@ -42,8 +44,10 @@ func _inventar_zeigen() -> void:
 func _hinweis_text() -> String:
 	if not baumeister.auswahl.is_empty():
 		if baumeister.hindernis.is_empty():
-			return "Linksklick: %s bauen, Rechtsklick: abbrechen" % baumeister.auswahl.name
-		return baumeister.hindernis + " (Rechtsklick: abbrechen)"
+			return "{abbauen}: %s setzen, {abbrechen}: abbrechen" % baumeister.auswahl.name
+		return baumeister.hindernis + " ({abbrechen}: abbrechen)"
+	if spieler.begleiter and spieler.begleiter.ist_da():
+		return "{benutzen}: Weg zum Raumschiff zeigen, {begleiter}: wegschicken"
 	var ding := spieler.angesehenes()
 	if ding and ding.has_method("hinweis_text"):
 		return ding.hinweis_text(spieler)

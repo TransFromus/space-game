@@ -1,6 +1,8 @@
 extends GridContainer
 ## Regler für die Einstellungen. Wird im Titelbild und im Pausenmenü benutzt.
 
+var tastenfeld := Tastenfeld.new()
+
 
 func _ready() -> void:
 	_regler("Lautstärke", Einstellungen.lautstaerke, 1.0, func(wert: float) -> void: Einstellungen.lautstaerke = wert)
@@ -15,6 +17,13 @@ func _ready() -> void:
 		Einstellungen.vollbild = an
 		_uebernehmen())
 	add_child(schalter)
+	_beschriften("Steuerung")
+	var tasten := Button.new()
+	tasten.text = "Tasten ändern"
+	tasten.focus_mode = Control.FOCUS_NONE
+	tasten.pressed.connect(tastenfeld.oeffnen)
+	add_child(tasten)
+	add_child(tastenfeld)
 
 
 func _regler(titel: String, wert: float, hoechstens: float, setzen: Callable) -> void:

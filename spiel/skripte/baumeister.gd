@@ -1,6 +1,6 @@
 class_name Baumeister
 extends Node3D
-## Bauen: Die Tasten 1 bis 7 wählen ein Rezept, ein durchsichtiges Vorschaubild zeigt den Platz.
+## Bauen: Q oder die Schnellwahl (1 bis 9) wählt ein Rezept, ein durchsichtiges Vorschaubild zeigt den Platz.
 ## Linksklick baut, Rechtsklick bricht ab, X reißt das angesehene Bauteil ab.
 
 const FELD := 2.0
@@ -33,13 +33,12 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
-	if event is InputEventKey and event.pressed and not event.echo:
-		var nummer: int = event.physical_keycode - KEY_1
-		if nummer >= 0 and nummer < Rezepte.LISTE.size():
-			waehlen(Rezepte.LISTE[nummer])
+	for i in mini(Rezepte.LISTE.size(), 9):
+		if event.is_action_pressed("wahl_%d" % (i + 1)):
+			waehlen(Rezepte.LISTE[i])
 	if event.is_action_pressed("abreissen"):
 		abreissen()
-	elif event.is_action_pressed("bauen"):
+	elif event.is_action_pressed("abbauen"):
 		bauen()
 	elif event.is_action_pressed("abbrechen"):
 		abbrechen()

@@ -1,7 +1,7 @@
 class_name Spieler
 extends CharacterBody3D
 ## Spielfigur mit Ego-Kamera.
-## Laufen: WASD oder Pfeiltasten. Rennen: Umschalttaste. Umsehen: Maus. Springen: Leertaste. Sammeln: E (gedrückt halten).
+## Laufen: WASD oder Pfeiltasten. Rennen: Umschalttaste. Umsehen: Maus. Springen: Leertaste. Abbauen: linke Maustaste (gedrückt halten). Benutzen: E.
 ## Gebaut wird im Skript baumeister.gd.
 
 ## Meldet, wenn etwas Besonderes passiert. Der Begleiter hört darauf.
@@ -56,6 +56,9 @@ var _gleitzeit: float = 0.0
 @onready var greifstrahl: RayCast3D = $Kopf/Kamera/Greifstrahl
 @onready var dachstrahl: RayCast3D = $Dachstrahl
 @onready var hand: Hand = $Kopf/Kamera/Hand
+@onready var linke_hand: LinkeHand = $Kopf/Kamera/LinkeHand
+## Fehlt im Testraum.
+@onready var begleiter: Begleiter = get_node_or_null("../Begleiter")
 @onready var inventar: Inventar = $Inventar
 @onready var sauerstoff: Sauerstoff = $Sauerstoff
 @onready var verbesserungen: Verbesserungen = $Verbesserungen
@@ -87,7 +90,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		kopf.rotation.x = clampf(
 			kopf.rotation.x - event.screen_relative.y * empfindlichkeit, -grenze, grenze
 		)
-	elif event.is_action_pressed("sammeln"):
+	elif event.is_action_pressed("benutzen"):
 		_benutzen()
 	elif event is InputEventMouseButton and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -194,13 +197,20 @@ func angesehenes() -> Object:
 	return greifstrahl.get_collider()
 
 
-## Schlägt auf den angesehenen Rohstoff, solange E gedrückt ist.
+## Beim Bauen setzt dieselbe Taste Bauteile. Nach dem letzten Bauteil muss man sie erst loslassen.
+func _darf_abbauen() -> bool:
+	if not Input.is_action_pressed("abbauen") or not baumeister.auswahl.is_empty():
+		return false
+	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+
+
+## Schlägt auf den angesehenen Rohstoff, solange die Taste zum Abbauen gedrückt ist.
 func _sammeln(delta: float) -> void:
 	_pause = maxf(_pause - delta, 0.0)
 	var rohstoff := angesehenes() as Rohstoff
 	var hat_werkzeug := rohstoff != null and inventar.werkzeuge.has(rohstoff.werkzeug)
 	hand.zeigen(rohstoff.werkzeug if hat_werkzeug else "")
-	if rohstoff == null or _pause > 0.0 or not Input.is_action_pressed("sammeln"):
+	if rohstoff == null or _pause > 0.0 or not _darf_abbauen():
 		return
 	if rohstoff.abbauen():
 		_pause = schlagpause
@@ -214,6 +224,10 @@ func _sammeln(delta: float) -> void:
 
 ## Benutzt das Angesehene, zum Beispiel den Generator oder das Raumschiff.
 func _benutzen() -> void:
+	# Ist der Begleiter da, bittet man ihn mit derselben Taste um den Weg.
+	if begleiter and begleiter.ist_da():
+		begleiter.weg_zeigen()
+		return
 	var ding := angesehenes()
 	if ding and ding.has_method("benutzen"):
 		ding.benutzen(self)
