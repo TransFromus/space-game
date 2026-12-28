@@ -53,6 +53,27 @@ func _ready() -> void:
 	add_child(geist)
 	add_child(computer)
 	Einstellungen.anwenden()
+	# Beim Schließen des Fensters soll erst spiel_beenden() laufen.
+	get_tree().auto_accept_quit = false
+
+
+func _notification(was: int) -> void:
+	if was == NOTIFICATION_WM_CLOSE_REQUEST:
+		spiel_beenden()
+
+
+## Beendet das Spiel. Laufen dabei noch Töne, meldet Godot am Ende Fehler im Log. Deshalb wird es vorher still.
+func spiel_beenden() -> void:
+	# In der Pause fängt kein Ton mehr neu an.
+	Musik.process_mode = Node.PROCESS_MODE_DISABLED
+	get_tree().paused = true
+	schweigen()
+	for art in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
+		for abspieler in get_tree().root.find_children("*", art, true, false):
+			abspieler.stop()
+	# So lange braucht die Tonausgabe höchstens, um die Dateien loszulassen.
+	await get_tree().create_timer(0.15, true, false, true).timeout
+	get_tree().quit()
 
 
 func _aufnahme(ton: String) -> AudioStream:

@@ -21,7 +21,7 @@ Die beiden Sätze im Vorspann stehen in `spiel/skripte/sprueche.gd` unter `INTRO
 
 | Name | Stand | Was sich ändern kann |
 | --- | --- | --- |
-| Texte des Bordcomputers (`COMPUTER` in `sprueche.gd`, 32 Sätze) | Entwurf von Claude, aufgenommen | Ändert sich ein Satz, braucht er eine neue Aufnahme mit demselben Dateinamen |
+| Texte des Bordcomputers (`INTRO` und `COMPUTER` in `sprueche.gd`, 32 Sätze) | Entwurf von Claude, aufgenommen | Ändert sich ein Satz, braucht er eine neue Aufnahme mit demselben Dateinamen |
 | Stimme des Begleiters (95 Aufnahmen) | fertig, mit KI erzeugt und danach verfremdet | andere Stimme: alle 95 neu, die Namen stehen in `spiel/assets/audio/voice/geist/` |
 | Stimme des Bordcomputers (32 Aufnahmen) | fertig, mit KI erzeugt und danach verfremdet | wie oben, Ordner `computer` |
 | Musik (12 Stücke für 7 Zustände) | fertig. 11 davon dürfen nicht als einzelne Datei angeboten werden und fehlen deshalb im öffentlichen Repository | weitere Stücke heißen `ruhe_3`, `bau_3` und so weiter |

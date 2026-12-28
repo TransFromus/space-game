@@ -21,7 +21,7 @@ func _ready() -> void:
 	$Oberflaeche/Liste/Einstellungen.pressed.connect(func() -> void:
 		Klang.spielen("klick")
 		einstellungsfeld.visible = not einstellungsfeld.visible)
-	$Oberflaeche/Liste/Beenden.pressed.connect(func() -> void: get_tree().quit())
+	$Oberflaeche/Liste/Beenden.pressed.connect(Klang.spiel_beenden)
 
 
 func _process(delta: float) -> void:
