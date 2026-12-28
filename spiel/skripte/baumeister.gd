@@ -56,7 +56,7 @@ func _physics_process(_delta: float) -> void:
 	_vorschau.global_transform = platz
 	_vorschau.visible = true
 	hindernis = _hindernis_pruefen(platz)
-	_farbe.albedo_color = Color(0.4, 1, 0.5, 0.45) if hindernis.is_empty() else Color(1, 0.3, 0.3, 0.45)
+	_farbe.albedo_color = Color(Farben.MOOS, 0.6) if hindernis.is_empty() else Color(Farben.SIGNAL, 0.6)
 
 
 ## Von manchen Geräten darf man nur eine bestimmte Anzahl haben.

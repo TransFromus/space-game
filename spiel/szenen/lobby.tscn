@@ -37,31 +37,6 @@ albedo_color = Color(1, 0.97, 0.9, 1)
 material = SubResource("leuchten")
 size = Vector3(0.9, 0.04, 0.22)
 
-[sub_resource type="StyleBoxFlat" id="gruen"]
-bg_color = Color(0.45, 0.85, 0.5, 1)
-
-[sub_resource type="StyleBoxFlat" id="rot"]
-bg_color = Color(0.9, 0.35, 0.3, 1)
-
-[sub_resource type="StyleBoxFlat" id="bannerfarbe"]
-bg_color = Color(0.16, 0.1, 0.3, 0.95)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(1, 0.78, 0.3, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="tafelfarbe"]
-bg_color = Color(0.06, 0.08, 0.12, 0.9)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
 [node name="Lobby" type="Node3D"]
 script = ExtResource("1")
 
@@ -235,6 +210,7 @@ offset_bottom = 2.0
 mouse_filter = 2
 
 [node name="Hinweis" type="Label" parent="Anzeige"]
+theme_type_variation = &"Anzeige"
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -245,19 +221,17 @@ offset_top = 30.0
 offset_right = 450.0
 offset_bottom = 60.0
 horizontal_alignment = 1
-theme_override_font_sizes/font_size = 20
-theme_override_constants/outline_size = 5
 
 [node name="Ziel" type="Label" parent="Anzeige"]
+theme_type_variation = &"Anzeige"
 anchors_preset = 10
 anchor_right = 1.0
 offset_top = 20.0
 offset_bottom = 46.0
 horizontal_alignment = 1
-theme_override_font_sizes/font_size = 20
-theme_override_constants/outline_size = 5
 
 [node name="Tasten" type="Label" parent="Anzeige"]
+theme_type_variation = &"AnzeigeKlein"
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
@@ -270,8 +244,6 @@ offset_bottom = -16.0
 grow_horizontal = 0
 grow_vertical = 0
 horizontal_alignment = 2
-theme_override_font_sizes/font_size = 16
-theme_override_constants/outline_size = 5
 
 [node name="Tafel" type="PanelContainer" parent="Anzeige"]
 custom_minimum_size = Vector2(430, 0)
@@ -281,7 +253,6 @@ anchor_bottom = 0.5
 offset_left = 30.0
 offset_right = 460.0
 grow_vertical = 2
-theme_override_styles/panel = SubResource("tafelfarbe")
 
 [node name="Rand" type="MarginContainer" parent="Anzeige/Tafel"]
 layout_mode = 2
@@ -295,17 +266,16 @@ layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="Name" type="Label" parent="Anzeige/Tafel/Rand/Liste"]
+theme_type_variation = &"Titel"
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
 
 [node name="Text" type="Label" parent="Anzeige/Tafel/Rand/Liste"]
 layout_mode = 2
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 16
 
 [node name="VorteileTitel" type="Label" parent="Anzeige/Tafel/Rand/Liste"]
+theme_type_variation = &"Ueberschrift"
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
 text = "Vorteile"
 
 [node name="Vorteile" type="VBoxContainer" parent="Anzeige/Tafel/Rand/Liste"]
@@ -313,8 +283,8 @@ layout_mode = 2
 theme_override_constants/separation = 0
 
 [node name="NachteileTitel" type="Label" parent="Anzeige/Tafel/Rand/Liste"]
+theme_type_variation = &"Ueberschrift"
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
 text = "Nachteile"
 
 [node name="Nachteile" type="VBoxContainer" parent="Anzeige/Tafel/Rand/Liste"]
@@ -324,30 +294,28 @@ theme_override_constants/separation = 0
 [node name="Werte" type="Label" parent="Anzeige/Tafel/Rand/Liste"]
 modulate = Color(1, 1, 1, 0.7)
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
 
 [node name="Frage" type="Label" parent="Anzeige/Tafel/Rand/Liste"]
+theme_type_variation = &"Ueberschrift"
 layout_mode = 2
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 18
 
 [node name="Balken" type="ProgressBar" parent="Anzeige/Tafel/Rand/Liste"]
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
-theme_override_styles/fill = SubResource("gruen")
 max_value = 1.0
 show_percentage = false
 
 [node name="Neu" type="Label" parent="Anzeige/Tafel/Rand/Liste"]
+theme_type_variation = &"Klein"
 modulate = Color(1, 1, 1, 0.7)
 layout_mode = 2
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 14
 
 [node name="NeuBalken" type="ProgressBar" parent="Anzeige/Tafel/Rand/Liste"]
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
-theme_override_styles/fill = SubResource("rot")
+theme_type_variation = &"Lebensleiste"
 max_value = 1.0
 show_percentage = false
 
@@ -364,7 +332,7 @@ offset_right = 280.0
 offset_bottom = 90.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("bannerfarbe")
+theme_type_variation = &"Banner"
 
 [node name="Rand" type="MarginContainer" parent="Anzeige/Banner"]
 layout_mode = 2
@@ -378,28 +346,26 @@ layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="Oben" type="Label" parent="Anzeige/Banner/Rand/Liste"]
-modulate = Color(1, 0.78, 0.3, 1)
+theme_type_variation = &"Warnung"
 layout_mode = 2
 horizontal_alignment = 1
-theme_override_font_sizes/font_size = 18
 text = "ERWEITERUNG (DLC)"
 
 [node name="Name" type="Label" parent="Anzeige/Banner/Rand/Liste"]
+theme_type_variation = &"Titel"
 layout_mode = 2
 horizontal_alignment = 1
-theme_override_font_sizes/font_size = 34
 
 [node name="Text" type="Label" parent="Anzeige/Banner/Rand/Liste"]
+theme_type_variation = &"Ueberschrift"
 layout_mode = 2
 horizontal_alignment = 1
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 18
 
 [node name="Unten" type="Label" parent="Anzeige/Banner/Rand/Liste"]
 modulate = Color(1, 1, 1, 0.7)
 layout_mode = 2
 horizontal_alignment = 1
-theme_override_font_sizes/font_size = 16
 text = "Dieser Planet ist noch nicht erhältlich."
 
 [node name="Dunkel" type="ColorRect" parent="Anzeige"]

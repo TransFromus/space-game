@@ -4,8 +4,8 @@ render_mode cull_disabled;
 
 uniform sampler2D hoehen : filter_linear, repeat_disable;
 uniform float kartenbreite = 400.0;
-uniform vec3 flach_farbe : source_color = vec3(0.25, 0.62, 0.62);
-uniform vec3 tief_farbe : source_color = vec3(0.04, 0.23, 0.38);
+uniform vec3 flach_farbe : source_color = vec3(0.36, 0.60, 0.66);
+uniform vec3 tief_farbe : source_color = vec3(0.11, 0.27, 0.36);
 
 varying vec3 ort;
 
@@ -47,8 +47,8 @@ void fragment() {
 	vec3 farbe = mix(flach_farbe, tief_farbe, t);
 	// Schaum am Ufer
 	float schaum = smoothstep(0.30, 0.0, tiefe + (h - 0.9) * 0.22) * 0.75;
-	ALBEDO = mix(farbe, vec3(0.92, 0.97, 0.98), schaum);
+	ALBEDO = mix(farbe, vec3(0.90, 0.90, 0.86), schaum);
 	ALPHA = clamp(mix(0.45, 0.93, t) + schaum * 0.4, 0.0, 1.0);
-	ROUGHNESS = 0.12;
-	SPECULAR = 0.55;
+	ROUGHNESS = 0.85;
+	SPECULAR = 0.15;
 }

@@ -32,6 +32,14 @@ Was im Spiel vorkommt, steht in den Phasen im [[space-game-plan]]. Hier stehen d
 - Vorgabe von Timon: lizenzfrei, läuft unter Windows und offline. Die Auswahl steht im Bericht, siehe [[space-game-phase-d]]
 - Eingebaut hat Claude die Stimme „Thorsten“ von Coqui, der Vergleich steht in [[2026-12-28-phase-d]]. Timon hat sie noch nicht bestätigt
 
+## Look und Sound
+Aus [[space-game-phase-j|Phase J]], 28.12.2026:
+- Einheitlicher Look mit höchstens fünf Farben, matten Materialien und ruhigem Licht. Die Regeln stehen in `docs/stil.md`
+- Bilder für Bau und Upgrades sind nie KI-Bilder, sie werden aus den echten Modellen gerendert
+- Der Begleiter und der Bordcomputer haben getrennte Stimmen
+- Die Stimme des Begleiters ist eine eigene. Sie klingt nicht wie ein echter Sprecher und ahmt keine bekannte Figur nach
+- Dateien aus KI-Werkzeugen kommen nur mit Eintrag in `assets/LIZENZ.md` ins Spiel. Keine Stimmen oder Musik ohne Lizenzprüfung
+
 ## Wo die Wünsche aus den Nachträgen stehen
 | Wunsch | Notiz |
 | --- | --- |
@@ -42,6 +50,6 @@ Was im Spiel vorkommt, steht in den Phasen im [[space-game-plan]]. Hier stehen d
 
 ## Nicht mehr gültig
 - „Ändere keine Abbau-, Werkzeug- oder Sauerstoff-Logik, bis ich den Test von G abgeschlossen habe“ (28.12.2026). Danach hat Timon mit [[space-game-phase-i|Phase I]] neue Regeln für Abbau und Werkzeuge bestellt. Zum Sauerstoff kam nichts Neues, dort bleibt alles, wie es ist
-- Der erste Plan mit sieben Etappen, ersetzt durch die Phasen A bis I
+- Der erste Plan mit sieben Etappen, ersetzt durch die Phasen A bis J
 
 Verknüpft mit [[space-game]] und [[space-game-plan]].

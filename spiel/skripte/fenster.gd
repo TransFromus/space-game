@@ -5,9 +5,9 @@ extends CanvasLayer
 
 ## Hier hinein kommt, was das Fenster zeigt.
 var inhalt := VBoxContainer.new()
-var titel := schild("", 24)
+var titel := schild("", "Titel")
 var bestand := HBoxContainer.new()
-var info := schild("", 14)
+var info := schild("", "Klein")
 var dunkel := ColorRect.new()
 
 @onready var spieler: Spieler = $"../Spieler"
@@ -19,7 +19,7 @@ func _ready() -> void:
 	layer = 11
 	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	dunkel.color = Color(0, 0, 0, 0.66)
+	dunkel.color = Color(Farben.TINTE, 0.7)
 	dunkel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(dunkel)
 	var mitte := CenterContainer.new()
@@ -27,11 +27,6 @@ func _ready() -> void:
 	mitte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(mitte)
 	var kasten := PanelContainer.new()
-	# Fast deckend, damit nichts vom Spiel durch die Schrift scheint.
-	var flaeche := StyleBoxFlat.new()
-	flaeche.bg_color = Color(0.09, 0.1, 0.13, 0.96)
-	flaeche.set_corner_radius_all(6)
-	kasten.add_theme_stylebox_override("panel", flaeche)
 	mitte.add_child(kasten)
 	var rand := MarginContainer.new()
 	for seite: String in ["left", "top", "right", "bottom"]:
@@ -53,10 +48,11 @@ func _ready() -> void:
 	liste.add_child(info)
 
 
-static func schild(text: String, groesse: int) -> Label:
+## stil ist eine Schriftart aus dem Thema, zum Beispiel "Ueberschrift". Alle stehen in thema_erzeugen.gd.
+static func schild(text: String, stil: String = "") -> Label:
 	var neu := Label.new()
 	neu.text = text
-	neu.add_theme_font_size_override("font_size", groesse)
+	neu.theme_type_variation = stil
 	return neu
 
 
@@ -110,7 +106,7 @@ func auffrischen() -> void:
 			var menge := inventar.verfuegbar(name_)
 			if menge > 0 or name_ == art:
 				bestand.add_child(Karte.icon(name_, 26))
-				bestand.add_child(schild(str(menge), 18))
+				bestand.add_child(schild(str(menge), "Ueberschrift"))
 	bestand.tooltip_text = "Rucksack und Lager" if inventar.lager_ist_nah() else "Rucksack"
 
 

@@ -19,7 +19,7 @@ func _draw() -> void:
 	var felder := laser.felder()
 	var schrift := get_theme_default_font()
 	if felder.is_empty():
-		draw_circle(mitte, RADIUS, Color(0.1, 0.12, 0.15, 0.85))
+		draw_circle(mitte, RADIUS, Color(Farben.TINTE, 0.9))
 		_schrift(schrift, mitte, "Noch kein Laser")
 		return
 	var stueck := TAU / felder.size()
@@ -34,12 +34,12 @@ func _draw() -> void:
 			punkte.append(mitte + Vector2.from_angle(von + stueck * (32 - k) / 32.0) * LOCH)
 		draw_colored_polygon(punkte, Color(farbe.darkened(0.25 if gewaehlt else 0.65), 0.88))
 		punkte.append(punkte[0])
-		draw_polyline(punkte, farbe if gewaehlt else Color(1, 1, 1, 0.4), 2.0, true)
+		draw_polyline(punkte, farbe if gewaehlt else Farben.TINTE_RAND, 2.0, true)
 		_schrift(schrift, mitte + Vector2.from_angle(von + stueck / 2.0) * (RADIUS + LOCH) / 2.0, felder[i])
-	draw_circle(mitte + laser.zeiger * 0.4, 5.0, Color.WHITE)
+	draw_circle(mitte + laser.zeiger * 0.4, 5.0, Farben.PAPIER)
 
 
 func _schrift(schrift: Font, platz: Vector2, text: String) -> void:
 	var breite := schrift.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-	draw_string_outline(schrift, platz + Vector2(-breite / 2.0, 6), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 6, Color.BLACK)
-	draw_string(schrift, platz + Vector2(-breite / 2.0, 6), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16)
+	draw_string_outline(schrift, platz + Vector2(-breite / 2.0, 6), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 6, Farben.TINTE)
+	draw_string(schrift, platz + Vector2(-breite / 2.0, 6), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Farben.PAPIER)

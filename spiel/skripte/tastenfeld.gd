@@ -14,7 +14,7 @@ func _init() -> void:
 	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var dunkel := ColorRect.new()
-	dunkel.color = Color(0.03, 0.04, 0.06, 0.92)
+	dunkel.color = Color(Farben.TINTE, 0.97)
 	dunkel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(dunkel)
 	var mitte := CenterContainer.new()
@@ -25,7 +25,7 @@ func _init() -> void:
 	mitte.add_child(liste)
 	var titel := Label.new()
 	titel.text = "Tasten"
-	titel.add_theme_font_size_override("font_size", 26)
+	titel.theme_type_variation = "Titel"
 	liste.add_child(titel)
 	liste.add_child(_hilfe)
 	var rolle := ScrollContainer.new()

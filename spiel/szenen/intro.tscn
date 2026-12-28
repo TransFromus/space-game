@@ -17,15 +17,16 @@ rings = 64
 
 [sub_resource type="StandardMaterial3D" id="funkenfarbe"]
 shading_mode = 0
-albedo_color = Color(1, 0.75, 0.3, 1)
+albedo_color = Color(0.94, 0.54, 0.39, 1)
 
 [sub_resource type="BoxMesh" id="funke"]
 material = SubResource("funkenfarbe")
 size = Vector3(0.07, 0.07, 0.25)
 
 [sub_resource type="Gradient" id="glutverlauf"]
+interpolation_mode = 1
 offsets = PackedFloat32Array(0, 0.45, 1)
-colors = PackedColorArray(1, 0.8, 0.45, 0.75, 1, 0.4, 0.1, 0.3, 1, 0.2, 0, 0)
+colors = PackedColorArray(0.937, 0.914, 0.863, 0.6, 0.851, 0.325, 0.173, 0.35, 0.851, 0.325, 0.173, 0)
 
 [sub_resource type="GradientTexture2D" id="glutbild"]
 gradient = SubResource("glutverlauf")
@@ -101,9 +102,10 @@ mesh = SubResource("glutflaeche")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(1, 0.45, 0.1, 0)
+color = Color(0.851, 0.325, 0.173, 0)
 
 [node name="Untertitel" type="Label" parent="Bild"]
+theme_type_variation = &"Titel"
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
@@ -111,7 +113,6 @@ anchor_bottom = 1.0
 offset_top = -110.0
 offset_bottom = -50.0
 theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 vertical_alignment = 1
 

@@ -18,10 +18,11 @@ static func bauteil(rezept: Dictionary, stufen: Dictionary = {}) -> Node3D:
 	if rezept.art == "werkzeug":
 		return werkzeug(rezept.name, stufen)
 	var ding: Node3D = load(rezept.szene).instantiate()
-	# Ohne Skript ist es kein echtes Bauteil. Kuppel, Töne und Kameras stören im Bild nur.
+	# Ohne Skript ist es kein echtes Bauteil. Kuppel, Töne, Kameras und der Sockel im Boden stören im Bild nur.
 	ding.set_script(null)
 	for kind in ding.find_children("*", "", true, false):
-		if is_instance_valid(kind) and (kind is Luftzone or kind is AudioStreamPlayer3D or kind is Camera3D or kind.name == "Schleppseil"):
+		if is_instance_valid(kind) and (kind is Luftzone or kind is AudioStreamPlayer3D or kind is Camera3D
+				or kind.name in ["Schleppseil", "Sockel"]):
 			kind.free()
 	if rezept.name == "Drohnenstation":
 		var drohne := Aussehen.drohne(stufen)

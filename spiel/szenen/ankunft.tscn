@@ -7,12 +7,12 @@ transparency = 1
 blend_mode = 1
 cull_mode = 2
 shading_mode = 0
-albedo_color = Color(0.2, 0.9, 1, 0.22)
+albedo_color = Color(0.357, 0.655, 0.78, 0.22)
 
 [sub_resource type="StandardMaterial3D" id="kante"]
 blend_mode = 1
 shading_mode = 0
-albedo_color = Color(0.4, 0.95, 1, 1)
+albedo_color = Color(0.357, 0.655, 0.78, 1)
 
 [sub_resource type="CylinderMesh" id="scheibe"]
 material = SubResource("licht")
@@ -74,12 +74,12 @@ layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="Titel" type="Label" parent="Tafel/Rand/Liste"]
+theme_type_variation = &"Titel"
 layout_mode = 2
-theme_override_colors/font_color = Color(0.5, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 24
 text = "Scan: Raumschiff"
 
 [node name="Weiter" type="Label" parent="."]
+theme_type_variation = &"AnzeigeKlein"
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
@@ -89,7 +89,6 @@ offset_left = -260.0
 offset_top = -44.0
 offset_right = -40.0
 offset_bottom = -16.0
-theme_override_constants/outline_size = 6
 horizontal_alignment = 2
 
 [node name="Dunkel" type="ColorRect" parent="."]

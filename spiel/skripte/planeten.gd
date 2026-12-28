@@ -3,6 +3,7 @@ class_name Planeten
 ##
 ## spielbar heißt: Man kann ihn schon spielen. Alle anderen gibt es später als Erweiterung (DLC) zu kaufen.
 ## Wie viele es werden, wie sie heißen und was sie kosten, ist noch offen. Deshalb stehen dort Platzhalter.
+## stil ist die Datei mit Himmel, Nebel und Licht. Erweiterungen bekommen ihre, wenn sie gebaut werden.
 ## Texte in [eckigen Klammern] sind noch zu füllen.
 
 const LISTE: Array[Dictionary] = [
@@ -19,7 +20,7 @@ const LISTE: Array[Dictionary] = [
 			"Vier Schiffsteile sind so schwer, dass du ein Fahrzeug brauchst",
 		],
 		"werte": {"Schwerkraft": "[noch offen]", "Luft": "[noch offen]", "Regen": "[noch offen]"},
-		"ort": Vector3(-90, -40, -900), "radius": 300.0, "farben": {},
+		"ort": Vector3(-90, -40, -900), "radius": 300.0, "farben": {}, "stil": "res://planeten/planet_1.tres",
 	},
 	{
 		"name": "DLC-Planet 1", "spielbar": false, "schild": "Erweiterung (DLC)", "rohstoffe": [],
@@ -45,6 +46,11 @@ const LISTE: Array[Dictionary] = [
 
 ## Nummer des Planeten, auf dem man gerade ist. Steht auch im Spielstand.
 static var aktuell: int = 0
+
+
+## Himmel, Nebel und Licht des aktuellen Planeten.
+static func stil() -> Planetenstil:
+	return load(LISTE[aktuell].stil)
 
 
 ## Die Rohstoffe, die man auf dem aktuellen Planeten finden kann.

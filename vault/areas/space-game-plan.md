@@ -27,6 +27,7 @@ aliases: [Entwicklungsplan Weltraumspiel, Space Game Plan]
 - [[space-game-phase-g|Phase G: Kernmechaniken]]: fertig, [[2026-12-28-phase-g|Bericht]] und [[2026-12-28-nachtrag-d-g|Bericht zum Nachtrag D und G]]
 - [[space-game-phase-h|Phase H: 3D-Lobby]]: fertig, [[2026-12-28-phase-h|Bericht]]
 - [[space-game-phase-i|Phase I: Drohnenstationen, Laser, Werkzeuge und Raumschiff]]: fertig, [[2026-12-28-phase-i|Bericht]]
+- [[space-game-phase-j|Phase J: Look und Sound]]: fertig, [[phase-j-look-und-sound|Bericht]]
 
 ## Offen, nicht bauen
 - Belohnungen (Münzen bei Meilensteinen)

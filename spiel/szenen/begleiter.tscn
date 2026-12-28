@@ -4,14 +4,12 @@
 
 [sub_resource type="StandardMaterial3D" id="huelle"]
 transparency = 1
-albedo_color = Color(0.8, 0.72, 1, 0.8)
-emission_enabled = true
-emission = Color(0.5, 0.4, 0.9, 1)
-emission_energy_multiplier = 0.5
+albedo_color = Color(0.68, 0.83, 0.89, 0.85)
+roughness = 0.95
 
 [sub_resource type="StandardMaterial3D" id="auge"]
 shading_mode = 0
-albedo_color = Color(0.08, 0.06, 0.18, 1)
+albedo_color = Color(0.106, 0.141, 0.188, 1)
 
 [sub_resource type="SphereMesh" id="kopf"]
 material = SubResource("huelle")
@@ -59,6 +57,7 @@ one_shot = true
 [node name="Sprechblase" type="CanvasLayer" parent="."]
 
 [node name="Kasten" type="PanelContainer" parent="Sprechblase"]
+theme_type_variation = &"Sprechblase"
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
@@ -79,8 +78,8 @@ theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 10
 
 [node name="Text" type="Label" parent="Sprechblase/Kasten/Rand"]
+theme_type_variation = &"Ueberschrift"
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3

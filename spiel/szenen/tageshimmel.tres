@@ -27,3 +27,4 @@ fog_enabled = true
 fog_light_color = Color(0.66, 0.78, 0.88, 1)
 fog_density = 0.0018
 fog_sky_affect = 0.0
+adjustment_enabled = true

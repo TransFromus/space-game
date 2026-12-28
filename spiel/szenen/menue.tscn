@@ -12,7 +12,7 @@ script = ExtResource("1")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0, 0, 0, 0.55)
+color = Color(0.106, 0.141, 0.188, 0.6)
 
 [node name="Mitte" type="CenterContainer" parent="."]
 anchors_preset = 15
@@ -34,8 +34,8 @@ layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="Titel" type="Label" parent="Mitte/Kasten/Rand/Liste"]
+theme_type_variation = &"Titel"
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
 text = "Pause"
 
 [node name="Einstellungsfeld" parent="Mitte/Kasten/Rand/Liste" instance=ExtResource("2")]

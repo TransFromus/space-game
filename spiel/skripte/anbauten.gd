@@ -12,35 +12,35 @@ const LISTE: Dictionary[String, Dictionary] = {
 		"orte": [Vector3(-0.54, 1.18, 0), Vector3(0, 1.18, 0), Vector3(0.54, 1.18, 0), Vector3(-0.27, 1.53, 0)],
 	},
 	"Sparsamer Generator": {
-		"an": "Generator", "form": "kasten", "groesse": Vector3(0.2, 0.2, 0.4), "farbe": Color(0.35, 0.9, 0.4), "leuchtet": true,
+		"an": "Generator", "form": "kasten", "groesse": Vector3(0.2, 0.2, 0.4), "farbe": Farben.MOOS,
 		"orte": [Vector3(-0.6, 1.08, 0), Vector3(-0.3, 1.08, 0), Vector3(0, 1.08, 0), Vector3(0.3, 1.08, 0), Vector3(0.6, 1.08, 0)],
 	},
 	"Reinigungsfilter": {
-		"an": "Reinigungsmaschine", "form": "kasten", "groesse": Vector3(0.14, 0.24, 1.0), "farbe": Color(0.45, 0.85, 1.0), "leuchtet": true,
+		"an": "Reinigungsmaschine", "form": "kasten", "groesse": Vector3(0.14, 0.24, 1.0), "farbe": Farben.LUFT,
 		"orte": [Vector3(1.12, 0.35, 0), Vector3(1.12, 0.67, 0), Vector3(1.12, 0.99, 0), Vector3(1.12, 1.31, 0)],
 	},
 	"Dünger": {
-		"an": "Reinigungsmaschine", "form": "rohr", "groesse": Vector3(0.36, 0.55, 0.36), "farbe": Color(0.4, 0.62, 0.22),
+		"an": "Reinigungsmaschine", "form": "rohr", "groesse": Vector3(0.36, 0.55, 0.36), "farbe": Farben.MOOS,
 		"orte": [Vector3(-1.25, 0.3, -0.8), Vector3(-1.25, 0.3, -0.4), Vector3(-1.25, 0.3, 0), Vector3(-1.25, 0.3, 0.4), Vector3(-1.25, 0.3, 0.8)],
 	},
 	"Stärkerer Motor": {
-		"an": "Fahrzeug", "form": "rohr", "groesse": Vector3(0.13, 1.3, 0.13), "farbe": Color(0.93, 0.5, 0.16), "paar": true,
+		"an": "Fahrzeug", "form": "rohr", "groesse": Vector3(0.13, 1.3, 0.13), "farbe": Farben.PAPIER, "paar": true,
 		"orte": [Vector3(1.0, 1.7, -0.35), Vector3(1.0, 1.7, -0.15), Vector3(1.0, 1.7, 0.05), Vector3(1.0, 1.7, 0.25)],
 	},
 	"Größeres Kraftfeld": {
-		"an": "Kraftfeldgenerator", "form": "ring", "groesse": Vector3(1.5, 0, 0), "farbe": Color(0.4, 0.8, 1.0), "leuchtet": true,
+		"an": "Kraftfeldgenerator", "form": "ring", "groesse": Vector3(1.5, 0, 0), "farbe": Farben.LUFT,
 		"orte": [Vector3(0, 2.3, 0), Vector3(0, 2.5, 0), Vector3(0, 2.7, 0), Vector3(0, 2.9, 0)],
 	},
 	"Speicher": {
-		"an": "Drohnenstation", "form": "kasten", "groesse": Vector3(0.3, 0.42, 0.42), "farbe": Color(0.93, 0.5, 0.16),
+		"an": "Drohnenstation", "form": "kasten", "groesse": Vector3(0.3, 0.42, 0.42), "farbe": Farben.PAPIER,
 		"orte": [Vector3(-1.02, 0.25, -0.6), Vector3(1.02, 0.25, -0.6), Vector3(-1.02, 0.25, -0.12), Vector3(1.02, 0.25, -0.12)],
 	},
 	"Drohnenmotor": {
-		"an": "Drohne", "form": "kasten", "groesse": Vector3(0.12, 0.1, 0.3), "farbe": Color(0.3, 0.85, 1.0), "leuchtet": true,
+		"an": "Drohne", "form": "kasten", "groesse": Vector3(0.12, 0.1, 0.3), "farbe": Farben.LUFT,
 		"orte": [Vector3(0, 0.34, 0.5), Vector3(-0.17, 0.3, 0.5), Vector3(0.17, 0.3, 0.5), Vector3(-0.34, 0.24, 0.5), Vector3(0.34, 0.24, 0.5)],
 	},
 	"Drohnengreifer": {
-		"an": "Drohne", "form": "kasten", "groesse": Vector3(0.05, 0.05, 0.34), "farbe": Color(0.93, 0.5, 0.16),
+		"an": "Drohne", "form": "kasten", "groesse": Vector3(0.05, 0.05, 0.34), "farbe": Farben.PAPIER,
 		"orte": [Vector3(0, 0.06, -0.75), Vector3(-0.13, 0.08, -0.72), Vector3(0.13, 0.08, -0.72), Vector3(-0.26, 0.12, -0.66), Vector3(0.26, 0.12, -0.66)],
 	},
 	"Rucksack": {
@@ -48,18 +48,18 @@ const LISTE: Dictionary[String, Dictionary] = {
 		"orte": [Vector3(0, 0.72, 0.42), Vector3(0, 0.9, 0.42), Vector3(0, 1.08, 0.42), Vector3(0, 1.26, 0.42)],
 	},
 	"Leichte Stiefel": {
-		"an": "Figur", "form": "kasten", "groesse": Vector3(0.27, 0.045, 0.36), "farbe": Color(0.45, 1.0, 0.55), "leuchtet": true, "paar": true,
+		"an": "Figur", "form": "kasten", "groesse": Vector3(0.27, 0.045, 0.36), "farbe": Farben.MOOS, "paar": true,
 		"orte": [Vector3(0.17, 0.05, 0.02), Vector3(0.17, 0.12, 0.02), Vector3(0.17, 0.19, 0.02), Vector3(0.17, 0.26, 0.02), Vector3(0.17, 0.33, 0.02)],
 	},
 	"Sauerstoffflasche": {
-		"an": "Figur", "form": "rohr", "groesse": Vector3(0.13, 0.34, 0.13), "farbe": Color(0.35, 0.7, 1.0), "paar": true,
+		"an": "Figur", "form": "rohr", "groesse": Vector3(0.13, 0.34, 0.13), "farbe": Farben.LUFT, "paar": true,
 		"orte": [
 			Vector3(0.36, 1.2, 0.36), Vector3(0.36, 0.84, 0.36), Vector3(0.36, 1.2, 0.5), Vector3(0.36, 0.84, 0.5),
 			Vector3(0.5, 1.2, 0.42), Vector3(0.5, 0.84, 0.42), Vector3(0.36, 0.48, 0.36), Vector3(0.5, 0.48, 0.42),
 		],
 	},
 	"Scharfe Klingen": {"an": "Werkzeug", "form": "glanz", "farbe": Color(1.0, 0.95, 0.75), "stark": 0.07},
-	"Gehärtetes Eisen": {"an": "Werkzeug", "form": "glanz", "farbe": Color(0.25, 0.5, 1.0), "stark": 0.4},
+	"Gehärtetes Eisen": {"an": "Werkzeug", "form": "glanz", "farbe": Farben.LUFT, "stark": 0.4},
 }
 
 
@@ -111,9 +111,7 @@ static func _netz(teil: Dictionary) -> Mesh:
 			netz.ring_segments = 6
 	var material := StandardMaterial3D.new()
 	material.albedo_color = teil.farbe
-	material.roughness = 0.8
-	if teil.get("leuchtet", false):
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.roughness = 0.95
 	netz.material = material
 	return netz
 

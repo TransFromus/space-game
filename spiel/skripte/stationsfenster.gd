@@ -3,9 +3,9 @@ extends Fenster
 ## Das Fenster einer Drohnenstation: was sie sammelt, ihr Tank, ihr Speicher und Verbesserungen für ihre Drohne.
 
 var station: Drohnenstation
-var _lage := schild("", 15)
+var _lage := schild("")
 var _wahl: Dictionary[String, Button] = {}
-var _tank := schild("", 15)
+var _tank := schild("")
 var _einfuellen := Button.new()
 var _speicher := HBoxContainer.new()
 var _karten: Array[Karte] = []
@@ -37,7 +37,7 @@ func _ready() -> void:
 		auffrischen())
 	tanken.add_child(_einfuellen)
 	_reihe("Speicher").add_child(_speicher)
-	inhalt.add_child(schild("Drohne und Station verbessern", 17))
+	inhalt.add_child(schild("Drohne und Station verbessern", "Ueberschrift"))
 	var reihe := galerie(3)
 	for eintrag in Drohnenstation.VERBESSERUNGEN:
 		_karten.append(karte_anlegen(reihe, eintrag.text, func() -> void: station.kaufen(eintrag)))
@@ -46,7 +46,7 @@ func _ready() -> void:
 func _reihe(text: String) -> HBoxContainer:
 	var reihe := HBoxContainer.new()
 	reihe.add_theme_constant_override("separation", 10)
-	var name_ := schild(text, 17)
+	var name_ := schild(text, "Ueberschrift")
 	name_.custom_minimum_size.x = 170
 	reihe.add_child(name_)
 	inhalt.add_child(reihe)

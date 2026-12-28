@@ -2,7 +2,7 @@
 
 Ein kleines 3D-Survival-Spiel in Ego-Sicht und Low-Poly-Stil. Du bist mit einem kaputten Raumschiff auf einem kleinen Planeten gestrandet, sammelst Rohstoffe und achtest auf deinen Sauerstoff.
 
-![Ein Fluss auf dem ersten Planeten](bilder/planet.jpg)
+![Das Raumschiff auf dem ersten Planeten](bilder/planet.jpg)
 
 Das Spiel beginnt in deinem Raumschiff im Weltraum. Vom Cockpit aus fliegst du zu einem Planeten und wählst ihn aus. Auf dem ersten, einem erdähnlichen Planeten mit Wäldern, Flüssen und Bergen, sammelst du Holz und Steine, baust Werkzeuge, Generatoren und eine Basis. Schwere Schiffsteile holst du mit einem Fahrzeug mit Kran. Mit Eisen aus den Bergen baust du bessere Werkzeuge und Laser, die Bäume und Steine zurückholen. Drohnen aus eigenen Stationen nehmen dir nach und nach Arbeit ab, und ein vorlauter Begleiter kommentiert alles. Wenn du alle sechs Schiffsteile gefunden und eingebaut hast, fliegst du nach Hause.
 
@@ -34,9 +34,10 @@ Alle Tasten lassen sich in den Einstellungen ändern. Das Spiel speichert von se
 
 ## Aufbau
 - `spiel/`: das Godot-Projekt, geschrieben in GDScript
+- `docs/stil.md`: Farben, Licht und Regeln für das Aussehen
 - `werkzeuge/`: Skripte, die freie Modelle, Texturen, Töne und die Stimme fürs Spiel vorbereiten
 - `steam/`: Screenshots aus einer früheren Phase
 - `vault/`: Konzept, Plan und Berichte als Obsidian-Vault. Der [Entwicklungsplan](vault/areas/space-game-plan.md) zeigt, was als Nächstes kommt.
 
 ## Lizenz
-Der Programmcode steht unter der [GNU GPL Version 3](LICENSE). Modelle, Texturen, Töne und Musik sind CC0, die Stimme stammt aus einem Modell unter Apache 2.0, die Urheber stehen in der [Quellenliste](vault/areas/space-game-quellen.md).
+Der Programmcode steht unter der [GNU GPL Version 3](LICENSE). Modelle, Texturen, Töne und Musik sind CC0, die Stimme stammt aus einem Modell unter Apache 2.0, die Urheber stehen in der [Quellenliste](vault/areas/space-game-quellen.md). Dateien aus KI-Werkzeugen stehen in [LIZENZ.md](spiel/assets/LIZENZ.md), im Moment gibt es keine.

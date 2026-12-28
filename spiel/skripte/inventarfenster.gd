@@ -27,14 +27,14 @@ var _zeiger := Fach.new(false)
 func _ready() -> void:
 	super()
 	dunkel.gui_input.connect(_wegwerfen)
-	_lagerbereich.add_child(schild("Lager", 17))
+	_lagerbereich.add_child(schild("Lager", "Ueberschrift"))
 	var rollen := ScrollContainer.new()
 	rollen.custom_minimum_size = Vector2(0, 188)
 	rollen.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	rollen.add_child(_lagergitter)
 	_lagerbereich.add_child(rollen)
 	inhalt.add_child(_lagerbereich)
-	inhalt.add_child(schild("Rucksack", 17))
+	inhalt.add_child(schild("Rucksack", "Ueberschrift"))
 	inhalt.add_child(_rucksackgitter)
 	for gitter: GridContainer in [_lagergitter, _rucksackgitter]:
 		gitter.columns = SPALTEN
@@ -47,13 +47,13 @@ func _ready() -> void:
 func _spieler_aufbauen() -> void:
 	_hotbar = Hotbarleiste.new(spieler)
 	_hotbar.geklickt.connect(_hotbar_geklickt)
-	_spielerbereich.add_child(schild("Hotbar", 17))
+	_spielerbereich.add_child(schild("Hotbar", "Ueberschrift"))
 	_spielerbereich.add_child(_hotbar)
 	var reihe := HBoxContainer.new()
 	reihe.add_theme_constant_override("separation", 16)
 	reihe.add_child(_figur)
 	var rechts_ := VBoxContainer.new()
-	rechts_.add_child(schild("Dich selbst verbessern", 17))
+	rechts_.add_child(schild("Dich selbst verbessern", "Ueberschrift"))
 	var gitter := galerie(3, rechts_)
 	for eintrag in Verbesserungen.LISTE:
 		if eintrag.ort == "spieler":

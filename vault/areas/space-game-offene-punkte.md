@@ -48,5 +48,10 @@ Diese Fragen hat Claude in den Berichten gestellt, Timon hat sie noch nicht bean
 - Fundort und Menge des Eisens, siehe [[2026-12-28-phase-i]]
 - Kosten und Bedingungen zum Freischalten der Laser, siehe [[2026-12-28-phase-i]]
 - Wie schnell Bäume und Steine von selbst zurückkommen, siehe [[2026-12-28-phase-i]]
+- Texte und Aufnahmen für den Bordcomputer, siehe [[phase-j-look-und-sound]]
+- Eigene Stimme für den Begleiter und ob die Zeilen in [[space-game-begleiter]] so stimmen, siehe [[phase-j-look-und-sound]]
+- Ersatz für die Zeile „noch nie geflogen“
+- Musik für Bau, Gefahr und Ruhe am Schiff, siehe [[phase-j-look-und-sound]]
+- Himmel, Nebel und Licht der DLC-Planeten, siehe [[phase-j-look-und-sound]]
 
 Verknüpft mit [[space-game-plan]] und [[space-game]].

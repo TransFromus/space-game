@@ -12,11 +12,16 @@ config/features=PackedStringArray("4.8", "Forward Plus")
 
 Einstellungen="*res://skripte/einstellungen.gd"
 Klang="*res://skripte/klang.gd"
+Musik="*res://skripte/musik.gd"
 
 [display]
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[gui]
+
+theme/custom="res://oberflaeche.tres"
 
 [input]
 

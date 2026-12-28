@@ -3,9 +3,6 @@ extends CanvasLayer
 ## Alles, was man in der Lobby auf dem Bildschirm sieht: Hinweise, Schilder an den Planeten,
 ## die Tafel zur Planetenauswahl und das Werbebanner für Erweiterungen.
 
-const GUT := Color(0.55, 0.9, 0.55)
-const SCHLECHT := Color(1.0, 0.65, 0.4)
-
 var _schilder: Array[Label] = []
 var _gezeigt: int = -1
 
@@ -30,9 +27,9 @@ func _ready() -> void:
 	for eintrag in Planeten.LISTE:
 		var schild := Label.new()
 		schild.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		schild.add_theme_constant_override("outline_size", 6)
-		schild.add_theme_font_size_override("font_size", 18)
-		schild.modulate = Color.WHITE if eintrag.spielbar else Color(1.0, 0.85, 0.5)
+		schild.theme_type_variation = "Anzeige"
+		if not eintrag.spielbar:
+			schild.add_theme_color_override("font_color", Farben.SIGNAL_SCHRIFT)
 		schilder.add_child(schild)
 		_schilder.append(schild)
 	dunkel.color.a = 1.0
@@ -111,8 +108,8 @@ func _planet_zeigen(nummer: int) -> void:
 		return
 	$Tafel/Rand/Liste/Name.text = eintrag.name
 	$Tafel/Rand/Liste/Text.text = eintrag.text
-	_punkte_zeigen($Tafel/Rand/Liste/Vorteile, "+ ", eintrag.vorteile, GUT)
-	_punkte_zeigen($Tafel/Rand/Liste/Nachteile, "- ", eintrag.nachteile, SCHLECHT)
+	_punkte_zeigen($Tafel/Rand/Liste/Vorteile, "+ ", eintrag.vorteile, "Gut")
+	_punkte_zeigen($Tafel/Rand/Liste/Nachteile, "- ", eintrag.nachteile, "Warnung")
 	var werte: PackedStringArray = []
 	for name_: String in eintrag.werte:
 		werte.append("%s: %s" % [name_, eintrag.werte[name_]])
@@ -126,14 +123,14 @@ func _planet_zeigen(nummer: int) -> void:
 	neu.text = Tasten.einsetzen("{abreissen} halten: von vorn anfangen (löscht deinen Spielstand)")
 
 
-func _punkte_zeigen(kasten: VBoxContainer, zeichen: String, punkte: Array, farbe: Color) -> void:
+func _punkte_zeigen(kasten: VBoxContainer, zeichen: String, punkte: Array, stil: String) -> void:
 	for alt in kasten.get_children():
 		alt.queue_free()
 	for punkt: String in punkte:
 		var zeile := Label.new()
 		zeile.text = zeichen + punkt
 		zeile.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		zeile.add_theme_color_override("font_color", farbe)
+		zeile.theme_type_variation = stil
 		kasten.add_child(zeile)
 
 

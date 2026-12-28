@@ -19,7 +19,7 @@ var _pochen: float = 0.0
 @onready var ziel: Label = $Ziel
 @onready var hinweis: Label = $Hinweis
 @onready var tasten: Label = $Tasten
-@onready var gefahr: TextureRect = $Gefahr
+@onready var gefahr: Panel = $Gefahr
 @onready var todesbild: ColorRect = $Todesbild
 @onready var hotbarleiste := Hotbarleiste.new(spieler)
 
@@ -61,7 +61,7 @@ func _process(delta: float) -> void:
 	_pochen += delta
 	var blinken := 0.55 + 0.45 * sin(_pochen * 7.0) if sauerstoff.ist_knapp() else 1.0
 	luftleiste.modulate = Color(1, 1, 1, blinken)
-	# Der Bildrand wird rot, je weniger Leben man noch hat.
+	# Der Rahmen um das Bild wird deutlicher, je weniger Leben man noch hat.
 	var wunde := 1.0 - gesundheit.leben / gesundheit.maximum
 	gefahr.modulate.a = wunde * (0.8 + 0.2 * sin(_pochen * 4.0))
 	# Beim Fahren steht der Hinweis tiefer, sonst verdeckt er das Fahrzeug.
@@ -85,8 +85,7 @@ func _zeile_anlegen(icon: Texture2D, titel: String) -> Control:
 	zeile.add_child(bild)
 	var zahl := Label.new()
 	zahl.name = "Zahl"
-	zahl.add_theme_font_size_override("font_size", 22)
-	zahl.add_theme_constant_override("outline_size", 6)
+	zahl.theme_type_variation = "Anzeige"
 	zeile.add_child(zahl)
 	materialien.add_child(zeile)
 	return zeile

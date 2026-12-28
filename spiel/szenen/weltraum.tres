@@ -18,4 +18,3 @@ ambient_light_energy = 0.35
 reflected_light_source = 1
 tonemap_mode = 2
 tonemap_white = 4.0
-glow_enabled = true

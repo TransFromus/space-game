@@ -39,7 +39,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	_licht.albedo_color = Color(0.35, 1.0, 0.45) if hat_saft() else Color(1.0, 0.3, 0.25)
+	_licht.albedo_color = Farben.MOOS if hat_saft() else Farben.SIGNAL
 
 
 func stufe(titel: String) -> int:

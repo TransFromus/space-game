@@ -13,8 +13,8 @@ var _bewegung: Tween
 func _ready() -> void:
 	position = UNTEN
 	visible = false
-	var stoff := _farbe(Color(0.86, 0.87, 0.9))
-	var handschuh := _farbe(Color(0.88, 0.5, 0.16))
+	var stoff := _farbe(Farben.PAPIER)
+	var handschuh := _farbe(Farben.SIGNAL)
 	# Unterarm, Handfläche nach oben, vier Finger und der Daumen.
 	_klotz(Vector3(0.0, -0.1, 0.27), Vector3(0.13, 0.12, 0.4), stoff, Vector3(0.35, 0, 0))
 	_klotz(Vector3(0.0, -0.025, 0.09), Vector3(0.15, 0.09, 0.06), handschuh, Vector3(0.35, 0, 0))

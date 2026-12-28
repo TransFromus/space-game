@@ -25,7 +25,7 @@ func _init(spieler: Spieler) -> void:
 		bild.position = Vector2(3, 3)
 		fach.add_child(bild)
 		_bilder.append(bild)
-		var nummer := Fenster.schild(str(i + 1), 11)
+		var nummer := Fenster.schild(str(i + 1), "Winzig")
 		nummer.position = Vector2(5, 1)
 		nummer.modulate = Color(1, 1, 1, 0.7)
 		nummer.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -37,8 +37,7 @@ func auffrischen() -> void:
 	var stufen := _spieler.verbesserungen.stufen
 	for i in Hotbar.PLAETZE:
 		var werkzeug := _spieler.hotbar.plaetze[i]
-		var farbe := Color(1.0, 0.82, 0.35) if i == markiert else Color(0.42, 0.46, 0.54)
-		(get_child(i) as Panel).add_theme_stylebox_override("panel", Fach.rahmen(farbe))
+		(get_child(i) as Panel).theme_type_variation = "FachGewaehlt" if i == markiert else "Fach"
 		(get_child(i) as Panel).tooltip_text = werkzeug
 		if werkzeug.is_empty():
 			_bilder[i].zeigen("", Callable())

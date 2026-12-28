@@ -14,7 +14,7 @@ func _ready() -> void:
 	var bauen := galerie(8)
 	for rezept in Rezepte.LISTE:
 		_baukarten.append(karte_anlegen(bauen, rezept.text, _bauen.bind(rezept)))
-	inhalt.add_child(schild("Geräte verbessern", 17))
+	inhalt.add_child(schild("Geräte verbessern", "Ueberschrift"))
 	var verbessern := galerie(8)
 	for eintrag in Verbesserungen.LISTE:
 		if eintrag.ort == "geraet":

@@ -3,7 +3,6 @@ extends Button
 ## Eine Karte in der Vorschaugalerie: Bild, Name, Kosten und was noch fehlt.
 
 const GROESSE := Vector2(132, 134)
-const ROT := Color(1.0, 0.45, 0.4)
 
 var bild := TextureRect.new()
 ## Steht unten im Fenster, solange die Maus auf der Karte ist.
@@ -65,7 +64,7 @@ func zeigen(titel: String, kosten: Dictionary, status: String, frei: bool, inven
 	_einpassen(_name, titel, 13)
 	_einpassen(_status, status, 11)
 	disabled = not frei or kosten.is_empty() or not inventar.reicht_fuer(kosten)
-	bild.modulate = Color.WHITE if frei else Color(0.55, 0.55, 0.6)
+	bild.modulate = Color.WHITE if frei else Color(1, 1, 1, 0.4)
 	for kind in _kosten.get_children():
 		kind.free()
 	for art: String in kosten:
@@ -74,7 +73,7 @@ func zeigen(titel: String, kosten: Dictionary, status: String, frei: bool, inven
 		zahl.clip_text = false
 		zahl.text = str(kosten[art])
 		if not inventar.reicht_fuer({art: kosten[art]}):
-			zahl.add_theme_color_override("font_color", ROT)
+			zahl.add_theme_color_override("font_color", Farben.SIGNAL_SCHRIFT)
 		_kosten.add_child(zahl)
 
 

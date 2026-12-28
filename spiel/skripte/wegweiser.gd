@@ -20,7 +20,7 @@ var _zeit: float = 0.0
 func _ready() -> void:
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = Color(0.72, 0.6, 1.0)
+	material.albedo_color = Farben.LUFT.lightened(0.3)
 	var kugel := SphereMesh.new()
 	kugel.radius = 0.16
 	kugel.height = 0.32

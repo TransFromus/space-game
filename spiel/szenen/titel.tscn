@@ -15,6 +15,12 @@ environment = ExtResource("2")
 [node name="Licht" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 8, 0)
 
+[node name="Fuelllicht" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.866, 0.17, -0.47, 0, 0.94, 0.342, 0.5, 0.296, -0.814, 0, 8, 0)
+light_color = Color(0.612, 0.769, 0.847, 1)
+light_energy = 0.25
+light_specular = 0.0
+
 [node name="Kamera" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.985, 0.174, 0, -0.174, 0.985, -2.5, 2.6, 11)
 current = true
@@ -36,33 +42,33 @@ grow_vertical = 2
 theme_override_constants/separation = 12
 
 [node name="Name" type="Label" parent="Oberflaeche/Liste"]
+theme_type_variation = &"Grosstitel"
 layout_mode = 2
-theme_override_font_sizes/font_size = 64
 text = "Space Game"
 
 [node name="Starten" type="Button" parent="Oberflaeche/Liste"]
+theme_type_variation = &"Grossknopf"
 layout_mode = 2
 focus_mode = 0
-theme_override_font_sizes/font_size = 22
 text = "Spiel starten (beliebige Taste)"
 
 [node name="Weiter" type="Button" parent="Oberflaeche/Liste"]
+theme_type_variation = &"Grossknopf"
 layout_mode = 2
 focus_mode = 0
-theme_override_font_sizes/font_size = 22
 text = "Auf dem Planeten weiterspielen"
 
 [node name="Einstellungen" type="Button" parent="Oberflaeche/Liste"]
+theme_type_variation = &"Grossknopf"
 layout_mode = 2
 focus_mode = 0
-theme_override_font_sizes/font_size = 22
 text = "Einstellungen"
 
 [node name="Einstellungsfeld" parent="Oberflaeche/Liste" instance=ExtResource("4")]
 layout_mode = 2
 
 [node name="Beenden" type="Button" parent="Oberflaeche/Liste"]
+theme_type_variation = &"Grossknopf"
 layout_mode = 2
 focus_mode = 0
-theme_override_font_sizes/font_size = 22
 text = "Beenden"

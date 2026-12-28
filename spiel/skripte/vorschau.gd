@@ -34,6 +34,8 @@ func _init(groesse: Vector2) -> void:
 		_umgebung.ambient_light_energy = 0.7
 	_kamera.environment = _umgebung
 	_kamera.fov = 30.0
+	# Sonst gleitet sie von der Lage des vorigen Bildes in die neue.
+	_kamera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_raum.add_child(_kamera)
 	var sonne := DirectionalLight3D.new()
 	sonne.basis = Basis.looking_at(Vector3(0.6, -1.0, -0.8))

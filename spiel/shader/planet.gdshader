@@ -1,12 +1,12 @@
 shader_type spatial;
-// Ein Planet aus dem Weltraum gesehen: Meer, Land, Schnee, Wolken und leuchtender Rand.
+// Ein Planet aus dem Weltraum gesehen: Meer, Land, Schnee, Wolken und ein heller Rand.
 // Ohne Änderungen ist es der erdähnliche erste Planet.
 
-uniform vec3 meer_tief = vec3(0.01, 0.06, 0.16);
-uniform vec3 meer_flach = vec3(0.03, 0.20, 0.30);
-uniform vec3 land_tief = vec3(0.16, 0.30, 0.09);
+uniform vec3 meer_tief = vec3(0.04, 0.11, 0.17);
+uniform vec3 meer_flach = vec3(0.10, 0.25, 0.32);
+uniform vec3 land_tief = vec3(0.20, 0.29, 0.12);
 uniform vec3 land_hoch = vec3(0.42, 0.38, 0.22);
-uniform vec3 rand = vec3(0.35, 0.6, 1.0);
+uniform vec3 rand = vec3(0.40, 0.62, 0.74);
 uniform float wolken : hint_range(0.0, 1.0) = 0.9;
 // Verschiebt das Muster, damit jeder Planet andere Kontinente hat.
 uniform float versatz = 0.0;
@@ -51,8 +51,7 @@ void fragment() {
 	float wolke = wolken * smoothstep(0.50, 0.68, gebirge(ort * vec3(4.0, 7.0, 4.0) + 40.0 + versatz + TIME * 0.01));
 	farbe = mix(farbe, vec3(0.95), wolke);
 	float kante = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);
-	ALBEDO = mix(farbe, rand, kante * 0.7);
-	EMISSION = rand * rand * kante * 0.5;
-	ROUGHNESS = mix(0.35, 0.95, max(land, wolke));
-	SPECULAR = 0.3;
+	ALBEDO = mix(farbe, rand, kante * 0.45);
+	ROUGHNESS = 0.95;
+	SPECULAR = 0.1;
 }
