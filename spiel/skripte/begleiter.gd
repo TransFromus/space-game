@@ -139,10 +139,11 @@ func _auf_stillstand_achten(delta: float) -> void:
 
 
 func _auf_erste_funde_achten() -> void:
-	if spieler.inventar.mengen["Holz"] > 0 and not erlebt.has("erstes_holz"):
-		reagieren("erstes_holz")
-	elif spieler.inventar.mengen["Stein"] > 0 and not erlebt.has("erster_stein"):
-		reagieren("erster_stein")
+	for art: String in Planeten.rohstoffe():
+		var fund: String = Rohstoffe.LISTE[art].erster_fund
+		if spieler.inventar.mengen[art] > 0 and not erlebt.has(fund):
+			reagieren(fund)
+			return
 
 
 func _geschichte_erzaehlen() -> void:

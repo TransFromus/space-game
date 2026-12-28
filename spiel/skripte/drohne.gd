@@ -54,9 +54,12 @@ func _zuschlagen(delta: float) -> void:
 		_ladung_art = _ziel.art
 
 
-## Nimmt den nächsten freien Rohstoff der Art, von der gerade weniger da ist.
+## Nimmt den nächsten freien Rohstoff der Art, von der gerade am wenigsten da ist.
 func _ziel_suchen() -> void:
-	var knapp: String = "Holz" if inventar.mengen["Holz"] <= inventar.mengen["Stein"] else "Stein"
+	var knapp: String = Planeten.rohstoffe()[0]
+	for art: String in Planeten.rohstoffe():
+		if inventar.mengen[art] < inventar.mengen[knapp]:
+			knapp = art
 	var bester := INF
 	for rohstoff: Rohstoff in get_tree().get_nodes_in_group("rohstoffe"):
 		if rohstoff.vergeben or rohstoff.uebrig == 0:

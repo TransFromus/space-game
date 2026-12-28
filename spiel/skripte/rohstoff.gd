@@ -2,7 +2,7 @@ class_name Rohstoff
 extends StaticBody3D
 ## Etwas zum Sammeln, zum Beispiel ein Baum oder ein Stein. Wächst nach einer Weile nach.
 
-## Name im Inventar, also "Holz" oder "Stein".
+## Name im Inventar. Muss in rohstoffe.gd stehen.
 @export var art: String = "Holz"
 ## Mit diesem Werkzeug bekommt man mehr.
 @export var werkzeug: String = "Axt"
@@ -31,7 +31,7 @@ func _ready() -> void:
 	uebrig = schlaege
 	netz.mesh = Modelle.netz(modell)
 	netz.scale = Vector3.ONE * groesse
-	if art == "Stein":
+	if not Rohstoffe.LISTE[art].faellt_um:
 		kollision.shape = Modelle.form(netz.mesh)
 		kollision.scale = Vector3.ONE * groesse
 	set_physics_process(false)
@@ -59,7 +59,7 @@ func abbauen() -> bool:
 
 ## Ein kurzes Zittern nach jedem Schlag. Steine werden dabei auch kleiner.
 func _wackeln() -> void:
-	if art == "Stein":
+	if not Rohstoffe.LISTE[art].faellt_um:
 		netz.scale *= 0.85
 	_neue_bewegung()
 	_bewegung.tween_property(netz, "rotation:z", 0.035, 0.05)
@@ -70,7 +70,7 @@ func _wackeln() -> void:
 ## Ein Baum kippt um, ein Stein zerbröselt.
 func _verschwinden() -> void:
 	_neue_bewegung()
-	if art == "Holz":
+	if Rohstoffe.LISTE[art].faellt_um:
 		_bewegung.tween_property(netz, "rotation:z", PI / 2.0, 1.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		_bewegung.tween_interval(0.5)
 	_bewegung.tween_property(netz, "scale", Vector3.ONE * 0.01, 0.2)

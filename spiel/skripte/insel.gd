@@ -12,10 +12,10 @@ const SCHIFFSTEIL := preload("res://szenen/schiffsteil.tscn")
 
 @export var anzahl_steine: int = 290
 @export var anzahl_felsen: int = 80
-@export var baum: PackedScene
-@export var stein: PackedScene
 
 var _zufall := RandomNumberGenerator.new()
+## Schon geladene Szenen der Rohstoffe.
+var _szenen: Dictionary[String, PackedScene] = {}
 ## Hier liegen Schiffsteile. Drumherum bleibt Platz frei.
 var _freihalten: Array[Vector2] = []
 
@@ -66,7 +66,7 @@ func _baeume_verteilen() -> void:
 			# Oben in den Bergen wachsen Nadelbäume, unten meist Laubbäume.
 			var nadel := _zufall.randf() < smoothstep(4.0, 11.0, hoehe) * 0.9 + 0.12
 			var sorten := NADELBAEUME if nadel else LAUBBAEUME
-			_rohstoff_setzen(baum, sorten, ort, _zufall.randf_range(0.8, 1.25), 0.08)
+			_rohstoff_setzen("Holz", sorten, ort, _zufall.randf_range(0.8, 1.25), 0.08)
 
 
 func _steine_verteilen() -> void:
@@ -75,12 +75,14 @@ func _steine_verteilen() -> void:
 		# Die Wurzel sorgt dafür, dass die Steine gleichmäßig verteilt sind und nicht in der Mitte klumpen.
 		var ort := Vector2.from_angle(_zufall.randf() * TAU) * lerpf(12.0, 240.0, sqrt(_zufall.randf()))
 		if _ist_platz(ort, 0.7, 2.5):
-			_rohstoff_setzen(stein, STEINE, ort, _zufall.randf_range(0.5, 0.75), 0.2)
+			_rohstoff_setzen("Stein", STEINE, ort, _zufall.randf_range(0.5, 0.75), 0.2)
 			gesetzt += 1
 
 
-func _rohstoff_setzen(szene: PackedScene, sorten: Array[String], ort: Vector2, groesse: float, tief: float) -> void:
-	var rohstoff: Rohstoff = szene.instantiate()
+func _rohstoff_setzen(art: String, sorten: Array[String], ort: Vector2, groesse: float, tief: float) -> void:
+	if not _szenen.has(art):
+		_szenen[art] = load(Rohstoffe.LISTE[art].szene)
+	var rohstoff: Rohstoff = _szenen[art].instantiate()
 	rohstoff.modell = sorten[_zufall.randi() % sorten.size()]
 	rohstoff.groesse = groesse
 	# Etwas im Boden versenkt, damit am Hang nichts schwebt.

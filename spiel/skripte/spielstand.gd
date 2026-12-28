@@ -46,6 +46,7 @@ func speichern() -> void:
 	var ort := spieler.global_position
 	var daten := {
 		"version": VERSION,
+		"planet": Planeten.aktuell,
 		"mengen": spieler.inventar.mengen,
 		"werkzeuge": spieler.inventar.werkzeuge,
 		"stufen": spieler.verbesserungen.stufen,
@@ -82,6 +83,8 @@ func laden() -> bool:
 		DirAccess.rename_absolute(pfad, pfad + ".kaputt")
 		return false
 
+	# Fehlt in älteren Spielständen, damals gab es nur den ersten Planeten.
+	Planeten.aktuell = int(daten.get("planet", 0))
 	for art in daten.mengen:
 		spieler.inventar.mengen[art] = int(daten.mengen[art])
 	spieler.inventar.werkzeuge.assign(daten.werkzeuge)

@@ -5,8 +5,14 @@ extends Node
 ## Wird gesendet, sobald sich etwas ändert. Die Anzeige hört darauf.
 signal geaendert
 
-var mengen: Dictionary[String, int] = {"Holz": 0, "Stein": 0}
+## Rohstoffe von anderen Planeten kommen dazu, sobald man sie zum ersten Mal hat.
+var mengen: Dictionary[String, int] = {}
 var werkzeuge: Array[String] = []
+
+
+func _init() -> void:
+	for art: String in Planeten.rohstoffe():
+		mengen[art] = 0
 
 
 func hinzufuegen(art: String, anzahl: int = 1) -> void:

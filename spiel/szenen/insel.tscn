@@ -2,8 +2,6 @@
 
 [ext_resource type="Script" path="res://skripte/insel.gd" id="1"]
 [ext_resource type="PackedScene" path="res://szenen/spieler.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://szenen/baum.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://szenen/stein.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://szenen/raumschiff.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://szenen/begleiter.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://szenen/menue.tscn" id="7"]
@@ -34,8 +32,6 @@ size = Vector2(1600, 1600)
 
 [node name="Insel" type="Node3D"]
 script = ExtResource("1")
-baum = ExtResource("3")
-stein = ExtResource("4")
 
 [node name="Umgebung" type="WorldEnvironment" parent="."]
 environment = ExtResource("9")

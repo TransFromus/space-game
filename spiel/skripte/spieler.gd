@@ -206,9 +206,9 @@ func _sammeln(delta: float) -> void:
 		_pause = schlagpause
 		hand.schwingen()
 		if rohstoff.uebrig == 0:
-			Klang.spielen("baum_faellt" if rohstoff.art == "Holz" else "stein_bricht")
+			Klang.spielen(Rohstoffe.LISTE[rohstoff.art].bruch)
 		else:
-			Klang.spielen("holz" if rohstoff.art == "Holz" else "stein")
+			Klang.spielen(Rohstoffe.LISTE[rohstoff.art].schlag)
 		inventar.hinzufuegen(rohstoff.art, ausbeute_mit_werkzeug if hat_werkzeug else 1)
 
 
