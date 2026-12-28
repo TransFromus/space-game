@@ -19,17 +19,17 @@ Vorheriger Bericht: [[phase-j-look-und-sound]]
 
 | Phase | Commit | Ergebnis |
 | --- | --- | --- |
-| D-Nachtrag: Begleiter | [df0f880](https://github.com/tfrommichen-source/space-game/commit/df0f880) | fertig |
-| G: Kernmechaniken | [1f33bba](https://github.com/tfrommichen-source/space-game/commit/1f33bba) | fertig |
-| H: Lobby-Prüfung | [976e5cc](https://github.com/tfrommichen-source/space-game/commit/976e5cc) | drei Fehler gefunden und behoben |
-| I: Drohnen | [f01b675](https://github.com/tfrommichen-source/space-game/commit/f01b675) | fertig |
-| I: Laser und Chronostrahl | [7f1e754](https://github.com/tfrommichen-source/space-game/commit/7f1e754) | fertig |
-| J: Musik, Stimmen und Geräusche | [b597089](https://github.com/tfrommichen-source/space-game/commit/b597089) | fertig |
-| J: Raumschiff neu gebaut, Boden-Flackern behoben | [0ad00e9](https://github.com/tfrommichen-source/space-game/commit/0ad00e9) | fertig |
-| J: Geräte, Fahrzeug und Werkzeuge im neuen Stil | [4a59cf0](https://github.com/tfrommichen-source/space-game/commit/4a59cf0) | fertig |
-| J: Bäume, Steine und Pflanzen im neuen Stil | [33c8269](https://github.com/tfrommichen-source/space-game/commit/33c8269) | fertig |
-| J: Grafik-Einstellung, Leistung und Stilregeln | [c33d37a](https://github.com/tfrommichen-source/space-game/commit/c33d37a) | fertig, RTX 2060 nicht gemessen |
-| Schlussprüfung | [c910f68](https://github.com/tfrommichen-source/space-game/commit/c910f68), [631c638](https://github.com/tfrommichen-source/space-game/commit/631c638) | vier Kleinigkeiten gefunden und behoben |
+| D-Nachtrag: Begleiter | [f37ad1f](https://github.com/tfrommichen-source/space-game/commit/f37ad1f) | fertig |
+| G: Kernmechaniken | [47a64d3](https://github.com/tfrommichen-source/space-game/commit/47a64d3) | fertig |
+| H: Lobby-Prüfung | [960f9c5](https://github.com/tfrommichen-source/space-game/commit/960f9c5) | drei Fehler gefunden und behoben |
+| I: Drohnen | [b46c516](https://github.com/tfrommichen-source/space-game/commit/b46c516) | fertig |
+| I: Laser und Chronostrahl | [c7963e6](https://github.com/tfrommichen-source/space-game/commit/c7963e6) | fertig |
+| J: Musik, Stimmen und Geräusche | [2d2126f](https://github.com/tfrommichen-source/space-game/commit/2d2126f) | fertig |
+| J: Raumschiff neu gebaut, Boden-Flackern behoben | [d48cf38](https://github.com/tfrommichen-source/space-game/commit/d48cf38) | fertig |
+| J: Geräte, Fahrzeug und Werkzeuge im neuen Stil | [123d6f2](https://github.com/tfrommichen-source/space-game/commit/123d6f2) | fertig |
+| J: Bäume, Steine und Pflanzen im neuen Stil | [1f8aad0](https://github.com/tfrommichen-source/space-game/commit/1f8aad0) | fertig |
+| J: Grafik-Einstellung, Leistung und Stilregeln | [11c1e11](https://github.com/tfrommichen-source/space-game/commit/11c1e11) | fertig, RTX 2060 nicht gemessen |
+| Schlussprüfung | [0166335](https://github.com/tfrommichen-source/space-game/commit/0166335), [6fb726e](https://github.com/tfrommichen-source/space-game/commit/6fb726e) | vier Kleinigkeiten gefunden und behoben |
 
 Phase F (Steam) wurde nicht angefasst.
 
