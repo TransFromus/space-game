@@ -5,9 +5,13 @@ var tastenfeld := Tastenfeld.new()
 
 
 func _ready() -> void:
-	_regler("Lautstärke", Einstellungen.lautstaerke, 1.0, func(wert: float) -> void: Einstellungen.lautstaerke = wert)
+	_regler("Gesamtlautstärke", Einstellungen.lautstaerke, 1.0, func(wert: float) -> void: Einstellungen.lautstaerke = wert)
 	_regler("Musik", Einstellungen.musik, 1.0, func(wert: float) -> void: Einstellungen.musik = wert)
-	_regler("Stimme", Einstellungen.stimme, 1.0, func(wert: float) -> void: Einstellungen.stimme = wert)
+	_regler("Sprache Begleiter", Einstellungen.sprache_begleiter, 1.0,
+			func(wert: float) -> void: Einstellungen.sprache_begleiter = wert)
+	_regler("Sprache Computer", Einstellungen.sprache_computer, 1.0,
+			func(wert: float) -> void: Einstellungen.sprache_computer = wert)
+	_regler("Effekte", Einstellungen.effekte, 1.0, func(wert: float) -> void: Einstellungen.effekte = wert)
 	_regler("Maus", Einstellungen.maus, 3.0, func(wert: float) -> void: Einstellungen.maus = maxf(wert, 0.1))
 	_beschriften("Vollbild")
 	var schalter := CheckButton.new()

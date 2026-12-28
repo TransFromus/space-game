@@ -90,19 +90,9 @@ func verbesserung_zeigen(karte: Karte, eintrag: Dictionary, stufe: int, braucht:
 	if not braucht.is_empty():
 		status = "braucht " + braucht
 	var naechste: int = mini(stufe + 1, eintrag.hoechstens)
-	karte.bild.zeigen("%s %d" % [eintrag.name, naechste], Aussehen.verbesserung.bind(eintrag.name, naechste),
-			Vorschau.VORN if Anbauten.LISTE[eintrag.name].an == "Werkzeug" else _blick(eintrag.name))
+	karte.bild_setzen(eintrag.name, naechste)
 	karte.zeigen(eintrag.name, {} if voll else Verbesserungen.kosten_fuer(eintrag, stufe),
 			"fertig ausgebaut" if voll else status, braucht.is_empty(), spieler.inventar)
-
-
-## Was hinten sitzt, sieht man nur von hinten.
-func _blick(name_: String) -> Vector3:
-	match name_:
-		"Rucksack", "Sauerstoffflasche": return Vector3(0.7, 0.35, 1.0)
-		"Reinigungsfilter", "Drohnenmotor": return Vector3(0.9, 0.5, 1.0)
-		"Drohnengreifer": return Vector3(-0.8, 0.5, -1.0)
-	return Vorschau.SCHRAEG
 
 
 ## Steht unten, solange die Maus auf keiner Karte ist.

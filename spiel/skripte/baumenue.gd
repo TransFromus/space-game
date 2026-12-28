@@ -44,7 +44,6 @@ func standardinfo() -> String:
 
 func auffrischen() -> void:
 	super()
-	var stufen := spieler.verbesserungen.stufen
 	for i in _baukarten.size():
 		var rezept := Rezepte.LISTE[i]
 		var status := ""
@@ -53,8 +52,7 @@ func auffrischen() -> void:
 		elif rezept.has("hoechstens"):
 			status = "%d von %d" % [spieler.baumeister.anzahl(rezept.name), rezept.hoechstens]
 		var fertig: bool = status == "vorhanden" or spieler.baumeister.schon_da(rezept)
-		_baukarten[i].bild.zeigen("%s %s" % [rezept.name, stufen], Aussehen.bauteil.bind(rezept, stufen),
-				Vorschau.VORN if rezept.art == "werkzeug" else Vorschau.SCHRAEG)
+		_baukarten[i].bild_setzen(rezept.name)
 		_baukarten[i].zeigen(rezept.name, {} if fertig else rezept.kosten, status, true, spieler.inventar)
 	for i in _kaufkarten.size():
 		var eintrag := _angebote[i]

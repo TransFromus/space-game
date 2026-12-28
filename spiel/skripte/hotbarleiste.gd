@@ -43,7 +43,7 @@ func auffrischen() -> void:
 		if werkzeug.is_empty():
 			_bilder[i].zeigen("", Callable())
 		elif werkzeug == Laser.GERAET:
-			_bilder[i].zeigen(werkzeug + _spieler.laser.aktiv, Aussehen.laser.bind(_spieler.laser.aktiv), Vector3(-1, 0.4, -0.5))
+			_bilder[i].zeigen(werkzeug + _spieler.laser.aktiv, Aussehen.laser.bind(_spieler.laser.aktiv), Vorschaubilder.LASERBLICK)
 		else:
 			var glanz := "%s %d %d" % [werkzeug, stufen.get("Scharfe Klingen", 0), stufen.get("Gehärtetes Eisen", 0)]
 			_bilder[i].zeigen(glanz, Aussehen.werkzeug.bind(werkzeug, stufen), Vorschau.VORN)

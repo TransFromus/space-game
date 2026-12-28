@@ -151,7 +151,7 @@ func sagen(spruch: String) -> void:
 	text.text = "%s: %s" % [Sprueche.NAME, spruch]
 	sprechblase.visible = true
 	# Längere Texte bleiben länger stehen.
-	ausblenden.start(maxf(2.5 + spruch.length() * 0.06, Klang.sprechen(spruch) + 0.8))
+	ausblenden.start(maxf(2.5 + spruch.length() * 0.06, Klang.geist_sagt(spruch) + 0.8))
 
 
 func _schweben() -> void:

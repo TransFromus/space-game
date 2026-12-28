@@ -34,6 +34,7 @@ shape = SubResource("form")
 aktiv = false
 
 [node name="Brummen" type="AudioStreamPlayer3D" parent="."]
+bus = &"Effekte"
 stream = ExtResource("3")
 volume_db = -3.0
 unit_size = 3.0

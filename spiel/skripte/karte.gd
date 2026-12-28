@@ -5,7 +5,7 @@ extends Button
 const GROESSE := Vector2(132, 134)
 const ROT := Color(1.0, 0.45, 0.4)
 
-var bild := Vorschau.new(Vector2(122, 62))
+var bild := TextureRect.new()
 ## Steht unten im Fenster, solange die Maus auf der Karte ist.
 var beschreibung: String = ""
 var _name := _schild(13)
@@ -25,6 +25,11 @@ func _init() -> void:
 	liste.add_theme_constant_override("separation", 0)
 	liste.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(liste)
+	bild.custom_minimum_size = Vector2(122, 62)
+	bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	bild.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	bild.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_kosten.alignment = BoxContainer.ALIGNMENT_CENTER
 	_kosten.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_kosten.add_theme_constant_override("separation", 3)
@@ -49,6 +54,10 @@ static func _einpassen(schild: Label, text: String, groesse: int) -> void:
 	while groesse > 8 and schrift.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse).x > GROESSE.x - 12.0:
 		groesse -= 1
 	schild.add_theme_font_size_override("font_size", groesse)
+
+
+func bild_setzen(name_: String, stufe: int = 0) -> void:
+	bild.texture = Vorschaubilder.laden(name_, stufe)
 
 
 ## Leere Kosten heißen: Hier gibt es nichts mehr zu kaufen.

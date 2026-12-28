@@ -1,6 +1,7 @@
 class_name Sprueche
 ## Alles, was der Begleiter sagt. Neue Zeilen kann man einfach dazuschreiben.
-## Gesprochen werden sie erst, wenn werkzeuge/stimme.py danach neu gelaufen ist. Bis dahin steht nur der Text da.
+## Die Aufnahme einer Zeile heißt assets/audio/voice/geist/<schluessel>.mp3. Alle Schlüssel stehen in der
+## Vault-Notiz space-game-begleiter. Ohne Aufnahme steht nur der Text da.
 
 ## Der Name über den Texten. Nur ein Platzhalter, bis der Begleiter seinen eigenen Namen bekommt.
 const NAME := "Geist"
@@ -244,3 +245,28 @@ const GESCHICHTE: Array[Dictionary] = [
 	{"minute": 28.0, "text": "Wenn das Schiff wieder fliegt, dann ... nein. Reparier es erst mal."},
 	{"minute": 40.0, "text": "Falls ich es nicht oft genug sage: Ich bin froh, dass du es bist."},
 ]
+
+static var _schluessel: Dictionary[String, String] = {}
+
+
+## Der Dateiname einer Zeile, zum Beispiel "sturz_2". Leer, wenn es die Zeile hier nicht gibt.
+static func schluessel(text: String) -> String:
+	return alle_schluessel().find_key(text) if alle_schluessel().values().has(text) else ""
+
+
+## Alle Zeilen des Begleiters mit ihrem Schlüssel. Steht eine Zeile an zwei Stellen, zählt nur die erste.
+static func alle_schluessel() -> Dictionary[String, String]:
+	if _schluessel.is_empty():
+		var listen: Dictionary[String, Array] = {}
+		listen.assign(SITUATIONEN)
+		for ziel in ZIELE:
+			listen["rat_" + ziel] = [ZIELE[ziel].rat]
+		listen["ankunft"] = ANKUNFT
+		listen["abheben"] = ABHEBEN
+		listen["ende"] = ENDE
+		listen["geschichte"] = GESCHICHTE.map(func(teil: Dictionary) -> String: return teil.text)
+		for liste in listen:
+			for i in listen[liste].size():
+				if not _schluessel.values().has(listen[liste][i]):
+					_schluessel["%s_%d" % [liste.to_lower(), i + 1]] = listen[liste][i]
+	return _schluessel

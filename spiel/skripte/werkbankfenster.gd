@@ -31,12 +31,12 @@ func standardinfo() -> String:
 func auffrischen() -> void:
 	super()
 	var laser := spieler.laser
-	_geraet.bild.zeigen("geraet", Aussehen.laser, Vector3(-1, 0.4, -0.5))
+	_geraet.bild_setzen(Laser.GERAET)
 	_geraet.zeigen(Laser.GERAET, {} if laser.hat_geraet() else Laser.GERAET_KOSTEN,
 			"vorhanden" if laser.hat_geraet() else "herstellen", true, spieler.inventar)
 	for name_ in _karten:
 		var karte := _karten[name_]
-		karte.bild.zeigen(name_, Aussehen.laser.bind(name_), Vector3(-1, 0.4, -0.5))
+		karte.bild_setzen(name_)
 		if laser.hergestellt.has(name_):
 			karte.zeigen(name_, {}, "vorhanden", true, spieler.inventar)
 		elif laser.freigeschaltet.has(name_):

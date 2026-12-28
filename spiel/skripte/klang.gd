@@ -15,7 +15,9 @@ const TOENE: Dictionary[String, int] = {
 var _varianten: Dictionary[String, Array] = {}
 var _spieler: Array[AudioStreamPlayer] = []
 var _naechster: int = 0
-var _stimme := AudioStreamPlayer.new()
+## Der Begleiter und der Bordcomputer haben jeder eine eigene Stimme und einen eigenen Bus.
+var geist := Sprecher.new("Sprache_Begleiter")
+var computer := Sprecher.new("Sprache_Computer")
 
 
 func _ready() -> void:
@@ -29,20 +31,13 @@ func _ready() -> void:
 	# Acht Abspieler reichen, damit sich mehrere Töne überlagern können.
 	for i in 8:
 		var abspieler := AudioStreamPlayer.new()
+		abspieler.bus = "Effekte"
 		add_child(abspieler)
 		_spieler.append(abspieler)
-	for bus: String in ["Musik", "Stimme"]:
-		AudioServer.add_bus()
-		AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
-	_stimme.bus = "Stimme"
-	# Wer das Menü öffnet, hält auch den Satz an.
-	_stimme.process_mode = Node.PROCESS_MODE_PAUSABLE
-	add_child(_stimme)
-	var musik := dauerton("musik")
-	musik.bus = "Musik"
-	musik.volume_linear = 0.6
-	add_child(musik)
-	musik.play()
+	geist.andere = computer
+	computer.andere = geist
+	add_child(geist)
+	add_child(computer)
 	Einstellungen.anwenden()
 
 
@@ -55,31 +50,43 @@ func spielen(ton: String, hoehe: float = 1.0) -> void:
 	abspieler.play()
 
 
-## Spricht einen Text und gibt die Länge in Sekunden zurück. Ohne Aufnahme bleibt es still, die Länge ist dann 0.
-## Die Aufnahmen macht werkzeuge/stimme.py. Der Dateiname ist eine Prüfsumme des Textes.
-func sprechen(text: String) -> float:
-	_stimme.stop()
-	var pfad := _aufnahme(text)
-	if not ResourceLoader.exists(pfad):
-		return 0.0
-	_stimme.stream = load(pfad)
-	_stimme.play()
-	return _stimme.stream.get_length()
+## Der Begleiter sagt einen Satz. Gibt zurück, nach wie vielen Sekunden er fertig ist, oder 0 ohne Aufnahme.
+func geist_sagt(text: String) -> float:
+	var aufnahme := _geist_aufnahme(text)
+	if aufnahme == null:
+		# Auch ohne Aufnahme ist der alte Satz vorbei.
+		geist.schweigen()
+	return geist.sprechen(text, aufnahme)
 
 
 ## So viele Sekunden dauert die Aufnahme. 0, wenn es keine gibt.
 func sprechdauer(text: String) -> float:
-	var pfad := _aufnahme(text)
-	return load(pfad).get_length() if ResourceLoader.exists(pfad) else 0.0
+	var aufnahme := _geist_aufnahme(text)
+	return aufnahme.get_length() if aufnahme else 0.0
 
 
-func _aufnahme(text: String) -> String:
-	return "res://stimme/%s.ogg" % text.md5_text().left(12)
+## Der Bordcomputer meldet ein Ereignis. Die Aufnahme heißt wie das Ereignis.
+func computer_meldet(ereignis: String, ersatztext: String = "") -> void:
+	var aufnahme := Assets.ton("audio/voice/computer/" + ereignis)
+	computer.sprechen(ereignis, aufnahme if aufnahme else _vorlaeufig(ersatztext))
 
 
-## Hört sofort auf zu sprechen, zum Beispiel beim Überspringen.
+func _geist_aufnahme(text: String) -> AudioStream:
+	var aufnahme := Assets.ton("audio/voice/geist/" + Sprueche.schluessel(text))
+	return aufnahme if aufnahme else _vorlaeufig(text)
+
+
+## Die bisherige Stimme spricht, bis es eine neue Aufnahme gibt. Sie macht werkzeuge/stimme.py,
+## der Dateiname ist eine Prüfsumme des Textes.
+func _vorlaeufig(text: String) -> AudioStream:
+	var pfad := "res://stimme/%s.ogg" % text.md5_text().left(12)
+	return load(pfad) if ResourceLoader.exists(pfad) else null
+
+
+## Beide Stimmen hören sofort auf, zum Beispiel beim Überspringen.
 func schweigen() -> void:
-	_stimme.stop()
+	geist.schweigen()
+	computer.schweigen()
 
 
 ## Ein Abspieler für einen Ton, der sich endlos wiederholt.
@@ -88,4 +95,5 @@ func dauerton(ton: String) -> AudioStreamPlayer:
 	var stueck: AudioStreamOggVorbis = load("res://klaenge/%s.ogg" % ton)
 	stueck.loop = true
 	abspieler.stream = stueck
+	abspieler.bus = "Effekte"
 	return abspieler

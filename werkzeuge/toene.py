@@ -112,4 +112,4 @@ for name, datei, start, laenge, blende, laut in SCHLEIFEN:
 
 musik = next(QUELLE.rglob("daydream.mp3"))
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(musik), "-map", "0:a", "-map_metadata", "-1",
-                "-c:a", "libvorbis", "-q:a", "3", str(ZIEL / "musik.ogg")], check=True)
+                "-c:a", "libvorbis", "-q:a", "3", str(ZIEL.parent / "assets/audio/music/erkundung.ogg")], check=True)

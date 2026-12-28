@@ -12,6 +12,7 @@ physics_interpolation_mode = 2
 fov = 60.0
 
 [node name="Triebwerk" type="AudioStreamPlayer" parent="."]
+bus = &"Effekte"
 stream = ExtResource("2")
 
 [node name="Dunkel" type="ColorRect" parent="."]

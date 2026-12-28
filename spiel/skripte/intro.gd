@@ -77,7 +77,7 @@ func _beenden() -> void:
 func _texte_zeigen() -> void:
 	if _naechster_text < Sprueche.INTRO.size() and zeit >= Sprueche.INTRO[_naechster_text].sekunde:
 		untertitel.text = "Bordcomputer: " + Sprueche.INTRO[_naechster_text].text
-		Klang.sprechen(Sprueche.INTRO[_naechster_text].text)
+		Klang.computer_meldet("intro_%d" % (_naechster_text + 1), Sprueche.INTRO[_naechster_text].text)
 		_naechster_text += 1
 	elif _naechster_text == 1 and zeit > 4.5:
 		untertitel.text = ""

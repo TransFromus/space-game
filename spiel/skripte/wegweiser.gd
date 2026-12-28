@@ -2,6 +2,8 @@ class_name Wegweiser
 extends MultiMeshInstance3D
 ## Eine Spur aus leuchtenden Punkten am Boden, die zum Raumschiff führt.
 
+signal gestartet
+
 const PUNKTE := 26
 const ABSTAND := 2.2
 ## So viele Sekunden bleibt die Spur zu sehen.
@@ -38,10 +40,14 @@ func _ready() -> void:
 
 
 func zeigen() -> void:
+	var war_an := visible
 	_rest = DAUER
 	visible = true
 	set_process(true)
 	_process(0.0)
+	# Wer schon am Schiff steht, braucht keinen Weg. Dann ist er gleich wieder aus.
+	if visible and not war_an:
+		gestartet.emit()
 
 
 func ausblenden() -> void:

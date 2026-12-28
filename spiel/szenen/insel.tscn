@@ -24,6 +24,7 @@
 [ext_resource type="Script" path="res://skripte/werkbankfenster.gd" id="22"]
 [ext_resource type="Script" path="res://skripte/stationsfenster.gd" id="23"]
 [ext_resource type="Script" path="res://skripte/entwickler.gd" id="24"]
+[ext_resource type="Script" path="res://skripte/bordcomputer.gd" id="25"]
 
 [sub_resource type="ShaderMaterial" id="erde"]
 shader = ExtResource("13")
@@ -104,6 +105,9 @@ script = ExtResource("23")
 
 [node name="Entwickler" type="Node" parent="."]
 script = ExtResource("24")
+
+[node name="Bordcomputer" type="Node" parent="."]
+script = ExtResource("25")
 
 [node name="Natur" type="Node" parent="."]
 script = ExtResource("17")
