@@ -24,7 +24,10 @@ GLUT, GUMMI = "#ff8b3d", "#262a2f"
 # --- Helfer -----------------------------------------------------------------------------------------------------
 
 def gepresst(r, profil, breite, farbe, fase=0.03, fein=0.4, mitte=0.0):
-    """Zieht ein Seitenprofil aus (z, y)-Punkten in die Breite. Die Kanten links und rechts sind abgeschrägt."""
+    """Zieht ein Seitenprofil aus (z, y)-Punkten in die Breite. Die Kanten links und rechts sind abgeschrägt.
+
+    Hat das Profil eine Ecke, die nach innen zeigt, muss sie als erste in der Liste stehen.
+    """
     p = np.array(profil, float)
     weg = p - p.mean(0)
     innen = p - weg / np.linalg.norm(weg, axis=1)[:, None] * fase * 1.3
@@ -368,7 +371,7 @@ def kohleverdichter():
     r.kasten((x - 0.18, x + 0.18), (0.63, 0.7), (z - 0.15, z + 0.15), KOHLE, 0, "y- x- x+ z- z+")
     # Säulen, Querbalken und der Zylinder, aus dem der Stempel kommt
     for s in (-1, 1):
-        r.zylinder((x + s * 0.35, 0.63, z), 0.05, 0.86, STAHL, 12, 0.004)
+        r.zylinder((x + s * 0.35, 0.61, z), 0.05, 0.88, STAHL, 12, 0.004)
         r.zylinder((x + s * 0.35, 0.63, z), 0.075, 0.06, TINTE, 12, 0.012)
         r.zylinder((x + s * 0.35, 1.41, z), 0.075, 0.06, TINTE, 12, 0.012)
     r.kasten((x - 0.46, x + 0.46), (1.46, 1.7), (z - 0.23, z + 0.25), SIGNAL, 0.04)
@@ -406,9 +409,9 @@ def kohleverdichter():
     # Druckleitung von der Pumpe zum Zylinder
     r.rohr([(0.34, 0.5, 0.55), (0.22, 0.5, 0.6), (0.22, 1.2, 0.6), (0.16, 1.82, 0.5), (0.0, 1.86, 0.36), (x + 0.14, 1.83, z + 0.03)], 0.03, SIGNAL_DUNKEL, 8, 0.4)
     # Rutsche für die fertigen Blöcke
-    gepresst(r, [(-0.14, 0.6), (-0.14, 0.09), (-0.7, 0.09), (-0.7, 0.2), (-0.42, 0.2)], 0.44, BLECH, 0.012, mitte=x)
+    gepresst(r, [(-0.42, 0.2), (-0.14, 0.6), (-0.14, 0.09), (-0.7, 0.09), (-0.7, 0.2)], 0.44, BLECH, 0.012, mitte=x)
     for s in (-1, 1):
-        gepresst(r, [(-0.13, 0.7), (-0.13, 0.12), (-0.72, 0.12), (-0.72, 0.3), (-0.44, 0.3)], 0.04, SIGNAL, 0.008, mitte=x + s * 0.24)
+        gepresst(r, [(-0.44, 0.3), (-0.13, 0.7), (-0.13, 0.12), (-0.72, 0.12), (-0.72, 0.3)], 0.04, SIGNAL, 0.008, mitte=x + s * 0.24)
     r.kasten((x - 0.22, x + 0.22), (0.12, 0.27), (-0.725, -0.69), SIGNAL_DUNKEL, 0.01)
     # Schaltkasten
     r.kasten((0.36, 0.82), (0.09, 0.98), (-0.68, -0.3), PAPIER_MATT, 0.03, "y-")
@@ -430,7 +433,7 @@ def kohleverdichter_stempel():
     r.kasten((-0.165, 0.165), (0, 0.13), (-0.135, 0.135), STAHL, 0.012)
     r.kasten((-0.42, 0.42), (0.12, 0.23), (-0.15, 0.15), SIGNAL_DUNKEL, 0.025)
     for s in (-1, 1):
-        r.zylinder((s * 0.35, 0.09, 0), 0.075, 0.17, TINTE_RAND, 12, 0.012)
+        r.zylinder((s * 0.35, 0.09, 0), 0.085, 0.17, TINTE_RAND, 12, 0.012)
     r.zylinder((0, 0.22, 0), 0.1, 0.04, TINTE_RAND, 14, 0.012)
     r.zylinder((0, 0.24, 0), 0.065, 0.5, BLECH, 12, 0.004)
     return r

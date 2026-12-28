@@ -29,8 +29,8 @@ aliases: [Entwicklungsplan Weltraumspiel, Space Game Plan]
 - [[space-game-phase-i|Phase I: Drohnenstationen, Laser, Werkzeuge und Raumschiff]]: fertig, [[2026-12-28-phase-i|Bericht]]
 - [[space-game-phase-j|Phase J: Look und Sound]]: fertig, [[phase-j-look-und-sound|Bericht]]
 - Großer Lauf (Nachtrag zu D, dann G, H, I und J noch einmal gründlich): fertig, [[grosser-lauf-bericht|Bericht]]
-- Fehlerliste von Timon: steht noch aus und kommt vor Phase K
-- [[space-game-phase-k|Phase K: Höhlen, Kohle und Helmlampen]]: geplant, noch nicht gebaut, [[nachtrag-hoehlen-kohle-helm|Status und Entscheidungen]]
+- [[space-game-phase-k|Phase K: Höhlen, Kohle und Helmlampen]]: fertig, [[nachtrag-hoehlen-kohle-helm|Bericht]]
+- Fehlerliste von Timon: steht noch aus
 
 ## Offen, nicht bauen
 - Belohnungen (Münzen bei Meilensteinen)

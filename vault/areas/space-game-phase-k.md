@@ -7,39 +7,43 @@ aliases: [Phase K, Höhlen, Kohleverdichter, Helm-Taschenlampen]
 
 # Phase K: Höhlen, Kohle und Helmlampen
 
-Geplant am 28.12.2026. Gebaut wird erst, wenn der große Lauf und die Fehlerliste abgearbeitet sind. Der große Lauf ist fertig, siehe [[grosser-lauf-bericht]].
+Fertig am 28.12.2026, siehe [[nachtrag-hoehlen-kohle-helm|Bericht]].
+
+Zuerst war sie für die Zeit nach dem großen Lauf und der Fehlerliste geplant. Dann hat Timon entschieden: Sie kommt als Nachtrag zuerst, vor allen übrigen Phasen (28.12.2026).
 
 ## Arbeitsregeln
 - Nicht nachfragen, offene Punkte kommen in den Bericht
-- Git-Commit nach jeder Teilaufgabe
-- Keine kostenpflichtigen Generierungen. Platzhalter einbauen und den Bedarf in `docs/assets-bedarf.md` festhalten
+- Git-Commit nach jeder Teilaufgabe, mit Phasenname
+- Keine kostenpflichtigen Generierungen. Platzhalter und Bedarf stehen in `docs/assets-bedarf.md`
+- Vor dem Start prüfen, dass das Projekt ohne Fehler läuft
 
 ## 1. Höhlen und Untergrund
-- Höhlen im Planeten, nicht nur an der Oberfläche. Eingänge sichtbar, Innenräume begehbar
+- Höhlen im Planeten, nicht nur an der Oberfläche. Eingänge sind sichtbar, Innenräume begehbar
 - Eisen und Kohle kommen hauptsächlich in Höhlen vor, an der Oberfläche nur selten
-- Einzelne Höhlen dürfen einen kleinen Unterwassersee haben. Die Höhlen dürfen klein sein
-- Beim Eintritt in eine Höhle ändert sich die Beleuchtung, es gibt weniger Tageslicht
-- Generierung vorerst einfach halten: Höhlen als eigene Szenen oder Räume, die im Planeten platziert werden. Wie die Platzierung zufällig gesteuert wird, steht im Bericht
+- Einzelne Höhlen dürfen einen kleinen Unterwassersee haben. Höhlen dürfen klein sein
+- Im Höhleninneren ist es dunkler, die Beleuchtung ändert sich entsprechend
+- Platzierung zunächst einfach halten: Höhlen als eigene Räume, die im Planeten platziert werden. Die Zufallsregel steht im Bericht
 
 ## 2. Kohle und Generator
 - Kohle wird fast ausschließlich als Brennstoff für den Generator genutzt
-- Wenn Kohle im Generator liegt, läuft er
-- Die Holz-Regel bleibt für die Station mit Holz bestehen, wie in [[space-game-phase-i|Phase I]] festgelegt, es sei denn, das passt nicht zusammen. Die Entscheidung steht im Bericht
+- Liegt Kohle im Generator, läuft er
+- Wie das zur Holz-Regel der Station aus [[space-game-phase-i|Phase I]] passt, steht im Bericht
 
 ## 3. Kohleverdichter (neues Produktionsgebäude)
-- Das Gebäude nimmt Kohle entgegen und verdichtet sie
+- Nimmt Kohle entgegen und verdichtet sie
 - Verdichtete Kohle hält im Generator doppelt so lange wie normale Kohle
 - Bedienung über die rechte Maustaste, wie bei den anderen Gebäuden
-- Eigenes Upgrade-Verhalten nach dem Bau, wie bei den anderen Gebäuden
+- Upgrades erst nach dem Bau, wie bei den anderen Gebäuden
 
 ## 4. Helm-Taschenlampen (neues Helm-Upgrade)
 - Zwei Leuchten am Helm: eine links, eine rechts
-- Ein- und Ausschalten über eine Taste, die der Spieler frei belegen kann. Der Standard steht mit Begründung im Bericht
-- Beide Leuchten gemeinsam oder einzeln schaltbar, die Entscheidung steht im Bericht
-- Das Helm-Upgrade ist nur verfügbar, wenn das Upgrade gebaut oder hergestellt wurde
+- Ein- und Ausschalten über eine frei belegbare Taste, Standard ist L
+- Die Taste erscheint in den Einstellungen unter den anderen Tasten, mit Neubelegung
+- Das Upgrade ist nur verfügbar, wenn es gebaut oder hergestellt wurde
 - Lichtquellen sparsam einsetzen, damit die Performance nicht leidet
+- Ob beide Leuchten gemeinsam oder einzeln schalten, steht im Bericht
 
 ## 5. Bericht
-- `vault/berichte/nachtrag-hoehlen-kohle-helm.md` mit Status, offenen Punkten und Entscheidungen. Er ist schon angelegt: [[nachtrag-hoehlen-kohle-helm]]
+- [[nachtrag-hoehlen-kohle-helm]] mit Status je Teilaufgabe, Commit-Hash, offenen Punkten und Entscheidungen
 
 Zurück zum Plan: [[space-game-plan]]

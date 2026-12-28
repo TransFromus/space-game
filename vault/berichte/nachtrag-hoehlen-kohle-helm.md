@@ -1,6 +1,6 @@
 ---
 name: nachtrag-hoehlen-kohle-helm
-description: Status, Entscheidungen und offene Punkte zu Phase K (Höhlen, Kohle, Kohleverdichter, Helm-Taschenlampen)
+description: Bericht zu Phase K (Höhlen, Kohle, Kohleverdichter, Helm-Taschenlampen) mit Status, Commits, Zufallsregel, Entscheidungen und offenen Punkten
 ---
 
 # Bericht: Höhlen, Kohle und Helmlampen
@@ -9,93 +9,142 @@ Datum: 28.12.2026
 Plan: [[space-game-phase-k|Phase K]]
 Vorheriger Bericht: [[grosser-lauf-bericht]]
 
-**Stand:** Phase K steht im Plan, gebaut ist noch nichts. Vorher kommt die Fehlerliste dran. Die Entscheidungen unten sind geplant und lassen sich bis zum Bauen noch ändern.
+**Stand:** Alle vier Teilaufgaben sind gebaut, getestet und hochgeladen. Vor dem Start lief das Projekt ohne Fehler, danach auch.
 
-## 1. Status
+**Alte Spielstände passen nicht mehr.** Die Höhlen werden mit gespeichert, deshalb ist es jetzt Version 8. Das Spiel sagt Bescheid, legt den alten Stand zur Seite und beginnt neu. Gelöscht wird nichts.
+
+**Die übrigen Phasen aus dem Plan:** A bis J sind fertig. Offen ist nur noch Phase F (Steam), und die ruht. Es gibt also gerade keine weitere Phase zu bauen.
+
+## 1. Status je Teilaufgabe
 
 | Teilaufgabe | Stand | Commit |
 | --- | --- | --- |
-| 1. Höhlen und Untergrund | geplant | – |
-| 2. Kohle und Generator | geplant | – |
-| 3. Kohleverdichter | geplant | – |
-| 4. Helm-Taschenlampen | geplant | – |
+| 1. Höhlen und Untergrund | fertig | [0be911d](https://github.com/tfrommichen-source/space-game/commit/0be911d) |
+| 2. Kohle und Generator | fertig | [c96557d](https://github.com/tfrommichen-source/space-game/commit/c96557d) |
+| 3. Kohleverdichter | fertig, Modell danach noch einmal verbessert | [e9284f5](https://github.com/tfrommichen-source/space-game/commit/e9284f5) |
+| 4. Helm-Taschenlampen | fertig | [012de4f](https://github.com/tfrommichen-source/space-game/commit/012de4f) |
 
-Gebaut wird in dieser Reihenfolge, nach jeder Teilaufgabe kommen Tests und ein Commit. Am Ende gibt es eine neue Testversion für Windows.
+Die Verbesserung am Kohleverdichter, dieser Bericht und die Anleitungen stecken im Commit „Phase K: Bericht und Anleitungen“.
 
-## 2. Entscheidungen und warum
+## 2. So probierst du es aus
+1. **Erste Höhle:** Geh aus der Luke geradeaus. Nach etwa 90 m kommt ein felsiger Hügel, der Eingang zeigt zum Schiff. Drinnen liegen sieben Brocken Eisen und Kohle.
+2. **Kohle verbrennen:** Generator ansehen, rechte Maustaste, Kohle hineinlegen. Er läuft sofort.
+3. **Kohleverdichter:** Q drücken und für 60 Stein und 20 Eisen bauen, in die blaue Kuppel eines laufenden Generators. Rechte Maustaste öffnet ihn.
+4. **Helmlampen:** I drücken und für 20 Stein und 8 Eisen herstellen. Danach schaltet L beide Lampen ein und aus.
+5. Zum schnellen Testen gibt F10 jetzt auch 50 Kohle und 50 verdichtete Kohle.
+
+## 3. Höhlen
+Es gibt vier fertige Formen als eigene Räume. Pro Spiel liegen fünf Höhlen im Planeten.
+
+| Form | Platz zum Gehen | Tiefe | Plätze für Erz | Besonderheit |
+| --- | --- | --- | --- | --- |
+| klein | 45 m² | 15 m | 7 | eine Kammer |
+| mittel | 75 m² | 22 m | 15 | zwei Kammern, ein Spalt in der Decke lässt Licht herein |
+| mit See | 116 m² | 22 m | 13 | ein See, 10 mal 9 m groß und etwa hüfttief, dazu ein Lichtspalt |
+| groß | 137 m² | 31 m | 21 | drei Kammern, zwei Säulen, ein Lichtspalt |
+
+### Die Zufallsregel
+Sie läuft einmal bei jedem neuen Spiel. Das Ergebnis steht im Spielstand, nach dem Laden ist alles am selben Ort. Der Code steht in `spiel/skripte/hoehlen.gd`, Funktion `auslosen`.
+
+1. Das Spiel sucht alle Stellen, an denen ein Eingang möglich ist. Der Hang muss steil genug sein, der Berg dahinter hoch genug, und man muss zu Fuß hinkommen. Mindestens 60 m vom Schiff, 10 m vom Fluss und 18 m von einem Schiffsteil entfernt.
+2. Diese Liste wird gemischt.
+3. Die erste Höhle ist immer klein und liegt im felsigen Hügel vor dem Raumschiff. Ihr Eingang zeigt zum Schiff.
+4. Danach kommen eine Höhle mit See, eine große und eine mittlere. Bei der fünften bestimmt der Zufall auch die Form: klein, mittel oder groß.
+5. Jede nimmt den ersten Platz aus der gemischten Liste, an den sie passt. Zwischen zwei Höhlen liegen mindestens 45 m. Passt eine Form nirgends hin, wird es eine kleinere.
+6. An jedem Platz für Erz wächst Eisen oder Kohle, von beidem gleich viel. Welcher Platz was bekommt, ist Zufall.
+
+In 40 Probeläufen kamen immer fünf Höhlen heraus, an 100 verschiedenen Orten.
+
+### Eisen und Kohle
+| | In Höhlen | An der Oberfläche |
+| --- | --- | --- |
+| Eisen | 34 bis 41 Brocken | 8 (vorher 70) |
+| Kohle | 29 bis 36 Brocken | 6 |
+
+Beides wächst nach wie bisher.
+
+## 4. Kohle und die Holz-Regel aus Phase I
+**Es beißt sich nicht.** Die Drohnenstation braucht weiter ihr eigenes Holz und dazu Strom. Der Strom kommt von einem laufenden Generator, und ob der mit Holz oder Kohle läuft, ist egal. Kohle kann man in die Station nicht einfüllen.
+
+Der Generator nimmt beides, denn am Anfang gibt es noch keine Kohle. Ein Stück brennt so lange:
+
+| Brennstoff | Ein Stück | Voll beladen (10 Stück) |
+| --- | --- | --- |
+| Holz | 20 Sekunden, wie bisher | 3 Minuten 20 |
+| Kohle | 60 Sekunden | 10 Minuten |
+| Verdichtete Kohle | 120 Sekunden | 20 Minuten |
+
+Jede Sorte hat ihr eigenes Fach. Zuerst verbrennt Holz, dann Kohle, zuletzt verdichtete Kohle.
+
+## 5. Entscheidungen und warum
 
 ### Höhlen
 | Thema | Entscheidung | Warum |
 | --- | --- | --- |
-| Eingang | Ein echtes Loch im Hang mit einem Rahmen aus Fels. Man geht ohne Ladebildschirm hinein | Man sieht von draußen hinein und von drinnen hinaus. Dass ein Loch im Boden geht, ist mit einem kleinen Versuch geprüft |
-| Räume | Vier fertige Formen als eigene Szenen: klein, mittel, groß und eine mit See. Fünf Höhlen pro Spiel, eine davon mit See | Einfach zu bauen, und trotzdem sieht nicht jede gleich aus |
-| Ort | Vier Höhlen in den Bergen, dazu eine kleine in einem neuen Felshügel etwa 100 m vom Schiff | Die passenden Stellen in den Bergen sind 160 bis 240 m weit weg. Zu Fuß reicht die Luft am Anfang höchstens für den Hinweg. Bei 100 m kommt man hin, hat gut 20 Sekunden Zeit und kommt wieder zurück |
-| Luft | In der Höhle wie draußen. Ein Generator am Eingang versorgt auch das erste Stück der Höhle | Am Sauerstoff soll sich nichts ändern |
-| Licht | Beim Hineingehen wird es in etwa 2 Sekunden dunkel, auf ungefähr ein Zehntel des Tageslichts. Am Eingang bleibt es hell. Kleine Höhlen haben ein Loch in der Decke, durch das Licht fällt | In die erste Höhle kommt man so auch ohne Helmlampen. In den großen lohnen sie sich |
-| Eisen und Kohle | An der Oberfläche etwa 8 Brocken Eisen (heute 70) und 6 Brocken Kohle, in allen Höhlen zusammen je etwa 30. Sie wachsen nach wie bisher | Draußen selten, drinnen die Regel, und keine Höhle ist für immer leer |
-| See | Ein kleiner, höchstens hüfttiefer See in einer der Höhlen | Tauchen kann man im Spiel nicht |
-| Drohnen und Bauen | Drohnen fliegen nicht in Höhlen, und bauen kann man drinnen nicht | Drohnen fliegen immer über dem Boden und kämen an die Brocken nicht heran. Beides lässt sich später ergänzen |
+| Eingang | Ein echtes Loch im Hang mit einem Felsentor. Kein Ladebildschirm | Man sieht von draußen hinein und von drinnen hinaus |
+| Licht | Am Eingang ist es taghell, hinten bleibt etwa ein Zehntel. Das Bild passt sich in anderthalb Sekunden an, wie Augen | In die erste Höhle kommt man auch ohne Lampen, in den großen lohnen sie sich |
+| Lichtspalt | Mittlere, große und See-Höhle haben einen. Man sieht ihn nur von innen, oben auf dem Berg ist kein Loch | Ein Loch in der Wiese wäre eine Falle |
+| Luft | Der Sauerstoff sinkt drinnen genauso wie draußen | Am Sauerstoff soll sich nichts ändern |
+| Bauen | In Höhlen und direkt davor nicht möglich | Sonst baut man sich den Eingang zu |
+| Drohnen | Sie fliegen nicht in Höhlen | Sie fliegen immer hoch über dem Boden und kämen nicht an die Brocken |
+| Fahrzeug | Es bleibt vor dem Eingang stehen | Es passt nicht hinein |
+| Schiffsteile | Ein getragenes Teil lässt sich drinnen nicht ablegen | Teile liegen im Spiel immer auf der Wiese. Drinnen läge es plötzlich oben auf dem Berg |
+| Wegweiser (E) | Er führt erst aus der Höhle hinaus und dann zum Schiff | Sonst ginge er mitten durch den Fels |
+| Boden darüber | Der Hang über einer Höhle wird bis zu 1,5 m höher | Sonst schaut an manchen Stellen die Decke heraus |
+| Richtung | Eingänge zeigen in eine von vier Richtungen | Einfach gehalten, wie im Auftrag |
+| Ton | Tropfen, leises Grollen und Hall. Die Vögel werden leise | Man hört sofort, dass man drinnen ist |
 
-### So werden die Höhlen verteilt
-1. Bei einem neuen Spiel sucht das Spiel alle Hänge, hinter denen der Berg hoch genug für eine Höhle ist.
-2. Daraus würfelt es vier Stellen aus. Zwischen zwei Höhlen liegen mindestens 45 m. Die fünfte, kleine Höhle ist immer im neuen Felshügel.
-3. Es würfelt aus, welche Form an welcher Stelle steht. Genau eine hat einen See.
-4. In jeder Höhle gibt es mehr Plätze für Brocken, als gebraucht werden. Welche davon Eisen oder Kohle bekommen, ist auch Zufall.
-5. Das Ergebnis steht im Spielstand. Nach dem Laden ist alles am selben Ort.
-
-Ähnlich machen es die Schiffsteile heute schon. Der Zufall für die Höhlen läuft getrennt von dem für Bäume und Steine.
-
-### Kohle und Generator
+### Kohle und Kohleverdichter
 | Thema | Entscheidung | Warum |
 | --- | --- | --- |
-| Holz oder Kohle | Der Generator nimmt beides. Die Drohnenstation läuft weiter nur mit Holz | Am Anfang gibt es noch keine Kohle. Ohne Holz im Generator käme man schwer zur ersten Höhle. Die Regel aus Phase I passt also und bleibt |
-| Brenndauer | Holz 20 Sekunden wie bisher, Kohle 60, verdichtete Kohle 120 | Verdichtet hält doppelt so lange, wie bestellt. Kohle lohnt den Weg |
-| Vorrat im Generator | bis 10 Minuten statt 3 | Sonst passen höchstens zwei Stücke verdichtete Kohle hinein |
-| Upgrade „Sparsamer Generator“ | 25 % länger pro Stufe für jeden Brennstoff | Bei Holz ist das genau so viel wie heute (5 Sekunden), und verdichtet bleibt immer das Doppelte |
-| Andere Verwendung | Nur im Kohleverdichter. Kein Rezept braucht Kohle | „Fast ausschließlich“ als Brennstoff |
-
-### Kohleverdichter
-| Thema | Entscheidung | Warum |
-| --- | --- | --- |
-| Verhältnis | Aus einem Stück Kohle wird ein Stück verdichtete Kohle, das dauert etwa 8 Sekunden | Müsste man zwei Stücke hineingeben, hätte man nichts gewonnen |
+| Vorrat im Generator | Zehn Stück je Sorte. Im Plan standen „10 Minuten“ | In Stück versteht man es schneller, und verdichtete Kohle lohnt sich mehr |
+| Verunreinigt | In Generator und Verdichter kommt nur saubere Kohle | Wie beim Holz. Die Reinigungsmaschine macht sie sauber |
+| Sparsamer Generator | Verlängert jeden Brennstoff um 25 % je Stufe | So bleibt verdichtete Kohle immer doppelt so gut wie normale |
+| Andere Verwendung | Nur der Kohleverdichter braucht Kohle, kein anderes Rezept | „Fast ausschließlich als Brennstoff“ |
+| Verhältnis | Aus einem Stück Kohle wird ein Stück verdichtete, in 8 Sekunden | Bei zwei zu eins hätte man nichts gewonnen |
 | Strom | Er arbeitet nur in der Kuppel eines laufenden Generators, wie die Drohnenstation | Sonst verdoppelt er den Brennstoff ganz umsonst |
-| Bedienung | Rechtsklick öffnet sein Fenster: Kohle hinein, verdichtete Kohle heraus | wie Generator und Lager |
-| Upgrade | „Stärkere Presse“, 50 % schneller pro Stufe. Erst nach dem Bau zu haben, jede Stufe sieht man am Gerät | wie bei den anderen Gebäuden |
-| Kosten und Anzahl | 60 Stein und 20 Eisen, ein Stück pro Spiel | Eisen hat man, sobald man in einer Höhle war. Eines reicht, wie bei Reinigungsmaschine und Lager |
+| Größe | Je 50 Stück Kohle und fertige Blöcke, ein Gerät pro Spiel | Eines reicht, wie bei Lager und Reinigungsmaschine |
+| Upgrade | „Stärkere Presse“, vier Stufen, je 50 % schneller. Erst nach dem Bau, jede Stufe sieht man am Gerät | Wie bei den anderen Gebäuden |
 
 ### Helm-Taschenlampen
 | Thema | Entscheidung | Warum |
 | --- | --- | --- |
-| Taste | **F**, in den Einstellungen änderbar | Sie ist frei, liegt direkt neben den Lauftasten, und in vielen Spielen ist F die Taschenlampe |
-| Schalten | Beide Leuchten zusammen | Beide leuchten nach vorn. Einzeln schalten bringt nichts und kostet eine zweite Taste |
-| Herstellen | Im Inventar bei den Spieler-Upgrades, für 20 Stein und 8 Eisen. Vorher tut die Taste nichts, es kommt nur ein kurzer Hinweis | Upgrades für den Spieler liegen dort, jeder kauft für sich. 8 Eisen bekommt man mit einer Spitzhacke aus einem einzigen sauberen Brocken, den findet man auch draußen |
+| **Gemeinsam oder einzeln** | **Beide Leuchten schalten gemeinsam** | Beide leuchten nach vorn. Einzeln schalten bringt nichts und braucht eine zweite Taste |
+| Taste | L, änderbar in den Einstellungen unter „Tasten ändern“ | So steht es im Auftrag. Zuerst hatte ich F geplant |
+| Herstellen | Im Inventar bei den Upgrades für dich selbst. Vorher zeigt L nur einen kurzen Hinweis | Dort liegen alle Upgrades für den Spieler |
 | Verbrauch | keiner | War nicht bestellt |
-| Leistung | Zwei Lichtkegel ohne Schatten. Nur bei Grafikstufe Hoch wirft einer Schatten. Ausgeschaltet kosten sie nichts | Schatten sind das Teure an einem Licht |
-| Aussehen | Zwei kleine Lampen links und rechts am Helm des Raumanzugs | Man sieht sie am Anzug im Kleiderschrank und später bei Mitspielern |
+| Schatten | keine, bei keiner Grafikstufe | Ausprobiert: Die Lampen sitzen neben den Augen, man sieht ihre Schatten kaum. Sie kosten aber viel Leistung |
+| Im Fahrzeug | aus | Man sitzt hinter der Scheibe |
+| Nach dem Laden | Man hat sie noch, sie sind aber aus | Einfach gehalten |
+| Aussehen | Zwei Lampen am Helm. Die kleine Zierlampe, die dort vorher war, ist weg | Sonst wären es drei |
 
-## 3. Schon geprüft
-- **Loch im Boden:** In einem Versuch mit der Physik des Spiels ist der Boden auf 5 m Breite wirklich offen und daneben fest.
-- **Platz:** Auf dem Planeten, wie er jetzt ist, gibt es 10 passende Stellen für mittlere Höhlen (22 × 16 m) und 7 für große (30 × 22 m). Alle liegen in den vier Bergen.
-- **Luft:** Mit dem Verbrauch im Spiel nachgerechnet. 100 m hin und zurück kosten 61 von 100, 160 m kosten schon für den Hinweg 60.
+## 6. Was geprüft wurde
+| Bereich | Geprüft |
+| --- | --- |
+| Höhlen | Eine Figur lief in drei verschiedenen Spielen durch alle fünf Höhlen, baute jedes Erz ab und ging wieder hinaus. Danach rannte und sprang sie wild herum. Sie blieb nirgends hängen und fiel nirgends durch |
+| Höhlen, Regeln | See, Licht, Ton, Bauverbot, Drohnen, Fahrzeug, Wegweiser, Nachwachsen, Speichern und Laden |
+| Kohle | Ein Stück genügt, damit der Generator läuft. Reihenfolge, Drohnenstation, Upgrade, Speichern, Abreißen |
+| Kohleverdichter | Zeit pro Block auf die Sekunde, mit und ohne Strom, volle Rutsche, Upgrade, doppelte Brenndauer, Speichern, Abreißen |
+| Helmlampen | Herstellen, Schalten, neue Taste, vergebene Taste, Fahrzeug, Tod, Speichern |
+| Alles andere | 23 ältere Testprogramme laufen noch ohne Fehler, dazu Bilder aus allen Höhlen mit dem echten Renderer |
+| Modelle | Das Prüfskript findet an Schiff und Geräten keine Flächen, die flackern könnten. Beim Kohleverdichter gab es zuerst welche, das ist behoben |
+| Leistung | In einer Höhle braucht ein Bild nicht länger als draußen. Die Lampen kosten 1 bis 8 % Zeit pro Bild. Alle Werte stehen in `docs/leistung.md` |
 
-## 4. Offene Punkte
-1. **Die Fehlerliste** ist noch nicht da. Gemeint sind vermutlich deine Rückmeldungen aus dem Test der neuen Version. Phase K beginnt danach.
-2. **„Unterwassersee“** habe ich als kleinen See in der Höhle verstanden. Falls man darin tauchen soll, ist das eine neue Mechanik.
-3. **Holz im Generator:** Soll es später ganz wegfallen, sobald man Kohle hat? Geplant ist: nein.
-4. **Strom für den Verdichter** stand nicht im Auftrag. Ohne diese Regel wäre er einfacher, aber auch sehr stark.
-5. **Alte Spielstände** passen nach Phase K wieder nicht, weil die Höhlen mit gespeichert werden. Das Spiel legt sie wie bisher zur Seite.
-6. **Der neue Felshügel** ändert die Landschaft ein wenig, einige Bäume und Steine stehen danach woanders.
-7. **Stimmen, Musik und Geräusche** für die Höhlen fehlen. Das Guthaben ist aufgebraucht, deshalb kommen Platzhalter hinein.
+**Nicht geprüft:** ein echter Windows-Rechner und die Bildrate auf einer RTX 2060. Wie sich Kosten und Zeiten beim Spielen anfühlen, kannst nur du sagen.
 
-## 5. Bedarf an Assets
-Die Liste steht in `docs/assets-bedarf.md`, Abschnitt 6. Alle 3D-Modelle und Vorschaubilder mache ich (Claude) wieder selbst.
+### Nebenbei behoben
+- In den Einstellungen war die Liste der Tasten am rechten Rand abgeschnitten.
+- Mit dem neuen Gebäude passte das Baumenü nicht mehr ins Bild. Die Karten sind jetzt etwas schmaler, neun stehen nebeneinander.
 
-## 6. Für die Umsetzung gemerkt
-- Der Boden ist ein Höhenraster mit 2 m Abstand (`gelaende.gd`). Für den Eingang die Dreiecke im Netz weglassen und in der Kollision `NAN` eintragen. Die Höhen selbst nicht ändern, Bäume, Gras und Wegweiser brauchen sie.
-- Alles unter Höhe 0 ist für das Spiel Meer (`im_wasser()` in `spieler.gd`). Höhlen müssen darüber liegen, der See braucht eine eigene Wasserzone.
-- Eingänge vor den Bäumen festlegen und mit `_freihalten` in `insel.gd` frei halten.
-- Der Wegweiser läuft auf der Höhe des Bodens. Aus einer Höhle muss er zuerst zum Ausgang führen.
-- `_ziel_suchen()` in `drohne.gd` nimmt alle Rohstoffe. Die in Höhlen müssen ausgenommen werden.
-- Das Licht regelt `umgebung.gd` mit den Werten des Planeten. Für Höhlen dorthin überblenden, keine zweite Umgebung anlegen.
-- Höhlen nur zeichnen, wenn man in der Nähe ist. Licht vom Eingang wie beim Schiff in die Modelle einrechnen.
-- Spielstand auf Version 8 setzen.
+## 7. Offene Punkte
+1. **„Unterwassersee“** habe ich als kleinen See in der Höhle verstanden, in dem man stehen kann. Tauchen gibt es nicht, das wäre eine neue Mechanik.
+2. **Strom für den Kohleverdichter** stand nicht im Auftrag. Soll er auch ohne laufen? Das ist eine kleine Änderung.
+3. **Mengen und Kosten** sind mein Vorschlag: Eisen und Kohle, Brenndauer, 60 Stein und 20 Eisen für den Verdichter, 20 Stein und 8 Eisen für die Lampen.
+4. **Stimme und Musik:** Zu den sechs neuen Zeilen des Begleiters gibt es nur Text, in der Höhle läuft die ruhige Musik vom Schiff. Das Guthaben ist aufgebraucht, und es sollte nichts Kostenpflichtiges erzeugt werden.
+5. **Deine Fehlerliste** ist noch nicht angekommen.
+6. **Bildrate** auf deinem Rechner: Einstellungen, „Bildrate anzeigen“, dann in eine große Höhle gehen und L drücken.
+
+## 8. Bedarf an Assets
+Die Liste steht in `docs/assets-bedarf.md`, Abschnitt 6. Es fehlen sechs Sprachaufnahmen und ein Musikstück. Zwei Geräusche (Höhle und Presse) rechnet ein eigenes Skript aus, `werkzeuge/geraeusche.py`. Modelle und Vorschaubilder sind selbst gemacht.
+
+Verknüpft mit [[space-game-plan]], [[space-game-offene-punkte]] und [[space-game-entscheidungen]].

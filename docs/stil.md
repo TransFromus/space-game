@@ -29,6 +29,7 @@ Naturfarben (Gras, Holz, Stein, Sand, Wasser) sind gedeckt und passen dazu. Leuc
 - Kein Leuchten um helle Stellen (Glow).
 - Im Schiff und an den Geräten ist das Lampenlicht eingerechnet. Echte Lichter gibt es drinnen nur für das, was sich bewegt: Figur, Hände, Türen.
 - Ein Gerät, das aus ist, hat dunkle Lampen und dunkle Bildschirme.
+- In Höhlen scheinen Sonne und Fülllicht nicht. Das Tageslicht vom Eingang ist in den Fels eingerechnet, echte Lichter sind nur die zwei Helmlampen.
 
 ## Himmel und Nebel pro Planet
 Alle Planeten benutzen dieselbe Szene `spiel/szenen/umgebung.tscn`. Die Werte stehen für jeden Planeten in einer eigenen Datei in `spiel/planeten/`. In Godot kann man sie anklicken und rechts im Inspektor ändern.
@@ -41,13 +42,14 @@ Alle Planeten benutzen dieselbe Szene `spiel/szenen/umgebung.tscn`. Die Werte st
 Ein neuer Planet braucht: eine Kopie von `planet_1.tres` und den Pfad dazu bei `stil` in `spiel/skripte/planeten.gd`.
 
 ## Materialien
-Es gibt nur vier Materialien für alle Modelle, in `spiel/szenen/material/` und `spiel/shader/`:
+Es gibt nur fünf Materialien für alle Modelle, in `spiel/szenen/material/` und `spiel/shader/`:
 
 | Material | Für | Besonderheit |
 | --- | --- | --- |
 | Lack (`lack`) | Schiff, Geräte, Fahrzeug, Drohne, Werkzeuge, Bauteile, Raumanzug | abgegriffene Kanten, Kratzer, Schmutz in den Ecken, eingerechnetes Licht |
 | Glas (`glas`) | Fenster, Tanks | leicht getönt, keine Spiegelung |
 | Natur (`natur`) | Bäume, Pflanzen, Steine, Erz | Blätter bewegen sich im Wind und lassen Sonne durch, verunreinigt gibt es braune Flecken |
+| Höhle (`hoehle`) | Fels der Höhlen, Felsentor am Eingang. Der See darin hat `hoehlenwasser` | große ebene Flächen mit hellen Graten, eingerechnetes Tageslicht |
 | Boden, Gras, Wasser | der Planet selbst | eine Farbe pro Untergrund, dazu ein graues Muster für kleine Unebenheiten, keine farbigen Fotos |
 
 - Matt: Rauheit mindestens 0,85, kein Metall, keine Glanzpunkte. Das gilt auch für Wasser.
@@ -73,6 +75,14 @@ Möbel ohne Aufgabe gibt es nicht. Wer etwas dazustellt, überlegt zuerst, wofü
 - Baumstümpfe gehören zu gefällten Bäumen. Als Dekoration liegt deshalb ein bemooster Stamm im Wald, kein Stumpf.
 - In der Ferne werden Pflanzen und Steine von selbst einfacher.
 
+## Höhlen
+- Man erkennt den Eingang von weitem: ein Tor aus großen, hellen Felsen in einem Hang, dahinter ist es schwarz.
+- Der Fels sieht aus wie bei den Steinen draußen: große ebene Flächen, helle Kanten. Moos gibt es drinnen nicht.
+- Am Eingang ist es taghell. Je weiter man hineingeht und je mehr Ecken dazwischen liegen, desto dunkler wird es, bis auf etwa ein Zehntel. Ganz schwarz wird es nie, man sieht immer noch die Wände.
+- Beim Hineingehen gewöhnen sich die Augen in anderthalb Sekunden an die Dunkelheit. Hände, Werkzeug, Begleiter und Erz werden genauso dunkel wie die Wand daneben.
+- Eine Höhle leuchtet nicht von selbst: keine Kristalle, keine Pilze, keine Fackeln.
+- Eisen ist rostrot, Kohle schwarz mit hellen Kanten. Beides muss man auch im Dunkeln unterscheiden können.
+
 ## Bedienelemente
 - Alle Knöpfe, Balken, Fenster und Schriften kommen aus `spiel/oberflaeche.tres`. Einzelne Szenen legen keine eigenen Farben oder Schriftgrößen fest.
 - Flache Flächen, dünner Rand, Ecken mit 3 Bildpunkten Rundung. Keine Schatten, keine Verläufe.
@@ -88,6 +98,8 @@ Die Modelle entstehen aus Python-Skripten in `werkzeuge/`. Sie brauchen Python 3
 | `python3 schiff.py` | Raumschiff innen und außen mit Licht (dauert einige Minuten, `schiff.py grob` geht schnell für einen Entwurf) |
 | `python3 geraete.py [name …]` | Geräte, Fahrzeug, Drohne, Werkzeuge, Bauteile, Raumanzug |
 | `python3 natur.py [name …]` | Bäume, Steine, Pflanzen |
+| `python3 hoehlen.py [name …]` | Höhlen mit Licht und `spiel/skripte/hoehlenplan.gd` (vier Formen, etwa 30 Sekunden) |
+| `python3 geraeusche.py` | zwei berechnete Geräusche: Höhle und Kohleverdichter |
 | `python3 lacktextur.py` | die Kratzer und Wischspuren |
 | `python3 flaechen_pruefen.py` | sucht Flächen, die genau aufeinander liegen. Die flackern im Spiel. Danach muss überall 0 stehen |
 

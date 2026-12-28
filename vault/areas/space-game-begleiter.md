@@ -14,7 +14,7 @@ aliases: [Geist, Begleiter, Companion]
 
 ## Die Zeilen und ihre Dateinamen
 
-Diese Zeilen sagt der Begleiter im Moment im Spiel. Sie stehen in `spiel/skripte/sprueche.gd` und sind hier nur abgeschrieben. Eine Aufnahme kommt nach `spiel/assets/audio/voice/geist/` und braucht einen Eintrag in `spiel/assets/LIZENZ.md` (siehe [[space-game-phase-j|Phase J]]). Solange eine Aufnahme fehlt, spricht die bisherige Stimme. Fehlt auch die, steht nur der Text da.
+Diese Zeilen sagt der Begleiter im Moment im Spiel. Sie stehen in `spiel/skripte/sprueche.gd` und sind hier nur abgeschrieben. Eine Aufnahme kommt nach `spiel/assets/audio/voice/geist/` und braucht einen Eintrag in `spiel/assets/LIZENZ.md` (siehe [[space-game-phase-j|Phase J]]). Solange eine Aufnahme fehlt, spricht die bisherige Stimme. Fehlt auch die, steht nur der Text da. Das gilt zurzeit für die sechs Zeilen zu Kohle, Höhle und Kohleverdichter aus [[space-game-phase-k|Phase K]].
 
 Die Zeile „noch nie geflogen“ wird nicht verwendet, bis ein Ersatz da ist. Der Bordcomputer hat eine eigene Stimme und steht nicht in dieser Liste.
 
@@ -27,6 +27,10 @@ Die Zeile „noch nie geflogen“ wird nicht verwendet, bis ein Ersatz da ist. D
 | `erstes_holz_1.mp3` | Du hast einen Baum besiegt. Er hat sich kaum gewehrt. |
 | `erster_stein_1.mp3` | Ein Stein! Davon gibt es hier ja kaum welche. |
 | `erstes_eisen_1.mp3` | Eisen! Endlich etwas, das mehr kann als herumliegen. |
+| `erste_kohle_1.mp3` | Kohle! Schwarz, staubig und brennt länger als jedes Stück Holz. |
+| `erste_kohle_2.mp3` | Jetzt hast du schwarze Finger. Aber dein Generator wird sich freuen. |
+| `erste_hoehle_1.mp3` | Eine Höhle. Dunkel, feucht, unheimlich. Du gehst vor. |
+| `erste_hoehle_2.mp3` | Schau dich gut um. Hier unten gibt es mehr Eisen als oben. Und Kohle. |
 | `laser_1.mp3` | Ein Laser. Bitte nicht auf mich zielen. |
 | `holzaxt_1.mp3` | Eine Axt aus Holz, um Holz zu hacken. Mutig. |
 | `steinaxt_1.mp3` | Eine Axt aus Stein! Jetzt siehst du fast aus, als hättest du einen Plan. |
@@ -68,6 +72,8 @@ Die Zeile „noch nie geflogen“ wird nicht verwendet, bis ein Ersatz da ist. D
 | `reinigungsmaschine_1.mp3` | Eine Waschmaschine für Steine. Jetzt habe ich wirklich alles gesehen. |
 | `fahrzeug_1.mp3` | Du hast ein Fahrzeug gebaut! Darf ich vorn sitzen? |
 | `kraftfeldgenerator_1.mp3` | Ein Kraftfeld! So viel Luft, und alles nur für dich. |
+| `kohleverdichter_1.mp3` | Er drückt so lange auf die Kohle, bis sie aufgibt. |
+| `kohleverdichter_2.mp3` | Eine Maschine, die Kohle quetscht. Frag nicht, wer auf so etwas kommt. |
 | `teil_geladen_1.mp3` | Hängt. Fahr vorsichtig, das war teuer. |
 | `teil_geladen_2.mp3` | Aufgeladen! Und jetzt keine scharfen Kurven. |
 | `teil_geladen_3.mp3` | Der Kran kann mehr als du. Nur eine Beobachtung. |

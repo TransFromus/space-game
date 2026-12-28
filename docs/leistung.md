@@ -25,12 +25,24 @@ Die Stufe wählt man in den Einstellungen. Alle Werte stehen in `spiel/skripte/g
 | Vor dem Schiff | 197 | 813.000 | 1.432.000 | 1,4 ms |
 | Blick über die Insel | 162 | 331.000 | 905.000 | 1,2 ms |
 | Im Wald | 242 | 885.000 | 1.030.000 | 1,5 ms |
+| Vor der ersten Höhle | 174 | 330.000 | 873.000 | 1,9 ms |
+| In der ersten Höhle | 198 | 446.000 | 811.000 | 1,2 ms |
+| In der großen Höhle, Helmlampen an | 205 | 459.000 | 924.000 | 1,3 ms |
+| Vor der Höhle mit See | 194 | 1.137.000 | 912.000 | 1,3 ms |
+| In der Höhle mit See, Helmlampen an | 87 | 280.000 | 756.000 | 0,7 ms |
 
 - Die Spiellogik braucht 1,2 ms pro Bild, mit Anzeige und Grafikaufrufen 3 ms. Der Prozessor (Xeon mit 2,1 GHz) ist dabei langsamer als ein üblicher Spielerechner.
-- Grafikspeicher: 189 MB bei Mittel, 441 MB bei Hoch. Eine RTX 2060 hat 6 GB.
+- Grafikspeicher: 206 MB bei Mittel, 459 MB bei Hoch, Höhlen eingerechnet. Eine RTX 2060 hat 6 GB.
 - Eine Kachel Pflanzen neu anlegen dauert höchstens 3 ms. Beim Laufen ruckelt es dadurch nicht.
 
 Für eine Karte dieser Klasse sind das kleine Zahlen. Deshalb ist das Ziel zu erwarten, bewiesen ist es erst auf einem echten Rechner.
+
+## Höhlen und Helmlampen
+- In einer Höhle hat die Grafikkarte nicht mehr zu tun als draußen: Für ein Bild braucht der Testrechner in der großen Höhle 440 ms und davor 476 ms, am See 324 und davor 581 ms.
+- Das Tageslicht ist in den Fels eingerechnet. In Höhlen gibt es deshalb keine echten Lichter und keine Schatten, die mitlaufen.
+- Weiter als etwa 80 m vom Eingang entfernt zeichnet das Spiel nur noch das Felsentor, dahinter eine schwarze Fläche.
+- Die Helmlampen sind zwei Lichtkegel ohne Schatten, die 22 m weit reichen. Eingeschaltet dauert ein Bild 1 bis 8 % länger, ausgeschaltet kosten sie nichts. Zeichenaufrufe und Dreiecke bleiben gleich.
+- Schatten für die Lampen haben wir ausprobiert und wieder weggelassen: Die Lampen sitzen direkt neben den Augen, man sieht ihre Schatten kaum.
 
 ## Was der Profiler gezeigt hat
 Gemessen mit dem Grafik-Profiler von Godot (`--gpu-profile`), gerechnet vom Prozessor statt von einer Grafikkarte. Die Zeiten selbst sagen deshalb nichts über einen Spielerechner, die Verhältnisse schon.

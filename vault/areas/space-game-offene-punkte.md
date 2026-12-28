@@ -45,8 +45,10 @@ Diese Fragen hat Claude in den Berichten gestellt, Timon hat sie noch nicht bean
 
 - Ob es bei einem Lager pro Planet bleibt, siehe [[2026-12-28-nachtrag-d-g]]
 - Schläge und Ertrag der Holzwerkzeuge, siehe [[2026-12-28-phase-i]]
-- Menge des Eisens, siehe [[2026-12-28-phase-i]]. Der Fundort ist entschieden: vor allem Höhlen, siehe [[space-game-phase-k]]
-- Offene Punkte zu Höhlen, Kohle und Helmlampen, siehe [[nachtrag-hoehlen-kohle-helm]]
+- Ob man im Höhlensee tauchen können soll. Zurzeit kann man nur darin stehen, siehe [[nachtrag-hoehlen-kohle-helm]]
+- Ob der Kohleverdichter Strom braucht. Zurzeit ja, siehe [[nachtrag-hoehlen-kohle-helm]]
+- Mengen und Kosten zu Eisen, Kohle, Kohleverdichter und Helmlampen, siehe [[nachtrag-hoehlen-kohle-helm]]
+- Aufnahmen für die sechs neuen Zeilen des Begleiters und Musik für die Höhlen, siehe [[nachtrag-hoehlen-kohle-helm]]
 - Kosten und Bedingungen zum Freischalten der Laser, siehe [[2026-12-28-phase-i]]
 - Wie schnell Bäume und Steine von selbst zurückkommen, siehe [[2026-12-28-phase-i]]
 - Texte und Aufnahmen für den Bordcomputer, siehe [[phase-j-look-und-sound]]

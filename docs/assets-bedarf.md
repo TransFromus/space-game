@@ -55,17 +55,19 @@ Die beiden Sätze im Vorspann stehen in `spiel/skripte/sprueche.gd` unter `INTRO
 ## 5. Kosten
 Für Stimmen, Musik und Geräusche wurden 269 von 270 vorhandenen Higgsfield-Credits verbraucht. Es wurde nichts gekauft, und das automatische Aufladen ist aus. Neue Aufnahmen brauchen also neues Guthaben oder ein anderes Werkzeug.
 
-## 6. Kommt mit Phase K dazu
-Phase K (Höhlen, Kohle, Helmlampen) ist geplant, aber noch nicht gebaut. Bis die Dateien da sind, baut Claude Platzhalter ein. Die Namen stehen erst nach dem Bauen endgültig fest.
+## 6. Fehlt seit Phase K (Höhlen, Kohle, Helmlampen)
+Die Höhlen, der Kohleverdichter und die Helmlampen sind gebaut. Für Stimme und Musik gibt es noch keine Aufnahmen, denn es sollte nichts Kostenpflichtiges erzeugt werden. Das Spiel läuft ohne sie, der Platzhalter steht in der letzten Spalte.
 
-| Name | Zweck | Format | Stilhinweis |
-| --- | --- | --- | --- |
-| `audio/voice/geist/erste_hoehle_1` und `_2` | Der Begleiter, wenn man zum ersten Mal in eine Höhle geht | MP3 oder OGG, mono, 44,1 kHz, 3 bis 6 Sekunden | neckend, etwas leiser als sonst |
-| `audio/voice/geist/erste_kohle_1` und `_2` | Der Begleiter beim ersten Fund von Kohle | wie oben | trocken, vorlaut |
-| `audio/voice/geist/kohleverdichter_1` und `_2` | Der Begleiter, wenn der Kohleverdichter gebaut ist | wie oben | wie bei den anderen Geräten |
-| `audio/music/hoehle` | Musik in der Höhle. Bis dahin läuft die Musik der Erkundung leiser weiter | OGG in Stereo, 1 bis 2 Minuten, nahtlos, 70 Schläge pro Minute, g-Moll | dunkel und weit, ruhig, kein Grusel |
-| Geräusch: Höhle | Dauerton in der Höhle | OGG, nahtlos | leiser Wind, einzelne Tropfen, viel Hall |
-| Geräusch: Kohleverdichter | Dauerton, solange er arbeitet | OGG, nahtlos | schweres, langsames Pressen, warm |
-| Geräusch: Lampe | Helmlampen an und aus | OGG, sehr kurz | ein trockenes Klicken |
+| Name | Zweck | Format | Stilhinweis | Bis dahin |
+| --- | --- | --- | --- | --- |
+| `audio/voice/geist/erste_hoehle_1` und `_2` | Der Begleiter, wenn man zum ersten Mal in eine Höhle geht | MP3 oder OGG, mono, 44,1 kHz, 3 bis 6 Sekunden | neckend, etwas leiser als sonst | nur der Text |
+| `audio/voice/geist/erste_kohle_1` und `_2` | Der Begleiter beim ersten Fund von Kohle | wie oben | trocken, vorlaut | nur der Text |
+| `audio/voice/geist/kohleverdichter_1` und `_2` | Der Begleiter, wenn der Kohleverdichter gebaut ist | wie oben | wie bei den anderen Geräten | nur der Text |
+| `audio/music/hoehle` | Musik in der Höhle | OGG in Stereo, 1 bis 2 Minuten, nahtlos, 70 Schläge pro Minute, g-Moll | dunkel und weit, ruhig, kein Grusel | Die Musik für „Ruhe“ läuft |
+| `audio/effekte/hoehle` | Dauerton in der Höhle | OGG, mono, nahtlos | leises Grollen, einzelne Tropfen, viel Hall | `klaenge/hoehle.ogg`, selbst berechnet, darf bleiben |
+| `klaenge/presse.ogg` | Der Kohleverdichter bei der Arbeit | OGG, mono, nahtlos, genau 2 Sekunden, der Schlag kommt nach 1 Sekunde (der Stempel im Spiel bewegt sich im selben Takt) | schweres, langsames Pressen, warm | selbst berechnet, darf bleiben |
 
-Die Geräusche gibt es auch frei (CC0) oder sie lassen sich ausrechnen, dafür braucht es kein Guthaben. Modelle und Vorschaubilder macht Claude selbst.
+- Was der Begleiter in den sechs Zeilen sagt, steht in `spiel/skripte/sprueche.gd` unter `erste_hoehle`, `erste_kohle` und `Kohleverdichter`.
+- Die zwei Geräusche rechnet `werkzeuge/geraeusche.py` aus Sinuswellen und Rauschen aus. Darin steckt keine fremde Aufnahme, sie gehören zum Projekt.
+- Die Helmlampen benutzen das Klicken der Knöpfe.
+- Alle Modelle und Vorschaubilder sind fertig und selbst gemacht.
