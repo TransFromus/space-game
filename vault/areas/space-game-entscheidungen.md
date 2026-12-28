@@ -47,6 +47,7 @@ Aus [[space-game-phase-j|Phase J]], 28.12.2026:
 | Lagergerät mit Rechtsklick, Versionsnummer für Spielstände | [[space-game-phase-g]] |
 | Cheat für schnelleres Testen | [[space-game-entwickler]] |
 | Drohnenstationen, Laser, Bäume und Steine, Werkzeuge, begehbares Raumschiff, Vorschaugalerie | [[space-game-phase-i]] |
+| Höhlen, Kohle als Brennstoff, Kohleverdichter, Helm-Taschenlampen | [[space-game-phase-k]] |
 
 ## Nicht mehr gültig
 - „Ändere keine Abbau-, Werkzeug- oder Sauerstoff-Logik, bis ich den Test von G abgeschlossen habe“ (28.12.2026). Danach hat Timon mit [[space-game-phase-i|Phase I]] neue Regeln für Abbau und Werkzeuge bestellt. Zum Sauerstoff kam nichts Neues, dort bleibt alles, wie es ist

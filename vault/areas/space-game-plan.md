@@ -1,6 +1,6 @@
 ---
 name: space-game-plan
-description: Entwicklungsplan für das Weltraumspiel in den Phasen A bis I, plus Vorgaben für Claude Code und Berichte
+description: Entwicklungsplan für das Weltraumspiel in den Phasen A bis K, plus Vorgaben für Claude Code und Berichte
 sources: [chat]
 aliases: [Entwicklungsplan Weltraumspiel, Space Game Plan]
 ---
@@ -28,6 +28,9 @@ aliases: [Entwicklungsplan Weltraumspiel, Space Game Plan]
 - [[space-game-phase-h|Phase H: 3D-Lobby]]: fertig, [[2026-12-28-phase-h|Bericht]]
 - [[space-game-phase-i|Phase I: Drohnenstationen, Laser, Werkzeuge und Raumschiff]]: fertig, [[2026-12-28-phase-i|Bericht]]
 - [[space-game-phase-j|Phase J: Look und Sound]]: fertig, [[phase-j-look-und-sound|Bericht]]
+- Großer Lauf (Nachtrag zu D, dann G, H, I und J noch einmal gründlich): fertig, [[grosser-lauf-bericht|Bericht]]
+- Fehlerliste von Timon: steht noch aus und kommt vor Phase K
+- [[space-game-phase-k|Phase K: Höhlen, Kohle und Helmlampen]]: geplant, noch nicht gebaut, [[nachtrag-hoehlen-kohle-helm|Status und Entscheidungen]]
 
 ## Offen, nicht bauen
 - Belohnungen (Münzen bei Meilensteinen)
