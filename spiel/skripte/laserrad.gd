@@ -35,7 +35,7 @@ func _draw() -> void:
 		draw_colored_polygon(punkte, Color(farbe.darkened(0.25 if gewaehlt else 0.65), 0.88))
 		punkte.append(punkte[0])
 		draw_polyline(punkte, farbe if gewaehlt else Farben.TINTE_RAND, 2.0, true)
-		_schrift(schrift, mitte + Vector2.from_angle(von + stueck / 2.0) * (RADIUS + LOCH) / 2.0, felder[i])
+		_schrift(schrift, mitte + Vector2.from_angle(von + stueck / 2.0) * (RADIUS + LOCH) / 2.0, Laser.LISTE[felder[i]].titel)
 	draw_circle(mitte + laser.zeiger * 0.4, 5.0, Farben.PAPIER)
 
 

@@ -10,14 +10,15 @@ const REICHWEITE := 12.0
 ## So nah muss der Strahl an der Mitte der Stelle sein, in Metern.
 const TREFFER := 1.6
 
-## art ist der Rohstoff, bei dem der Laser wirkt.
+## art ist der Rohstoff, bei dem der Laser wirkt, titel sein Name im Spiel.
+## Chronostrahl ist ein Arbeitstitel: Für einen anderen Namen reicht es, hier den titel zu ändern.
 const LISTE: Dictionary[String, Dictionary] = {
 	"Chronostrahl": {
-		"art": "Stein", "farbe": Color(0.35, 0.85, 1.0), "text": "Dreht bei abgebauten Steinen die Zeit zurück.",
+		"titel": "Chronostrahl", "art": "Stein", "farbe": Color(0.35, 0.85, 1.0), "ton": "laser_stein", "text": "Dreht bei abgebauten Steinen die Zeit zurück.",
 		"freischalten": {"Stein": 60, "Eisen": 30}, "kosten": {"Stein": 40, "Eisen": 20},
 	},
 	"Baumstrahl": {
-		"art": "Holz", "farbe": Color(0.45, 1.0, 0.4), "text": "Lässt auf einem Baumstumpf wieder einen Baum wachsen.",
+		"titel": "Baumstrahl", "art": "Holz", "farbe": Color(0.45, 1.0, 0.4), "ton": "laser_holz", "text": "Lässt auf einem Baumstumpf wieder einen Baum wachsen.",
 		"freischalten": {"Holz": 60, "Eisen": 30}, "kosten": {"Holz": 40, "Eisen": 20},
 	},
 }
@@ -35,32 +36,22 @@ var ziel: Rohstoff
 ## Hat man die Taste für den Laser gedrückt? Bricht man mit derselben Taste das Bauen ab, zählt das nicht.
 var _eingeschaltet: bool = false
 
-var _strahl := MeshInstance3D.new()
-var _farbe := StandardMaterial3D.new()
-var _summen: AudioStreamPlayer
+var _strahl := Laserstrahl.new()
+## Für jeden Laser ein eigenes Summen. Unter dem leeren Namen summt das Gerät ohne Laser.
+var _summen: Dictionary[String, AudioStreamPlayer] = {}
 
 @onready var spieler: Spieler = owner
 
 
 func _ready() -> void:
-	var form := CylinderMesh.new()
-	form.top_radius = 0.022
-	form.bottom_radius = 0.022
-	form.height = 1.0
-	form.radial_segments = 6
-	form.material = _farbe
-	_farbe.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_farbe.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_strahl.mesh = form
-	_strahl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_strahl.top_level = true
-	_strahl.visible = false
-	_strahl.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_strahl)
-	_summen = Klang.dauerton("reinigung")
-	_summen.pitch_scale = 2.2
-	_summen.volume_linear = 0.35
-	add_child(_summen)
+	_summen[""] = Klang.dauerton("reinigung")
+	_summen[""].pitch_scale = 2.2
+	_summen[""].volume_linear = 0.2
+	for name_ in LISTE:
+		_summen[name_] = Klang.dauerton(LISTE[name_].ton)
+	for ton: AudioStreamPlayer in _summen.values():
+		add_child(ton)
 
 
 func hat_geraet() -> bool:
@@ -127,20 +118,23 @@ func _physics_process(delta: float) -> void:
 	if rad_offen and (spieler.traegt_teil or spieler.tot or spieler.fahrzeug):
 		rad_offen = false
 	var an := schiesst()
-	_strahl.visible = an
-	if an != _summen.playing:
-		_summen.playing = an
+	for name_ in _summen:
+		var summt := an and name_ == aktiv
+		if summt != _summen[name_].playing:
+			_summen[name_].playing = summt
 	if not an:
 		ziel = null
+		_strahl.aus()
 		return
 	var punkt := _treffpunkt()
-	_strahl_ziehen(punkt)
+	_strahl.ziehen(spieler.kamera.global_transform * Vector3(0.3, -0.2, -0.75), punkt, farbe())
 	var neues := _ziel_suchen(punkt)
 	if neues and neues != ziel and aktiv == "Baumstrahl":
 		neues.modell_wechseln()
 	ziel = neues
 	if ziel:
 		ziel.zurueckdrehen(delta)
+	_strahl.zeichen(ziel, spieler.gelaende, delta)
 
 
 func _treffpunkt() -> Vector3:
@@ -149,17 +143,6 @@ func _treffpunkt() -> Vector3:
 	var frage := PhysicsRayQueryParameters3D.create(kamera.origin, ende, 0xFFFFFFFF, [spieler.get_rid()])
 	var treffer := get_world_3d().direct_space_state.intersect_ray(frage)
 	return ende if treffer.is_empty() else treffer.position
-
-
-func _strahl_ziehen(punkt: Vector3) -> void:
-	var start := spieler.kamera.global_transform * Vector3(0.3, -0.2, -0.75)
-	var weg := punkt - start
-	if weg.length() < 0.05:
-		return
-	var y := weg.normalized()
-	var x := y.cross(Vector3.UP if absf(y.y) < 0.9 else Vector3.RIGHT).normalized()
-	_strahl.global_transform = Transform3D(Basis(x, y * weg.length(), x.cross(y)), (start + punkt) / 2.0)
-	_farbe.albedo_color = Color(farbe(), 0.75 + 0.2 * sin(Time.get_ticks_msec() * 0.03))
 
 
 ## Die nächste abgebaute oder angeschlagene Stelle an diesem Punkt, bei der der Laser wirkt.

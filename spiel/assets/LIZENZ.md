@@ -118,3 +118,11 @@ Ohne Eintrag bleibt sie still, das Spiel läuft trotzdem weiter. Ausgenommen sin
 | audio/voice/computer/teil_eingebaut.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/computer/teil_gefunden.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/computer/weg_aktiv.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
+| audio/effekte/laser_stein.ogg | Higgsfield (Mirelo SFX 2.0), dazu selbst berechnete Töne | Starter | 2026-12-28 | ja |
+| audio/effekte/laser_holz.ogg | Higgsfield (Mirelo SFX 2.0), dazu selbst berechnete Töne | Starter | 2026-12-28 | ja |
+| audio/effekte/drohne.ogg | Higgsfield (Mirelo SFX 2.0), dazu selbst berechnete Töne | Starter | 2026-12-28 | ja |
+| audio/effekte/schiffsraum.ogg | Higgsfield (Mirelo SFX 2.0), dazu selbst berechnete Töne | Starter | 2026-12-28 | ja |
+| audio/effekte/teil_hoch.ogg | Higgsfield (Mirelo SFX 2.0), dazu selbst berechnete Töne | Starter | 2026-12-28 | ja |
+| audio/effekte/teil_ab.ogg | Higgsfield (Mirelo SFX 2.0), dazu selbst berechnete Töne | Starter | 2026-12-28 | ja |
+| audio/effekte/begleiter_da.ogg | Higgsfield (Mirelo SFX 2.0), dazu selbst berechnete Töne | Starter | 2026-12-28 | ja |
+| audio/effekte/geschafft.ogg | Higgsfield (Mirelo SFX 2.0), dazu selbst berechnete Töne | Starter | 2026-12-28 | ja |

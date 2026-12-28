@@ -36,11 +36,12 @@ func auffrischen() -> void:
 			"vorhanden" if laser.hat_geraet() else "herstellen", true, spieler.inventar)
 	for name_ in _karten:
 		var karte := _karten[name_]
+		var titel_: String = Laser.LISTE[name_].titel
 		karte.bild_setzen(name_)
 		if laser.hergestellt.has(name_):
-			karte.zeigen(name_, {}, "vorhanden", true, spieler.inventar)
+			karte.zeigen(titel_, {}, "vorhanden", true, spieler.inventar)
 		elif laser.freigeschaltet.has(name_):
-			karte.zeigen(name_, Laser.LISTE[name_].kosten, "herstellen" if laser.hat_geraet() else "braucht Lasergerät",
+			karte.zeigen(titel_, Laser.LISTE[name_].kosten, "herstellen" if laser.hat_geraet() else "braucht Lasergerät",
 					laser.hat_geraet(), spieler.inventar)
 		else:
-			karte.zeigen(name_, Laser.LISTE[name_].freischalten, "freischalten", true, spieler.inventar)
+			karte.zeigen(titel_, Laser.LISTE[name_].freischalten, "freischalten", true, spieler.inventar)

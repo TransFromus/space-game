@@ -80,6 +80,11 @@ func auf_boden(ort: Vector3) -> Vector3:
 	return Vector3(ort.x, hoehe(ort.x, ort.z), ort.z)
 
 
+## In welche Richtung der Boden hier zeigt. Auf ebenem Boden genau nach oben.
+func normale(x: float, z: float) -> Vector3:
+	return Vector3(hoehe(x - 1.0, z) - hoehe(x + 1.0, z), 2.0, hoehe(x, z - 1.0) - hoehe(x, z + 1.0)).normalized()
+
+
 ## Wie steil es hier ist: 0 ist eben, 1 sind 45 Grad.
 func steigung(x: float, z: float) -> float:
 	return Vector2(hoehe(x + 1.0, z) - hoehe(x - 1.0, z), hoehe(x, z + 1.0) - hoehe(x, z - 1.0)).length() / 2.0

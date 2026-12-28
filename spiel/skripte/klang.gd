@@ -12,6 +12,13 @@ const TOENE: Dictionary[String, int] = {
 	"husten": 3, "schmerz": 2, "kran": 0, "kraftfeld": 0, "tuer": 0,
 }
 
+## Töne aus assets/audio/effekte/ und daneben ihr Ersatz aus klaenge/. Der Ersatz spielt, solange die Datei
+## oder ihr Eintrag in assets/LIZENZ.md fehlt.
+const EFFEKTE: Dictionary[String, String] = {
+	"laser_stein": "reinigung", "laser_holz": "reinigung", "drohne": "reinigung", "schiffsraum": "triebwerk",
+	"teil_hoch": "teil", "teil_ab": "teil", "begleiter_da": "klick", "geschafft": "kaufen",
+}
+
 var _varianten: Dictionary[String, Array] = {}
 var _spieler: Array[AudioStreamPlayer] = []
 var _naechster: int = 0
@@ -28,6 +35,8 @@ func _ready() -> void:
 			_varianten[ton].append(load("res://klaenge/%s.ogg" % ton))
 		for i in TOENE[ton]:
 			_varianten[ton].append(load("res://klaenge/%s_%d.ogg" % [ton, i + 1]))
+	for ton in EFFEKTE:
+		_varianten[ton] = [_aufnahme(ton)]
 	# Acht Abspieler reichen, damit sich mehrere Töne überlagern können.
 	for i in 8:
 		var abspieler := AudioStreamPlayer.new()
@@ -39,6 +48,11 @@ func _ready() -> void:
 	add_child(geist)
 	add_child(computer)
 	Einstellungen.anwenden()
+
+
+func _aufnahme(ton: String) -> AudioStream:
+	var effekt := Assets.ton("audio/effekte/" + ton) if EFFEKTE.has(ton) else null
+	return effekt if effekt else load("res://klaenge/%s.ogg" % EFFEKTE.get(ton, ton))
 
 
 ## hoehe verändert die Tonhöhe. Ein bisschen Zufall sorgt dafür, dass nichts eintönig klingt.
@@ -92,8 +106,23 @@ func schweigen() -> void:
 ## Ein Abspieler für einen Ton, der sich endlos wiederholt.
 func dauerton(ton: String) -> AudioStreamPlayer:
 	var abspieler := AudioStreamPlayer.new()
-	var stueck: AudioStreamOggVorbis = load("res://klaenge/%s.ogg" % ton)
-	stueck.loop = true
-	abspieler.stream = stueck
+	abspieler.stream = _endlos(ton)
 	abspieler.bus = "Effekte"
 	return abspieler
+
+
+## Dasselbe für einen Ton, der aus einer Richtung kommt und in der Ferne leiser wird. weite sind Meter.
+func dauerton_im_raum(ton: String, weite: float) -> AudioStreamPlayer3D:
+	var abspieler := AudioStreamPlayer3D.new()
+	abspieler.stream = _endlos(ton)
+	abspieler.bus = "Effekte"
+	abspieler.unit_size = weite / 8.0
+	abspieler.max_distance = weite
+	return abspieler
+
+
+func _endlos(ton: String) -> AudioStream:
+	var stueck := _aufnahme(ton)
+	# Dateien in den Formaten ogg und mp3 haben beide diesen Schalter.
+	stueck.set("loop", true)
+	return stueck
