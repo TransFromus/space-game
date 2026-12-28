@@ -28,9 +28,10 @@ func _physics_process(delta: float) -> void:
 		_ziel = null
 	if _fliegen(heimat, delta):
 		if _ladung > 0:
-			inventar.hinzufuegen(_ladung_art, _ladung)
-			_ladung = 0
-		_ziel_suchen()
+			# Ist überall alles voll, wartet sie mit ihrer Ladung.
+			_ladung = inventar.anliefern(_ladung_art, _ladung)
+		if _ladung == 0:
+			_ziel_suchen()
 
 
 ## Fliegt ein Stück und gibt true zurück, sobald die Drohne angekommen ist.
@@ -51,14 +52,18 @@ func _zuschlagen(delta: float) -> void:
 	_pause = SCHLAGPAUSE
 	if _ziel.abbauen():
 		_ladung += ertrag
-		_ladung_art = _ziel.art
+		_ladung_art = _ziel.material_name()
+
+
+func _vorhanden(art: String) -> int:
+	return inventar.rucksack.anzahl(art) + inventar.lager.anzahl(art)
 
 
 ## Nimmt den nächsten freien Rohstoff der Art, von der gerade am wenigsten da ist.
 func _ziel_suchen() -> void:
 	var knapp: String = Planeten.rohstoffe()[0]
 	for art: String in Planeten.rohstoffe():
-		if inventar.mengen[art] < inventar.mengen[knapp]:
+		if _vorhanden(art) < _vorhanden(knapp):
 			knapp = art
 	var bester := INF
 	for rohstoff: Rohstoff in get_tree().get_nodes_in_group("rohstoffe"):

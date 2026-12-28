@@ -29,6 +29,14 @@ func _process(delta: float) -> void:
 		brummen.playing = luftzone.aktiv
 
 
+func daten() -> Dictionary:
+	return {"brennzeit": brennzeit}
+
+
+func daten_laden(neu: Dictionary) -> void:
+	brennzeit = neu.get("brennzeit", 0.0)
+
+
 func hinweis_text(_spieler: Spieler) -> String:
 	var befehl := "{benutzen}: 1 Holz nachlegen" if brennzeit < hoechstzeit else "Voll"
 	return "%s (läuft noch %d s), {abreissen}: abreißen" % [befehl, ceili(brennzeit)]

@@ -9,6 +9,7 @@ const TOENE: Dictionary[String, int] = {
 	"schritt_gras": 4, "schritt_fels": 4, "schritt_bau": 3, "schritt_wasser": 3,
 	"bauen": 0, "abreissen": 0, "kaufen": 0, "teil": 0, "knapp": 0, "ersticken": 0, "klick": 0,
 	"scan": 0, "absturz": 0, "stoerung": 0, "alarm": 0,
+	"husten": 3, "schmerz": 2, "kran": 0, "kraftfeld": 0,
 }
 
 var _varianten: Dictionary[String, Array] = {}

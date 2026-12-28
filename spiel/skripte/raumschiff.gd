@@ -31,16 +31,15 @@ func hinweis_text(spieler: Spieler) -> String:
 		return ""
 	if reparatur.getragen() >= 0:
 		return "{benutzen}: %s ablegen" % Schiffsteile.LISTE[reparatur.getragen()].name
-	var nummer := reparatur.zustand.find("geborgen")
+	var nummer := reparatur.naechstes()
 	if nummer >= 0:
-		var teil := Schiffsteile.LISTE[nummer]
-		var preis := Rezepte.kosten_text(teil.kosten)
-		if spieler.inventar.reicht_fuer(teil.kosten):
-			return "{benutzen}: %s einbauen (%s)" % [teil.name, preis]
-		return "%s einbauen kostet %s" % [teil.name, preis]
+		var kosten := Schiffsteile.kosten(nummer)
+		if spieler.inventar.reicht_fuer(kosten):
+			return "{benutzen}: %s einbauen (%s)" % [Schiffsteile.titel(nummer), Rezepte.kosten_text(kosten)]
+		return "%s einbauen kostet %s" % [Schiffsteile.titel(nummer), Rezepte.kosten_text(kosten)]
 	if reparatur.fertig():
 		return "{benutzen}: Starten und wegfliegen"
-	return "Es fehlen noch %d Schiffsteile" % reparatur.anzahl("verloren")
+	return "Es fehlen noch %d Schiffsteile" % (reparatur.anzahl("verloren") + reparatur.anzahl("geladen"))
 
 
 func benutzen(_spieler: Spieler) -> void:

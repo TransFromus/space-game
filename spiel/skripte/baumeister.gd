@@ -31,7 +31,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or spieler.tot or spieler.fahrzeug:
 		return
 	for i in mini(Rezepte.LISTE.size(), 9):
 		if event.is_action_pressed("wahl_%d" % (i + 1)):
@@ -58,6 +58,17 @@ func _physics_process(_delta: float) -> void:
 	_farbe.albedo_color = Color(0.4, 1, 0.5, 0.45) if hindernis.is_empty() else Color(1, 0.3, 0.3, 0.45)
 
 
+## Von manchen Geräten darf man nur ein Stück haben.
+func schon_da(rezept: Dictionary) -> bool:
+	return rezept.get("einmalig", false) and gebaut(rezept.name)
+
+
+## Steht so ein Bauteil oder Gerät schon irgendwo?
+func gebaut(titel: String) -> bool:
+	return (get_tree().get_nodes_in_group("bauteile") + get_tree().get_nodes_in_group("fahrzeuge")).any(
+			func(ding: Node) -> bool: return not ding.is_queued_for_deletion() and ding.rezept.get("name", "") == titel)
+
+
 ## Werkzeuge werden sofort hergestellt, für alles andere erscheint die Vorschau.
 func waehlen(rezept: Dictionary) -> void:
 	var schon_gewaehlt := auswahl == rezept
@@ -70,9 +81,13 @@ func waehlen(rezept: Dictionary) -> void:
 			Klang.spielen("kaufen")
 			spieler.erlebnis.emit(rezept.name)
 		return
+	if schon_da(rezept):
+		return
 	auswahl = rezept
 	hindernis = "Schau auf den Boden"
 	_vorschau = load(rezept.szene).instantiate()
+	# Nur das Aussehen zählt: Ohne Skript ist die Vorschau kein echtes Bauteil und macht nichts.
+	_vorschau.set_script(null)
 	_vorschau.process_mode = Node.PROCESS_MODE_DISABLED
 	_vorschau.visible = false
 	for form: CollisionShape3D in _vorschau.find_children("*", "CollisionShape3D"):
@@ -80,8 +95,10 @@ func waehlen(rezept: Dictionary) -> void:
 	for netz: MeshInstance3D in _vorschau.find_children("*", "MeshInstance3D"):
 		netz.material_override = _farbe
 	add_child(_vorschau)
-	# Die Vorschau zählt nicht als echtes Bauteil.
-	_vorschau.remove_from_group("bauteile")
+	if _vorschau.is_in_group("bauteile"):
+		_vorschau.remove_from_group("bauteile")
+	for zone: Luftzone in _vorschau.find_children("*", "Luftzone"):
+		zone.aktiv = false
 
 
 func abbrechen() -> void:
@@ -96,18 +113,20 @@ func bauen() -> void:
 	if auswahl.is_empty() or not hindernis.is_empty() or not inventar.bezahlen(auswahl.kosten):
 		return
 	setzen(auswahl, _vorschau.global_transform)
-	Klang.spielen("bauen")
+	Klang.spielen("kraftfeld" if auswahl.name == "Kraftfeldgenerator" else "bauen")
 	match auswahl.name:
 		"Generator": spieler.erlebnis.emit("generator_gebaut")
 		"Wand", "Türrahmen": spieler.erlebnis.emit("wand")
 		_: spieler.erlebnis.emit(auswahl.name)
 	# Bis zum nächsten Physik-Schritt sperren, damit ein Doppelklick nicht zweimal baut.
 	hindernis = "Hier ist kein Platz"
+	if schon_da(auswahl):
+		abbrechen()
 
 
 ## Stellt ein Bauteil in die Welt, ohne zu prüfen oder zu bezahlen. Auch das Laden benutzt das.
-func setzen(rezept: Dictionary, lage: Transform3D) -> Bauteil:
-	var bauteil: Bauteil = load(rezept.szene).instantiate()
+func setzen(rezept: Dictionary, lage: Transform3D) -> Node3D:
+	var bauteil: Node3D = load(rezept.szene).instantiate()
 	bauteil.rezept = rezept
 	bauteil.transform = lage
 	spieler.get_parent().add_child(bauteil)
@@ -118,9 +137,10 @@ func setzen(rezept: Dictionary, lage: Transform3D) -> Bauteil:
 
 ## Reißt das angesehene Bauteil ab und gibt alle Rohstoffe zurück.
 func abreissen() -> void:
-	var bauteil := spieler.angesehenes() as Bauteil
-	if bauteil == null or bauteil.is_queued_for_deletion():
+	var bauteil := spieler.angesehenes() as Node3D
+	if not (bauteil is Bauteil or bauteil is Fahrzeug) or bauteil.is_queued_for_deletion():
 		return
+	bauteil.abgerissen(spieler)
 	for art in bauteil.rezept.kosten:
 		inventar.hinzufuegen(art, bauteil.rezept.kosten[art])
 	bauteil.queue_free()

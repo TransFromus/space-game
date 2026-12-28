@@ -30,7 +30,7 @@ theme_override_constants/margin_bottom = 18
 
 [node name="Liste" type="VBoxContainer" parent="Mitte/Kasten/Rand"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 7
 
 [node name="Titel" type="Label" parent="Mitte/Kasten/Rand/Liste"]
 layout_mode = 2
@@ -46,7 +46,7 @@ theme_override_constants/separation = 28
 
 [node name="Bauen" type="VBoxContainer" parent="Mitte/Kasten/Rand/Liste/Spalten"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 3
 
 [node name="Titel" type="Label" parent="Mitte/Kasten/Rand/Liste/Spalten/Bauen"]
 layout_mode = 2
@@ -55,7 +55,7 @@ text = "Bauen"
 
 [node name="Verbesserungen" type="VBoxContainer" parent="Mitte/Kasten/Rand/Liste/Spalten"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 3
 
 [node name="Titel" type="Label" parent="Mitte/Kasten/Rand/Liste/Spalten/Verbesserungen"]
 layout_mode = 2

@@ -20,6 +20,8 @@
 
 [ext_resource type="PackedScene" path="res://szenen/baumenue.tscn" id="19"]
 [ext_resource type="Script" path="res://skripte/wegweiser.gd" id="20"]
+[ext_resource type="Script" path="res://skripte/inventarfenster.gd" id="21"]
+[ext_resource type="PackedScene" path="res://szenen/lagerluke.tscn" id="22"]
 
 [sub_resource type="ShaderMaterial" id="erde"]
 shader = ExtResource("13")
@@ -87,6 +89,12 @@ autostart = true
 [node name="Menue" parent="." instance=ExtResource("7")]
 
 [node name="Baumenue" parent="." instance=ExtResource("19")]
+
+[node name="Inventarfenster" type="CanvasLayer" parent="."]
+script = ExtResource("21")
+
+[node name="Lagerluke" parent="." instance=ExtResource("22")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.5, 3, -1.2)
 
 [node name="Natur" type="Node" parent="."]
 script = ExtResource("17")

@@ -4,7 +4,10 @@ extends Node3D
 
 var _bewegung: Tween
 
-@onready var werkzeuge: Dictionary[String, Node3D] = {"Axt": $Axt, "Spitzhacke": $Spitzhacke}
+@onready var werkzeuge: Dictionary[String, Node3D] = {
+	"Holzaxt": $Holzaxt, "Holzspitzhacke": $Holzspitzhacke,
+	"Steinaxt": $Steinaxt, "Steinspitzhacke": $Steinspitzhacke,
+}
 
 
 ## Zeigt dieses Werkzeug und versteckt die anderen. Ein leerer Name versteckt alle.

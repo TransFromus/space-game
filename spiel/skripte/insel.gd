@@ -24,6 +24,12 @@ var _freihalten: Array[Vector2] = []
 
 ## Läuft vor allen anderen Skripten der Szene, denn die brauchen den fertigen Boden.
 func _enter_tree() -> void:
+	# Wo die Schiffsteile liegen, muss vor den Bäumen feststehen.
+	var spielstand := ($Spielstand as Spielstand).lesen()
+	if spielstand.is_empty():
+		Schiffsteile.auslosen()
+	else:
+		Schiffsteile.lage_laden(spielstand.get("fundorte", []))
 	$Boden.bauen()
 
 
@@ -39,7 +45,7 @@ func _ready() -> void:
 
 ## Sucht rund um den geplanten Fundort die nächste ebene und trockene Stelle.
 func _schiffsteil_ablegen(nummer: int) -> void:
-	var wunsch: Vector2 = Schiffsteile.LISTE[nummer].ort
+	var wunsch: Vector2 = Schiffsteile.lage[nummer].ort
 	var ort := wunsch
 	for versuch in 400:
 		if _ist_platz(ort, 0.3, 4.0):
@@ -85,6 +91,8 @@ func _rohstoff_setzen(art: String, sorten: Array[String], ort: Vector2, groesse:
 	var rohstoff: Rohstoff = _szenen[art].instantiate()
 	rohstoff.modell = sorten[_zufall.randi() % sorten.size()]
 	rohstoff.groesse = groesse
+	# Direkt am Raumschiff ist alles sauber, damit der Anfang leicht ist.
+	rohstoff.unrein = ort.length() > 22.0 and _zufall.randf() < Rohstoffe.ANTEIL_UNREIN
 	# Etwas im Boden versenkt, damit am Hang nichts schwebt.
 	rohstoff.position = Vector3(ort.x, gelaende.hoehe(ort.x, ort.y) - tief, ort.y)
 	rohstoff.rotation.y = _zufall.randf() * TAU

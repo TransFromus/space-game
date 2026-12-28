@@ -1,6 +1,7 @@
 class_name Reparatur
 extends Node
-## Weiß von jedem Schiffsteil, wo es gerade ist: verloren, getragen, geborgen oder eingebaut.
+## Weiß von jedem Schiffsteil, wo es gerade ist:
+## verloren, getragen (in den Händen), geladen (am Fahrzeug), geborgen (beim Schiff) oder eingebaut.
 
 signal geaendert
 
@@ -14,7 +15,7 @@ var _anzeige: Node3D
 func _ready() -> void:
 	for teil in Schiffsteile.LISTE:
 		zustand.append("verloren")
-	spieler.erlebnis.connect(_auf_unfall_achten)
+	spieler.gesundheit.gestorben.connect(func() -> void: verlieren(getragen()))
 	geaendert.connect(_getragenes_zeigen)
 	# Das Raumschiff war schon vor uns bereit und muss jetzt seine fehlenden Teile verstecken.
 	geaendert.emit()
@@ -23,6 +24,11 @@ func _ready() -> void:
 ## Nummer des Teils in den Händen, oder -1.
 func getragen() -> int:
 	return zustand.find("getragen")
+
+
+## Nummer des Teils am Fahrzeug, oder -1.
+func geladen() -> int:
+	return zustand.find("geladen")
 
 
 func anzahl(gesucht: String) -> int:
@@ -34,23 +40,53 @@ func fertig() -> bool:
 
 
 func aufheben(nummer: int) -> void:
-	if getragen() >= 0 or zustand[nummer] != "verloren":
+	if getragen() >= 0 or zustand[nummer] != "verloren" or Schiffsteile.LISTE[nummer].groesse != "klein":
 		return
 	_setzen(nummer, "getragen", "teil_gefunden")
 	Klang.spielen("teil")
 
 
+## Der Kran hat das Teil aufgeladen oder angehängt.
+func aufladen(nummer: int) -> void:
+	_setzen(nummer, "geladen", "teil_geladen")
+
+
 ## Legt das getragene Teil beim Raumschiff ab.
 func abgeben() -> void:
 	if getragen() >= 0:
-		_setzen(getragen(), "geborgen", "teil_geborgen")
-		Klang.spielen("bauen")
+		_bergen(getragen())
 
 
-## Baut das günstigste geborgene Teil ein, wenn die Rohstoffe reichen.
+## Lädt das Teil vom Fahrzeug beim Raumschiff ab.
+func abladen() -> void:
+	if geladen() >= 0:
+		_bergen(geladen())
+
+
+func _bergen(nummer: int) -> void:
+	_setzen(nummer, "geborgen", "teil_geborgen")
+	Klang.spielen("bauen")
+
+
+## Das geborgene Teil, das als Nächstes eingebaut wird: das günstigste. -1, wenn keins da ist.
+func naechstes() -> int:
+	var bestes := -1
+	for i in zustand.size():
+		if zustand[i] == "geborgen" and (bestes < 0 or _summe(i) < _summe(bestes)):
+			bestes = i
+	return bestes
+
+
+func _summe(nummer: int) -> int:
+	var summe := 0
+	for menge: int in Schiffsteile.kosten(nummer).values():
+		summe += menge
+	return summe
+
+
 func einbauen() -> void:
-	var nummer := zustand.find("geborgen")
-	if nummer < 0 or not spieler.inventar.bezahlen(Schiffsteile.LISTE[nummer].kosten):
+	var nummer := naechstes()
+	if nummer < 0 or not spieler.inventar.bezahlen(Schiffsteile.kosten(nummer)):
 		return
 	var letztes := anzahl("eingebaut") == zustand.size() - 1
 	_setzen(nummer, "eingebaut", "alle_teile" if letztes else "teil_eingebaut")
@@ -59,21 +95,21 @@ func einbauen() -> void:
 
 func laden(neu: Array) -> void:
 	for i in mini(neu.size(), zustand.size()):
-		# Was man beim Beenden getragen hat, liegt wieder am Fundort.
+		# Was man beim Beenden in den Händen hatte, liegt wieder am Fundort.
 		zustand[i] = "verloren" if neu[i] == "getragen" else neu[i]
 	geaendert.emit()
+
+
+## Das Teil liegt wieder an seinem Fundort, zum Beispiel nach dem Tod des Spielers.
+func verlieren(nummer: int) -> void:
+	if nummer >= 0:
+		_setzen(nummer, "verloren", "teil_verloren")
 
 
 func _setzen(nummer: int, neu: String, ereignis: String) -> void:
 	zustand[nummer] = neu
 	geaendert.emit()
 	spieler.erlebnis.emit(ereignis)
-
-
-## Bei einem Unfall geht das getragene Teil verloren und liegt wieder am Fundort.
-func _auf_unfall_achten(ereignis: String) -> void:
-	if ereignis in ["erstickt", "abgestuerzt"] and getragen() >= 0:
-		_setzen(getragen(), "verloren", "teil_verloren")
 
 
 func _getragenes_zeigen() -> void:

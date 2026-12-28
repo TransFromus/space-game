@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://skripte/fahrzeug.gd" id="1"]
+[ext_resource type="PackedScene" path="res://modelle/fahrzeug.glb" id="2"]
+[ext_resource type="PackedScene" path="res://modelle/fahrzeug_rad.glb" id="3"]
+[ext_resource type="PackedScene" path="res://modelle/kran_sockel.glb" id="4"]
+[ext_resource type="PackedScene" path="res://modelle/kran_ausleger.glb" id="5"]
+[ext_resource type="PackedScene" path="res://modelle/kran_haken.glb" id="6"]
+[ext_resource type="AudioStream" path="res://klaenge/fahrzeug.ogg" id="7"]
+
+[sub_resource type="BoxShape3D" id="form"]
+size = Vector3(2.1, 1.6, 4.7)
+
+[sub_resource type="StandardMaterial3D" id="seilfarbe"]
+albedo_color = Color(0.12, 0.12, 0.13, 1)
+
+[sub_resource type="CylinderMesh" id="seilnetz"]
+material = SubResource("seilfarbe")
+top_radius = 0.025
+bottom_radius = 0.025
+height = 1.0
+radial_segments = 6
+rings = 1
+
+[node name="Fahrzeug" type="CharacterBody3D"]
+script = ExtResource("1")
+
+[node name="Form" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+shape = SubResource("form")
+
+[node name="Modell" parent="." instance=ExtResource("2")]
+
+[node name="Raeder" type="Node3D" parent="."]
+
+[node name="VorneLinks" parent="Raeder" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.88, 0.46, -1.5)
+
+[node name="VorneRechts" parent="Raeder" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.88, 0.46, -1.5)
+
+[node name="HintenLinks" parent="Raeder" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.88, 0.46, 1.45)
+
+[node name="HintenRechts" parent="Raeder" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.88, 0.46, 1.45)
+
+[node name="Drehkranz" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, -0.6)
+
+[node name="Sockel" parent="Drehkranz" instance=ExtResource("4")]
+
+[node name="Ausleger" type="Node3D" parent="Drehkranz"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+
+[node name="Modell" parent="Drehkranz/Ausleger" instance=ExtResource("5")]
+
+[node name="Seil" type="MeshInstance3D" parent="."]
+mesh = SubResource("seilnetz")
+
+[node name="Haken" type="Node3D" parent="."]
+
+[node name="Modell" parent="Haken" instance=ExtResource("6")]
+
+[node name="Schleppseil" type="MeshInstance3D" parent="."]
+visible = false
+mesh = SubResource("seilnetz")
+
+[node name="Kamera" type="Camera3D" parent="."]
+fov = 70.0
+
+[node name="Motor" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("7")
+unit_size = 6.0
+max_distance = 40.0

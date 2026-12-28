@@ -4,8 +4,6 @@ extends Node
 
 ## Wird gesendet, sobald nur noch ein Viertel übrig ist.
 signal wird_knapp
-## Wird gesendet, wenn der Vorrat aufgebraucht ist.
-signal leer
 
 @export var maximum: float = 100.0
 ## Verbrauch pro Sekunde. Bei 100 Vorrat reicht 1.0 für 100 Sekunden.
@@ -15,13 +13,20 @@ signal leer
 ## Ab dieser Entfernung vom Raumschiff (in Metern) braucht man mehr Sauerstoff ...
 @export var ferne_ab: float = 30.0
 ## ... und zwar je so viele Meter weiter noch einmal den einfachen Verbrauch dazu.
-@export var ferne_schritt: float = 60.0
+@export var ferne_schritt: float = 90.0
+## Beim Rennen ...
+@export var renn_verbrauch: float = 1.8
+## ... und beim Tragen eines Schiffsteils verbraucht man mehr, im Fahrzeug weniger.
+@export var trage_verbrauch: float = 1.7
+@export var fahr_verbrauch: float = 0.6
 ## Wie viel pro Sekunde in einer Luftzone dazukommt.
 @export var auffuellung: float = 25.0
 
 var vorrat: float
 ## Die Spielfigur trägt hier ein, ob sie gerade ein Dach über dem Kopf hat.
 var unter_dach: bool = false
+## Steht die Figur gerade in einer Luftzone?
+var atmet: bool = false
 
 @onready var spieler: Spieler = get_parent()
 
@@ -31,19 +36,24 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if in_luftzone():
+	atmet = in_luftzone()
+	if atmet:
 		vorrat = minf(vorrat + auffuellung * delta, maximum)
 		return
 	var war_knapp := ist_knapp()
 	var faktor := 1.0 + maxf(entfernung() - ferne_ab, 0.0) / ferne_schritt
 	if unter_dach:
 		faktor *= dach_faktor
+	if spieler.fahrzeug:
+		faktor *= fahr_verbrauch
+	elif spieler.rennt:
+		faktor *= renn_verbrauch
+	elif spieler.traegt_teil:
+		faktor *= trage_verbrauch
 	vorrat = maxf(vorrat - verbrauch * faktor * delta, 0.0)
 	if ist_knapp() and not war_knapp:
 		Klang.spielen("knapp")
 		wird_knapp.emit()
-	if vorrat == 0.0:
-		leer.emit()
 
 
 func ist_knapp() -> bool:

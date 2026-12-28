@@ -15,8 +15,10 @@ const GROESSE_AUF_DER_HAND := 0.5
 
 ## Diese Ereignisse sind so wichtig, dass sie einen anderen Spruch unterbrechen dürfen.
 const WICHTIG: Array[String] = [
-	"start", "zurueck", "luft_knapp", "erstickt", "teil_eingebaut", "alle_teile",
+	"start", "zurueck", "luft_knapp", "gestorben", "teil_eingebaut", "alle_teile",
 ]
+## Diese kommen immer wieder vor. Dazwischen wartet er so viele Sekunden.
+const WIEDERKEHREND: Dictionary[String, float] = {"husten": 12.0, "sturz": 15.0, "voll": 45.0, "teil_geladen": 20.0}
 
 ## Gemeinsame Spielzeit in Sekunden. Davon hängt ab, wie viel er von sich erzählt.
 var gemeinsame_zeit: float = 0.0
@@ -61,7 +63,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("begleiter") and is_processing():
+	if event.is_action_pressed("begleiter") and is_processing() and not spieler.tot:
 		get_viewport().set_input_as_handled()
 		if ist_da():
 			wegschicken()
@@ -76,6 +78,10 @@ func ist_da() -> bool:
 
 ## Erscheint über der linken Hand und sagt, was als Nächstes hilft.
 func rufen() -> void:
+	# Im Fahrzeug hat man die Hände am Lenkrad, da antwortet er nur.
+	if spieler.fahrzeug:
+		sagen(Sprueche.ZIELE[spieler.anzeige.naechstes_ziel()].rat)
+		return
 	_gerufen = true
 	spieler.linke_hand.heben(true)
 	auftreten(true)
@@ -118,6 +124,8 @@ func reagieren(ereignis: String) -> void:
 	var pause := redepause if erlebt.has(ereignis) else kurze_pause
 	if WICHTIG.has(ereignis):
 		pause = 0.0
+	elif WIEDERKEHREND.has(ereignis):
+		pause = WIEDERKEHREND[ereignis]
 	if _ruhe < pause:
 		return
 	if not erlebt.has(ereignis):
@@ -153,7 +161,7 @@ func _auf_ferne_achten() -> void:
 
 
 func _auf_stillstand_achten(delta: float) -> void:
-	_stillstand = 0.0 if spieler.velocity.length() > 0.5 else _stillstand + delta
+	_stillstand = 0.0 if spieler.velocity.length() > 0.5 or spieler.fahrzeug else _stillstand + delta
 	if _stillstand > geduld:
 		_stillstand = 0.0
 		reagieren("herumstehen")
@@ -162,8 +170,11 @@ func _auf_stillstand_achten(delta: float) -> void:
 func _auf_erste_funde_achten() -> void:
 	for art: String in Planeten.rohstoffe():
 		var fund: String = Rohstoffe.LISTE[art].erster_fund
-		if spieler.inventar.mengen[art] > 0 and not erlebt.has(fund):
+		if spieler.inventar.rucksack.anzahl(art) > 0 and not erlebt.has(fund):
 			reagieren(fund)
+			return
+		if spieler.inventar.rucksack.anzahl(art + Rohstoffe.UNREIN) > 0 and not erlebt.has("unrein"):
+			reagieren("unrein")
 			return
 
 

@@ -132,6 +132,6 @@ func _zeile_zeigen(nummer: int) -> void:
 	var zeile := Label.new()
 	zeile.add_theme_font_size_override("font_size", 20)
 	zeile.add_theme_color_override("font_color", Color(1.0, 0.6, 0.35))
-	zeile.text = "%s fehlt" % Schiffsteile.LISTE[nummer].name
+	zeile.text = "%s fehlt: %s" % [Schiffsteile.LISTE[nummer].name, Schiffsteile.lage[nummer].schaden]
 	liste.add_child(zeile)
 	Klang.spielen("klick")

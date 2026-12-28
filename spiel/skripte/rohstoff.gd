@@ -4,6 +4,8 @@ extends StaticBody3D
 
 ## Name im Inventar. Muss in rohstoffe.gd stehen.
 @export var art: String = "Holz"
+## Verunreinigt sieht er fleckig aus und gibt unreines Material.
+@export var unrein: bool = false
 ## Mit diesem Werkzeug bekommt man mehr.
 @export var werkzeug: String = "Axt"
 ## Wie oft man hier zuschlagen kann, bevor nichts mehr übrig ist.
@@ -21,6 +23,7 @@ var vergeben: bool = false
 var uebrig: int
 var _wartezeit: float = 0.0
 var _bewegung: Tween
+static var _schmutzschicht: StandardMaterial3D
 
 @onready var netz: MeshInstance3D = $Netz
 @onready var kollision: CollisionShape3D = $Kollision
@@ -34,11 +37,33 @@ func _ready() -> void:
 	if not Rohstoffe.LISTE[art].faellt_um:
 		kollision.shape = Modelle.form(netz.mesh)
 		kollision.scale = Vector3.ONE * groesse
+	if unrein:
+		netz.material_overlay = _schmutz()
 	set_physics_process(false)
 
 
+## Eine braune Schicht über dem Modell. Alle verunreinigten Rohstoffe teilen sie sich.
+static func _schmutz() -> StandardMaterial3D:
+	if _schmutzschicht == null:
+		_schmutzschicht = StandardMaterial3D.new()
+		_schmutzschicht.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_schmutzschicht.albedo_color = Color(0.34, 0.19, 0.07, 0.62)
+	return _schmutzschicht
+
+
+## So heißt das Material im Inventar.
+func material_name() -> String:
+	return art + Rohstoffe.UNREIN if unrein else art
+
+
 func hinweis_text(_spieler: Spieler) -> String:
-	return "{abbauen}: %s abbauen" % art
+	return "{abbauen}: %s abbauen" % material_name()
+
+
+## Das Fahrzeug fährt einen Baum einfach um. Dabei geht das Holz verloren.
+func umfahren() -> void:
+	uebrig = 1
+	abbauen()
 
 
 ## Ein Schlag. Gibt false zurück, wenn schon alles abgebaut ist.

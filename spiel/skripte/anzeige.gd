@@ -1,47 +1,103 @@
 extends CanvasLayer
-## Zeigt Inventar, Sauerstoff, Tasten, das nächste Ziel und Hinweise auf dem Bildschirm.
+## Zeigt Materialien, Leben, Sauerstoff, das nächste Ziel und Hinweise auf dem Bildschirm.
+
+## Für jedes Material eine Zeile mit Icon und Zahl.
+var _zeilen: Dictionary[String, Control] = {}
+var _teile_zahl: Label
+var _pochen: float = 0.0
 
 @onready var spieler: Spieler = get_parent()
 @onready var inventar: Inventar = $"../Inventar"
 @onready var sauerstoff: Sauerstoff = $"../Sauerstoff"
+@onready var gesundheit: Gesundheit = $"../Gesundheit"
 @onready var baumeister: Baumeister = $"../Baumeister"
 ## Fehlt im Testraum, dort gibt es kein Raumschiff.
 @onready var reparatur: Reparatur = get_node_or_null("../../Reparatur")
-@onready var inventar_text: Label = $Rand/Liste/Inventar
-@onready var balken: ProgressBar = $Rand/Liste/Balken
+@onready var materialien: VBoxContainer = $Materialien
+@onready var luftleiste: ProgressBar = $Leisten/Sauerstoff/Leiste
+@onready var lebensleiste: ProgressBar = $Leisten/Leben/Leiste
 @onready var ziel: Label = $Ziel
 @onready var hinweis: Label = $Hinweis
 @onready var tasten: Label = $Tasten
+@onready var gefahr: TextureRect = $Gefahr
+@onready var todesbild: ColorRect = $Todesbild
 
 
 func _ready() -> void:
-	inventar.geaendert.connect(_inventar_zeigen)
+	todesbild.visible = false
 	if reparatur:
+		_teile_zahl = _zeile_anlegen(load("res://icons/schiffsteil.svg"), "Schiffsteile").get_node("Zahl")
 		reparatur.geaendert.connect(_inventar_zeigen)
+	inventar.geaendert.connect(_inventar_zeigen)
 	# Erst zeigen, wenn die ganze Szene bereit ist.
 	_inventar_zeigen.call_deferred()
 
 
-func _process(_delta: float) -> void:
-	balken.max_value = sauerstoff.maximum
-	balken.value = sauerstoff.vorrat
-	# Unter einem Viertel wird der Balken rot.
-	balken.modulate = Color(1.0, 0.35, 0.3) if sauerstoff.ist_knapp() else Color(0.45, 0.8, 1.0)
+func _process(delta: float) -> void:
+	luftleiste.max_value = sauerstoff.maximum
+	luftleiste.value = sauerstoff.vorrat
+	lebensleiste.max_value = gesundheit.maximum
+	lebensleiste.value = gesundheit.leben
+	# Wird der Sauerstoff knapp, blinkt seine Leiste.
+	_pochen += delta
+	var blinken := 0.55 + 0.45 * sin(_pochen * 7.0) if sauerstoff.ist_knapp() else 1.0
+	luftleiste.modulate = Color(1, 1, 1, blinken)
+	# Der Bildrand wird rot, je weniger Leben man noch hat.
+	var wunde := 1.0 - gesundheit.leben / gesundheit.maximum
+	gefahr.modulate.a = wunde * (0.8 + 0.2 * sin(_pochen * 4.0))
+	# Beim Fahren steht der Hinweis tiefer, sonst verdeckt er das Fahrzeug.
+	hinweis.offset_top = 150.0 if spieler.fahrzeug else 30.0
 	hinweis.text = Tasten.einsetzen(_hinweis_text())
 	ziel.text = "Ziel: " + Tasten.einsetzen(Sprueche.ZIELE[naechstes_ziel()].ziel)
-	tasten.text = Tasten.einsetzen("{baumenue}: Bauen und Verbessern\n{begleiter}: Begleiter rufen")
+	tasten.text = "" if spieler.fahrzeug else Tasten.einsetzen(
+			"{baumenue}: Bauen und Verbessern\n{inventar}: Rucksack\n{begleiter}: Begleiter rufen")
 
 
+func _zeile_anlegen(icon: Texture2D, titel: String) -> Control:
+	var zeile := HBoxContainer.new()
+	zeile.name = titel
+	zeile.add_theme_constant_override("separation", 8)
+	var bild := TextureRect.new()
+	bild.texture = icon
+	bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bild.custom_minimum_size = Vector2(36, 36)
+	zeile.add_child(bild)
+	var zahl := Label.new()
+	zahl.name = "Zahl"
+	zahl.add_theme_font_size_override("font_size", 22)
+	zahl.add_theme_constant_override("outline_size", 6)
+	zeile.add_child(zahl)
+	materialien.add_child(zeile)
+	return zeile
+
+
+## Rohe Materialien stehen immer da, verunreinigte erst, wenn man welche hat.
 func _inventar_zeigen() -> void:
-	var zeilen: PackedStringArray = []
-	for art in inventar.mengen:
-		zeilen.append("%s: %d" % [art, inventar.mengen[art]])
-	if reparatur:
-		zeilen.append("Schiffsteile: %d von %d" % [reparatur.anzahl("eingebaut"), reparatur.zustand.size()])
-	inventar_text.text = "\n".join(zeilen)
+	var mengen := inventar.mengen
+	for art in mengen:
+		if not _zeilen.has(art):
+			_zeilen[art] = _zeile_anlegen(Rohstoffe.icon(art), art)
+		_zeilen[art].get_node("Zahl").text = str(mengen[art])
+	for art in _zeilen:
+		_zeilen[art].visible = mengen.has(art)
+	if _teile_zahl:
+		_teile_zahl.text = "%d von %d" % [reparatur.anzahl("eingebaut"), reparatur.zustand.size()]
+
+
+## Schwarzes Bild nach dem Tod. Der Spieler kommt danach von selbst zurück.
+func tod_zeigen() -> void:
+	todesbild.modulate.a = 0.0
+	todesbild.visible = true
+	var ablauf := create_tween()
+	ablauf.tween_property(todesbild, "modulate:a", 1.0, 0.6)
+	ablauf.tween_interval(2.6)
+	ablauf.tween_property(todesbild, "modulate:a", 0.0, 0.8)
+	ablauf.tween_callback(todesbild.hide)
 
 
 func _hinweis_text() -> String:
+	if spieler.fahrzeug:
+		return spieler.fahrzeug.fahrhinweis()
 	if not baumeister.auswahl.is_empty():
 		if baumeister.hindernis.is_empty():
 			return "{abbauen}: %s setzen, {abbrechen}: abbrechen" % baumeister.auswahl.name
@@ -49,6 +105,8 @@ func _hinweis_text() -> String:
 	if spieler.begleiter and spieler.begleiter.ist_da():
 		return "{benutzen}: Weg zum Raumschiff zeigen, {begleiter}: wegschicken"
 	var ding := spieler.angesehenes()
+	if ding is Rohstoff and not inventar.rucksack.hat_platz(ding.material_name()):
+		return "Dein Rucksack ist voll"
 	if ding and ding.has_method("hinweis_text"):
 		return ding.hinweis_text(spieler)
 	return ""
@@ -56,29 +114,26 @@ func _hinweis_text() -> String:
 
 ## Der nächste sinnvolle Schritt. Die Texte dazu stehen in sprueche.gd unter ZIELE.
 func naechstes_ziel() -> String:
-	if reparatur and (reparatur.getragen() >= 0 or reparatur.anzahl("geborgen") > 0 or reparatur.fertig()):
+	if reparatur and (reparatur.getragen() >= 0 or reparatur.geladen() >= 0 or reparatur.anzahl("geborgen") > 0 or reparatur.fertig()):
 		return _reparatur_ziel()
-	if not inventar.werkzeuge.has("Axt"):
-		return "axt"
-	if not inventar.werkzeuge.has("Spitzhacke"):
-		return "spitzhacke"
-	var generatoren := 0
-	var laeuft := false
-	var dach := false
-	for bauteil: Bauteil in get_tree().get_nodes_in_group("bauteile"):
-		if bauteil is Generator:
-			generatoren += 1
-			laeuft = laeuft or bauteil.brennzeit > 0.0
-		dach = dach or bauteil.rezept.art == "dach"
-	if generatoren == 0:
+	if inventar.bestes("Axt").is_empty():
+		return "holzaxt"
+	if inventar.bestes("Spitzhacke").is_empty():
+		return "holzspitzhacke"
+	if not baumeister.gebaut("Generator"):
 		return "generator"
-	if not laeuft:
+	if not _ein_generator_laeuft():
 		return "brennholz"
-	if not dach:
-		return "basis"
+	if inventar.bestes("Axt") != "Steinaxt" or inventar.bestes("Spitzhacke") != "Steinspitzhacke":
+		return "steinwerkzeuge"
 	if spieler.verbesserungen.stufe("Sammeldrohne") == 0:
 		return "drohne"
 	return _reparatur_ziel()
+
+
+func _ein_generator_laeuft() -> bool:
+	return get_tree().get_nodes_in_group("bauteile").any(
+			func(bauteil: Bauteil) -> bool: return bauteil is Generator and bauteil.brennzeit > 0.0)
 
 
 func _reparatur_ziel() -> String:
@@ -86,8 +141,11 @@ func _reparatur_ziel() -> String:
 		return "ausprobieren"
 	if reparatur.fertig():
 		return "abflug"
-	if reparatur.getragen() >= 0:
+	if reparatur.getragen() >= 0 or reparatur.geladen() >= 0:
 		return "tragen"
 	if reparatur.anzahl("geborgen") > 0:
 		return "einbauen"
-	return "suchen"
+	for i in reparatur.zustand.size():
+		if reparatur.zustand[i] == "verloren" and Schiffsteile.LISTE[i].groesse == "klein":
+			return "suchen"
+	return "fahren" if baumeister.gebaut("Fahrzeug") else "fahrzeug"

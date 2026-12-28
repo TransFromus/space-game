@@ -33,7 +33,8 @@ func _knopf(liste: Control, aktion: Callable) -> Button:
 
 func _input(event: InputEvent) -> void:
 	var zu := visible and event.is_action_pressed("menue")
-	var auf := event.is_action_pressed("baumenue") and not abflug.laeuft and not ankunft.visible
+	var auf := event.is_action_pressed("baumenue") and not abflug.laeuft and not ankunft.visible \
+			and not spieler.tot and spieler.fahrzeug == null
 	# Während der Pause mit Esc bleibt Q ohne Wirkung.
 	if zu or (auf and (visible or not get_tree().paused)):
 		umschalten()
@@ -63,23 +64,38 @@ func _kaufen(eintrag: Dictionary) -> void:
 	_auffrischen()
 
 
+func _verfuegbares() -> Dictionary:
+	var summe := {}
+	for art: String in Planeten.rohstoffe():
+		summe[art] = spieler.inventar.verfuegbar(art)
+		var unrein := spieler.inventar.verfuegbar(art + Rohstoffe.UNREIN)
+		if unrein > 0:
+			summe[art + Rohstoffe.UNREIN] = unrein
+	return summe
+
+
 func _auffrischen() -> void:
 	var inventar := spieler.inventar
 	$Mitte/Kasten/Rand/Liste/Tasten.text = Tasten.einsetzen(
 			"{baumenue} schließt das Menü. Die Schnellwahl {wahl_1} bis {wahl_9} geht auch ohne Menü.")
-	vorrat.text = "Du hast " + Rezepte.kosten_text(inventar.mengen)
+	vorrat.text = "Du hast " + Rezepte.kosten_text(_verfuegbares()) + (" (mit Lager)" if inventar.lager_ist_nah() else "") \
+			+ ". Unreines Material zählt auch, du brauchst aber %d-mal so viel." % Rohstoffe.MEHRBEDARF
 	for i in _bauknoepfe.size():
 		var rezept := Rezepte.LISTE[i]
-		var vorhanden: bool = inventar.werkzeuge.has(rezept.name)
+		var vorhanden: bool = inventar.werkzeuge.has(rezept.name) or spieler.baumeister.schon_da(rezept)
 		var preis := "vorhanden" if vorhanden else Rezepte.kosten_text(rezept.kosten)
-		_bauknoepfe[i].text = "%d  %s  [%s]" % [i + 1, rezept.name, preis]
+		var nummer := "%d  " % (i + 1) if i < 9 else ""
+		_bauknoepfe[i].text = "%s%s  [%s]" % [nummer, rezept.name, preis]
 		_bauknoepfe[i].disabled = vorhanden or not inventar.reicht_fuer(rezept.kosten)
 	for i in _kaufknoepfe.size():
 		var eintrag := Verbesserungen.LISTE[i]
 		var kosten := spieler.verbesserungen.kosten(eintrag)
 		var voll := spieler.verbesserungen.ist_voll(eintrag)
+		var frei := spieler.verbesserungen.ist_frei(eintrag)
 		var preis := "fertig ausgebaut" if voll else Rezepte.kosten_text(kosten)
+		if not frei:
+			preis = "braucht: " + eintrag.braucht
 		_kaufknoepfe[i].text = "%s (%d von %d): %s  [%s]" % [
 			eintrag.name, spieler.verbesserungen.stufe(eintrag.name), eintrag.hoechstens, eintrag.text, preis
 		]
-		_kaufknoepfe[i].disabled = voll or not inventar.reicht_fuer(kosten)
+		_kaufknoepfe[i].disabled = voll or not frei or not inventar.reicht_fuer(kosten)

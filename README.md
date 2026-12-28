@@ -4,7 +4,7 @@ Ein kleines 3D-Survival-Spiel in Ego-Sicht und Low-Poly-Stil. Du bist mit einem 
 
 ![Ein Fluss auf dem ersten Planeten](bilder/planet.jpg)
 
-Auf einem erdähnlichen Planeten mit Wäldern, Flüssen und Bergen sammelst du Holz und Steine, baust Werkzeuge, Generatoren und eine Basis. Drohnen nehmen dir nach und nach Arbeit ab, und ein vorlauter Begleiter kommentiert alles. Wenn du alle sechs Schiffsteile gefunden und eingebaut hast, fliegst du nach Hause.
+Auf einem erdähnlichen Planeten mit Wäldern, Flüssen und Bergen sammelst du Holz und Steine, baust Werkzeuge, Generatoren und eine Basis. Schwere Schiffsteile holst du mit einem Fahrzeug mit Kran. Drohnen nehmen dir nach und nach Arbeit ab, und ein vorlauter Begleiter kommentiert alles. Wenn du alle sechs Schiffsteile gefunden und eingebaut hast, fliegst du nach Hause.
 
 Das Spiel ist in Arbeit, lässt sich aber schon ganz durchspielen.
 
@@ -17,23 +17,24 @@ Das Spiel ist in Arbeit, lässt sich aber schon ganz durchspielen.
 | --- | --- |
 | WASD oder Pfeiltasten | Laufen |
 | Maus | Umsehen |
-| Umschalttaste | Rennen |
+| Umschalttaste | Rennen (kostet mehr Sauerstoff) |
 | Leertaste | Springen |
-| E | Baum oder Stein abbauen (gedrückt halten), Holz nachlegen, Schiffsteile aufheben und einbauen |
+| Linke Maustaste | Baum oder Stein abbauen (gedrückt halten), Bauteil setzen, im Fahrzeug: Kran |
+| E | Benutzen: Holz nachlegen, Schiffsteile aufheben und einbauen, Lager öffnen, ein- und aussteigen |
+| I | Rucksack |
 | Q | Menü zum Bauen und Verbessern |
-| 1 bis 7 | Bauteil direkt wählen, ohne Menü |
-| Linksklick | Bauen |
+| 1 bis 9 | Bauteil direkt wählen, ohne Menü |
 | Rechtsklick | Bauen abbrechen |
 | X | Angesehenes Bauteil abreißen |
-| Tab | Begleiter rufen oder wegschicken |
+| Tab | Begleiter auf die linke Hand rufen oder wegschicken. Ist er da, zeigt E den Weg zum Raumschiff |
 | Esc | Pause: Einstellungen, zum Titelbild |
 
-Das Spiel speichert von selbst, alle 20 Sekunden und beim Beenden.
+Alle Tasten lassen sich in den Einstellungen ändern. Das Spiel speichert von selbst, alle 20 Sekunden und beim Beenden.
 
 ## Aufbau
 - `spiel/`: das Godot-Projekt, geschrieben in GDScript
 - `werkzeuge/`: Skripte, die freie Modelle, Texturen, Töne und die Stimme fürs Spiel vorbereiten
-- `steam/`: Bilder für die Steam-Seite
+- `steam/`: Screenshots aus einer früheren Phase
 - `vault/`: Konzept, Plan und Berichte als Obsidian-Vault. Der [Entwicklungsplan](vault/areas/space-game-plan.md) zeigt, was als Nächstes kommt.
 
 ## Lizenz

@@ -6,9 +6,9 @@ class_name Tasten
 const LISTE: Dictionary[String, String] = {
 	"vorwaerts": "Vorwärts", "zurueck": "Rückwärts", "links": "Nach links", "rechts": "Nach rechts",
 	"springen": "Springen", "rennen": "Rennen",
-	"abbauen": "Abbauen und Bauteil setzen", "abbrechen": "Bauen abbrechen",
+	"abbauen": "Abbauen, Bauteil setzen, Kran", "abbrechen": "Bauen abbrechen",
 	"benutzen": "Benutzen, Weg zeigen", "abreissen": "Bauteil abreißen",
-	"baumenue": "Bauen und Verbessern", "begleiter": "Begleiter rufen", "menue": "Pause",
+	"baumenue": "Bauen und Verbessern", "inventar": "Rucksack", "begleiter": "Begleiter rufen", "menue": "Pause",
 	"wahl_1": "Schnellwahl 1", "wahl_2": "Schnellwahl 2", "wahl_3": "Schnellwahl 3",
 	"wahl_4": "Schnellwahl 4", "wahl_5": "Schnellwahl 5", "wahl_6": "Schnellwahl 6",
 	"wahl_7": "Schnellwahl 7", "wahl_8": "Schnellwahl 8", "wahl_9": "Schnellwahl 9",

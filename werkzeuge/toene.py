@@ -50,6 +50,13 @@ KURZ = [
     ("absturz", ["lowFrequency_explosion_001.ogg", "explosionCrunch_003.ogg", "qubodup-crash.ogg"], 0, 3.5, 0.8, 0.95),
     ("stoerung", ["computerNoise_003.ogg"], 0, 0.7, 0.7, 0.5),
     ("alarm", ["error_004.ogg"], 0, 0.8, 0.8, 0.5),
+    ("husten_1", ["cough_01.ogg"], 0, 0.6, 1.0, 0.7),
+    ("husten_2", ["cough_02.ogg"], 0, 0.6, 1.0, 0.7),
+    ("husten_3", ["cough_03.ogg"], 0, 1.0, 1.0, 0.7),
+    ("schmerz_1", ["grunt_01.ogg"], 0, 0.8, 1.0, 0.6),
+    ("schmerz_2", ["grunt_02.ogg"], 0, 0.8, 1.0, 0.6),
+    ("kran", ["computerNoise_000.ogg", "impactMetal_000.ogg"], 0, 1.0, 0.6, 0.4),
+    ("kraftfeld", ["forceField_001.ogg"], 0, 1.4, 0.8, 0.5),
 ]
 # Dauertöne: Ende und Anfang werden überblendet, damit man die Nahtstelle nicht hört.
 SCHLEIFEN = [
@@ -58,6 +65,8 @@ SCHLEIFEN = [
     ("fluss", "park_ambience_river.wav", 120, 30, 3, 0.12),
     ("generator", "spaceEngineSmall_001.ogg", 0.05, None, 0.4, 0.13),
     ("triebwerk", "spaceEngineLow_002.ogg", 0.05, None, 0.6, 0.2),
+    ("fahrzeug", "engineCircular_002.ogg", 0.05, None, 0.2, 0.14),
+    ("reinigung", "spaceEngineSmall_003.ogg", 0.05, None, 0.4, 0.1),
 ]
 
 

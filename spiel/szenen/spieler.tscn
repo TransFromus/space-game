@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://szenen/hand.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://szenen/anzeige.tscn" id="4"]
 [ext_resource type="Script" path="res://skripte/linke_hand.gd" id="8"]
+[ext_resource type="Script" path="res://skripte/gesundheit.gd" id="9"]
 
 [sub_resource type="CapsuleShape3D" id="form"]
 radius = 0.35
@@ -58,6 +59,9 @@ script = ExtResource("2")
 
 [node name="Sauerstoff" type="Node" parent="."]
 script = ExtResource("3")
+
+[node name="Gesundheit" type="Node" parent="."]
+script = ExtResource("9")
 
 [node name="Verbesserungen" type="Node" parent="."]
 script = ExtResource("7")

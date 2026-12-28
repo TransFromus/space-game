@@ -52,6 +52,13 @@ ANLAUF = {
     "Kauf dir eine Sammeldrohne. Dann arbeitet endlich jemand hier.": 2,
     "Kurs stabil. Alle Systeme normal.": 4,
     "Es war hier sehr lange still, bevor du kamst. ... Egal. Da drüben steht ein Baum.": 2,
+    "Schon wieder verlaufen? Na gut. Immer den Punkten nach.": 2,
+    "Luft! Du brauchst sofort Luft!": 2,
+    "Lauf zur blauen Kuppel. Jetzt!": 2,
+    "Autsch. Fliegen ist mein Ding, nicht deins.": 6,
+    "Voll. Bring etwas ins Lager, dann geht es weiter.": 5,
+    "Folge den Lichtern. Sie bringen dich zum Schiff.": 3,
+    "Hängt. Fahr vorsichtig, das war teuer.": 3,
 }
 
 

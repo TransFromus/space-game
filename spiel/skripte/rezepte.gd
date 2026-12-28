@@ -7,10 +7,13 @@ class_name Rezepte
 ##   kante:    steht am Rand eines Feldes, so wie eine Wand
 ##   dach:     liegt oben auf einer Wand oder neben einem anderen Dach
 ## groesse ist der Platz, den das Bauteil braucht (Breite, Höhe, Tiefe in Metern).
+## einmalig heißt: Davon darf man nur ein Stück haben.
 
 const LISTE: Array[Dictionary] = [
-	{"name": "Axt", "art": "werkzeug", "kosten": {"Holz": 5, "Stein": 3}},
-	{"name": "Spitzhacke", "art": "werkzeug", "kosten": {"Holz": 3, "Stein": 5}},
+	{"name": "Holzaxt", "art": "werkzeug", "kosten": {"Holz": 5}},
+	{"name": "Holzspitzhacke", "art": "werkzeug", "kosten": {"Holz": 8}},
+	{"name": "Steinaxt", "art": "werkzeug", "kosten": {"Holz": 10, "Stein": 10}},
+	{"name": "Steinspitzhacke", "art": "werkzeug", "kosten": {"Holz": 10, "Stein": 15}},
 	{
 		"name": "Generator", "art": "feld", "kosten": {"Holz": 20, "Stein": 20},
 		"szene": "res://szenen/bauteile/generator.tscn", "groesse": Vector3(1.3, 1.0, 1.1),
@@ -31,7 +34,26 @@ const LISTE: Array[Dictionary] = [
 		"name": "Dach", "art": "dach", "kosten": {"Stein": 4},
 		"szene": "res://szenen/bauteile/dach.tscn", "groesse": Vector3(2.0, 0.2, 2.0),
 	},
+	{
+		"name": "Reinigungsmaschine", "art": "feld", "kosten": {"Holz": 40, "Stein": 60}, "einmalig": true,
+		"szene": "res://szenen/bauteile/reinigungsmaschine.tscn", "groesse": Vector3(2.1, 1.7, 2.1),
+	},
+	{
+		"name": "Fahrzeug", "art": "feld", "kosten": {"Holz": 90, "Stein": 90}, "einmalig": true,
+		"szene": "res://szenen/fahrzeug.tscn", "groesse": Vector3(2.2, 2.2, 4.8),
+	},
+	{
+		"name": "Kraftfeldgenerator", "art": "feld", "kosten": {"Holz": 180, "Stein": 220}, "einmalig": true,
+		"szene": "res://szenen/bauteile/kraftfeldgenerator.tscn", "groesse": Vector3(2.0, 2.2, 1.6),
+	},
 ]
+
+
+static func finden(titel: String) -> Dictionary:
+	for rezept in LISTE:
+		if rezept.name == titel:
+			return rezept
+	return {}
 
 
 ## Macht aus {"Holz": 5, "Stein": 3} den Text "5 Holz, 3 Stein".

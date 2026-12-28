@@ -8,7 +8,7 @@ extends CharacterBody3D
 signal erlebnis(name: String)
 
 ## Laufgeschwindigkeit in Metern pro Sekunde.
-@export var tempo: float = 5.0
+@export var tempo: float = 4.2
 ## Wie schnell die Figur ihr Tempo ändert (Meter pro Sekunde, pro Sekunde).
 @export var beschleunigung: float = 40.0
 ## Absprung-Tempo in Metern pro Sekunde. 5 ergibt etwa 1,3 Meter Sprunghöhe.
@@ -20,18 +20,16 @@ signal erlebnis(name: String)
 
 ## Sekunden zwischen zwei Schlägen beim Sammeln.
 @export var schlagpause: float = 0.35
-## So viel gibt ein Schlag mit dem passenden Werkzeug. Ohne Werkzeug ist es immer 1.
+## So viel gibt ein Schlag mit einem Steinwerkzeug. Holzwerkzeuge geben 1 weniger, mit der Hand ist es immer 1.
 @export var ausbeute_mit_werkzeug: int = 3
 ## So viel schneller ist man mit der Umschalttaste.
-@export var renn_faktor: float = 1.6
+@export var renn_faktor: float = 1.75
 ## Über Stufen bis zu dieser Höhe (in Metern) läuft man einfach hinweg.
 @export var stufenhoehe: float = 0.55
 ## Im Wasser kommt man langsamer voran.
 @export var wasser_faktor: float = 0.55
 ## So tief steht man im Wasser, bevor man anfängt zu schwimmen.
 @export var schwimmtiefe: float = 1.1
-## Fällt die Figur tiefer als dieser Wert, kommt sie zurück zum Startpunkt.
-@export var absturz_hoehe: float = -20.0
 
 const AUGENHOEHE := 1.6
 const KOERPER_RADIUS := 0.35
@@ -41,6 +39,12 @@ const SPRUNG_NACHSICHT := 0.12
 var startpunkt: Transform3D
 ## Mit einem Schiffsteil in den Händen läuft man langsamer.
 var traegt_teil: bool = false
+## Rennt die Figur gerade? Das kostet mehr Sauerstoff.
+var rennt: bool = false
+## Nach dem Tod läuft kurz nichts, dann geht es am Raumschiff weiter.
+var tot: bool = false
+## Das Fahrzeug, in dem man gerade sitzt, oder null.
+var fahrzeug: Fahrzeug
 var _pause: float = 0.0
 var _schrittweg: float = 0.0
 var _seit_boden: float = 0.0
@@ -61,6 +65,7 @@ var _gleitzeit: float = 0.0
 @onready var begleiter: Begleiter = get_node_or_null("../Begleiter")
 @onready var inventar: Inventar = $Inventar
 @onready var sauerstoff: Sauerstoff = $Sauerstoff
+@onready var gesundheit: Gesundheit = $Gesundheit
 @onready var verbesserungen: Verbesserungen = $Verbesserungen
 @onready var baumeister: Baumeister = $Baumeister
 
@@ -77,14 +82,21 @@ func _ready() -> void:
 	kopf.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	greifstrahl.add_exception(self)
 	dachstrahl.add_exception(self)
-	sauerstoff.leer.connect(_ersticken)
+	add_to_group("spieler")
+	gesundheit.gestorben.connect(_sterben)
+	inventar.voll.connect(erlebnis.emit.bind("voll"))
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if tot:
+		return
 	# Schritt 2: Umsehen. Links/rechts dreht die ganze Figur, hoch/runter nur den Kopf.
 	# So läuft "vorwärts" immer dorthin, wohin die Figur schaut, ohne vom Boden abzuheben.
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var empfindlichkeit := maus_empfindlichkeit * Einstellungen.maus
+		if fahrzeug:
+			fahrzeug.umsehen(event.screen_relative * empfindlichkeit)
+			return
 		rotate_y(-event.screen_relative.x * empfindlichkeit)
 		var grenze := deg_to_rad(max_blickwinkel)
 		kopf.rotation.x = clampf(
@@ -93,10 +105,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("benutzen"):
 		_benutzen()
 	elif event is InputEventMouseButton and event.pressed:
+		if fahrzeug and event.is_action_pressed("abbauen") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			fahrzeug.kran_benutzen()
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _physics_process(delta: float) -> void:
+	if tot:
+		return
+	if fahrzeug:
+		global_position = fahrzeug.global_position + Vector3.UP * 1.2
+		return
 	# Schritt 3: Schwerkraft zieht die Figur nach unten, solange sie in der Luft ist.
 	# In tiefem Wasser trägt stattdessen der Auftrieb.
 	_seit_boden = 0.0 if is_on_floor() else _seit_boden + delta
@@ -122,8 +141,9 @@ func _physics_process(delta: float) -> void:
 	if im_wasser():
 		ziel *= wasser_faktor
 	elif traegt_teil:
-		ziel *= 0.6
-	elif Input.is_action_pressed("rennen"):
+		ziel *= 0.7
+	rennt = Input.is_action_pressed("rennen") and not eingabe.is_zero_approx() and not traegt_teil and not im_wasser()
+	if rennt:
 		ziel *= renn_faktor
 	# In der Luft lenkt man schwächer als am Boden.
 	var kraft := beschleunigung if _seit_boden < SPRUNG_NACHSICHT else beschleunigung * 0.35
@@ -133,12 +153,11 @@ func _physics_process(delta: float) -> void:
 
 	# Schritt 6: Bewegen. Godot lässt die Figur dabei an Wänden entlanggleiten.
 	_stufe_steigen(delta)
+	var fallend := -velocity.y if not is_on_floor() else 0.0
 	move_and_slide()
+	if is_on_floor() and global_position.y > Gelaende.WASSER - 0.5:
+		gesundheit.landen(fallend)
 	_am_weltrand_halten()
-
-	if global_position.y < absturz_hoehe:
-		zurueck_zum_start()
-		erlebnis.emit("abgestuerzt")
 
 	_sammeln(delta)
 	_schritte(delta)
@@ -208,9 +227,13 @@ func _darf_abbauen() -> bool:
 func _sammeln(delta: float) -> void:
 	_pause = maxf(_pause - delta, 0.0)
 	var rohstoff := angesehenes() as Rohstoff
-	var hat_werkzeug := rohstoff != null and inventar.werkzeuge.has(rohstoff.werkzeug)
-	hand.zeigen(rohstoff.werkzeug if hat_werkzeug else "")
+	var werkzeug := inventar.bestes(rohstoff.werkzeug) if rohstoff else ""
+	hand.zeigen(werkzeug)
 	if rohstoff == null or _pause > 0.0 or not _darf_abbauen():
+		return
+	if not inventar.rucksack.hat_platz(rohstoff.material_name()):
+		_pause = 1.0
+		inventar.voll.emit()
 		return
 	if rohstoff.abbauen():
 		_pause = schlagpause
@@ -219,11 +242,21 @@ func _sammeln(delta: float) -> void:
 			Klang.spielen(Rohstoffe.LISTE[rohstoff.art].bruch)
 		else:
 			Klang.spielen(Rohstoffe.LISTE[rohstoff.art].schlag)
-		inventar.hinzufuegen(rohstoff.art, ausbeute_mit_werkzeug if hat_werkzeug else 1)
+		inventar.hinzufuegen(rohstoff.material_name(), ausbeute(werkzeug))
+
+
+## Wie viel ein Schlag mit diesem Werkzeug bringt.
+func ausbeute(werkzeug: String) -> int:
+	if werkzeug.is_empty():
+		return 1
+	return ausbeute_mit_werkzeug - (1 if werkzeug.begins_with("Holz") else 0)
 
 
 ## Benutzt das Angesehene, zum Beispiel den Generator oder das Raumschiff.
 func _benutzen() -> void:
+	if fahrzeug:
+		fahrzeug.aussteigen()
+		return
 	# Ist der Begleiter da, bittet man ihn mit derselben Taste um den Weg.
 	if begleiter and begleiter.ist_da():
 		begleiter.weg_zeigen()
@@ -253,16 +286,51 @@ func _untergrund() -> String:
 	return "gras"
 
 
-func _ersticken() -> void:
-	zurueck_zum_start()
+## Setzt die Figur ins Fahrzeug. Sie ist dann nicht zu sehen und stößt nirgends an.
+func einsteigen(wohin: Fahrzeug) -> void:
+	fahrzeug = wohin
+	rennt = false
+	velocity = Vector3.ZERO
+	baumeister.abbrechen()
+	if begleiter and begleiter.ist_da():
+		begleiter.wegschicken()
+	$Kollision.disabled = true
+	hand.zeigen("")
+
+
+func aussteigen(ort: Vector3) -> void:
+	var blick := fahrzeug.global_rotation.y
+	fahrzeug = null
+	$Kollision.disabled = false
+	versetzen(Transform3D(Basis(Vector3.UP, blick), ort))
+
+
+## Beim Tod ist alles im Rucksack verloren. Werkzeuge, Upgrades und das Lager bleiben.
+func _sterben() -> void:
+	if tot:
+		return
+	if fahrzeug:
+		fahrzeug.kran_laeuft = false
+		fahrzeug.aussteigen()
+	tot = true
+	rennt = false
+	baumeister.abbrechen()
+	if begleiter and begleiter.ist_da():
+		begleiter.wegschicken()
+	inventar.rucksack.leeren()
 	Klang.spielen("ersticken")
-	erlebnis.emit("erstickt")
+	erlebnis.emit("gestorben")
+	anzeige.tod_zeigen()
+	await get_tree().create_timer(3.0, false).timeout
+	tot = false
+	zurueck_zum_start()
 
 
-## Setzt die Figur an den Startpunkt und füllt den Sauerstoff auf. Das Inventar bleibt erhalten.
+## Setzt die Figur an den Startpunkt, mit vollem Sauerstoff und vollem Leben.
 func zurueck_zum_start() -> void:
 	versetzen(startpunkt)
 	sauerstoff.auffuellen()
+	gesundheit.leben = gesundheit.maximum
 
 
 ## Setzt die Figur sofort an eine andere Stelle, ohne dass die Kamera dorthin gleitet.

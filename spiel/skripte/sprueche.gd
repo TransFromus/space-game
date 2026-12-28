@@ -21,11 +21,17 @@ const SITUATIONEN: Dictionary[String, Array] = {
 	"erster_stein": [
 		"Ein Stein! Davon gibt es hier ja kaum welche.",
 	],
-	"Axt": [
-		"Eine Axt! Jetzt siehst du fast aus, als hättest du einen Plan.",
+	"Holzaxt": [
+		"Eine Axt aus Holz, um Holz zu hacken. Mutig.",
 	],
-	"Spitzhacke": [
-		"Spitzhacke. Das spitze Ende gehört nach vorn, nur so als Tipp.",
+	"Steinaxt": [
+		"Eine Axt aus Stein! Jetzt siehst du fast aus, als hättest du einen Plan.",
+	],
+	"Holzspitzhacke": [
+		"Eine Spitzhacke aus Holz. Der Stein lacht schon.",
+	],
+	"Steinspitzhacke": [
+		"Stein gegen Stein. Das spitze Ende gehört nach vorn, nur so als Tipp.",
 	],
 	"generator_gebaut": [
 		"Hübscher Kasten. Mit Holz drin wäre er sogar nützlich.",
@@ -65,13 +71,42 @@ const SITUATIONEN: Dictionary[String, Array] = {
 		"Kleiner Hinweis: Die blaue Kuppel ist die mit der Luft.",
 		"Du wirst ein bisschen blau. Steht dir nicht.",
 	],
-	"erstickt": [
-		"Ich habe dich zurückgeschleppt. Du bist schwerer, als du aussiehst.",
+	"husten": [
+		"Du hustest. Das ist kein gutes Zeichen.",
+		"Luft! Du brauchst sofort Luft!",
+		"Lauf zur blauen Kuppel. Jetzt!",
+	],
+	"gestorben": [
+		"Ich habe dich zurückgeschleppt. Deinen Rucksack leider nicht.",
+		"Da bist du ja wieder. Dein Gepäck liegt irgendwo da draußen.",
 		"Atmen, weißt du noch? Ein, aus. Wir üben das.",
 	],
-	"abgestuerzt": [
-		"Das Ufer ist da, wo das Land aufhört. Gern geschehen.",
-		"Fliegen ist mein Ding. Bleib du beim Laufen.",
+	"sturz": [
+		"Der Boden war schneller als du.",
+		"Autsch. Fliegen ist mein Ding, nicht deins.",
+		"Runter geht es auch langsam. Nur so als Idee.",
+	],
+	"voll": [
+		"Dein Rucksack ist voll. Mehr trägst du nicht.",
+		"Da passt nichts mehr rein. Räum mal auf.",
+		"Voll. Bring etwas ins Lager, dann geht es weiter.",
+	],
+	"unrein": [
+		"Das Zeug ist verunreinigt. Es geht auch so, aber du brauchst viel mehr davon.",
+	],
+	"Reinigungsmaschine": [
+		"Eine Waschmaschine für Steine. Jetzt habe ich wirklich alles gesehen.",
+	],
+	"Fahrzeug": [
+		"Du hast ein Fahrzeug gebaut! Darf ich vorn sitzen?",
+	],
+	"Kraftfeldgenerator": [
+		"Ein Kraftfeld! So viel Luft, und alles nur für dich.",
+	],
+	"teil_geladen": [
+		"Hängt. Fahr vorsichtig, das war teuer.",
+		"Aufgeladen! Und jetzt keine scharfen Kurven.",
+		"Der Kran kann mehr als du. Nur eine Beobachtung.",
 	],
 	"weit_draussen": [
 		"Je weiter weg vom Schiff, desto dünner die Luft. Ein Generator hier draußen wäre schlau.",
@@ -114,13 +149,17 @@ const SITUATIONEN: Dictionary[String, Array] = {
 
 ## Die Ziele im Spiel. ziel steht oben auf dem Bildschirm, rat sagt der Begleiter, wenn man ihn mit Tab ruft.
 const ZIELE: Dictionary[String, Dictionary] = {
-	"axt": {
-		"ziel": "Sammle Holz und Steine und baue mit {baumenue} eine Axt",
-		"rat": "Da bin ich. Sammle Holz und ein paar Steine. Dann baust du dir eine Axt.",
+	"holzaxt": {
+		"ziel": "Schlage Holz ({abbauen}) und baue mit {baumenue} eine Holzaxt",
+		"rat": "Da bin ich. Hol dir etwas Holz von einem Baum. Dann baust du dir eine Axt.",
 	},
-	"spitzhacke": {
-		"ziel": "Baue mit {baumenue} eine Spitzhacke",
+	"holzspitzhacke": {
+		"ziel": "Baue mit {baumenue} eine Holzspitzhacke",
 		"rat": "Du hast gerufen? Eine Spitzhacke wäre jetzt gut. Mit den Händen dauern Steine ewig.",
+	},
+	"steinwerkzeuge": {
+		"ziel": "Baue mit {baumenue} eine Steinaxt und eine Steinspitzhacke",
+		"rat": "Hol dir bessere Werkzeuge. Mit Stein geht alles schneller.",
 	},
 	"generator": {
 		"ziel": "Baue mit {baumenue} einen Generator",
@@ -130,21 +169,25 @@ const ZIELE: Dictionary[String, Dictionary] = {
 		"ziel": "Lege Holz in den Generator (ansehen und {benutzen} drücken)",
 		"rat": "Dein Generator ist aus. Leg Holz hinein, dann hast du wieder Luft.",
 	},
-	"basis": {
-		"ziel": "Baue mit {baumenue} eine Basis: erst Wände, dann ein Dach",
-		"rat": "Bau dir eine Basis. Erst die Wände, dann das Dach. Andersherum wird es schwierig.",
-	},
 	"drohne": {
 		"ziel": "Kaufe mit {baumenue} eine Sammeldrohne",
 		"rat": "Kauf dir eine Sammeldrohne. Dann arbeitet endlich jemand hier.",
 	},
 	"suchen": {
-		"ziel": "Suche Schiffsteile, die orangen Lichtstrahlen zeigen dir den Weg",
+		"ziel": "Suche die kleinen Schiffsteile, die orangen Lichtstrahlen zeigen dir den Weg",
 		"rat": "Uns fehlen noch Schiffsteile. Folge einem der orangen Lichter.",
+	},
+	"fahrzeug": {
+		"ziel": "Baue mit {baumenue} ein Fahrzeug, die übrigen Teile sind zu schwer zum Tragen",
+		"rat": "Die anderen Teile sind zu schwer für dich. Bau ein Fahrzeug mit Kran.",
+	},
+	"fahren": {
+		"ziel": "Hole die schweren Schiffsteile mit dem Fahrzeug",
+		"rat": "Fahr zu den orangen Lichtern. Der Kran hebt die schweren Teile für dich.",
 	},
 	"tragen": {
 		"ziel": "Bring das Teil zum Raumschiff",
-		"rat": "Du trägst da etwas Wichtiges. Bring es zurück zum Schiff.",
+		"rat": "Du hast da etwas Wichtiges dabei. Bring es zurück zum Schiff.",
 	},
 	"einbauen": {
 		"ziel": "Sammle genug Rohstoffe und baue das Teil am Raumschiff ein",
