@@ -10,7 +10,9 @@ const SCANDAUER := 4.5
 
 var laeuft: bool = false
 var _ablauf: Tween
-var _winkel: float = 0.0
+var _zeit: float = 0.0
+## 0 heißt nah bei der Kamera, 1 neben dem Lichtring.
+var _am_schiff: float = 0.0
 
 @onready var spieler: Spieler = $"../Spieler"
 @onready var begleiter: Begleiter = $"../Begleiter"
@@ -68,13 +70,15 @@ func starten() -> void:
 	_ablauf.tween_callback(weiter.show)
 
 
-## Der Begleiter kreist langsam um das Schiff und sieht es dabei an.
+## Der Begleiter begrüßt den Spieler aus der Nähe. Beim Scan fliegt er neben dem Lichtring am Schiff entlang
+## und kommt danach zurück.
 func _process(delta: float) -> void:
-	_winkel += delta * 0.7
-	var mitte := raumschiff.global_position + Raumschiff.MITTE + Vector3.UP
-	var platz := mitte + Vector3(cos(_winkel) * 7.5, 1.2 + sin(_winkel * 2.3) * 0.3, sin(_winkel) * 15.0)
-	begleiter.global_position = platz
-	begleiter.look_at(mitte if scanner.visible else kamera.global_position)
+	_zeit += delta
+	_am_schiff = move_toward(_am_schiff, 1.0 if scanner.visible else 0.0, delta / 1.2)
+	var nah := kamera.global_transform * Vector3(-2.3, 0.0, -3.4)
+	var am_ring := scanner.global_position + Vector3(6.4, 2.2, 0.0)
+	begleiter.global_position = nah.lerp(am_ring, smoothstep(0.0, 1.0, _am_schiff)) + Vector3.UP * sin(_zeit * 1.6) * 0.1
+	begleiter.look_at(raumschiff.global_position + Raumschiff.MITTE if scanner.visible else kamera.global_position)
 
 
 func _unhandled_input(event: InputEvent) -> void:

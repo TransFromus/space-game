@@ -68,8 +68,11 @@ func _process(delta: float) -> void:
 	var wunde := 1.0 - gesundheit.leben / gesundheit.maximum
 	gefahr.modulate.a = wunde * (0.8 + 0.2 * sin(_pochen * 4.0))
 	_kreis.anteil = spieler.hebt
-	# Beim Fahren steht der Hinweis tiefer, sonst verdeckt er das Fahrzeug.
+	# Beim Fahren steht der Hinweis tiefer, sonst verdeckt er das Fahrzeug. Redet der Begleiter, rückt er über dessen Text.
 	hinweis.offset_top = 150.0 if spieler.fahrzeug else 30.0
+	if spieler.fahrzeug and spieler.begleiter and spieler.begleiter.sprechblase.visible:
+		var bildmitte := hinweis.get_viewport_rect().size.y / 2.0
+		hinweis.offset_top = minf(hinweis.offset_top, spieler.begleiter.sprechblase.position.y - bildmitte - 32.0)
 	hinweis.text = Tasten.einsetzen(_hinweis_text())
 	ziel.text = "Ziel: " + Tasten.einsetzen(Sprueche.ZIELE[naechstes_ziel()].ziel)
 	# Mit vollen Händen lässt sich nichts auswählen.

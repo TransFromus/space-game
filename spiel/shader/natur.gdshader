@@ -38,7 +38,8 @@ void fragment() {
 	ALBEDO = abgeben(f);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
-	AO = COLOR.a;
+	// Auch mitten in der Krone kommt noch etwas Himmelslicht an, sonst wäre sie von unten schwarz.
+	AO = mix(0.4, 1.0, COLOR.a);
 	AO_LIGHT_AFFECT = 0.35;
 	BACKLIGHT = abgeben(f * 0.55 * UV.y);
 	// Beide Seiten eines Blatts bekommen dasselbe Licht.

@@ -48,7 +48,7 @@ Es gibt nur vier Materialien für alle Modelle, in `spiel/szenen/material/` und 
 | Lack (`lack`) | Schiff, Geräte, Fahrzeug, Drohne, Werkzeuge, Bauteile, Raumanzug | abgegriffene Kanten, Kratzer, Schmutz in den Ecken, eingerechnetes Licht |
 | Glas (`glas`) | Fenster, Tanks | leicht getönt, keine Spiegelung |
 | Natur (`natur`) | Bäume, Pflanzen, Steine, Erz | Blätter bewegen sich im Wind und lassen Sonne durch, verunreinigt gibt es braune Flecken |
-| Boden, Gras, Wasser | der Planet selbst | eine Farbe pro Untergrund, keine Fotos als Textur |
+| Boden, Gras, Wasser | der Planet selbst | eine Farbe pro Untergrund, dazu ein graues Muster für kleine Unebenheiten, keine farbigen Fotos |
 
 - Matt: Rauheit mindestens 0,85, kein Metall, keine Glanzpunkte. Das gilt auch für Wasser.
 - Keine Verläufe auf Texturen. Der Himmel ist die einzige Ausnahme.
