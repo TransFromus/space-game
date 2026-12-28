@@ -14,6 +14,8 @@ const WELTRAND := 292.0
 const WASSER := 0.0
 ## So hoch liegt die flache Wiese in der Mitte, auf der das Raumschiff steht.
 const LANDEPLATZ := 3.0
+## Die Mittellinie des Raumschiffs von der Nase bis zum Heck (x und z).
+const SCHIFF: Array[Vector2] = [Vector2(0, -16), Vector2(0, 0)]
 
 ## Gleiche Zahl, gleiche Landschaft.
 @export var startzahl: int = 7
@@ -117,8 +119,9 @@ func _hoehe_berechnen(ort: Vector2) -> float:
 		var naehe := 1.0 - smoothstep(0.0, berg.z, ort.distance_to(Vector2(berg.x, berg.y)))
 		land += berg.w * naehe * naehe * (1.0 + 0.7 * _huegel.get_noise_2dv(ort * 2.2) + 0.35 * rauh)
 	land = maxf(land, 1.6 + rauh * 0.5)
-	# Rund um das Raumschiff ist es flach.
-	land = lerpf(LANDEPLATZ, land, smoothstep(11.0, 30.0, abstand))
+	# Rund um das Raumschiff ist es flach. Es ist lang, deshalb zählt der Abstand zu seiner Mittellinie.
+	var zum_schiff := ort.distance_to(Geometry2D.get_closest_point_to_segment(ort, SCHIFF[0], SCHIFF[1]))
+	land = lerpf(LANDEPLATZ, land, smoothstep(11.0, 30.0, zum_schiff))
 	# Die Flüsse schlängeln sich etwas: Das Rauschen verschiebt den Punkt, an dem gemessen wird.
 	var versatz := Vector2(_huegel.get_noise_2d(ort.x * 2.0, ort.y * 2.0 + 500.0), _huegel.get_noise_2d(ort.x * 2.0 + 900.0, ort.y * 2.0)) * 9.0
 	var fluss := abstand_zum_fluss(ort + versatz)

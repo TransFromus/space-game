@@ -11,12 +11,14 @@ extends Node3D
 @export var aktiv: bool = true:
 	set(wert):
 		aktiv = wert
-		visible = wert
+		visible = wert and mit_kuppel
+## Ohne Kuppel ist die Zone unsichtbar, zum Beispiel im Inneren des Raumschiffs.
+@export var mit_kuppel: bool = true
 
 
 func _ready() -> void:
 	add_to_group("luftzonen")
-	visible = aktiv
+	visible = aktiv and mit_kuppel
 	$Kuppel.scale = Vector3.ONE * radius
 
 

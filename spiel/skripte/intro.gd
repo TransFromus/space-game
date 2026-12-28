@@ -89,11 +89,12 @@ func _texte_zeigen() -> void:
 func _schiff_bewegen() -> void:
 	# Erst schwebt es ruhig, nach der Fehlfunktion taumelt es immer stärker und kippt nach vorn.
 	var panik := smoothstep(FEHLFUNKTION, EINTRITT, zeit)
-	schiff.position.y = sin(zeit * 1.1) * 0.12
 	schiff.rotation = Vector3(
 			-0.35 * panik + sin(zeit * 2.3) * 0.10 * panik,
 			sin(zeit * 1.3) * 0.18 * panik,
 			sin(zeit * 0.7) * 0.05 + (zeit - FEHLFUNKTION) * 0.5 * panik)
+	# Es dreht sich um seine Mitte, nicht um das Heck.
+	schiff.position = Vector3(0, sin(zeit * 1.1) * 0.12, 0) - schiff.basis * Raumschiff.MITTE
 	var naehe := smoothstep(FEHLFUNKTION, AUFPRALL + 0.3, zeit)
 	planet.position = Vector3(-120, -70, -430).lerp(Vector3(0, -58, -108), naehe * naehe)
 	planet.rotation.y = 0.6 + zeit * 0.012
@@ -116,7 +117,7 @@ func _teile_abreissen(delta: float) -> void:
 		bild.position = -platz
 		drehpunkt.add_child(bild)
 		teil.visible = false
-		var seitlich := (drehpunkt.global_position - schiff.global_position).normalized()
+		var seitlich := (drehpunkt.global_position - schiff.to_global(Raumschiff.MITTE)).normalized()
 		_truemmer.append({
 			"knoten": drehpunkt,
 			"tempo": seitlich * 2.0 + Vector3(randf_range(-0.6, 0.6), 1.2, 4.5),
@@ -147,9 +148,9 @@ func _alarm_geben(delta: float) -> void:
 
 func _kamera_fuehren(delta: float) -> void:
 	# Erst seitlich am Schiff vorbei, dann hinter das Schiff mit Blick auf den Planeten.
-	var seite := Vector3(8.0, 2.0, -3.5).lerp(Vector3(7.0, 1.6, 5.5), smoothstep(0.0, FEHLFUNKTION + 1.0, zeit))
-	var platz := seite.lerp(Vector3(1.5, 3.6, 10.5), smoothstep(FEHLFUNKTION + 1.0, EINTRITT, zeit))
+	var seite := Vector3(8.5, 1.6, -7.5).lerp(Vector3(9.5, 1.8, 5.0), smoothstep(0.0, FEHLFUNKTION + 1.0, zeit))
+	var platz := seite.lerp(Vector3(2.5, 4.6, 14.0), smoothstep(FEHLFUNKTION + 1.0, EINTRITT, zeit))
 	var ruettel := Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * _wackeln * 0.16
 	kamera.position = platz + ruettel
-	kamera.look_at(Vector3(0, 0.6, -1.0) + ruettel * 0.5)
+	kamera.look_at(Vector3(0, 0.1, 0) + ruettel * 0.5)
 	kamera.fov = lerpf(kamera.fov, 55.0 + 20.0 * smoothstep(EINTRITT, AUFPRALL, zeit), minf(delta * 4.0, 1.0))

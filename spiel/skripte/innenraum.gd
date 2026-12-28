@@ -6,7 +6,10 @@ extends Node3D
 
 const EINGANG := Vector3(0, 0.05, 0.6)
 ## Der Platz in allen Räumen zusammen.
-const PLATZ := AABB(Vector3(-3.2, -0.4, -8.6), Vector3(6.4, 3.2, 11.2))
+const PLATZ := AABB(Vector3(-3.2, -0.4, -14.6), Vector3(6.4, 3.4, 17.2))
+## Auf dieser Ebene liegen alle Modelle des Schiffs. Das Licht der Lampen ist in ihnen schon eingerechnet
+## (werkzeuge/schiff.py). Die Lichter in dieser Szene lassen die Ebene aus und beleuchten nur, was sich bewegt.
+const EBENE := 1 << 11
 ## So laut ist das Rauschen der Lüftung.
 const RAUSCHEN := 0.45
 
@@ -22,13 +25,14 @@ var _rauschen: AudioStreamPlayer
 
 
 func _ready() -> void:
+	auf_ebene_legen(self)
 	if get_tree().current_scene == self:
 		_allein_starten()
 
 
-## Gibt Wänden und Möbeln eine Kollision, die genau ihrer Form folgt. Im Titelbild geht niemand hinein, dort fehlt sie.
+## Gibt Wänden und Möbeln eine Kollision. Im Titelbild geht niemand hinein, dort fehlt sie.
 func begehbar_machen() -> void:
-	fest_machen($Raum)
+	fest_machen($Raum, "innen_kollision")
 	_rauschen = Klang.dauerton("schiffsraum")
 	_rauschen.volume_linear = 0.0
 	add_child(_rauschen)
@@ -47,12 +51,16 @@ func ist_drinnen(punkt: Vector3) -> bool:
 	return PLATZ.has_point(to_local(punkt))
 
 
-static func fest_machen(koerper: CollisionObject3D) -> void:
-	for netz: MeshInstance3D in koerper.find_children("*", "MeshInstance3D", true, false):
-		var form := CollisionShape3D.new()
-		form.shape = netz.mesh.create_trimesh_shape()
-		form.transform = koerper.global_transform.affine_inverse() * netz.global_transform
-		koerper.add_child(form)
+## Gibt einem Körper eine Kollision mit der Form eines Modells aus res://modelle/.
+static func fest_machen(koerper: CollisionObject3D, modell: String) -> void:
+	var form := CollisionShape3D.new()
+	form.shape = Modelle.netz(modell).create_trimesh_shape()
+	koerper.add_child(form)
+
+
+static func auf_ebene_legen(knoten: Node) -> void:
+	for bild: VisualInstance3D in knoten.find_children("*", "MeshInstance3D", true, false):
+		bild.layers = EBENE
 
 
 ## Ein Stück Weltraum, eine Figur und eine geschlossene Luke, mehr braucht es nicht.
@@ -64,7 +72,8 @@ func _allein_starten() -> void:
 	var luke := StaticBody3D.new()
 	luke.add_child(load("res://modelle/schiff_luke.glb").instantiate())
 	add_child(luke)
-	fest_machen(luke)
+	fest_machen(luke, "schiff_luke")
+	auf_ebene_legen(luke)
 	var neue: Lobbyfigur = load("res://szenen/lobbyfigur.tscn").instantiate()
 	neue.position = EINGANG
 	add_child(neue)

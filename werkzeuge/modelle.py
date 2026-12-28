@@ -4,7 +4,7 @@ Jedes Modell bekommt die richtige Größe, seinen Nullpunkt unten in der Mitte u
 Farben. Die Farben stecken danach in den Eckpunkten, deshalb braucht kein Modell eine Textur.
 
 Aufruf: python3 modelle.py QUELLORDNER   (Unterordner nature-kit, space-kit-remade, ...)
-Braucht numpy und Pillow. Das Raumschiff und seine Räume baut innenraum.py.
+Braucht numpy und Pillow. Das Raumschiff und seine Räume baut schiff.py.
 """
 import json
 import pathlib

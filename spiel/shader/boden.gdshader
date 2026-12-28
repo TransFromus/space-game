@@ -3,9 +3,9 @@ shader_type spatial;
 // rot = Sand, grün = Wald, blau = Fels.
 
 uniform sampler2D muster : filter_linear_mipmap_anisotropic, repeat_enable;
-uniform vec3 wiese : source_color = vec3(0.43, 0.54, 0.27);
-uniform vec3 wiese_trocken : source_color = vec3(0.58, 0.60, 0.33);
-uniform vec3 wald : source_color = vec3(0.30, 0.36, 0.18);
+uniform vec3 wiese : source_color = vec3(0.35, 0.49, 0.24);
+uniform vec3 wiese_trocken : source_color = vec3(0.52, 0.56, 0.30);
+uniform vec3 wald : source_color = vec3(0.25, 0.33, 0.17);
 uniform vec3 fels : source_color = vec3(0.50, 0.49, 0.47);
 uniform vec3 sand : source_color = vec3(0.78, 0.72, 0.57);
 

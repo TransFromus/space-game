@@ -28,8 +28,8 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if laeuft:
 		var schiffsort := raumschiff.get_global_transform_interpolated().origin
-		kamera.look_at(schiffsort + Vector3.UP)
-		begleiter.global_position = schiffsort + Vector3(3.8, 3.4, 2.4)
+		kamera.look_at(schiffsort + Raumschiff.MITTE)
+		begleiter.global_position = schiffsort + Vector3(5.4, 3.6, -1.5)
 		begleiter.look_at(kamera.global_position)
 
 
@@ -48,11 +48,11 @@ func starten() -> void:
 	begleiter.set_process(false)
 	begleiter.scale = Vector3.ONE
 	begleiter.auftreten(true)
-	raumschiff.get_node("Luftzone").aktiv = false
+	raumschiff.luft_geben(false)
 	raumschiff.fliegt(true)
 	_start = raumschiff.global_transform
-	kamera.global_position = _start.origin + Vector3(13, 5.5, 19)
-	kamera.look_at(_start.origin + Vector3.UP)
+	kamera.global_position = _start.origin + Vector3(16, 5.5, 14)
+	kamera.look_at(_start.origin + Raumschiff.MITTE)
 	kamera.current = true
 	visible = true
 	dunkel.color.a = 0.0
@@ -99,7 +99,7 @@ func _weiterspielen() -> void:
 	raumschiff.global_transform = _start
 	raumschiff.reset_physics_interpolation()
 	raumschiff.get_node("Neigung").rotation.z = Raumschiff.NEIGUNG
-	raumschiff.get_node("Luftzone").aktiv = true
+	raumschiff.luft_geben(true)
 	raumschiff.fliegt(false)
 	spieler.process_mode = Node.PROCESS_MODE_INHERIT
 	spieler.visible = true

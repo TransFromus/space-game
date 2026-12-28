@@ -95,8 +95,8 @@ func _gras_kachel(mitte: Vector3) -> void:
 		var breit := _zufall.randf_range(0.8, 1.3)
 		var drehung := Basis(Vector3.UP, _zufall.randf() * TAU).scaled(Vector3(breit, hoch, breit))
 		lagen.append(Transform3D(drehung, ort - mitte))
-		var farbe := Color(0.40, 0.58, 0.23).lerp(Color(0.60, 0.65, 0.30), _zufall.randf() * 0.6)
-		farben.append(farbe.lerp(Color(0.28, 0.40, 0.18), wald).srgb_to_linear())
+		var farbe := Color(0.33, 0.52, 0.20).lerp(Color(0.53, 0.60, 0.27), _zufall.randf() * 0.6)
+		farben.append(farbe.lerp(Color(0.23, 0.36, 0.16), wald).srgb_to_linear())
 	_multimesh(mitte, _gras, lagen, farben, GRAS_SICHTWEITE + KACHEL)
 
 

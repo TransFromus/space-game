@@ -3,7 +3,8 @@ extends Node3D
 
 @onready var weiter: Button = $Oberflaeche/Liste/Weiter
 @onready var einstellungsfeld: Control = $Oberflaeche/Liste/Einstellungsfeld
-@onready var raumschiff: Node3D = $Raumschiff
+## Das Schiff dreht sich langsam um seine Mitte.
+@onready var drehpunkt: Node3D = $Drehpunkt
 
 
 func _ready() -> void:
@@ -24,7 +25,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	raumschiff.rotate_y(delta * 0.15)
+	drehpunkt.rotate_y(delta * 0.15)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

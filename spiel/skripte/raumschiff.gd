@@ -5,9 +5,11 @@ extends Node3D
 
 ## So schief liegt das Schiff nach dem Absturz (Drehung um die Längsachse).
 const NEIGUNG := 0.05
+## Die Mitte des Schiffs, vom Heck aus gesehen. Kameras und Drehungen richten sich danach.
+const MITTE := Vector3(0, 1.4, -7.2)
 ## Wo es auf dem Planeten steht (x und z), und wie viel Platz es dort braucht. Die Rampe zeigt nach Süden (+z).
 const ORT := Vector2(0, -2)
-const GRUNDFLAECHE := Rect2(-7.0, -14.0, 14.0, 17.4)
+const GRUNDFLAECHE := Rect2(-7.0, -20.0, 14.0, 23.4)
 
 ## Im Titelbild ist das Schiff schon heil und fliegt.
 @export var immer_heil: bool = false
@@ -28,15 +30,16 @@ func _ready() -> void:
 		var bild := MeshInstance3D.new()
 		bild.mesh = Modelle.netz(teil.modell)
 		einbau.add_child(bild)
+	Innenraum.auf_ebene_legen(neigung)
 	if immer_heil:
-		$Luftzone.aktiv = false
+		luft_geben(false)
 		$Rauch.visible = false
 		fliegt(true)
 		return
 	raum.steuer = self
 	raum.figur = get_node_or_null("../Spieler")
 	raum.begehbar_machen()
-	Innenraum.fest_machen($Neigung/Rumpf)
+	Innenraum.fest_machen($Neigung/Rumpf, "schiff_kollision")
 	fliegt(false)
 	if reparatur:
 		reparatur.geaendert.connect(_auffrischen)
@@ -49,6 +52,12 @@ func fliegt(ja: bool) -> void:
 	$Neigung/Rumpf/Rampe.visible = not ja
 	raum.get_node("Lichter").visible = not immer_heil
 	neigung.rotation.z = 0.0 if ja and immer_heil else NEIGUNG
+
+
+## Rund um die Luke und in allen Räumen gibt es Luft. Beim Fliegen braucht es die Kuppel nicht.
+func luft_geben(ja: bool) -> void:
+	$Luftzone.aktiv = ja
+	$LuftzoneBug.aktiv = ja
 
 
 ## Ist dieser Punkt in einem der Räume?
