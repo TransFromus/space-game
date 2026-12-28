@@ -2,8 +2,9 @@ class_name LinkeHand
 extends Node3D
 ## Die linke Hand. Ruft man den Begleiter, hebt sie sich ins Bild, und er schwebt darüber.
 
-const UNTEN := Vector3(-0.74, -0.95, -0.55)
-const OBEN := Vector3(-0.74, -0.42, -0.85)
+const UNTEN := Vector3(-0.6, -0.95, -0.55)
+## Zwischen der Bildmitte und dem linken Rand.
+const OBEN := Vector3(-0.6, -0.4, -0.85)
 ## So hoch über der Handfläche schwebt der Begleiter.
 const SCHWEBEHOEHE := 0.27
 
@@ -40,6 +41,7 @@ func _klotz(ort: Vector3, groesse: Vector3, material: Material, drehung := Vecto
 	bild.position = ort
 	bild.rotation = drehung
 	bild.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	bild.layers = Begleiter.EIGENE_EBENE
 	add_child(bild)
 
 

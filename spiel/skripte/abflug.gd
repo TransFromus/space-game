@@ -61,7 +61,7 @@ func starten() -> void:
 	triebwerk.play()
 
 	# Der erste Satz ist lang. Der zweite wartet, bis er zu Ende ist.
-	var abheben: String = Sprueche.ABHEBEN.pick_random()
+	var abheben: String = Sprueche.zufaellig(Sprueche.ABHEBEN)
 	var warten := maxf(0.0, 0.5 + Klang.sprechdauer(abheben) + 0.4 - 6.0)
 
 	var ablauf := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)

@@ -223,11 +223,13 @@ const INTRO: Array[Dictionary] = [
 	{"sekunde": 14.4, "text": "Achtung, Aufprall in wenigen Sekunden."},
 ]
 
-## Einen dieser Sätze sagt er, wenn das Schiff abhebt.
+## Einen dieser Sätze sagt er, wenn das Schiff abhebt. Der letzte ist ein Platzhalter für die Zeile „noch nie geflogen“.
+## Texte in eckigen Klammern sagt er nicht, bis dort ein richtiger Satz steht.
 const ABHEBEN: Array[String] = [
 	"Der Boden kam ganz schön schnell auf uns zu letztes Mal. Vielleicht gucken wir diesmal vorher aufs Display.",
 	"Ich hab die Absturzstelle übrigens markiert. Nicht als Erinnerung, sondern als Warnung an dich.",
 	"Schön, dass wir wieder zusammen fliegen. Bitte, nur ein bisschen weniger Bodenkontakt als beim letzten Mal.",
+	"[Platzhalter: neue Zeile für den Abflug]",
 ]
 
 ## Diese zwei Sätze sagt er danach im Flug, der Reihe nach.
@@ -247,6 +249,11 @@ const GESCHICHTE: Array[Dictionary] = [
 ]
 
 static var _schluessel: Dictionary[String, String] = {}
+
+
+## Ein zufälliger Satz aus einer Liste, ohne Platzhalter in eckigen Klammern.
+static func zufaellig(liste: Array) -> String:
+	return liste.filter(func(satz: String) -> bool: return not satz.begins_with("[")).pick_random()
 
 
 ## Der Dateiname einer Zeile, zum Beispiel "sturz_2". Leer, wenn es die Zeile hier nicht gibt.

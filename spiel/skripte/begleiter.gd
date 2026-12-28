@@ -3,6 +3,8 @@ extends Node3D
 ## Der Begleiter ist normalerweise nicht zu sehen, man hört ihn nur ab und zu.
 ## Mit Tab hebt der Spieler die linke Hand, und der Begleiter erscheint darüber. Er sagt, was als Nächstes hilft,
 ## und zeigt auf Wunsch den Weg zum Raumschiff. Noch einmal Tab schickt ihn weg.
+## Nur man selbst sieht und hört ihn: Er liegt mit der Hand auf einer eigenen Bildebene, und die Kamera eines
+## Mitspielers lässt diese Ebene weg (siehe verbergen_vor). Noch gibt es keinen Mehrspielermodus.
 
 ## Mindestens so viele Sekunden Ruhe zwischen zwei zufälligen Sprüchen.
 @export var redepause: float = 150.0
@@ -12,6 +14,8 @@ extends Node3D
 @export var geduld: float = 180.0
 ## So klein ist er, wenn er über der Hand schwebt.
 const GROESSE_AUF_DER_HAND := 0.5
+## Bildebene 11: Hier liegt alles, was nur der eigene Spieler sehen darf.
+const EIGENE_EBENE := 1 << 10
 
 ## Diese Ereignisse sind so wichtig, dass sie einen anderen Spruch unterbrechen dürfen.
 const WICHTIG: Array[String] = [
@@ -52,6 +56,14 @@ func _ready() -> void:
 	spieler.sauerstoff.wird_knapp.connect(reagieren.bind("luft_knapp"))
 	spieler.inventar.geaendert.connect(_auf_erste_funde_achten)
 	koerper.visible = false
+	for bild: MeshInstance3D in koerper.find_children("*", "MeshInstance3D"):
+		bild.layers = EIGENE_EBENE
+		bild.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Für den Mehrspielermodus: Die Kamera eines Mitspielers zeigt weder den Begleiter noch die gehobene Hand.
+static func verbergen_vor(kamera: Camera3D) -> void:
+	kamera.cull_mask &= ~EIGENE_EBENE
 
 
 func _process(delta: float) -> void:
@@ -111,7 +123,7 @@ func auftreten(da: bool) -> void:
 		_auftritt.tween_callback(koerper.hide)
 
 
-## Den Weg zeigt er nur, wenn er da ist und der Spieler kein Bauteil in der Hand hat.
+## Den Weg zeigt er nur, wenn er da ist und die Hände frei sind: kein Schiffsteil und kein Bauteil. Ein Werkzeug stört nicht.
 func kann_weg_zeigen() -> bool:
 	return ist_da() and not spieler.traegt_teil and spieler.baumeister.auswahl.is_empty()
 
@@ -163,7 +175,8 @@ func _schweben() -> void:
 	global_transform = Transform3D(blick.scaled(Vector3.ONE * GROESSE_AUF_DER_HAND), platz)
 
 
-## Sprintet der Spieler los, endet die Wegweisung, und die Hand geht herunter.
+## Rennt der Spieler los, endet die Wegweisung, und die Hand geht herunter. Beim Gehen bleibt die Spur,
+## sonst könnte man ihr nicht folgen.
 func _auf_sprint_achten() -> void:
 	if spieler.rennt and not _rannte:
 		wegweiser.ausblenden()
