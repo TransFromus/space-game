@@ -40,7 +40,7 @@ shader_parameter/muster = ExtResource("14")
 shader = ExtResource("15")
 
 [sub_resource type="PlaneMesh" id="flaeche"]
-size = Vector2(1600, 1600)
+size = Vector2(5000, 5000)
 
 [node name="Insel" type="Node3D"]
 script = ExtResource("1")

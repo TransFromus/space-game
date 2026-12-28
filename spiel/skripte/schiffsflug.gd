@@ -14,6 +14,8 @@ const ZUR_SEITE := 0.7
 const ZURUECK := 0.5
 ## Wie schnell es schneller und langsamer wird (Meter pro Sekunde, pro Sekunde).
 const BESCHLEUNIGUNG := 7.0
+## Stärker bremst auch die Grenze der Flugzone nicht. So gibt es nie einen Ruck.
+const HAERTESTE_BREMSE := 12.0
 ## Höchstens so schnell steigt, sinkt und dreht es sich (Meter und Radiant pro Sekunde).
 const STEIGEN := 6.0
 const SINKEN := 4.0
@@ -33,6 +35,9 @@ var tempo := Vector2.ZERO
 var steigtempo: float = 0.0
 ## So hoch sind die Kufen gerade über dem Boden, in Metern.
 var hoehe: float = 0.0
+## Weiter als bis zur Grenze dieser Zone geht es nicht, und so viele Meter sind es noch dorthin.
+var zone := Flugzone.new()
+var bis_zur_grenze: float = INF
 
 var _ziel_gier: float = 0.0
 ## Kleine Neigung nach vorn und zur Seite, wenn es beschleunigt oder sich dreht.
@@ -112,6 +117,7 @@ func abstellen() -> void:
 	tempo = Vector2.ZERO
 	steigtempo = 0.0
 	hoehe = 0.0
+	bis_zur_grenze = INF
 	_schraeg = Vector2.ZERO
 
 
@@ -139,9 +145,12 @@ func _hoechster_boden(voraus: Vector2) -> float:
 
 ## Ein Schritt: waagerecht zum gewünschten Tempo, senkrecht zur gewünschten Höhe der Kufen.
 func _bewegen(delta: float, wunsch: Vector2, ziel_hoehe: float) -> void:
-	tempo = tempo.move_toward(wunsch, BESCHLEUNIGUNG * delta)
-	mitte.x += tempo.x * delta
-	mitte.z += tempo.y * delta
+	var ort := Vector2(mitte.x, mitte.z)
+	var gewollt := tempo.move_toward(zone.bremsen(ort, wunsch), BESCHLEUNIGUNG * delta)
+	tempo = tempo.move_toward(zone.bremsen(ort, gewollt), HAERTESTE_BREMSE * delta)
+	ort = zone.festhalten(ort + tempo * delta)
+	mitte.x = ort.x
+	mitte.z = ort.y
 	var fehlt := ziel_hoehe - (mitte.y - KUFEN)
 	steigtempo = move_toward(steigtempo, clampf(fehlt * 0.6, -SINKEN, STEIGEN), 3.0 * delta)
 	mitte.y += steigtempo * delta
@@ -154,6 +163,7 @@ func _stellen(delta: float) -> void:
 	var drehung := clampf((_ziel_gier - gier) * 3.0, -DREHTEMPO, DREHTEMPO)
 	gier += drehung * delta
 	hoehe = maxf(mitte.y - KUFEN - maxf(gelaende.hoehe(mitte.x, mitte.z), Gelaende.WASSER), 0.0)
+	bis_zur_grenze = zone.rest(Vector2(mitte.x, mitte.z))
 	# In der Luft richtet es sich auf, am Boden liegt es schief.
 	raumschiff.neigung.rotation.z = Raumschiff.NEIGUNG * (1.0 - smoothstep(0.0, 2.0, hoehe))
 	# Beim Fliegen neigt es sich ein wenig nach vorn und in die Kurve, und beim Schweben schaukelt es sanft.

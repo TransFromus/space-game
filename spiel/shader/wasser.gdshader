@@ -49,7 +49,10 @@ void fragment() {
 	// Schaum am Ufer
 	float schaum = smoothstep(0.30, 0.0, tiefe + (h - 0.9) * 0.22) * 0.75;
 	ALBEDO = mix(farbe, schaumfarbe, schaum);
-	ALPHA = clamp(mix(0.45, 0.93, t) + schaum * 0.4, 0.0, 1.0);
+	// Der Meeresgrund hört am Rand der Karte auf. Dort wird das Wasser undurchsichtig, damit man aus der Luft keine Kante sieht.
+	vec2 zum_rand = abs(karte - 0.5) * 2.0;
+	float draussen = smoothstep(0.85, 0.99, max(zum_rand.x, zum_rand.y));
+	ALPHA = clamp(mix(mix(0.45, 0.93, t), 1.0, draussen) + schaum * 0.4, 0.0, 1.0);
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.15;
 }

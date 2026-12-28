@@ -44,6 +44,8 @@ var _wackeln: float = 0.0
 var _haupt: float = 0.0
 var _duesen: float = 0.0
 var _motor: AudioStreamPlayer
+## Ist das Schiff nah an der Grenze der Flugzone?
+var _gewarnt: bool = false
 
 @onready var spieler: Spieler = $"../Spieler"
 @onready var raumschiff: Raumschiff = $"../Raumschiff"
@@ -202,6 +204,7 @@ func _wechseln(neu: Schritt) -> void:
 		Schritt.AUS:
 			raumschiff.fliegt(false)
 		Schritt.STARTET:
+			flug.zone.vermessen(flug.gelaende)
 			raumschiff.fliegt(true)
 			Klang.computer_meldet("cockpit_start")
 		Schritt.HEBT_AB:
@@ -233,7 +236,18 @@ func _physics_process(delta: float) -> void:
 			flug.schweben(delta)
 			if _seit > 2.0:
 				abflug.starten()
+	_auf_grenze_achten()
 	_triebwerke_regeln(delta)
+
+
+## Kurz vor der Grenze der Flugzone warnt der Bordcomputer. Das Schiff bremst dort von selbst (flugzone.gd).
+func _auf_grenze_achten() -> void:
+	var rest := flug.bis_zur_grenze if schritt == Schritt.RUNDFLUG else INF
+	if rest < Flugzone.WARNUNG and not _gewarnt:
+		_gewarnt = true
+		Klang.computer_meldet("cockpit_grenze")
+	elif rest > Flugzone.ENTWARNUNG:
+		_gewarnt = false
 
 
 ## Leistung, Ton und Vibration der Triebwerke. Die Steuerdüsen laufen zuerst hoch, dann das Haupttriebwerk.
@@ -281,7 +295,7 @@ func ziel_text() -> String:
 		Schritt.AUS: return "Starte die Triebwerke" if reparatur.fertig() else "Baue erst alle Schiffsteile ein"
 		Schritt.STARTET: return "Warte, bis die Triebwerke laufen"
 		Schritt.BEREIT: return "Heb ab"
-		Schritt.RUNDFLUG: return "Sieh dir die Insel von oben an"
+		Schritt.RUNDFLUG: return "Dreh um, hier endet die Flugzone" if _gewarnt else "Sieh dir die Insel von oben an"
 		Schritt.HEBT_AB, Schritt.LANDET: return "Lehn dich zurück, der Autopilot fliegt"
 		Schritt.ORBIT: return "Auf nach Hause"
 	return "Dreh eine Runde über der Insel oder flieg in den Orbit"
@@ -330,6 +344,12 @@ func _pult_stellen() -> void:
 func _bildschirm_zeigen() -> void:
 	var normal := Cockpitanzeige.Art.NORMAL
 	var hoehe := flug.hoehe if fliegt() else 0.0
+	var grenze := flug.bis_zur_grenze if fliegt() and flug.hoehe > 1.0 else -1.0
+	if _gewarnt:
+		# Die Warnung blinkt zweimal in der Sekunde.
+		var art := Cockpitanzeige.Art.WARNUNG if fmod(_seit, 0.5) < 0.3 else normal
+		pult.anzeige.zeigen("Grenze", "Ende der Flugzone. Bitte umkehren", art, _haupt, _duesen, hoehe, grenze)
+		return
 	match schritt:
 		Schritt.AUS:
 			var text := "Triebwerke aus" if reparatur.fertig() else "Es fehlen Schiffsteile"
@@ -338,8 +358,8 @@ func _bildschirm_zeigen() -> void:
 			var stelle := mini(floori(_seit / STARTDAUER * PRUEFUNGEN.size()), PRUEFUNGEN.size() - 1)
 			pult.anzeige.zeigen("Startet", PRUEFUNGEN[stelle], normal, _haupt, _duesen, hoehe, -1.0)
 		Schritt.BEREIT: pult.anzeige.zeigen("Bereit", "Alle Systeme laufen. Abheben ist frei", normal, _haupt, _duesen, hoehe, -1.0)
-		Schritt.HEBT_AB: pult.anzeige.zeigen("Hebt ab", "Steigt auf %d Meter" % Schiffsflug.SCHWEBEHOEHE, normal, _haupt, _duesen, hoehe, -1.0)
-		Schritt.SCHWEBT: pult.anzeige.zeigen("Schwebt", "Rundflug, landen oder in den Orbit", normal, _haupt, _duesen, hoehe, -1.0)
-		Schritt.RUNDFLUG: pult.anzeige.zeigen("Rundflug", "%d Meter pro Sekunde" % roundi(flug.tempo.length()), normal, _haupt, _duesen, hoehe, -1.0)
-		Schritt.LANDET: pult.anzeige.zeigen("Landet", "Der Autopilot fliegt zum Landeplatz", normal, _haupt, _duesen, hoehe, -1.0)
-		Schritt.ORBIT: pult.anzeige.zeigen("Orbit", "Kurs gesetzt. Bitte festhalten", normal, _haupt, _duesen, hoehe, -1.0)
+		Schritt.HEBT_AB: pult.anzeige.zeigen("Hebt ab", "Steigt auf %d Meter" % Schiffsflug.SCHWEBEHOEHE, normal, _haupt, _duesen, hoehe, grenze)
+		Schritt.SCHWEBT: pult.anzeige.zeigen("Schwebt", "Rundflug, landen oder in den Orbit", normal, _haupt, _duesen, hoehe, grenze)
+		Schritt.RUNDFLUG: pult.anzeige.zeigen("Rundflug", "%d Meter pro Sekunde" % roundi(flug.tempo.length()), normal, _haupt, _duesen, hoehe, grenze)
+		Schritt.LANDET: pult.anzeige.zeigen("Landet", "Der Autopilot fliegt zum Landeplatz", normal, _haupt, _duesen, hoehe, grenze)
+		Schritt.ORBIT: pult.anzeige.zeigen("Orbit", "Kurs gesetzt. Bitte festhalten", normal, _haupt, _duesen, hoehe, grenze)
