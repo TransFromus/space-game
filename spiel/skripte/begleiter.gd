@@ -31,6 +31,8 @@ var erlebt: Array[String] = []
 var _ruhe: float = INF
 ## Hat ihn der Spieler gerade gerufen?
 var _gerufen: bool = false
+## Ist der Spieler im letzten Bild gerannt?
+var _rannte: bool = false
 var _auftritt: Tween
 var _stillstand: float = 0.0
 var _letzter_spruch: String = ""
@@ -57,6 +59,7 @@ func _process(delta: float) -> void:
 	_ruhe += delta
 	if koerper.visible:
 		_schweben()
+	_auf_sprint_achten()
 	_auf_ferne_achten()
 	_auf_stillstand_achten(delta)
 	_geschichte_erzaehlen()
@@ -108,6 +111,11 @@ func auftreten(da: bool) -> void:
 		_auftritt.tween_callback(koerper.hide)
 
 
+## Den Weg zeigt er nur, wenn er da ist und der Spieler kein Bauteil in der Hand hat.
+func kann_weg_zeigen() -> bool:
+	return ist_da() and not spieler.traegt_teil and spieler.baumeister.auswahl.is_empty()
+
+
 ## Zeigt eine leuchtende Spur zum Raumschiff.
 func weg_zeigen() -> void:
 	if spieler.sauerstoff.entfernung() < Wegweiser.ANGEKOMMEN:
@@ -153,6 +161,15 @@ func _schweben() -> void:
 	# Er schaut in die Kamera und bleibt im Bild aufrecht, egal wohin man blickt.
 	var blick := Basis.looking_at(kamera.origin - platz, kamera.basis.y)
 	global_transform = Transform3D(blick.scaled(Vector3.ONE * GROESSE_AUF_DER_HAND), platz)
+
+
+## Sprintet der Spieler los, endet die Wegweisung, und die Hand geht herunter.
+func _auf_sprint_achten() -> void:
+	if spieler.rennt and not _rannte:
+		wegweiser.ausblenden()
+		if ist_da():
+			wegschicken()
+	_rannte = spieler.rennt
 
 
 func _auf_ferne_achten() -> void:

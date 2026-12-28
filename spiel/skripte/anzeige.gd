@@ -102,7 +102,7 @@ func _hinweis_text() -> String:
 		if baumeister.hindernis.is_empty():
 			return "{abbauen}: %s setzen, {abbrechen}: abbrechen" % baumeister.auswahl.name
 		return baumeister.hindernis + " ({abbrechen}: abbrechen)"
-	if spieler.begleiter and spieler.begleiter.ist_da():
+	if spieler.begleiter and spieler.begleiter.kann_weg_zeigen():
 		return "{benutzen}: Weg zum Raumschiff zeigen, {begleiter}: wegschicken"
 	var ding := spieler.angesehenes()
 	if ding is Rohstoff and not inventar.rucksack.hat_platz(ding.material_name()):

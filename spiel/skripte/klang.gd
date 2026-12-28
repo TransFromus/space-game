@@ -59,12 +59,22 @@ func spielen(ton: String, hoehe: float = 1.0) -> void:
 ## Die Aufnahmen macht werkzeuge/stimme.py. Der Dateiname ist eine Prüfsumme des Textes.
 func sprechen(text: String) -> float:
 	_stimme.stop()
-	var pfad := "res://stimme/%s.ogg" % text.md5_text().left(12)
+	var pfad := _aufnahme(text)
 	if not ResourceLoader.exists(pfad):
 		return 0.0
 	_stimme.stream = load(pfad)
 	_stimme.play()
 	return _stimme.stream.get_length()
+
+
+## So viele Sekunden dauert die Aufnahme. 0, wenn es keine gibt.
+func sprechdauer(text: String) -> float:
+	var pfad := _aufnahme(text)
+	return load(pfad).get_length() if ResourceLoader.exists(pfad) else 0.0
+
+
+func _aufnahme(text: String) -> String:
+	return "res://stimme/%s.ogg" % text.md5_text().left(12)
 
 
 ## Hört sofort auf zu sprechen, zum Beispiel beim Überspringen.

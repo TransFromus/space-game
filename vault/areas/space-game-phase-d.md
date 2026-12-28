@@ -14,8 +14,12 @@ aliases: [Phase D]
 - Sprachausgabe: eine lizenzfreie Text-to-Speech-Option prüfen, die unter Windows läuft und offline funktioniert. Die Auswahl steht im Bericht
 
 ## Nachtrag
-- Der Begleiter ist standardmäßig ausgeblendet, sichtbar mit Tab: Die linke Hand wird angehoben, und da erscheint der Begleiter. Dann ist er auch für andere sichtbar
-- Wegweisung mit E nur nach Tab-Aufruf. In der Lobby ist diese Interaktion mit dem Begleiter nicht möglich
+- Der Begleiter ist standardmäßig ausgeblendet, sichtbar mit Tab: Die linke Hand wird angehoben, und da erscheint der Begleiter, links vom Körper. Für Mitspieler ist er unsichtbar, bis Tab gedrückt wurde, man selbst sieht ihn bis dahin ja auch nicht
+- Wegweisung mit E nur nach Tab-Aufruf und ohne Bauteil in der Hand. Sie endet, wenn man lossprintet, und die Hand wird dann automatisch heruntergenommen. In der Lobby ist diese Interaktion mit dem Begleiter nicht möglich
+- Die Voiceline mit „noch nie geflogen“ ist ersetzt durch diese drei:
+  - „Der Boden kam ganz schön schnell auf uns zu letztes Mal. Vielleicht gucken wir diesmal vorher aufs Display.“
+  - „Ich hab die Absturzstelle übrigens markiert. Nicht als Erinnerung, sondern als Warnung an dich.“
+  - „Schön, dass wir wieder zusammen fliegen. Bitte, nur ein bisschen weniger Bodenkontakt als beim letzten Mal.“
 - Ressourcen mit linker Maustaste abbauen
 - Alle Tasten in den Einstellungen umbelegbar
 

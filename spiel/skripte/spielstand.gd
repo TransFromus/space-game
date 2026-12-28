@@ -2,10 +2,15 @@ class_name Spielstand
 extends Node
 ## Speichert alle 20 Sekunden und beim Beenden. Beim Start wird der Spielstand wieder geladen.
 
+## Steht in jeder Datei. Ändert sich, was gespeichert wird, kommt hier eins dazu, und laden() muss die ältere
+## Version noch verstehen.
 const VERSION := 5
 const PFAD := "user://spielstand.json"
 
 @export var pfad: String = PFAD
+
+## Ist der Spielstand schon geladen?
+var _bereit: bool = false
 
 @onready var spieler: Spieler = $"../Spieler"
 @onready var begleiter: Begleiter = $"../Begleiter"
@@ -15,16 +20,84 @@ const PFAD := "user://spielstand.json"
 
 ## Wie weit man ist, für Titelbild und Lobby.
 enum Stand { NEU, ANGEFANGEN, GESCHAFFT }
+## Was in der Datei steckt. ALT kann laden() anpassen, ZU_NEU und KAPUTT nicht.
+enum Zustand { KEINER, PASST, ALT, ZU_NEU, KAPUTT }
 
 
 ## Schaut nur kurz in die Datei, ohne etwas zu laden oder zu ändern.
 static func stand() -> Stand:
-	if not FileAccess.file_exists(PFAD):
+	var daten := _datei_lesen(PFAD)
+	if not pruefen(PFAD, daten) in [Zustand.PASST, Zustand.ALT]:
 		return Stand.NEU
+	return Stand.GESCHAFFT if daten.get("geschafft", false) else Stand.ANGEFANGEN
+
+
+## Schaut nach, ob sich die Datei laden lässt, ohne etwas zu ändern.
+static func pruefen(datei: String, daten := _datei_lesen(datei)) -> Zustand:
+	if not FileAccess.file_exists(datei):
+		return Zustand.KEINER
+	var version: Variant = daten.get("version")
+	if not version is float or version < 1.0:
+		return Zustand.KAPUTT
+	if version > VERSION:
+		return Zustand.ZU_NEU
+	if not _vollstaendig(daten):
+		return Zustand.KAPUTT
+	return Zustand.PASST if int(version) == VERSION else Zustand.ALT
+
+
+static func _datei_lesen(datei: String) -> Dictionary:
 	var leser := JSON.new()
-	if leser.parse(FileAccess.get_file_as_string(PFAD)) != OK or not leser.data is Dictionary:
-		return Stand.NEU
-	return Stand.GESCHAFFT if leser.data.get("geschafft", false) else Stand.ANGEFANGEN
+	if not FileAccess.file_exists(datei) or leser.parse(FileAccess.get_file_as_string(datei)) != OK:
+		return {}
+	return leser.data if leser.data is Dictionary else {}
+
+
+## Ist alles da, was laden() braucht? Sonst bliebe es mittendrin stehen, und das Spiel wäre halb geladen.
+static func _vollstaendig(daten: Dictionary) -> bool:
+	var noetig := {
+		"stufen": TYPE_DICTIONARY, "werkzeuge": TYPE_ARRAY, "bauteile": TYPE_ARRAY, "begleiter": TYPE_DICTIONARY,
+		"ort": TYPE_ARRAY, "drehung": TYPE_FLOAT, "sauerstoff": TYPE_FLOAT,
+	}
+	if daten.version < 4:
+		noetig["mengen"] = TYPE_DICTIONARY
+	else:
+		noetig["rucksack"] = TYPE_ARRAY
+		noetig["lager"] = TYPE_ARRAY
+	for name_: String in noetig:
+		if typeof(daten.get(name_)) != noetig[name_]:
+			return false
+	for eintrag: Variant in daten.bauteile + daten.get("fahrzeuge", []):
+		if not eintrag is Dictionary or not eintrag.get("ort") is Array or eintrag.ort.size() != 3 or not eintrag.has("drehung"):
+			return false
+	return daten.ort.size() == 3 and daten.begleiter.has_all(["zeit", "erzaehlt", "erlebt"]) \
+			and int(daten.get("planet", 0)) in range(Planeten.LISTE.size())
+
+
+## Legt einen Stand, der sich nicht laden lässt, zur Seite und sagt es dem Spieler. Gelöscht wird nichts.
+## Gibt null zurück, wenn mit der Datei alles in Ordnung ist.
+static func unbrauchbares_melden(wo: Node, datei: String) -> Spielstandhinweis:
+	var zustand := pruefen(datei)
+	if not zustand in [Zustand.ZU_NEU, Zustand.KAPUTT]:
+		return null
+	var ziel := _freier_name(datei + (".neuere-version" if zustand == Zustand.ZU_NEU else ".kaputt"))
+	var text := "Dein Spielstand ist beschädigt und lässt sich nicht laden."
+	if zustand == Zustand.ZU_NEU:
+		text = "Dein Spielstand stammt aus einer neueren Version des Spiels. Diese Version kann ihn nicht laden."
+	if DirAccess.rename_absolute(datei, ziel) == OK:
+		text += " Er wurde nicht gelöscht, sondern zur Seite gelegt. Du fängst jetzt von vorn an.\n\nDie Datei liegt hier:\n" \
+				+ ProjectSettings.globalize_path(ziel)
+	return Spielstandhinweis.zeigen(wo, "Spielstand nicht geladen", text)
+
+
+## Hängt eine Zahl an, damit eine früher beiseitegelegte Datei nicht überschrieben wird.
+static func _freier_name(wunsch: String) -> String:
+	var name_ := wunsch
+	var nummer := 2
+	while FileAccess.file_exists(name_):
+		name_ = "%s-%d" % [wunsch, nummer]
+		nummer += 1
+	return name_
 
 
 func _ready() -> void:
@@ -39,7 +112,15 @@ func _notification(was: int) -> void:
 
 
 func _starten() -> void:
-	if laden():
+	# Meistens hat das schon das Titelbild erledigt.
+	var hinweis := unbrauchbares_melden(get_parent(), pfad)
+	if hinweis:
+		await hinweis.geschlossen
+	if pruefen(pfad) == Zustand.ALT:
+		await _alten_stand_melden()
+	var geladen := laden()
+	_bereit = true
+	if geladen:
 		begleiter.reagieren("zurueck")
 	elif Ankunft.abspielen:
 		$"../Ankunft".starten()
@@ -47,7 +128,21 @@ func _starten() -> void:
 		begleiter.reagieren("start")
 
 
+## Bevor ein alter Stand angepasst wird, kommt eine Kopie davon zur Seite.
+func _alten_stand_melden() -> void:
+	var version := int(_datei_lesen(pfad).version)
+	var kopie := _freier_name("%s.version-%d" % [pfad, version])
+	var text := "Dieser Spielstand stammt aus einer älteren Version des Spiels (Spielstand-Version %d, aktuell ist %d). " % [version, VERSION] \
+			+ "Er wird jetzt an die neue Version angepasst. Manches kann danach an einem anderen Platz sein."
+	if DirAccess.copy_absolute(pfad, kopie) == OK:
+		text += "\n\nEine Kopie des alten Stands liegt hier:\n" + ProjectSettings.globalize_path(kopie)
+	await Spielstandhinweis.zeigen(get_parent(), "Alter Spielstand", text).geschlossen
+
+
 func speichern() -> void:
+	# Solange der Hinweis offen ist, ist noch nichts geladen. Dann darf der alte Stand nicht überschrieben werden.
+	if not _bereit:
+		return
 	# Direkt nach dem Tod ist der Spieler noch nicht wieder am Raumschiff.
 	if spieler.tot:
 		return
@@ -98,16 +193,10 @@ func speichern() -> void:
 	DirAccess.rename_absolute(pfad + ".neu", pfad)
 
 
-## Liest die Datei. Leer, wenn es keinen brauchbaren Spielstand gibt.
+## Der Inhalt der Datei. Leer, wenn es keinen brauchbaren Spielstand gibt.
 func lesen() -> Dictionary:
-	if not FileAccess.file_exists(pfad):
-		return {}
-	var daten: Variant = JSON.parse_string(FileAccess.get_file_as_string(pfad))
-	if not daten is Dictionary or not int(daten.get("version", 0)) in range(1, VERSION + 1):
-		# Zur Seite legen statt überschreiben, vielleicht lässt er sich noch retten.
-		DirAccess.rename_absolute(pfad, pfad + ".kaputt")
-		return {}
-	return daten
+	var daten := _datei_lesen(pfad)
+	return daten if pruefen(pfad, daten) in [Zustand.PASST, Zustand.ALT] else {}
 
 
 ## Stellt alles so her, wie es gespeichert wurde. Gibt false zurück, wenn es nichts zu laden gibt.

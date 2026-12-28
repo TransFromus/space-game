@@ -59,6 +59,9 @@ ANLAUF = {
     "Voll. Bring etwas ins Lager, dann geht es weiter.": 5,
     "Folge den Lichtern. Sie bringen dich zum Schiff.": 3,
     "Hängt. Fahr vorsichtig, das war teuer.": 3,
+    "Der Boden kam ganz schön schnell auf uns zu letztes Mal. Vielleicht gucken wir diesmal vorher aufs Display.": 2,
+    "Ich hab die Absturzstelle übrigens markiert. Nicht als Erinnerung, sondern als Warnung an dich.": 7,
+    "Schön, dass wir wieder zusammen fliegen. Bitte, nur ein bisschen weniger Bodenkontakt als beim letzten Mal.": 2,
 }
 
 

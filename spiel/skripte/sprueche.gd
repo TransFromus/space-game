@@ -216,9 +216,15 @@ const INTRO: Array[Dictionary] = [
 	{"sekunde": 14.4, "text": "Achtung, Aufprall in wenigen Sekunden."},
 ]
 
-## Diese drei Sätze sagt er beim Abflug, der Reihe nach.
+## Einen dieser Sätze sagt er, wenn das Schiff abhebt.
+const ABHEBEN: Array[String] = [
+	"Der Boden kam ganz schön schnell auf uns zu letztes Mal. Vielleicht gucken wir diesmal vorher aufs Display.",
+	"Ich hab die Absturzstelle übrigens markiert. Nicht als Erinnerung, sondern als Warnung an dich.",
+	"Schön, dass wir wieder zusammen fliegen. Bitte, nur ein bisschen weniger Bodenkontakt als beim letzten Mal.",
+]
+
+## Diese zwei Sätze sagt er danach im Flug, der Reihe nach.
 const ENDE: Array[String] = [
-	"Festhalten! Oder auch nicht. Ich bin noch nie mit dir geflogen.",
 	"Es fliegt. Es fliegt wirklich!",
 	"Danke, dass du mich mitnimmst.",
 ]

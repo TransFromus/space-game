@@ -2,8 +2,8 @@ class_name LinkeHand
 extends Node3D
 ## Die linke Hand. Ruft man den Begleiter, hebt sie sich ins Bild, und er schwebt darüber.
 
-const UNTEN := Vector3(-0.55, -0.95, -0.55)
-const OBEN := Vector3(-0.55, -0.42, -0.85)
+const UNTEN := Vector3(-0.74, -0.95, -0.55)
+const OBEN := Vector3(-0.74, -0.42, -0.85)
 ## So hoch über der Handfläche schwebt der Begleiter.
 const SCHWEBEHOEHE := 0.27
 

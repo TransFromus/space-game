@@ -26,7 +26,7 @@ Das Spiel ist in Arbeit, lässt sich aber schon ganz durchspielen.
 | 1 bis 9 | Bauteil direkt wählen, ohne Menü |
 | Rechtsklick | Bauen abbrechen |
 | X | Angesehenes Bauteil abreißen |
-| Tab | Begleiter auf die linke Hand rufen oder wegschicken. Ist er da, zeigt E den Weg zum Raumschiff |
+| Tab | Begleiter auf die linke Hand rufen oder wegschicken. Ist er da und hast du kein Bauteil in der Hand, zeigt E den Weg zum Raumschiff. Lossprinten beendet beides |
 | Esc | Pause: Einstellungen, zum Titelbild |
 
 Alle Tasten lassen sich in den Einstellungen ändern. Das Spiel speichert von selbst, alle 20 Sekunden und beim Beenden.

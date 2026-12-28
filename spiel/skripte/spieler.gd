@@ -257,8 +257,8 @@ func _benutzen() -> void:
 	if fahrzeug:
 		fahrzeug.aussteigen()
 		return
-	# Ist der Begleiter da, bittet man ihn mit derselben Taste um den Weg.
-	if begleiter and begleiter.ist_da():
+	# Ist der Begleiter da, bittet man ihn mit derselben Taste um den Weg. Mit einem Bauteil in der Hand nicht.
+	if begleiter and begleiter.kann_weg_zeigen():
 		begleiter.weg_zeigen()
 		return
 	var ding := angesehenes()

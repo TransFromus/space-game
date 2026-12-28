@@ -58,7 +58,36 @@ Nicht benutzt: die deutschen Stimmen von Piper. Sie bauen laut [Modellkarte](htt
 | --- | --- | --- |
 | [Godot 4.8](https://godotengine.org/license) | MIT | Darf verkauft werden. Der Lizenztext muss beim Spiel dabei sein. |
 
+Mehr Bibliotheken benutzt das Spiel nicht. Godot bringt selbst einige Bausteine mit:
+
+| In Godot enthalten | Lizenz | Benutzt für |
+| --- | --- | --- |
+| Jolt Physics | MIT | Zusammenstöße, Fahrzeug |
+| Open Sans | OFL 1.1 | Schrift im ganzen Spiel. Darf mit dem Spiel verkauft werden, nur nicht einzeln |
+| FreeType, HarfBuzz, ICU | FTL, HarfBuzz-Lizenz, Unicode-Lizenz | Text anzeigen |
+| Ogg Vorbis | BSD | Töne abspielen |
+
+Die vollständige Liste aller Bausteine mit Lizenztexten liegt jeder Testversion als `LIZENZEN-ANDERER.txt` bei.
+
 Der eigene Programmcode steht unter der GPL 3.
+
+## Werkzeuge
+Damit werden die Dateien vorbereitet. Sie sind nicht im Spiel enthalten.
+
+| Werkzeug | Lizenz | Benutzt für |
+| --- | --- | --- |
+| Python | PSF | Alle Skripte in `werkzeuge/` |
+| NumPy | BSD | Modelle, Bodentextur, Töne |
+| Pillow | MIT-CMU | Bodentextur, Farben der Modelle |
+| Shapely | BSD | Modelle |
+| FFmpeg | GPL | Töne schneiden und umwandeln |
+| coqui-tts | MPL 2.0 | Stimme erzeugen |
+| gruut | MIT | Aussprache für die Stimme |
+| PyTorch | BSD | Rechnet für coqui-tts |
+| sherpa-onnx mit Whisper | Apache 2.0, MIT | Prüft, ob die Aufnahmen verständlich sind |
+
+## Selbst gemacht
+Diese Dateien gehören zum Projekt und brauchen keine fremde Lizenz: alle Icons in `spiel/icons/`, das Programmsymbol `spiel/icon.svg`, die Shader in `spiel/shader/` und die oben genannten eigenen Modelle.
 
 ## Wie geprüft wurde
 - Die Dateien stammen aus einer [Sammlung auf GitHub](https://github.com/zuujis-cc0), die CC0-Material spiegelt.

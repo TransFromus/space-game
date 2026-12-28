@@ -13,7 +13,7 @@ aliases: [Entwicklungsplan Weltraumspiel, Space Game Plan]
 - [[space-game-phase-a|Phase A: Grafik und Sound]]: fertig, [[2026-12-27-phase-a|Bericht]]
 - [[space-game-phase-b|Phase B: Erster Planet]]: fertig, [[2026-12-28-phase-b|Bericht]]
 - [[space-game-phase-c|Phase C: Intro]]: fertig, [[2026-12-28-phase-c|Bericht]]
-- [[space-game-phase-d|Phase D: Steuerung und Begleiter]]: fertig, [[2026-12-28-phase-d|Bericht]] und [[2026-12-28-phase-d-nachtrag|Bericht zum Nachtrag]]
+- [[space-game-phase-d|Phase D: Steuerung und Begleiter]]: fertig, [[2026-12-28-phase-d|Bericht]] und [[2026-12-28-phase-d-nachtrag|Bericht zum Nachtrag]] und [[2026-12-28-begleiter-und-spielstand|Bericht zu Begleiter und Spielstand]]
 - [[space-game-phase-e|Phase E: Rohstoffe]]: fertig, [[2026-12-28-phase-e|Bericht]]
 - [[space-game-phase-f|Phase F: Steam]]: ruht bis auf Weiteres
 - [[space-game-phase-g|Phase G: Kernmechaniken]]: fertig, [[2026-12-28-phase-g|Bericht]]
