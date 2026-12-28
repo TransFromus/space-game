@@ -14,6 +14,7 @@ const TOENE: Dictionary[String, int] = {
 var _varianten: Dictionary[String, Array] = {}
 var _spieler: Array[AudioStreamPlayer] = []
 var _naechster: int = 0
+var _stimme := AudioStreamPlayer.new()
 
 
 func _ready() -> void:
@@ -29,8 +30,13 @@ func _ready() -> void:
 		var abspieler := AudioStreamPlayer.new()
 		add_child(abspieler)
 		_spieler.append(abspieler)
-	AudioServer.add_bus()
-	AudioServer.set_bus_name(AudioServer.bus_count - 1, "Musik")
+	for bus: String in ["Musik", "Stimme"]:
+		AudioServer.add_bus()
+		AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
+	_stimme.bus = "Stimme"
+	# Wer das Menü öffnet, hält auch den Satz an.
+	_stimme.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(_stimme)
 	var musik := dauerton("musik")
 	musik.bus = "Musik"
 	musik.volume_linear = 0.6
@@ -46,6 +52,23 @@ func spielen(ton: String, hoehe: float = 1.0) -> void:
 	abspieler.stream = _varianten[ton].pick_random()
 	abspieler.pitch_scale = hoehe * randf_range(0.94, 1.06)
 	abspieler.play()
+
+
+## Spricht einen Text und gibt die Länge in Sekunden zurück. Ohne Aufnahme bleibt es still, die Länge ist dann 0.
+## Die Aufnahmen macht werkzeuge/stimme.py. Der Dateiname ist eine Prüfsumme des Textes.
+func sprechen(text: String) -> float:
+	_stimme.stop()
+	var pfad := "res://stimme/%s.ogg" % text.md5_text().left(12)
+	if not ResourceLoader.exists(pfad):
+		return 0.0
+	_stimme.stream = load(pfad)
+	_stimme.play()
+	return _stimme.stream.get_length()
+
+
+## Hört sofort auf zu sprechen, zum Beispiel beim Überspringen.
+func schweigen() -> void:
+	_stimme.stop()
 
 
 ## Ein Abspieler für einen Ton, der sich endlos wiederholt.

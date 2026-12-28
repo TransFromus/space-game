@@ -20,6 +20,8 @@
 [ext_resource type="Script" path="res://skripte/natur.gd" id="17"]
 [ext_resource type="PackedScene" path="res://szenen/ankunft.tscn" id="18"]
 
+[ext_resource type="PackedScene" path="res://szenen/baumenue.tscn" id="19"]
+
 [sub_resource type="ShaderMaterial" id="erde"]
 shader = ExtResource("13")
 shader_parameter/muster = ExtResource("14")
@@ -83,6 +85,8 @@ autostart = true
 [node name="Abflug" parent="." instance=ExtResource("11")]
 
 [node name="Menue" parent="." instance=ExtResource("7")]
+
+[node name="Baumenue" parent="." instance=ExtResource("19")]
 
 [node name="Natur" type="Node" parent="."]
 script = ExtResource("17")

@@ -5,6 +5,7 @@ extends GridContainer
 func _ready() -> void:
 	_regler("Lautstärke", Einstellungen.lautstaerke, 1.0, func(wert: float) -> void: Einstellungen.lautstaerke = wert)
 	_regler("Musik", Einstellungen.musik, 1.0, func(wert: float) -> void: Einstellungen.musik = wert)
+	_regler("Stimme", Einstellungen.stimme, 1.0, func(wert: float) -> void: Einstellungen.stimme = wert)
 	_regler("Maus", Einstellungen.maus, 3.0, func(wert: float) -> void: Einstellungen.maus = maxf(wert, 0.1))
 	_beschriften("Vollbild")
 	var schalter := CheckButton.new()

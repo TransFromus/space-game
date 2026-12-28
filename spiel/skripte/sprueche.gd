@@ -1,5 +1,6 @@
 class_name Sprueche
 ## Alles, was der Begleiter sagt. Neue Zeilen kann man einfach dazuschreiben.
+## Gesprochen werden sie erst, wenn werkzeuge/stimme.py danach neu gelaufen ist. Bis dahin steht nur der Text da.
 
 ## Der Name über den Texten. Nur ein Platzhalter, bis der Begleiter seinen eigenen Namen bekommt.
 const NAME := "Geist"
@@ -100,6 +101,51 @@ const SITUATIONEN: Dictionary[String, Array] = {
 		"Wir könnten auch etwas tun. Nur so eine Idee.",
 		"Schöne Aussicht. Grün, mit viel Grün.",
 	],
+}
+
+## Die Ziele im Spiel. ziel steht oben auf dem Bildschirm, rat sagt der Begleiter, wenn man ihn mit Tab ruft.
+const ZIELE: Dictionary[String, Dictionary] = {
+	"axt": {
+		"ziel": "Sammle Holz und Steine und baue mit Q eine Axt",
+		"rat": "Da bin ich. Sammle Holz und ein paar Steine. Dann baust du dir eine Axt.",
+	},
+	"spitzhacke": {
+		"ziel": "Baue mit Q eine Spitzhacke",
+		"rat": "Du hast gerufen? Eine Spitzhacke wäre jetzt gut. Mit den Händen dauern Steine ewig.",
+	},
+	"generator": {
+		"ziel": "Baue mit Q einen Generator",
+		"rat": "Bau einen Generator. Er macht Luft, und Luft ist gerade sehr beliebt.",
+	},
+	"brennholz": {
+		"ziel": "Lege Holz in den Generator (ansehen und E drücken)",
+		"rat": "Dein Generator ist aus. Leg Holz hinein, dann hast du wieder Luft.",
+	},
+	"basis": {
+		"ziel": "Baue mit Q eine Basis: erst Wände, dann ein Dach",
+		"rat": "Bau dir eine Basis. Erst die Wände, dann das Dach. Andersherum wird es schwierig.",
+	},
+	"drohne": {
+		"ziel": "Kaufe mit Q eine Sammeldrohne",
+		"rat": "Kauf dir eine Sammeldrohne. Dann arbeitet endlich jemand hier.",
+	},
+	"suchen": {
+		"ziel": "Suche Schiffsteile, die orangen Lichtstrahlen zeigen dir den Weg",
+		"rat": "Uns fehlen noch Schiffsteile. Folge einem der orangen Lichter.",
+	},
+	"tragen": {
+		"ziel": "Bring das Teil zum Raumschiff",
+		"rat": "Du trägst da etwas Wichtiges. Bring es zurück zum Schiff.",
+	},
+	"einbauen": {
+		"ziel": "Sammle genug Rohstoffe und baue das Teil am Raumschiff ein",
+		"rat": "Das Teil liegt schon am Schiff. Sammle genug Holz und Stein, dann bau es ein.",
+	},
+	"abflug": {
+		"ziel": "Alles repariert! Sieh das Raumschiff an und drücke E",
+		"rat": "Das Schiff ist fertig. Steig ein, ich komme mit.",
+	},
+	"ausprobieren": {"ziel": "Probiere alles aus", "rat": "Probier einfach alles aus."},
 }
 
 ## Nach dem Absturz: Begrüßung, während des Scans und wenn die Teileliste fertig ist.

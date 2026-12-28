@@ -20,19 +20,21 @@ Das Spiel ist in Arbeit, lässt sich aber schon ganz durchspielen.
 | Umschalttaste | Rennen |
 | Leertaste | Springen |
 | E | Baum oder Stein abbauen (gedrückt halten), Holz nachlegen, Schiffsteile aufheben und einbauen |
-| 1 bis 7 | Etwas aus der Bauliste wählen |
+| Q | Menü zum Bauen und Verbessern |
+| 1 bis 7 | Bauteil direkt wählen, ohne Menü |
 | Linksklick | Bauen |
 | Rechtsklick | Bauen abbrechen |
 | X | Angesehenes Bauteil abreißen |
-| Tab oder Esc | Menü: Verbesserungen kaufen, Einstellungen, zum Titelbild |
+| Tab | Begleiter rufen oder wegschicken |
+| Esc | Pause: Einstellungen, zum Titelbild |
 
 Das Spiel speichert von selbst, alle 20 Sekunden und beim Beenden.
 
 ## Aufbau
 - `spiel/`: das Godot-Projekt, geschrieben in GDScript
-- `werkzeuge/`: Skripte, die freie Modelle, Texturen und Töne fürs Spiel vorbereiten
+- `werkzeuge/`: Skripte, die freie Modelle, Texturen, Töne und die Stimme fürs Spiel vorbereiten
 - `steam/`: Bilder für die Steam-Seite
 - `vault/`: Konzept, Plan und Berichte als Obsidian-Vault. Der [Entwicklungsplan](vault/areas/space-game-plan.md) zeigt, was als Nächstes kommt.
 
 ## Lizenz
-Der Programmcode steht unter der [GNU GPL Version 3](LICENSE). Modelle, Texturen, Töne und Musik sind CC0, die Urheber stehen in der [Quellenliste](vault/areas/space-game-quellen.md).
+Der Programmcode steht unter der [GNU GPL Version 3](LICENSE). Modelle, Texturen, Töne und Musik sind CC0, die Stimme stammt aus einem Modell unter Apache 2.0, die Urheber stehen in der [Quellenliste](vault/areas/space-game-quellen.md).

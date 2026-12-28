@@ -42,6 +42,16 @@ Alle CC0. `werkzeuge/toene.py` schneidet sie zurecht.
 | [Sci-Fi Sounds](https://opengameart.org/content/sci-fi-sounds) | Kenney | Generator, Triebwerk, Metall, Scanner, Explosion |
 | [Interface Sounds](https://kenney.nl/assets/interface-sounds) | Kenney | Klicks, Kaufen, Warnungen |
 
+## Stimme
+Begleiter und Bordcomputer spricht eine künstliche Stimme. `werkzeuge/stimme.py` erzeugt die Aufnahmen, im Spiel liegen nur die fertigen Tondateien.
+
+| Was | Lizenz | Quelle |
+| --- | --- | --- |
+| Modell „de/thorsten/vits“ von Thorsten Müller | Apache 2.0 | [Hugging Face](https://huggingface.co/Thorsten-Voice/Coqui), [Modellliste von Coqui](https://github.com/coqui-ai/TTS/blob/dev/TTS/.models.json) |
+| Aufnahmen, mit denen es trainiert wurde | CC0 | [Thorsten-Voice](https://github.com/thorstenMueller/Thorsten-Voice) |
+
+Nicht benutzt: die deutschen Stimmen von Piper. Sie bauen laut [Modellkarte](https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/medium/MODEL_CARD) auf der Stimme „Lessac“ auf, und [deren Lizenz](https://www.cstr.ed.ac.uk/projects/blizzard/2011/lessac_blizzard2011/license.html) verbietet kommerzielle Nutzung.
+
 ## Programme und Bibliotheken
 | Was | Lizenz | Bedeutung |
 | --- | --- | --- |

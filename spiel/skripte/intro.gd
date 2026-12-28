@@ -68,6 +68,7 @@ func _process(delta: float) -> void:
 func _beenden() -> void:
 	set_process(false)
 	set_process_unhandled_input(false)
+	Klang.schweigen()
 	Ankunft.abspielen = true
 	get_tree().change_scene_to_file("res://szenen/insel.tscn")
 
@@ -75,6 +76,7 @@ func _beenden() -> void:
 func _texte_zeigen() -> void:
 	if _naechster_text < Sprueche.INTRO.size() and zeit >= Sprueche.INTRO[_naechster_text].sekunde:
 		untertitel.text = "Bordcomputer: " + Sprueche.INTRO[_naechster_text].text
+		Klang.sprechen(Sprueche.INTRO[_naechster_text].text)
 		_naechster_text += 1
 	elif _naechster_text == 1 and zeit > 4.5:
 		untertitel.text = ""
