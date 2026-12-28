@@ -62,6 +62,10 @@ const LISTE: Dictionary[String, Dictionary] = {
 			Vector3(0.38, 1.27, 0.3), Vector3(0.38, 0.93, 0.3), Vector3(0.24, 0.57, 0.3), Vector3(0.38, 0.57, 0.3),
 		],
 	},
+	"Helmlampen": {
+		"an": "Figur", "modell": "anbau_helmlampe", "paar": true,
+		"orte": [Vector3(0.222, 1.765, -0.02)],
+	},
 	"Scharfe Klingen": {"an": "Werkzeug", "glanz": Color(1.0, 0.95, 0.75, 0.07)},
 	"Gehärtetes Eisen": {"an": "Werkzeug", "glanz": Color(Farben.LUFT, 0.4)},
 }

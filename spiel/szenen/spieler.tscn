@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://skripte/helmlampen.gd" id="helmlampen"]
 [ext_resource type="Script" path="res://skripte/spieler.gd" id="1"]
 [ext_resource type="Script" path="res://skripte/inventar.gd" id="2"]
 [ext_resource type="Script" path="res://skripte/sauerstoff.gd" id="3"]
@@ -49,6 +50,27 @@ target_position = Vector3(0, 0, -3)
 
 [node name="Hand" parent="Kopf/Kamera" instance=ExtResource("6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, -0.35, -0.6)
+
+[node name="Helmlampen" type="Node3D" parent="Kopf/Kamera"]
+script = ExtResource("helmlampen")
+
+[node name="Links" type="SpotLight3D" parent="Kopf/Kamera/Helmlampen"]
+transform = Transform3D(0.99824, -0.0031039, 0.059225, 0, 0.99863, 0.052336, -0.059306, -0.052244, 0.99687, -0.17, 0.12, 0)
+light_color = Color(1, 0.95, 0.85, 1)
+light_energy = 1.6
+light_specular = 0.2
+spot_range = 22.0
+spot_attenuation = 0.4
+spot_angle = 38.0
+
+[node name="Rechts" type="SpotLight3D" parent="Kopf/Kamera/Helmlampen"]
+transform = Transform3D(0.99824, 0.0031039, -0.059225, 0, 0.99863, 0.052336, 0.059306, -0.052244, 0.99687, 0.17, 0.12, 0)
+light_color = Color(1, 0.95, 0.85, 1)
+light_energy = 1.6
+light_specular = 0.2
+spot_range = 22.0
+spot_attenuation = 0.4
+spot_angle = 38.0
 
 [node name="LinkeHand" type="Node3D" parent="Kopf/Kamera"]
 script = ExtResource("8")

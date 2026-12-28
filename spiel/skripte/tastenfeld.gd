@@ -30,6 +30,7 @@ func _init() -> void:
 	liste.add_child(_hilfe)
 	var rolle := ScrollContainer.new()
 	rolle.custom_minimum_size = Vector2(560, 400)
+	rolle.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	liste.add_child(rolle)
 	var gitter := GridContainer.new()
 	gitter.columns = 2

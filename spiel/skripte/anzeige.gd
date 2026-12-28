@@ -6,6 +6,9 @@ var _zeilen: Dictionary[String, Control] = {}
 var _teile_zahl: Label
 var _pochen: float = 0.0
 var _kreis := Haltekreis.new()
+## Eine kurze Nachricht an der Stelle des Hinweises, und wie viele Sekunden sie noch dasteht.
+var _meldung: String = ""
+var _meldezeit: float = 0.0
 
 @onready var spieler: Spieler = get_parent()
 @onready var inventar: Inventar = $"../Inventar"
@@ -68,6 +71,7 @@ func _process(delta: float) -> void:
 	var wunde := 1.0 - gesundheit.leben / gesundheit.maximum
 	gefahr.modulate.a = wunde * (0.8 + 0.2 * sin(_pochen * 4.0))
 	_kreis.anteil = spieler.hebt
+	_meldezeit = maxf(_meldezeit - delta, 0.0)
 	# Beim Fahren steht der Hinweis tiefer, sonst verdeckt er das Fahrzeug. Redet der Begleiter, rückt er über dessen Text.
 	hinweis.offset_top = 150.0 if spieler.fahrzeug else 30.0
 	if spieler.fahrzeug and spieler.begleiter and spieler.begleiter.sprechblase.visible:
@@ -84,7 +88,15 @@ func _tasten_text() -> String:
 	var text := "{baumenue}: Bauen und Verbessern\n{inventar}: Inventar\n{begleiter}: Begleiter rufen"
 	if spieler.hotbar.aktuelles() == Laser.GERAET and not spieler.traegt_teil:
 		text = "{abbrechen}: Laser einschalten\n{laserrad} halten: Laser wählen\n" + text
+	if spieler.helmlampen.hat():
+		text = "{helmlampen}: Helmlampen\n" + text
 	return text
+
+
+## Zeigt für ein paar Sekunden eine Nachricht.
+func melden(text: String) -> void:
+	_meldung = text
+	_meldezeit = 4.0
 
 
 func _zeile_anlegen(icon: Texture2D, titel: String) -> Control:
@@ -133,6 +145,8 @@ func _hinweis_text() -> String:
 		return spieler.fahrzeug.fahrhinweis()
 	if spieler.laser.rad_offen:
 		return ""
+	if _meldezeit > 0.0:
+		return _meldung
 	if not baumeister.auswahl.is_empty():
 		if baumeister.hindernis.is_empty():
 			return "{abbauen}: %s setzen, {abbrechen}: abbrechen" % baumeister.auswahl.name

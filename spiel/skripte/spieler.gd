@@ -77,6 +77,7 @@ var _wasser: float = Gelaende.WASSER
 @onready var baumeister: Baumeister = $Baumeister
 @onready var hotbar: Hotbar = $Hotbar
 @onready var laser: Laser = $Laser
+@onready var helmlampen: Helmlampen = $Kopf/Kamera/Helmlampen
 
 
 func _ready() -> void:

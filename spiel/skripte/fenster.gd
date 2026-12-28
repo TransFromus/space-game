@@ -84,7 +84,7 @@ func karte_anlegen(gitter: Control, beschreibung: String, aktion: Callable) -> K
 		aktion.call()
 		if visible:
 			auffrischen())
-	karte.mouse_entered.connect(func() -> void: info.text = karte.beschreibung)
+	karte.mouse_entered.connect(func() -> void: info.text = Tasten.einsetzen(karte.beschreibung))
 	karte.mouse_exited.connect(func() -> void: info.text = standardinfo())
 	gitter.add_child(karte)
 	return karte

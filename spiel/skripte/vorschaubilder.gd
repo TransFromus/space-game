@@ -46,5 +46,6 @@ static func _blick(titel: String) -> Vector3:
 		"Rucksack", "Sauerstoffflasche": return Vector3(0.7, 0.35, 1.0)
 		"Reinigungsfilter", "Drohnenmotor": return Vector3(0.9, 0.5, 1.0)
 		"Dünger": return Vector3(-0.8, 0.5, -1.0)
+		"Helmlampen": return Vector3(-0.75, 0.3, -1.0)
 		"Drohnengreifer": return Vector3(-0.8, 0.5, -1.0)
 	return Vorschau.SCHRAEG

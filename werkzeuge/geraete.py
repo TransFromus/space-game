@@ -803,6 +803,40 @@ def lasergeraet():
 
 # --- Figur ------------------------------------------------------------------------------------------------------
 
+def helm():
+    """Der Helm der Spielfigur, an der Stelle, an der er auf ihr sitzt: eine Kugel, vorn das dunkle Visier mit Rahmen."""
+    r = Raum()
+    r.zylinder((0, 1.45, 0), 0.155, 0.05, STAHL, 16, 0.012)
+    mitte, weit = np.array([0, 1.655, 0.0]), 0.2
+    breiten, laengen = np.radians(np.linspace(-66, 90, 10)), np.radians(np.linspace(-180, 180, 25))
+
+    def punkt(b, l, radius):
+        return mitte + radius * np.array([np.sin(l) * np.cos(b), np.sin(b) * 0.96, -np.cos(l) * np.cos(b)])
+
+    for u, o in zip(breiten[:-1], breiten[1:]):
+        for a, b in zip(laengen[:-1], laengen[1:]):
+            hoch, quer = np.degrees((u + o) / 2), abs(np.degrees((a + b) / 2))
+            visier = quer < 60 and -38 < hoch < 34
+            rahmen = not visier and quer < 75 and -55 < hoch < 51
+            dick = weit - 0.012 if visier else weit + (0.008 if rahmen else 0)
+            ton = (LUFT_TIEF if hoch - quer * 0.3 > 8 else TINTE) if visier else SIGNAL if rahmen else PAPIER
+            r.dazu(nach_aussen(np.array([[punkt(u, a, dick), punkt(u, b, dick), punkt(o, b, dick)], [punkt(u, a, dick), punkt(o, b, dick), punkt(o, a, dick)]]), mitte), ton, fein=None)
+    # Die Ränder zwischen Visier, Rahmen und Helm schließen
+    for grenze_q, grenze_h, innen, aussen in ((60, (-40.0, 38.0), weit - 0.012, weit + 0.008), (75, (-57.3, 55.3), weit + 0.008, weit)):
+        us, ls = [b for b in breiten if grenze_h[0] - 1 <= np.degrees(b) <= grenze_h[1] + 1], [l for l in laengen if abs(np.degrees(l)) <= grenze_q + 1]
+        for l in (ls[0], ls[-1]):
+            for u, o in zip(us[:-1], us[1:]):
+                q = [punkt(u, l, innen), punkt(u, l, aussen), punkt(o, l, aussen), punkt(o, l, innen)]
+                r.dazu(np.array([[q[0], q[1], q[2]], [q[0], q[2], q[3]], [q[2], q[1], q[0]], [q[3], q[2], q[0]]]), SIGNAL_DUNKEL, fein=None)
+        for u in (us[0], us[-1]):
+            for a, b in zip(ls[:-1], ls[1:]):
+                q = [punkt(u, a, innen), punkt(u, a, aussen), punkt(u, b, aussen), punkt(u, b, innen)]
+                r.dazu(np.array([[q[0], q[1], q[2]], [q[0], q[2], q[3]], [q[2], q[1], q[0]], [q[3], q[2], q[0]]]), SIGNAL_DUNKEL, fein=None)
+    for s in (-1, 1):
+        r.zylinder((s * 0.2 - 0.02, 1.66, 0.02), 0.055, 0.04, TINTE_RAND, 12, 0.01, achse="x")
+    return r
+
+
 def astronaut():
     """Die Spielfigur, 1,85 m groß, schaut nach -z. Man sieht sie auf den Bildern der Verbesserungen."""
     r = Raum()
@@ -843,37 +877,7 @@ def astronaut():
     for s in (-1, 1):
         r.rohr([(s * 0.11, 1.18, -0.15), (s * 0.19, 1.14, -0.17), (s * 0.23, 1.2, -0.05), (s * 0.2, 1.24, 0.14)], 0.018, TINTE_RAND, 8, None)
         r.kasten(sorted((s * 0.13, s * 0.175)), (1.0, 1.4), (-0.15, -0.115), TINTE_HELL, 0.01)
-    # Helm: eine Kugel, vorn das dunkle Visier mit Rahmen
-    r.zylinder((0, 1.45, 0), 0.155, 0.05, STAHL, 16, 0.012)
-    mitte, weit = np.array([0, 1.655, 0.0]), 0.2
-    breiten, laengen = np.radians(np.linspace(-66, 90, 10)), np.radians(np.linspace(-180, 180, 25))
-
-    def helm(b, l, radius):
-        return mitte + radius * np.array([np.sin(l) * np.cos(b), np.sin(b) * 0.96, -np.cos(l) * np.cos(b)])
-
-    for u, o in zip(breiten[:-1], breiten[1:]):
-        for a, b in zip(laengen[:-1], laengen[1:]):
-            hoch, quer = np.degrees((u + o) / 2), abs(np.degrees((a + b) / 2))
-            visier = quer < 60 and -38 < hoch < 34
-            rahmen = not visier and quer < 75 and -55 < hoch < 51
-            dick = weit - 0.012 if visier else weit + (0.008 if rahmen else 0)
-            ton = (LUFT_TIEF if hoch - quer * 0.3 > 8 else TINTE) if visier else SIGNAL if rahmen else PAPIER
-            r.dazu(nach_aussen(np.array([[helm(u, a, dick), helm(u, b, dick), helm(o, b, dick)], [helm(u, a, dick), helm(o, b, dick), helm(o, a, dick)]]), mitte), ton, fein=None)
-    # Die Ränder zwischen Visier, Rahmen und Helm schließen
-    for grenze_q, grenze_h, innen, aussen in ((60, (-40.0, 38.0), weit - 0.012, weit + 0.008), (75, (-57.3, 55.3), weit + 0.008, weit)):
-        us, ls = [b for b in breiten if grenze_h[0] - 1 <= np.degrees(b) <= grenze_h[1] + 1], [l for l in laengen if abs(np.degrees(l)) <= grenze_q + 1]
-        for l in (ls[0], ls[-1]):
-            for u, o in zip(us[:-1], us[1:]):
-                q = [helm(u, l, innen), helm(u, l, aussen), helm(o, l, aussen), helm(o, l, innen)]
-                r.dazu(np.array([[q[0], q[1], q[2]], [q[0], q[2], q[3]], [q[2], q[1], q[0]], [q[3], q[2], q[0]]]), SIGNAL_DUNKEL, fein=None)
-        for u in (us[0], us[-1]):
-            for a, b in zip(ls[:-1], ls[1:]):
-                q = [helm(u, a, innen), helm(u, a, aussen), helm(u, b, aussen), helm(u, b, innen)]
-                r.dazu(np.array([[q[0], q[1], q[2]], [q[0], q[2], q[3]], [q[2], q[1], q[0]], [q[3], q[2], q[0]]]), SIGNAL_DUNKEL, fein=None)
-    for s in (-1, 1):
-        r.zylinder((s * 0.2 - 0.02, 1.66, 0.02), 0.055, 0.04, TINTE_RAND, 12, 0.01, achse="x")
-    r.kasten(sorted((0.205, 0.25)), (1.7, 1.75), (-0.06, 0.02), TINTE_HELL, 0.01)
-    r.kasten((0.212, 0.243), (1.71, 1.74), (-0.066, -0.058), WARM, 0, "z+", leuchten=(1.8, 0))
+    r.einfuegen(helm())
     # Tornister
     r.kasten((-0.17, 0.17), (0.98, 1.46), (0.13, 0.29), PAPIER_MATT, 0.035)
     r.kasten((-0.175, 0.175), (1.12, 1.17), (0.125, 0.298), TINTE_RAND, 0.012)
@@ -1058,6 +1062,17 @@ def anbau_sohle():
     return r
 
 
+def anbau_helmlampe():
+    """Eine Lampe für den Helm. Sie leuchtet nach -z und ist links und rechts gleich, damit sie auf beide Seiten passt."""
+    r = Raum()
+    r.kasten((-0.022, 0.022), (-0.062, -0.02), (-0.028, 0.026), TINTE_RAND, 0.006)
+    r.zylinder((0, 0, -0.06), 0.034, 0.1, TINTE_HELL, 12, 0.008, achse="z")
+    ringe(r, (0, 0, 0), 0.037, (-0.02, 0.0, 0.02), 0.01, TINTE_RAND, 12, "z")
+    r.zylinder((0, 0, -0.08), 0.044, 0.035, SIGNAL, 12, 0.008, achse="z")
+    r.drehkoerper([(0.035, 0), (0, 0.008)], (0, 0, -0.0805), WARM, 12, (drehmatrix("x", -90), (0, 0, 0)), (2.4, 0), None)
+    return r
+
+
 def anbau_flasche():
     r = Raum()
     r.drehkoerper([(0, -0.17), (0.04, -0.17), (0.062, -0.145), (0.062, 0.09), (0.045, 0.125), (0.02, 0.135), (0.02, 0.15), (0, 0.15)], (0, 0, 0), [LUFT, LUFT, LUFT, LUFT, STAHL, STAHL, STAHL], 10)
@@ -1084,14 +1099,14 @@ MODELLE = {
     "holzaxt": (lambda: axt("holz"), 0, None), "steinaxt": (lambda: axt("stein"), 0, None), "eisenaxt": (lambda: axt("eisen"), 0, None),
     "holzspitzhacke": (lambda: spitzhacke("holz"), 0, None), "steinspitzhacke": (lambda: spitzhacke("stein"), 0, None),
     "eisenspitzhacke": (lambda: spitzhacke("eisen"), 0, None), "lasergeraet": (lasergeraet, 0, None),
-    "linke_hand": (linke_hand, 0, None), "rechte_hand": (rechte_hand, 0, None), "astronaut": (astronaut, 0, 0),
+    "linke_hand": (linke_hand, 0, None), "rechte_hand": (rechte_hand, 0, None), "astronaut": (astronaut, 0, 0), "helm": (helm, 0, None),
     "fundament_boden": (lambda: fundament(1.94, 1.94, 2.18, 0.0), 0, None), "fundament_wand": (lambda: fundament(2.0, 0.08, 0.8), 0, None),
     "fundament_generator": (lambda: fundament(1.72, 1.24, 0.8), 0, None), "fundament_lager": (lambda: fundament(1.7, 1.2, 0.8), 0, None),
     "fundament_kraftfeldgenerator": (lambda: fundament(2.1, 1.9, 0.8), 0, None),
     "fundament_reinigungsmaschine": (lambda: fundament(2.1, 2.1, 0.8), 0, None), "fundament_drohnenstation": (lambda: fundament(1.8, 1.8, 0.8), 0, None),
     "fundament_kohleverdichter": (lambda: fundament(1.8, 1.52, 0.8), 0, None),
     **{f.__name__: (f, 0, None) for f in (anbau_kiste, anbau_rippen, anbau_filter, anbau_duenger, anbau_auspuff, anbau_ring, anbau_speicher, anbau_druck,
-                                          anbau_duese, anbau_greifer, anbau_rucksack, anbau_sohle, anbau_flasche)},
+                                          anbau_duese, anbau_greifer, anbau_rucksack, anbau_sohle, anbau_flasche, anbau_helmlampe)},
 }
 
 

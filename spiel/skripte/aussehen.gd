@@ -50,6 +50,12 @@ static func figur(stufen: Dictionary = {}) -> Node3D:
 ## So sieht es aus, wenn man diese Verbesserung hat. Alles andere wird weggelassen, damit man den Unterschied sieht.
 static func verbesserung(titel: String, stufe: int) -> Node3D:
 	var stufen := {titel: stufe}
+	if titel == Helmlampen.AUSBAU:
+		# An der ganzen Figur wären die Lampen zu klein.
+		var helm := Node3D.new()
+		helm.add_child(modell("helm"))
+		Anbauten.auffrischen(helm, "Figur", stufen)
+		return helm
 	match Anbauten.LISTE[titel].an:
 		"Figur": return figur(stufen)
 		"Drohne": return drohne(stufen)

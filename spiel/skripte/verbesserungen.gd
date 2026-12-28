@@ -16,6 +16,7 @@ const LISTE: Array[Dictionary] = [
 	{"name": "Scharfe Klingen", "ort": "spieler", "text": "Mit dem passenden Werkzeug geben Bäume, Steine und Erz 3 mehr.", "braucht": "Steinaxt", "kosten": {"Holz": 20, "Stein": 20}, "teurer": 1.6, "hoechstens": 5},
 	{"name": "Gehärtetes Eisen", "ort": "spieler", "text": "Eisenwerkzeuge brauchen nur noch 1 Schlag.", "braucht": "Eisenaxt", "kosten": {"Stein": 60, "Eisen": 40}, "teurer": 1.0, "hoechstens": 1},
 	{"name": "Sauerstoffflasche", "ort": "spieler", "text": "25 mehr Sauerstoff.", "braucht": "Generator", "kosten": {"Holz": 10, "Stein": 20}, "teurer": 1.5, "hoechstens": 8},
+	{"name": "Helmlampen", "ort": "spieler", "text": "Zwei Lampen am Helm für dunkle Höhlen. {helmlampen} schaltet sie ein und aus.", "braucht": "", "kosten": {"Stein": 20, "Eisen": 8}, "teurer": 1.0, "hoechstens": 1},
 	{"name": "Sparsamer Generator", "ort": "geraet", "text": "Holz und Kohle brennen 25 % länger.", "braucht": "Generator", "kosten": {"Holz": 20, "Stein": 30}, "teurer": 1.5, "hoechstens": 5},
 	{"name": "Reinigungsfilter", "ort": "geraet", "text": "Die Maschine reinigt 50 % schneller.", "braucht": "Reinigungsmaschine", "kosten": {"Holz": 30, "Stein": 40}, "teurer": 1.6, "hoechstens": 4},
 	{"name": "Dünger", "ort": "geraet", "text": "Bäume, Steine und Erz wachsen 25 % schneller nach.", "braucht": "Reinigungsmaschine", "kosten": {"Holz": 30, "Stein": 30}, "teurer": 1.6, "hoechstens": 5},
