@@ -1,11 +1,13 @@
 extends Node
-## Hilfen für schnelleres Testen: Material ist unendlich, und F10 füllt den Rucksack.
+## Hilfen für schnelleres Testen: Material ist unendlich, und F10 füllt den Rucksack. Sitzt man im Cockpit,
+## baut F10 stattdessen alle fehlenden Schiffsteile ein, dann kann man sofort starten.
 ## Nur in der Entwicklerversion, vor dem Release entfernen. Wie das geht, steht im Vault in space-game-entwickler.md.
 
 const TASTE := KEY_F10
 const MENGE := 50
 
 @onready var spieler: Spieler = $"../Spieler"
+@onready var reparatur: Reparatur = $"../Reparatur"
 
 
 func _ready() -> void:
@@ -15,6 +17,12 @@ func _ready() -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event.pressed and not event.echo and event.physical_keycode == TASTE and not spieler.tot:
+	if not event.pressed or event.echo or event.physical_keycode != TASTE or spieler.tot:
+		return
+	if spieler.sitz:
+		reparatur.zustand.fill("eingebaut")
+		reparatur.geaendert.emit()
+		spieler.anzeige.melden("Zum Testen: Alle Schiffsteile sind eingebaut")
+	else:
 		for art: String in Planeten.rohstoffe() + Rohstoffe.ERZEUGNISSE.keys():
 			spieler.inventar.hinzufuegen(art, MENGE)
