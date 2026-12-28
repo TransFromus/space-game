@@ -16,16 +16,16 @@ albedo_color = Color(0.4, 0.95, 1, 1)
 
 [sub_resource type="CylinderMesh" id="scheibe"]
 material = SubResource("licht")
-top_radius = 3.4
-bottom_radius = 3.4
+top_radius = 5.4
+bottom_radius = 5.4
 height = 0.05
 radial_segments = 32
 rings = 1
 
 [sub_resource type="TorusMesh" id="ring"]
 material = SubResource("kante")
-inner_radius = 3.36
-outer_radius = 3.44
+inner_radius = 5.35
+outer_radius = 5.45
 rings = 48
 ring_segments = 6
 

@@ -22,14 +22,14 @@ func _ready() -> void:
 	visible = false
 	(triebwerk.stream as AudioStreamOggVorbis).loop = true
 	$Mitte/Liste/Weiter.pressed.connect(_weiterspielen)
-	$Mitte/Liste/Titelbild.pressed.connect(_zum_titelbild)
+	$Mitte/Liste/Lobby.pressed.connect(_zur_lobby)
 
 
 func _process(_delta: float) -> void:
 	if laeuft:
 		var schiffsort := raumschiff.get_global_transform_interpolated().origin
 		kamera.look_at(schiffsort + Vector3.UP)
-		begleiter.global_position = schiffsort + Vector3(2.4, 2.2, 1.5)
+		begleiter.global_position = schiffsort + Vector3(3.8, 3.4, 2.4)
 		begleiter.look_at(kamera.global_position)
 
 
@@ -50,7 +50,7 @@ func starten() -> void:
 	begleiter.auftreten(true)
 	raumschiff.get_node("Luftzone").aktiv = false
 	_start = raumschiff.global_transform
-	kamera.global_position = _start.origin + Vector3(9, 4, 13)
+	kamera.global_position = _start.origin + Vector3(13, 5.5, 19)
 	kamera.look_at(_start.origin + Vector3.UP)
 	kamera.current = true
 	visible = true
@@ -63,7 +63,7 @@ func starten() -> void:
 	ablauf.tween_property(triebwerk, "volume_linear", 1.0, 3.0)
 	ablauf.parallel().tween_callback(begleiter.sagen.bind(Sprueche.ENDE[0])).set_delay(0.5)
 	# Erst aufrichten, dann langsam und immer schneller steigen.
-	ablauf.tween_property(raumschiff, "global_position:y", _start.origin.y + 1.5, 3.0).set_trans(Tween.TRANS_SINE)
+	ablauf.tween_property(raumschiff, "global_position:y", _start.origin.y + 2.4, 3.0).set_trans(Tween.TRANS_SINE)
 	ablauf.parallel().tween_property(raumschiff.get_node("Neigung"), "rotation:z", 0.0, 3.0)
 	ablauf.tween_callback(begleiter.sagen.bind(Sprueche.ENDE[1]))
 	ablauf.tween_property(raumschiff, "global_position", _start.origin + Vector3(0, 90, -160), 11.0) \
@@ -103,5 +103,7 @@ func _weiterspielen() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-func _zum_titelbild() -> void:
-	get_tree().change_scene_to_file("res://szenen/titel.tscn")
+## Der Rückflug endet in der Lobby, gleich neben dem Planeten.
+func _zur_lobby() -> void:
+	Lobby.zurueck_von = Planeten.aktuell
+	get_tree().change_scene_to_file("res://szenen/lobby.tscn")

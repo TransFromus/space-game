@@ -4,7 +4,7 @@ Ein kleines 3D-Survival-Spiel in Ego-Sicht und Low-Poly-Stil. Du bist mit einem 
 
 ![Ein Fluss auf dem ersten Planeten](bilder/planet.jpg)
 
-Auf einem erdähnlichen Planeten mit Wäldern, Flüssen und Bergen sammelst du Holz und Steine, baust Werkzeuge, Generatoren und eine Basis. Schwere Schiffsteile holst du mit einem Fahrzeug mit Kran. Drohnen nehmen dir nach und nach Arbeit ab, und ein vorlauter Begleiter kommentiert alles. Wenn du alle sechs Schiffsteile gefunden und eingebaut hast, fliegst du nach Hause.
+Das Spiel beginnt in deinem Raumschiff im Weltraum. Vom Cockpit aus fliegst du zu einem Planeten und wählst ihn aus. Auf dem ersten, einem erdähnlichen Planeten mit Wäldern, Flüssen und Bergen, sammelst du Holz und Steine, baust Werkzeuge, Generatoren und eine Basis. Schwere Schiffsteile holst du mit einem Fahrzeug mit Kran. Drohnen nehmen dir nach und nach Arbeit ab, und ein vorlauter Begleiter kommentiert alles. Wenn du alle sechs Schiffsteile gefunden und eingebaut hast, fliegst du nach Hause.
 
 Das Spiel ist in Arbeit, lässt sich aber schon ganz durchspielen.
 
@@ -20,7 +20,7 @@ Das Spiel ist in Arbeit, lässt sich aber schon ganz durchspielen.
 | Umschalttaste | Rennen (kostet mehr Sauerstoff) |
 | Leertaste | Springen |
 | Linke Maustaste | Baum oder Stein abbauen (gedrückt halten), Bauteil setzen, im Fahrzeug: Kran |
-| E | Benutzen: Holz nachlegen, Schiffsteile aufheben und einbauen, Lager öffnen, ein- und aussteigen |
+| E | Benutzen: hinsetzen im Cockpit, Planet starten (gedrückt halten), Holz nachlegen, Schiffsteile aufheben und einbauen, Lager öffnen, ein- und aussteigen |
 | I | Rucksack |
 | Q | Menü zum Bauen und Verbessern |
 | 1 bis 9 | Bauteil direkt wählen, ohne Menü |

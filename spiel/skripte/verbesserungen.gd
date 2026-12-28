@@ -88,7 +88,7 @@ func anwenden() -> void:
 		var drohne: Drohne = DROHNE.instantiate()
 		drohne.inventar = inventar
 		drohne.gelaende = spieler.gelaende
-		drohne.heimat = spieler.startpunkt.origin + Vector3(drohnen.size() * 0.8 - 1.6, 2.5, -2.0)
+		drohne.heimat = spieler.startpunkt.origin + Vector3(drohnen.size() * 0.8 - 1.6, 4.4, -3.0)
 		drohne.position = drohne.heimat
 		spieler.get_parent().add_child(drohne)
 		drohnen.append(drohne)

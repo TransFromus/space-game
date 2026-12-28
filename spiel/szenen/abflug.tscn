@@ -40,12 +40,12 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 
+[node name="Lobby" type="Button" parent="Mitte/Liste"]
+layout_mode = 2
+focus_mode = 0
+text = "Zurück in den Weltraum"
+
 [node name="Weiter" type="Button" parent="Mitte/Liste"]
 layout_mode = 2
 focus_mode = 0
 text = "Auf dem Planeten weiterspielen"
-
-[node name="Titelbild" type="Button" parent="Mitte/Liste"]
-layout_mode = 2
-focus_mode = 0
-text = "Zum Titelbild"

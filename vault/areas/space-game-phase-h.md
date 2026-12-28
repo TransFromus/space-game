@@ -7,7 +7,7 @@ aliases: [Phase H]
 
 # Phase H: 3D-Lobby
 
-Beginnt erst, wenn Timon Phase G getestet hat.
+Timon hat den Start am 28.12.2026 freigegeben.
 
 ## Ablauf
 - Nach dem Startbildschirm („Spiel starten“ oder beliebige Taste) kommt man in eine 3D-Lobby im Weltraum, im eigenen Raumschiff

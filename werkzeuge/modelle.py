@@ -16,7 +16,7 @@ import numpy as np
 import shapely
 from PIL import Image
 
-QUELLE = pathlib.Path(sys.argv[1])
+QUELLE = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".")
 ZIEL = pathlib.Path(__file__).parent.parent / "spiel" / "modelle"
 
 # Farben als #rrggbb. Die Namen sind die Materialnamen aus den Kenney-Dateien.
@@ -68,6 +68,8 @@ LISTE = [
     ("dach", "building-kit", "roof-flat-center", 0.2, {}),
 ]
 SCHIFF_GROESSE = 2.4
+# Das fertige Schiff wird noch einmal so viel größer, damit Cockpit, Wohnraum, Küche und Toilette hineinpassen.
+SCHIFF_FAKTOR = 1.6
 
 
 def linear(farbe):
@@ -139,6 +141,8 @@ def laden(kit, name, eigene):
 
 def speichern(name, ecken, farben, doppelseitig=False):
     """Schreibt eine GLB-Datei mit kantigen Flächen (jedes Dreieck hat eine eigene Richtung)."""
+    if name.startswith("schiff_"):
+        ecken = ecken * SCHIFF_FAKTOR
     senkrecht = np.cross(ecken[:, 1] - ecken[:, 0], ecken[:, 2] - ecken[:, 0])
     laenge = np.linalg.norm(senkrecht, axis=1)
     gut = laenge > 1e-9
@@ -304,20 +308,25 @@ def fahrzeug():
     )
 
 
-ZIEL.mkdir(exist_ok=True)
-for name, kit, original, hoehe, eigene in LISTE:
-    e, f, _ = laden(kit, original, eigene)
-    if name.startswith("holz"):
-        # Bei den Holzwerkzeugen ist auch die Klinge aus Holz: Alles Graue wird braun.
-        grau = np.ptp(f, axis=2, keepdims=True) < 0.12
-        f = np.where(grau, hexfarbe("#a9825a") * (0.5 + f.mean(axis=2, keepdims=True)), f)
-    if kit == "building-kit":
-        # Das Original ist fliederfarben. Fast grau passt besser zum Raumschiff.
-        f = f * 0.2 + f.mean(axis=2, keepdims=True) * 0.8 * np.array([1.0, 0.97, 0.92])
-    p = e.reshape(-1, 3)
-    unten, oben = p.min(0), p.max(0)
-    masse = hoehe / (oben[1] - unten[1])
-    faktor = np.array([1.0, masse, 1.0]) if kit == "building-kit" else masse
-    speichern(name, (e - [(unten[0] + oben[0]) / 2, unten[1], (unten[2] + oben[2]) / 2]) * faktor, f)
-raumschiff()
-fahrzeug()
+def main():
+    ZIEL.mkdir(exist_ok=True)
+    for name, kit, original, hoehe, eigene in LISTE:
+        e, f, _ = laden(kit, original, eigene)
+        if name.startswith("holz"):
+            # Bei den Holzwerkzeugen ist auch die Klinge aus Holz: Alles Graue wird braun.
+            grau = np.ptp(f, axis=2, keepdims=True) < 0.12
+            f = np.where(grau, hexfarbe("#a9825a") * (0.5 + f.mean(axis=2, keepdims=True)), f)
+        if kit == "building-kit":
+            # Das Original ist fliederfarben. Fast grau passt besser zum Raumschiff.
+            f = f * 0.2 + f.mean(axis=2, keepdims=True) * 0.8 * np.array([1.0, 0.97, 0.92])
+        p = e.reshape(-1, 3)
+        unten, oben = p.min(0), p.max(0)
+        masse = hoehe / (oben[1] - unten[1])
+        faktor = np.array([1.0, masse, 1.0]) if kit == "building-kit" else masse
+        speichern(name, (e - [(unten[0] + oben[0]) / 2, unten[1], (unten[2] + oben[2]) / 2]) * faktor, f)
+    raumschiff()
+    fahrzeug()
+
+
+if __name__ == "__main__":
+    main()

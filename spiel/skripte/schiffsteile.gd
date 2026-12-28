@@ -72,6 +72,11 @@ static func titel(nummer: int) -> String:
 	return "%s (%s)" % [LISTE[nummer].name, lage[nummer].schaden]
 
 
+## Wie hoch das Teil ist, in Metern.
+static func hoehe(nummer: int) -> float:
+	return Modelle.netz(LISTE[nummer].modell).get_aabb().size.y
+
+
 ## Ein einzelnes Teil. Der Nullpunkt liegt unten in der Mitte und nicht wie im Modell am Schiff.
 static func einzeln(nummer: int) -> MeshInstance3D:
 	var bild := MeshInstance3D.new()

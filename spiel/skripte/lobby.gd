@@ -1,0 +1,231 @@
+class_name Lobby
+extends Node3D
+## Die Lobby: das eigene Raumschiff im Weltraum. Vom Pilotensitz aus fliegt man zu den Planeten und wählt einen aus.
+##
+## Das Raumschiff bleibt dabei immer am selben Platz stehen. Stattdessen bewegt sich der ganze Weltraum
+## um das Schiff herum. So kann man drinnen laufen, ohne dass der Boden unter den Füßen wegfliegt.
+
+## Planet, von dem man gerade zurückkommt, oder -1.
+static var zurueck_von: int = -1
+
+## So lange muss man die Taste halten, in Sekunden.
+const HALTEN_START := 1.2
+const HALTEN_NEU := 2.5
+## Kürzer gedrückt heißt: aufstehen.
+const KURZ := 0.3
+const AUGEN_IM_SITZ := Vector3(0, 1.5, -6.85)
+
+## Meter pro Sekunde. Mit der Renntaste fliegt man schneller.
+@export var flugtempo: float = 160.0
+@export var schub: float = 3.5
+@export var beschleunigung: float = 220.0
+## Höchstens so schnell dreht sich das Schiff, in Radiant pro Sekunde.
+@export var drehtempo: float = 0.9
+## Ab diesem Abstand zur Oberfläche geht die Tafel eines Planeten auf.
+@export var naehe: float = 240.0
+## Näher kommt man nicht heran.
+@export var mindestabstand: float = 110.0
+
+var sitzt: bool = false
+## Planet, dem man gerade nah ist, oder -1.
+var planet: int = -1
+## Wo das Schiff im Weltraum ist und wohin es zeigt (Drehung nach links und nach oben).
+var ort := Vector3.ZERO
+var gier: float = 0.0
+var neigung: float = 0.0
+var tempo: float = 0.0
+## Wie weit die Taste schon gehalten wurde, von 0 bis 1.
+var anteil_start: float = 0.0
+var anteil_neu: float = 0.0
+var startet: bool = false
+
+var _ziel_gier: float = 0.0
+var _ziel_neigung: float = 0.0
+var _gehalten: float = 0.0
+## Nach dem Hinsetzen muss man die Taste erst loslassen.
+var _taste_frei: bool = false
+var _abflugzeit: float = 0.0
+var _triebwerk: AudioStreamPlayer
+var _kugeln: Array[MeshInstance3D] = []
+
+@onready var figur: Lobbyfigur = $Figur
+@onready var weltall: Node3D = $Weltall
+@onready var pilotenkamera: Camera3D = $Pilotenkamera
+@onready var umgebung: Environment = $Umgebung.environment
+@onready var anzeige: Lobbyanzeige = $Anzeige
+
+
+func _ready() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	pilotenkamera.position = AUGEN_IM_SITZ
+	for netz: MeshInstance3D in $Innenraum.find_children("*", "MeshInstance3D", true, false):
+		var form := CollisionShape3D.new()
+		form.shape = netz.mesh.create_trimesh_shape()
+		$Innenraum.add_child(form)
+	for eintrag in Planeten.LISTE:
+		_kugeln.append(_planet_bauen(eintrag))
+	_triebwerk = Klang.dauerton("triebwerk")
+	_triebwerk.volume_linear = 0.12
+	add_child(_triebwerk)
+	_triebwerk.play()
+	if zurueck_von >= 0:
+		_vom_planeten_wegfliegen(Planeten.LISTE[zurueck_von])
+		zurueck_von = -1
+	_weltall_stellen()
+
+
+func _planet_bauen(eintrag: Dictionary) -> MeshInstance3D:
+	var kugel := MeshInstance3D.new()
+	var form := SphereMesh.new()
+	form.radius = eintrag.radius
+	form.height = eintrag.radius * 2.0
+	form.radial_segments = 128
+	form.rings = 64
+	var farbe := ShaderMaterial.new()
+	farbe.shader = preload("res://shader/planet.gdshader")
+	for name_: String in eintrag.farben:
+		farbe.set_shader_parameter(name_, eintrag.farben[name_])
+	form.material = farbe
+	kugel.mesh = form
+	kugel.position = eintrag.ort
+	kugel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	weltall.add_child(kugel)
+	return kugel
+
+
+## Nach einem Planeten sitzt man schon am Steuer, und das Schiff steigt gerade von ihm auf.
+func _vom_planeten_wegfliegen(eintrag: Dictionary) -> void:
+	var weg: Vector3 = (Vector3.ZERO - eintrag.ort).normalized()
+	ort = eintrag.ort + weg * (eintrag.radius + mindestabstand)
+	gier = atan2(-weg.x, -weg.z)
+	_ziel_gier = gier
+	_abflugzeit = 3.0
+	hinsetzen()
+
+
+func hinsetzen() -> void:
+	if sitzt:
+		return
+	sitzt = true
+	_taste_frei = false
+	_gehalten = 0.0
+	figur.process_mode = Node.PROCESS_MODE_DISABLED
+	pilotenkamera.current = true
+	Klang.spielen("holz_nachlegen", 0.8)
+
+
+func aufstehen() -> void:
+	sitzt = false
+	planet = -1
+	anteil_start = 0.0
+	anteil_neu = 0.0
+	figur.process_mode = Node.PROCESS_MODE_INHERIT
+	figur.position = Vector3(0, 0.05, -5.6)
+	figur.velocity = Vector3.ZERO
+	figur.reset_physics_interpolation()
+	figur.kamera.current = true
+	Klang.spielen("holz_nachlegen", 0.8)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event is InputEventMouseMotion and sitzt and not startet and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var weg: Vector2 = event.screen_relative * 0.0016 * Einstellungen.maus
+		# Das Ziel darf der Nase nur ein Stück voraus sein, sonst dreht sich das Schiff ewig weiter.
+		_ziel_gier = clampf(_ziel_gier - weg.x, gier - 1.2, gier + 1.2)
+		_ziel_neigung = clampf(_ziel_neigung - weg.y, -1.2, 1.2)
+
+
+func _process(delta: float) -> void:
+	_fliegen(delta)
+	if sitzt and not startet:
+		planet = _naher_planet()
+		_tasten_halten(delta)
+	_weltall_stellen()
+	_triebwerk.pitch_scale = 0.7 + tempo / flugtempo * 0.25
+	_triebwerk.volume_linear = 0.12 + minf(absf(tempo) / flugtempo, 2.0) * 0.12
+
+
+func _fliegen(delta: float) -> void:
+	var ziel := 0.0
+	if _abflugzeit > 0.0:
+		_abflugzeit = maxf(_abflugzeit - delta, 0.0)
+		if _abflugzeit == 0.0:
+			# Nach dem Start dreht das Schiff um, damit man die Planeten wieder sieht.
+			_ziel_gier = gier + PI
+	if startet:
+		ziel = flugtempo * 0.6
+	elif _abflugzeit > 0.0:
+		ziel = flugtempo
+	elif sitzt:
+		ziel = Input.get_axis("zurueck", "vorwaerts") * flugtempo
+		if ziel < 0.0:
+			ziel *= 0.4
+		elif Input.is_action_pressed("rennen"):
+			ziel *= schub
+		_ziel_gier += Input.get_axis("rechts", "links") * drehtempo * delta
+	# Bremsen geht schneller als Beschleunigen.
+	tempo = move_toward(tempo, ziel, beschleunigung * (2.0 if absf(ziel) < absf(tempo) else 1.0) * delta)
+	gier += clampf((_ziel_gier - gier) * 3.0, -drehtempo, drehtempo) * delta
+	neigung += clampf((_ziel_neigung - neigung) * 3.0, -drehtempo, drehtempo) * delta
+	ort += _lage().basis * Vector3.FORWARD * tempo * delta
+	if startet:
+		return
+	for eintrag in Planeten.LISTE:
+		var weg: Vector3 = ort - eintrag.ort
+		var grenze: float = eintrag.radius + mindestabstand
+		if weg.length() < grenze:
+			ort = eintrag.ort + weg.normalized() * grenze
+
+
+func _lage() -> Transform3D:
+	return Transform3D(Basis.from_euler(Vector3(neigung, gier, 0)), ort)
+
+
+## Dreht und verschiebt den Weltraum genau andersherum als das Schiff.
+func _weltall_stellen() -> void:
+	weltall.transform = _lage().affine_inverse()
+	umgebung.sky_rotation = weltall.transform.basis.get_euler()
+
+
+func abstand(nummer: int) -> float:
+	return ort.distance_to(Planeten.LISTE[nummer].ort) - Planeten.LISTE[nummer].radius
+
+
+func _naher_planet() -> int:
+	for i in Planeten.LISTE.size():
+		if abstand(i) < naehe:
+			return i
+	return -1
+
+
+## Lange halten startet den Planeten, kurz drücken heißt aufstehen.
+func _tasten_halten(delta: float) -> void:
+	var spielbar: bool = planet >= 0 and Planeten.LISTE[planet].spielbar
+	if not Input.is_action_pressed("benutzen"):
+		if _taste_frei and _gehalten > 0.0 and _gehalten < KURZ:
+			aufstehen()
+			return
+		_taste_frei = true
+		_gehalten = 0.0
+	elif _taste_frei:
+		_gehalten += delta
+	anteil_start = clampf((_gehalten - KURZ) / (HALTEN_START - KURZ), 0.0, 1.0) if spielbar else 0.0
+	var will_neu := spielbar and Spielstand.stand() != Spielstand.Stand.NEU and Input.is_action_pressed("abreissen")
+	anteil_neu = minf(anteil_neu + delta / HALTEN_NEU, 1.0) if will_neu else 0.0
+	if anteil_neu >= 1.0:
+		DirAccess.remove_absolute(Spielstand.PFAD)
+		_starten()
+	elif anteil_start >= 1.0:
+		_starten()
+
+
+## Fliegt auf den Planeten zu. Beim ersten Mal kommt danach die Absturzszene, sonst geht es dort weiter.
+func _starten() -> void:
+	startet = true
+	Planeten.aktuell = planet
+	Klang.spielen("kraftfeld")
+	var ziel := "res://szenen/intro.tscn" if Spielstand.stand() == Spielstand.Stand.NEU else "res://szenen/insel.tscn"
+	await anzeige.abdunkeln()
+	get_tree().change_scene_to_file(ziel)

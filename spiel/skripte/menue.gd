@@ -2,22 +2,28 @@ class_name Menue
 extends CanvasLayer
 ## Pausenmenü mit den Einstellungen. Esc öffnet und schließt es, das Spiel steht so lange.
 
-@onready var spielstand: Spielstand = $"../Spielstand"
-@onready var abflug: Abflug = $"../Abflug"
-@onready var baumenue: Baumenue = $"../Baumenue"
+## Diese drei gibt es nur auf einem Planeten, in der Lobby nicht.
+@onready var spielstand: Spielstand = get_node_or_null("../Spielstand")
+@onready var abflug: Abflug = get_node_or_null("../Abflug")
+@onready var baumenue: Baumenue = get_node_or_null("../Baumenue")
 
 
 func _ready() -> void:
 	visible = false
+	if spielstand == null:
+		$Mitte/Kasten/Rand/Liste/Knoepfe/Titelbild.text = "Zum Titelbild"
 	$Mitte/Kasten/Rand/Liste/Knoepfe/Weiter.pressed.connect(umschalten)
 	$Mitte/Kasten/Rand/Liste/Knoepfe/Titelbild.pressed.connect(_zum_titelbild)
 
 
 func _input(event: InputEvent) -> void:
+	if not event.is_action_pressed("menue") or (abflug and abflug.laeuft):
+		return
 	# Ist das Baumenü offen, schließt Esc zuerst das.
-	if event.is_action_pressed("menue") and not abflug.laeuft and not baumenue.visible:
-		umschalten()
-		get_viewport().set_input_as_handled()
+	if baumenue and baumenue.visible:
+		return
+	umschalten()
+	get_viewport().set_input_as_handled()
 
 
 func umschalten() -> void:
@@ -28,6 +34,7 @@ func umschalten() -> void:
 
 
 func _zum_titelbild() -> void:
-	spielstand.speichern()
+	if spielstand:
+		spielstand.speichern()
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://szenen/titel.tscn")

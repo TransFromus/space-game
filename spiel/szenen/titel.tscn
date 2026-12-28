@@ -21,7 +21,7 @@ current = true
 fov = 60.0
 
 [node name="Raumschiff" parent="." instance=ExtResource("3")]
-transform = Transform3D(0.8, 0, 0.6, 0, 1, 0, -0.6, 0, 0.8, 0.8, 0, 0)
+transform = Transform3D(0.5, 0, 0.375, 0, 0.625, 0, -0.375, 0, 0.5, 0.8, 0, 0)
 immer_heil = true
 
 [node name="Oberflaeche" type="CanvasLayer" parent="."]
@@ -40,17 +40,17 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 64
 text = "Space Game"
 
+[node name="Starten" type="Button" parent="Oberflaeche/Liste"]
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 22
+text = "Spiel starten (beliebige Taste)"
+
 [node name="Weiter" type="Button" parent="Oberflaeche/Liste"]
 layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 22
-text = "Weiterspielen"
-
-[node name="Neu" type="Button" parent="Oberflaeche/Liste"]
-layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 22
-text = "Neues Spiel"
+text = "Auf dem Planeten weiterspielen"
 
 [node name="Einstellungen" type="Button" parent="Oberflaeche/Liste"]
 layout_mode = 2

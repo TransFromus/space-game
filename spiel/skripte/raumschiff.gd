@@ -19,7 +19,7 @@ func _ready() -> void:
 		einbau.add_child(bild)
 	if immer_heil:
 		$Luftzone.aktiv = false
-		$Rauch.emitting = false
+		$Rauch.visible = false
 		return
 	if reparatur:
 		reparatur.geaendert.connect(_auffrischen)

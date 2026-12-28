@@ -1,20 +1,20 @@
 extends Node3D
-## Titelbild: Weiterspielen, neues Spiel, Einstellungen, Beenden.
-
-var _neu_bestaetigen: bool = false
+## Titelbild. "Spiel starten" oder eine beliebige Taste führt in die Lobby im Weltraum.
 
 @onready var weiter: Button = $Oberflaeche/Liste/Weiter
-@onready var neu: Button = $Oberflaeche/Liste/Neu
 @onready var einstellungsfeld: Control = $Oberflaeche/Liste/Einstellungsfeld
 @onready var raumschiff: Node3D = $Raumschiff
 
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	weiter.visible = FileAccess.file_exists(Spielstand.PFAD)
+	# Die Abkürzung zum angefangenen Planeten, ohne Umweg über die Lobby.
+	weiter.visible = Spielstand.stand() == Spielstand.Stand.ANGEFANGEN
 	einstellungsfeld.visible = false
-	weiter.pressed.connect(_starten)
-	neu.pressed.connect(_neues_spiel)
+	$Oberflaeche/Liste/Starten.pressed.connect(_starten)
+	weiter.pressed.connect(func() -> void:
+		Klang.spielen("klick")
+		get_tree().change_scene_to_file("res://szenen/insel.tscn"))
 	$Oberflaeche/Liste/Einstellungen.pressed.connect(func() -> void:
 		Klang.spielen("klick")
 		einstellungsfeld.visible = not einstellungsfeld.visible)
@@ -25,19 +25,16 @@ func _process(delta: float) -> void:
 	raumschiff.rotate_y(delta * 0.15)
 
 
-func _starten() -> void:
-	Klang.spielen("klick")
-	get_tree().change_scene_to_file("res://szenen/insel.tscn")
-
-
-## Gibt es schon einen Spielstand, löscht ihn erst der zweite Klick.
-func _neues_spiel() -> void:
-	if weiter.visible and not _neu_bestaetigen:
-		_neu_bestaetigen = true
-		neu.text = "Alten Spielstand wirklich löschen?"
-		Klang.spielen("klick")
+func _unhandled_key_input(event: InputEvent) -> void:
+	# Sondertasten zählen nicht, sonst startet das Spiel zum Beispiel beim Fensterwechsel mit Alt und Tab.
+	if not event.pressed or event.echo or event.alt_pressed or event.ctrl_pressed or event.meta_pressed \
+			or event.keycode in [KEY_ESCAPE, KEY_ALT, KEY_CTRL, KEY_META, KEY_PRINT] or einstellungsfeld.visible:
 		return
-	if weiter.visible:
-		DirAccess.remove_absolute(Spielstand.PFAD)
+	_starten()
+
+
+func _starten() -> void:
+	set_process_unhandled_key_input(false)
 	Klang.spielen("klick")
-	get_tree().change_scene_to_file("res://szenen/intro.tscn")
+	Lobby.zurueck_von = -1
+	get_tree().change_scene_to_file("res://szenen/lobby.tscn")

@@ -7,7 +7,7 @@ aliases: [Lizenzen, Assets, Quellen Weltraumspiel]
 Im Spiel steckt nur, was man auch in einem verkauften Spiel benutzen darf. CC0 heißt: Der Urheber verzichtet auf alle Rechte. Man darf alles damit machen, auch verkaufen, und muss niemanden nennen.
 
 ## 3D-Modelle
-Alle von Kenney ([kenney.nl](https://kenney.nl)), Lizenz CC0. Größe und Farben sind angepasst, das macht `werkzeuge/modelle.py`. Heckflosse und Halterungen am Raumschiff, das Fahrzeug mit Kran und die Lagerkiste sind selbst gemacht, ebenso alle Icons (`spiel/icons/`).
+Alle von Kenney ([kenney.nl](https://kenney.nl)), Lizenz CC0. Größe und Farben sind angepasst, das macht `werkzeuge/modelle.py`. Heckflosse und Halterungen am Raumschiff, seine Räume mit allen Möbeln (`werkzeuge/innenraum.py`), das Fahrzeug mit Kran und die Lagerkiste sind selbst gemacht, ebenso alle Icons (`spiel/icons/`).
 
 | Paket | Benutzt für | Quelle |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ Alle CC0. `werkzeuge/toene.py` schneidet sie zurecht.
 | [Fast Hammer SFX](https://opengameart.org/content/fast-hammer-sfx) | themightyglider | Bauen |
 | [Crash Collision](https://opengameart.org/content/crash-collision) | qubodup | Abreißen, Aufprall |
 | [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) | Kenney | Schritte auf Bauteilen, Holz hacken und nachlegen |
-| [Sci-Fi Sounds](https://opengameart.org/content/sci-fi-sounds) | Kenney | Generator, Triebwerk, Metall, Scanner, Explosion |
+| [Sci-Fi Sounds](https://opengameart.org/content/sci-fi-sounds) | Kenney | Generator, Triebwerk, Metall, Scanner, Explosion, Schiebetür |
 | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) | rubberduck | Husten, Schmerzlaute |
 | [Interface Sounds](https://kenney.nl/assets/interface-sounds) | Kenney | Klicks, Kaufen, Warnungen |
 

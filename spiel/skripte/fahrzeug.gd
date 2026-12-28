@@ -158,17 +158,19 @@ func _aufladen(teil: Schiffsteil) -> void:
 	kran_laeuft = true
 	_tempo = 0.0
 	Klang.spielen("kran")
-	var oben := to_local(teil.global_position + Vector3.UP * 3.4)
+	# Der Haken greift das Teil oben. Auf dem Weg hängt es an einem kurzen Seil, zum Greifen und Ablegen an einem langen.
+	var hoehe := Schiffsteile.hoehe(teil.nummer)
+	var oben := to_local(teil.global_position + Vector3.UP * (hoehe + 1.8))
 	var gross: bool = Schiffsteile.LISTE[teil.nummer].groesse == "gross"
-	var ziel := (SCHLEPPPLATZ if gross else LADEPLATZ) + Vector3.UP * 2.6
+	var ziel := (SCHLEPPPLATZ if gross else LADEPLATZ) + Vector3.UP * (hoehe + 1.2)
 	# Über die Seite schwenken und nicht durch das Fahrerhaus.
 	var ablauf := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	ablauf.tween_property(self, "_spitze", oben, 1.4).set_trans(Tween.TRANS_SINE)
-	ablauf.tween_property(self, "_seil", 2.2, 0.7).set_trans(Tween.TRANS_SINE)
+	ablauf.tween_property(self, "_seil", 1.8, 0.7).set_trans(Tween.TRANS_SINE)
 	ablauf.tween_callback(func() -> void:
 		_last = _bild_der_last(teil.nummer)
 		haken.add_child(_last)
-		_last.position = Vector3(0, -1.35, 0)
+		_last.position = Vector3.DOWN * hoehe
 		_am_haken = true
 		Klang.spielen("teil")
 		reparatur.aufladen(teil.nummer))

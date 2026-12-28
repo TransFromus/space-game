@@ -2,7 +2,7 @@ class_name Spielstand
 extends Node
 ## Speichert alle 20 Sekunden und beim Beenden. Beim Start wird der Spielstand wieder geladen.
 
-const VERSION := 4
+const VERSION := 5
 const PFAD := "user://spielstand.json"
 
 @export var pfad: String = PFAD
@@ -11,6 +11,20 @@ const PFAD := "user://spielstand.json"
 @onready var begleiter: Begleiter = $"../Begleiter"
 @onready var reparatur: Reparatur = $"../Reparatur"
 @onready var abflug: Abflug = $"../Abflug"
+
+
+## Wie weit man ist, für Titelbild und Lobby.
+enum Stand { NEU, ANGEFANGEN, GESCHAFFT }
+
+
+## Schaut nur kurz in die Datei, ohne etwas zu laden oder zu ändern.
+static func stand() -> Stand:
+	if not FileAccess.file_exists(PFAD):
+		return Stand.NEU
+	var leser := JSON.new()
+	if leser.parse(FileAccess.get_file_as_string(PFAD)) != OK or not leser.data is Dictionary:
+		return Stand.NEU
+	return Stand.GESCHAFFT if leser.data.get("geschafft", false) else Stand.ANGEFANGEN
 
 
 func _ready() -> void:
@@ -136,7 +150,9 @@ func laden() -> bool:
 	abflug.geschafft = daten.get("geschafft", false)
 	spieler.sauerstoff.vorrat = daten.sauerstoff
 	spieler.gesundheit.leben = daten.get("leben", spieler.gesundheit.maximum)
-	if not andere_landschaft:
+	# Seit Version 5 ist das Raumschiff größer. Wer direkt daneben stand, wäre jetzt mittendrin.
+	var im_schiff := version < 5 and _vektor(daten.ort).distance_to($"../Raumschiff".global_position) < 7.0
+	if not andere_landschaft and not im_schiff:
 		spieler.versetzen(Transform3D(Basis(Vector3.UP, daten.drehung), _vektor(daten.ort)))
 	begleiter.gemeinsame_zeit = daten.begleiter.zeit
 	begleiter.erzaehlt = int(daten.begleiter.erzaehlt)

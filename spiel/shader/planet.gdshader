@@ -1,5 +1,15 @@
 shader_type spatial;
-// Der erdähnliche Planet aus dem Weltraum gesehen: Meer, Land, Schnee, Wolken und blauer Rand.
+// Ein Planet aus dem Weltraum gesehen: Meer, Land, Schnee, Wolken und leuchtender Rand.
+// Ohne Änderungen ist es der erdähnliche erste Planet.
+
+uniform vec3 meer_tief = vec3(0.01, 0.06, 0.16);
+uniform vec3 meer_flach = vec3(0.03, 0.20, 0.30);
+uniform vec3 land_tief = vec3(0.16, 0.30, 0.09);
+uniform vec3 land_hoch = vec3(0.42, 0.38, 0.22);
+uniform vec3 rand = vec3(0.35, 0.6, 1.0);
+uniform float wolken : hint_range(0.0, 1.0) = 0.9;
+// Verschiebt das Muster, damit jeder Planet andere Kontinente hat.
+uniform float versatz = 0.0;
 
 varying vec3 ort;
 
@@ -33,16 +43,16 @@ void vertex() {
 }
 
 void fragment() {
-	float h = gebirge(ort * 3.2);
+	float h = gebirge(ort * 3.2 + versatz);
 	float land = smoothstep(0.50, 0.515, h);
-	vec3 gruen = mix(vec3(0.16, 0.30, 0.09), vec3(0.42, 0.38, 0.22), smoothstep(0.55, 0.68, h));
-	vec3 farbe = mix(mix(vec3(0.01, 0.06, 0.16), vec3(0.03, 0.20, 0.30), smoothstep(0.40, 0.5, h)), gruen, land);
+	vec3 gruen = mix(land_tief, land_hoch, smoothstep(0.55, 0.68, h));
+	vec3 farbe = mix(mix(meer_tief, meer_flach, smoothstep(0.40, 0.5, h)), gruen, land);
 	farbe = mix(farbe, vec3(0.9), smoothstep(0.80, 0.9, abs(ort.y) + (h - 0.5) * 0.4));
-	float wolken = smoothstep(0.50, 0.68, gebirge(ort * vec3(4.0, 7.0, 4.0) + 40.0 + TIME * 0.01));
-	farbe = mix(farbe, vec3(0.95), wolken * 0.9);
-	float rand = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);
-	ALBEDO = mix(farbe, vec3(0.35, 0.6, 1.0), rand * 0.7);
-	EMISSION = vec3(0.12, 0.3, 0.7) * rand * 0.5;
-	ROUGHNESS = mix(0.35, 0.95, max(land, wolken));
+	float wolke = wolken * smoothstep(0.50, 0.68, gebirge(ort * vec3(4.0, 7.0, 4.0) + 40.0 + versatz + TIME * 0.01));
+	farbe = mix(farbe, vec3(0.95), wolke);
+	float kante = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);
+	ALBEDO = mix(farbe, rand, kante * 0.7);
+	EMISSION = rand * rand * kante * 0.5;
+	ROUGHNESS = mix(0.35, 0.95, max(land, wolke));
 	SPECULAR = 0.3;
 }

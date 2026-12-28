@@ -56,6 +56,7 @@ KURZ = [
     ("schmerz_1", ["grunt_01.ogg"], 0, 0.8, 1.0, 0.6),
     ("schmerz_2", ["grunt_02.ogg"], 0, 0.8, 1.0, 0.6),
     ("kran", ["computerNoise_000.ogg", "impactMetal_000.ogg"], 0, 1.0, 0.6, 0.4),
+    ("tuer", ["doorOpen_000.ogg"], 0, 1.0, 1.0, 0.35),
     ("kraftfeld", ["forceField_001.ogg"], 0, 1.4, 0.8, 0.5),
 ]
 # Dauertöne: Ende und Anfang werden überblendet, damit man die Nahtstelle nicht hört.

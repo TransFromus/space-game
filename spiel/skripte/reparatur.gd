@@ -120,6 +120,6 @@ func _getragenes_zeigen() -> void:
 	if spieler.traegt_teil:
 		_anzeige = Node3D.new()
 		_anzeige.add_child(Schiffsteile.einzeln(getragen()))
-		_anzeige.scale = Vector3.ONE * 0.35
+		_anzeige.scale = Vector3.ONE * 0.22
 		_anzeige.position = Vector3(0, -0.75, -1.3)
 		spieler.kamera.add_child(_anzeige)

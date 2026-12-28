@@ -16,8 +16,8 @@ aliases: [Entwicklungsplan Weltraumspiel, Space Game Plan]
 - [[space-game-phase-d|Phase D: Steuerung und Begleiter]]: fertig, [[2026-12-28-phase-d|Bericht]] und [[2026-12-28-phase-d-nachtrag|Bericht zum Nachtrag]]
 - [[space-game-phase-e|Phase E: Rohstoffe]]: fertig, [[2026-12-28-phase-e|Bericht]]
 - [[space-game-phase-f|Phase F: Steam]]: ruht bis auf Weiteres
-- [[space-game-phase-g|Phase G: Kernmechaniken]]: gebaut, wartet auf Timons Test, [[2026-12-28-phase-g|Bericht]]
-- [[space-game-phase-h|Phase H: 3D-Lobby]]: beginnt erst, wenn Timon Phase G getestet hat
+- [[space-game-phase-g|Phase G: Kernmechaniken]]: fertig, [[2026-12-28-phase-g|Bericht]]
+- [[space-game-phase-h|Phase H: 3D-Lobby]]: gebaut, wartet auf Timons Test, [[2026-12-28-phase-h|Bericht]]
 
 ## Offen, nicht bauen
 - Belohnungen (Münzen bei Meilensteinen)
