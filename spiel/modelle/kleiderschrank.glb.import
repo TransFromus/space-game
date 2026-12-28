@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ctovqmb0hq7w2"
-path="res://.godot/imported/lagerluke.glb-7a20c0cc6defff7d5d0e98cd95cb6c33.scn"
+uid="uid://c34a5sc15jyij"
+path="res://.godot/imported/kleiderschrank.glb-d1807a479e3f58962b2864449d54cbf3.scn"
 
 [deps]
 
-source_file="res://modelle/lagerluke.glb"
-dest_files=["res://.godot/imported/lagerluke.glb-7a20c0cc6defff7d5d0e98cd95cb6c33.scn"]
+source_file="res://modelle/kleiderschrank.glb"
+dest_files=["res://.godot/imported/kleiderschrank.glb-d1807a479e3f58962b2864449d54cbf3.scn"]
 
 [params]
 

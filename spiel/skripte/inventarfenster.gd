@@ -1,165 +1,169 @@
 class_name Inventarfenster
-extends CanvasLayer
-## Rucksack und Lager als Fächer. Linksklick nimmt oder legt einen Stapel, Rechtsklick die Hälfte oder ein Stück,
-## Umschalt und Klick schiebt einen Stapel auf die andere Seite. Ein Klick neben das Fenster wirft weg.
+extends Fenster
+## Rucksack, Hotbar und die Verbesserungen des Spielers. Öffnet man das Lagergerät, steht statt der Verbesserungen das Lager da.
+## Stapel schiebt man mit der Maus. Rechtsklick nimmt die Hälfte oder legt ein Stück ab, Umschalt und Klick
+## schiebt einen Stapel auf die andere Seite. Ein Klick neben das Fenster wirft weg.
 
 const SPALTEN := 9
-const FACHGROESSE := Vector2(58, 58)
 
 ## Was gerade am Mauszeiger hängt: leer oder art und anzahl.
 var gehalten: Dictionary = {}
 var _mit_lager: bool = false
+## Das Fach, in dem die Maustaste gedrückt wurde. Lässt man woanders los, landet der Stapel dort.
+var _gegriffen: Fach
 var _lagerbereich := VBoxContainer.new()
 var _lagergitter := GridContainer.new()
 var _rucksackgitter := GridContainer.new()
-var _zeiger := _fach_bauen(false)
-
-@onready var spieler: Spieler = $"../Spieler"
-@onready var abflug: Abflug = $"../Abflug"
-@onready var ankunft: Ankunft = $"../Ankunft"
+var _spielerbereich := VBoxContainer.new()
+var _figur := Vorschau.new(Vector2(210, 268))
+var _hotbar: Hotbarleiste
+## Der Platz in der Hotbar, den man zum Tauschen angeklickt hat, oder -1.
+var _tauschplatz: int = -1
+var _angebote: Array[Dictionary] = []
+var _karten: Array[Karte] = []
+var _zeiger := Fach.new(false)
 
 
 func _ready() -> void:
-	layer = 11
-	visible = false
-	process_mode = Node.PROCESS_MODE_ALWAYS
-	var dunkel := ColorRect.new()
-	dunkel.color = Color(0, 0, 0, 0.6)
-	dunkel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	super()
 	dunkel.gui_input.connect(_wegwerfen)
-	add_child(dunkel)
-	var mitte := CenterContainer.new()
-	mitte.set_anchors_preset(Control.PRESET_FULL_RECT)
-	mitte.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(mitte)
-	var kasten := PanelContainer.new()
-	mitte.add_child(kasten)
-	var rand := MarginContainer.new()
-	for seite: String in ["left", "top", "right", "bottom"]:
-		rand.add_theme_constant_override("margin_" + seite, 20)
-	kasten.add_child(rand)
-	var liste := VBoxContainer.new()
-	liste.add_theme_constant_override("separation", 14)
-	rand.add_child(liste)
-	_lagerbereich.add_child(_schild("Lager im Raumschiff", 22))
-	_lagerbereich.add_child(_lagergitter)
-	liste.add_child(_lagerbereich)
-	liste.add_child(_schild("Rucksack", 22))
-	liste.add_child(_rucksackgitter)
-	liste.add_child(_schild("Links: Stapel nehmen oder legen. Rechts: Hälfte nehmen oder ein Stück legen.\nUmschalt und Klick: auf die andere Seite. Klick neben das Fenster: wegwerfen.", 13))
+	_lagerbereich.add_child(schild("Lager", 17))
+	var rollen := ScrollContainer.new()
+	rollen.custom_minimum_size = Vector2(0, 188)
+	rollen.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rollen.add_child(_lagergitter)
+	_lagerbereich.add_child(rollen)
+	inhalt.add_child(_lagerbereich)
+	inhalt.add_child(schild("Rucksack", 17))
+	inhalt.add_child(_rucksackgitter)
 	for gitter: GridContainer in [_lagergitter, _rucksackgitter]:
 		gitter.columns = SPALTEN
+	_spieler_aufbauen()
 	_zeiger.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_zeiger)
 
 
-func _schild(text: String, groesse: int) -> Label:
-	var schild := Label.new()
-	schild.text = text
-	schild.add_theme_font_size_override("font_size", groesse)
-	return schild
-
-
-## Ein Fach mit Bild und Zahl.
-func _fach_bauen(mit_rahmen: bool) -> Panel:
-	var fach := Panel.new()
-	fach.custom_minimum_size = FACHGROESSE
-	fach.size = FACHGROESSE
-	var stil := StyleBoxFlat.new()
-	stil.bg_color = Color(0.16, 0.18, 0.22, 0.95) if mit_rahmen else Color.TRANSPARENT
-	stil.border_color = Color(0.42, 0.46, 0.54)
-	stil.set_border_width_all(2 if mit_rahmen else 0)
-	stil.set_corner_radius_all(4)
-	fach.add_theme_stylebox_override("panel", stil)
-	var bild := TextureRect.new()
-	bild.name = "Bild"
-	bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bild.position = Vector2(8, 5)
-	bild.size = Vector2(42, 42)
-	bild.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fach.add_child(bild)
-	var zahl := Label.new()
-	zahl.name = "Zahl"
-	zahl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	zahl.position = Vector2(4, 32)
-	zahl.size = Vector2(49, 24)
-	zahl.add_theme_constant_override("outline_size", 6)
-	zahl.add_theme_font_size_override("font_size", 16)
-	zahl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fach.add_child(zahl)
-	return fach
+## Links die Figur mit allem, was sie anhat, rechts Hotbar und Verbesserungen.
+func _spieler_aufbauen() -> void:
+	_hotbar = Hotbarleiste.new(spieler)
+	_hotbar.geklickt.connect(_hotbar_geklickt)
+	_spielerbereich.add_child(schild("Hotbar", 17))
+	_spielerbereich.add_child(_hotbar)
+	var reihe := HBoxContainer.new()
+	reihe.add_theme_constant_override("separation", 16)
+	reihe.add_child(_figur)
+	var rechts_ := VBoxContainer.new()
+	rechts_.add_child(schild("Dich selbst verbessern", 17))
+	var gitter := galerie(3, rechts_)
+	for eintrag in Verbesserungen.LISTE:
+		if eintrag.ort == "spieler":
+			_angebote.append(eintrag)
+			_karten.append(karte_anlegen(gitter, eintrag.text, spieler.verbesserungen.kaufen.bind(eintrag)))
+	reihe.add_child(rechts_)
+	_spielerbereich.add_child(reihe)
+	inhalt.add_child(_spielerbereich)
 
 
 func _input(event: InputEvent) -> void:
-	if visible:
-		if event.is_action_pressed("inventar") or event.is_action_pressed("menue") or event.is_action_pressed("benutzen"):
-			schliessen()
-			get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("inventar") and not get_tree().paused and not abflug.laeuft and not ankunft.visible \
-			and not spieler.tot:
-		oeffnen(false)
+	if not visible and event.is_action_pressed("inventar") and darf_auf():
 		get_viewport().set_input_as_handled()
+		oeffnen(false)
+	else:
+		super(event)
 
 
 func oeffnen(mit_lager: bool) -> void:
 	_mit_lager = mit_lager
-	visible = true
-	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	Klang.spielen("klick")
-	_zeichnen()
+	_tauschplatz = -1
+	titel.text = "Lager" if mit_lager else "Inventar"
+	aufmachen()
 
 
 func schliessen() -> void:
 	# Was noch am Mauszeiger hängt, kommt zurück in den Rucksack oder ins Lager.
 	if not gehalten.is_empty():
-		spieler.inventar.anliefern(gehalten.art, spieler.inventar.rucksack.hineinlegen(gehalten.art, gehalten.anzahl))
+		var rest := spieler.inventar.rucksack.hineinlegen(gehalten.art, gehalten.anzahl)
+		if rest > 0 and _mit_lager:
+			spieler.inventar.lager.hineinlegen(gehalten.art, rest)
 		gehalten = {}
-	visible = false
-	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	Klang.spielen("klick")
+	super()
 
 
 func _process(_delta: float) -> void:
 	_zeiger.visible = visible and not gehalten.is_empty()
-	_zeiger.position = _zeiger.get_global_mouse_position() - FACHGROESSE / 2.0
+	_zeiger.position = _zeiger.get_global_mouse_position() - Fach.GROESSE / 2.0
 
 
-func _zeichnen() -> void:
+func standardinfo() -> String:
+	if _mit_lager:
+		return "Stapel mit der Maus hinüberschieben, oder Umschalt und Klick. Rechtsklick: Hälfte nehmen oder ein Stück legen."
+	return "Hotbar: zwei Plätze anklicken tauscht sie. Klick neben das Fenster wirft weg, was am Mauszeiger hängt."
+
+
+func auffrischen() -> void:
+	super()
 	_lagerbereich.visible = _mit_lager
+	_spielerbereich.visible = not _mit_lager
 	_gitter_zeichnen(_rucksackgitter, spieler.inventar.rucksack)
 	_gitter_zeichnen(_lagergitter, spieler.inventar.lager)
-	_fach_zeichnen(_zeiger, gehalten)
+	_zeiger.zeigen(gehalten)
+	if _mit_lager:
+		return
+	_hotbar.markiert = _tauschplatz
+	_hotbar.auffrischen()
+	var stufen := spieler.verbesserungen.stufen
+	_figur.zeigen("figur %s" % stufen, Aussehen.figur.bind(stufen), Vector3(1.0, 0.25, -0.45))
+	for i in _karten.size():
+		var eintrag := _angebote[i]
+		verbesserung_zeigen(_karten[i], eintrag, spieler.verbesserungen.stufe(eintrag.name),
+				"" if spieler.verbesserungen.ist_frei(eintrag) else eintrag.braucht)
+
+
+func _hotbar_geklickt(platz: int) -> void:
+	if _tauschplatz < 0:
+		_tauschplatz = platz
+	else:
+		spieler.hotbar.tauschen(_tauschplatz, platz)
+		_tauschplatz = -1
+	Klang.spielen("klick")
+	auffrischen()
 
 
 func _gitter_zeichnen(gitter: GridContainer, faecher: Faecher) -> void:
 	while gitter.get_child_count() < faecher.inhalt.size():
-		var fach := _fach_bauen(true)
-		fach.gui_input.connect(_fach_geklickt.bind(faecher, gitter.get_child_count()))
+		var fach := Fach.new()
+		fach.gui_input.connect(_fach_geklickt.bind(fach, faecher))
 		gitter.add_child(fach)
 	for i in faecher.inhalt.size():
-		_fach_zeichnen(gitter.get_child(i), faecher.inhalt[i])
+		(gitter.get_child(i) as Fach).zeigen(faecher.inhalt[i])
 
 
-func _fach_zeichnen(fach: Control, inhalt: Dictionary) -> void:
-	fach.get_node("Bild").texture = null if inhalt.is_empty() else Rohstoffe.icon(inhalt.art)
-	fach.get_node("Zahl").text = "" if inhalt.is_empty() else str(inhalt.anzahl)
-	fach.tooltip_text = "" if inhalt.is_empty() else inhalt.art
-
-
-func _fach_geklickt(event: InputEvent, faecher: Faecher, nummer: int) -> void:
-	if not event is InputEventMouseButton or not event.pressed:
+func _fach_geklickt(event: InputEvent, fach: Fach, faecher: Faecher) -> void:
+	if not event is InputEventMouseButton:
 		return
+	var nummer := fach.get_index()
 	if event.button_index == MOUSE_BUTTON_LEFT:
-		if event.shift_pressed:
+		if not event.pressed:
+			_loslassen()
+		elif event.shift_pressed:
 			hinueber(faecher, nummer)
 		else:
+			_gegriffen = fach if gehalten.is_empty() else null
 			links(faecher, nummer)
-	elif event.button_index == MOUSE_BUTTON_RIGHT:
+	elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
 		rechts(faecher, nummer)
 	faecher.geaendert.emit()
-	_zeichnen()
+	auffrischen()
+
+
+## Ziehen: Lässt man die Taste über einem anderen Fach los, landet der Stapel dort.
+func _loslassen() -> void:
+	var unten := get_viewport().gui_get_hovered_control() as Fach
+	if _gegriffen and unten and unten != _gegriffen and not gehalten.is_empty():
+		var ziel := spieler.inventar.lager if unten.get_parent() == _lagergitter else spieler.inventar.rucksack
+		links(ziel, unten.get_index())
+		ziel.geaendert.emit()
+	_gegriffen = null
 
 
 ## Linksklick: Stapel nehmen, ablegen, zusammenlegen oder tauschen.
@@ -214,4 +218,4 @@ func _wegwerfen(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and not gehalten.is_empty():
 		gehalten = {}
 		Klang.spielen("abreissen")
-		_zeichnen()
+		auffrischen()

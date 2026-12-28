@@ -2,10 +2,9 @@
 
 Jedes Modell bekommt die richtige Größe, seinen Nullpunkt unten in der Mitte und natürlichere
 Farben. Die Farben stecken danach in den Eckpunkten, deshalb braucht kein Modell eine Textur.
-Das Raumschiff wird außerdem in seine Einzelteile zerlegt.
 
 Aufruf: python3 modelle.py QUELLORDNER   (Unterordner nature-kit, space-kit-remade, ...)
-Braucht numpy, Pillow und shapely.
+Braucht numpy und Pillow. Das Raumschiff und seine Räume baut innenraum.py.
 """
 import json
 import pathlib
@@ -13,7 +12,6 @@ import struct
 import sys
 
 import numpy as np
-import shapely
 from PIL import Image
 
 QUELLE = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".")
@@ -26,6 +24,7 @@ FARBEN = {
     "colorRed": "#c4453a", "colorYellow": "#e8bd3f", "colorPurple": "#8b63b5", "colorTan": "#c79f6d",
     "metal": "#d5dbe2", "metalDark": "#98a2af", "metalRed": "#e08a2e", "dark": "#2b3038", "_defaultMat": "#8d8f8c",
 }
+ERZ = {"rock": "#77777c", "rockTrack": "#66656a", "crystal": "#c9713a"}
 # Name im Spiel, Kit, Original, Höhe in Metern, eigene Farben
 LISTE = [
     ("baum_eiche", "nature-kit", "tree_oak", 5.6, {}),
@@ -36,6 +35,26 @@ LISTE = [
     ("baum_fichte", "nature-kit", "tree_pineRoundC", 7.5, {"leafsGreen": "#3a6b3c", "leafsDark": "#3a6b3c"}),
     ("baum_tanne", "nature-kit", "tree_pineDefaultA", 8.5, {"leafsGreen": "#457a42", "leafsDark": "#457a42"}),
     ("baum_kiefer", "nature-kit", "tree_pineTallC_detailed", 10.0, {"leafsGreen": "#4f8344", "leafsDark": "#4f8344"}),
+    # Das zweite Modell jeder Baumart. Der Baumstrahl darf zwischen beiden wechseln.
+    ("baum_eiche_2", "nature-kit", "tree_plateau", 5.8, {}),
+    ("baum_buche_2", "nature-kit", "tree_tall", 8.0, {"leafsGreen": "#6fa345"}),
+    ("baum_linde_2", "nature-kit", "tree_simple", 6.2, {"leafsGreen": "#548f3c"}),
+    ("baum_ahorn_2", "nature-kit", "tree_small", 5.0, {"leafsGreen": "#7dab48"}),
+    ("baum_birke_2", "nature-kit", "tree_cone", 6.8, {"leafsGreen": "#8bb552", "woodBark": "#b9b3a6"}),
+    ("baum_fichte_2", "nature-kit", "tree_pineRoundE", 7.5, {"leafsGreen": "#3a6b3c", "leafsDark": "#3a6b3c"}),
+    ("baum_tanne_2", "nature-kit", "tree_pineDefaultB", 8.5, {"leafsGreen": "#457a42", "leafsDark": "#457a42"}),
+    ("baum_kiefer_2", "nature-kit", "tree_pineTallA_detailed", 10.0, {"leafsGreen": "#4f8344", "leafsDark": "#4f8344"}),
+    ("stumpf_1", "nature-kit", "stump_round", 0.4, {}),
+    ("stumpf_2", "nature-kit", "stump_roundDetailed", 0.45, {}),
+    ("stumpf_3", "nature-kit", "stump_old", 0.4, {}),
+    ("stumpf_4", "nature-kit", "stump_square", 0.38, {}),
+    ("stumpf_5", "nature-kit", "stump_squareDetailed", 0.45, {}),
+    ("eisenerz_a", "space-kit-remade", "rock_crystalsLargeA", 1.3, ERZ),
+    ("eisenerz_b", "space-kit-remade", "rock_crystalsLargeB", 1.3, ERZ),
+    ("eisenaxt", "survival-kit", "tool-axe-upgraded", 0.55, {}),
+    ("eisenspitzhacke", "survival-kit", "tool-pickaxe-upgraded", 0.55, {}),
+    ("lasergeraet", "space-kit-remade", "weapon_gun", 0.26, {}),
+    ("astronaut", "space-kit-remade", "astronautA", 1.8, {"skin": "#d9a27c", "rock": "#7d8794", "rockDark": "#4a3426"}),
     ("stein_a", "nature-kit", "stone_largeA", 1.0, {}),
     ("stein_b", "nature-kit", "stone_largeC", 1.0, {}),
     ("stein_c", "nature-kit", "stone_largeE", 1.0, {}),
@@ -67,9 +86,6 @@ LISTE = [
     ("tuerrahmen", "building-kit", "wall-doorway-square", 2.5, {}),
     ("dach", "building-kit", "roof-flat-center", 0.2, {}),
 ]
-SCHIFF_GROESSE = 2.4
-# Das fertige Schiff wird noch einmal so viel größer, damit Cockpit, Wohnraum, Küche und Toilette hineinpassen.
-SCHIFF_FAKTOR = 1.6
 
 
 def linear(farbe):
@@ -140,26 +156,29 @@ def laden(kit, name, eigene):
 
 
 def speichern(name, ecken, farben, doppelseitig=False):
-    """Schreibt eine GLB-Datei mit kantigen Flächen (jedes Dreieck hat eine eigene Richtung)."""
-    if name.startswith("schiff_"):
-        ecken = ecken * SCHIFF_FAKTOR
+    """Schreibt eine GLB-Datei mit kantigen Flächen (jedes Dreieck hat eine eigene Richtung).
+
+    Hat farben vier Werte statt drei, ist der vierte die Deckkraft (für Glas).
+    """
+    glas = farben.shape[2] == 4
     senkrecht = np.cross(ecken[:, 1] - ecken[:, 0], ecken[:, 2] - ecken[:, 0])
     laenge = np.linalg.norm(senkrecht, axis=1)
     gut = laenge > 1e-9
     ecken, farben = ecken[gut], farben[gut]
     normalen = np.repeat((senkrecht[gut] / laenge[gut, None])[:, None], 3, axis=1)
-    felder = [x.reshape(-1, 3).astype("<f4") for x in (ecken, normalen, farben)]
+    felder = [x.reshape(-1, x.shape[2]).astype("<f4") for x in (ecken, normalen, farben)]
     anzahl = len(felder[0])
     daten = b"".join(x.tobytes() for x in felder)
     zugriff = [{"bufferView": i, "componentType": 5126, "count": anzahl, "type": "VEC3"} for i in range(3)]
+    zugriff[2]["type"] = "VEC4" if glas else "VEC3"
     zugriff[0]["min"], zugriff[0]["max"] = felder[0].min(0).tolist(), felder[0].max(0).tolist()
     baum = {
         "asset": {"version": "2.0", "generator": "werkzeuge/modelle.py"},
         "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"name": name, "mesh": 0}],
         "meshes": [{"name": name, "primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2}, "material": 0}]}],
-        "materials": [{"name": "farbe", "doubleSided": doppelseitig, "pbrMetallicRoughness": {"metallicFactor": 0, "roughnessFactor": 0.85}}],
+        "materials": [{"name": "farbe", "doubleSided": doppelseitig, **({"alphaMode": "BLEND"} if glas else {}), "pbrMetallicRoughness": {"metallicFactor": 0, "roughnessFactor": 0.85}}],
         "accessors": zugriff,
-        "bufferViews": [{"buffer": 0, "byteOffset": i * anzahl * 12, "byteLength": anzahl * 12} for i in range(3)],
+        "bufferViews": [{"buffer": 0, "byteOffset": i * anzahl * 12, "byteLength": felder[i].nbytes} for i in range(3)],
         "buffers": [{"byteLength": len(daten)}],
     }
     text = json.dumps(baum).encode()
@@ -170,45 +189,6 @@ def speichern(name, ecken, farben, doppelseitig=False):
     print(f"{name}: {anzahl // 3} Dreiecke, {np.round(np.ptp(felder[0], axis=0), 2)} m")
 
 
-def schneiden(ecken, farben, achse, stelle):
-    """Schneidet ein Netz an einer Ebene und schließt die Schnittfläche dunkel. Gibt (kleiner, größer) zurück."""
-    haelften = []
-    for vorzeichen in (1, -1):
-        e_neu, f_neu, kanten = [], [], []
-        for e, f in zip(ecken, farben):
-            d = (stelle - e[:, achse]) * vorzeichen
-            ring, schnitt = [], []
-            for i in range(3):
-                j = (i + 1) % 3
-                if d[i] >= 0:
-                    ring.append((e[i], f[i]))
-                if (d[i] > 0) != (d[j] > 0) and d[i] != d[j]:
-                    t = d[i] / (d[i] - d[j])
-                    if 0 < t < 1:
-                        ring.append((e[i] + (e[j] - e[i]) * t, f[i] + (f[j] - f[i]) * t))
-                        schnitt.append(ring[-1][0])
-                    elif t == 0 or t == 1:
-                        schnitt.append(e[i] if t == 0 else e[j])
-            if len(schnitt) == 2 and np.linalg.norm(schnitt[0] - schnitt[1]) > 1e-4:
-                kanten.append(np.array(schnitt))
-            for i in range(1, len(ring) - 1):
-                e_neu.append([ring[0][0], ring[i][0], ring[i + 1][0]])
-                f_neu.append([ring[0][1], ring[i][1], ring[i + 1][1]])
-        # Die Schnittlinien zu Flächen verbinden und in Dreiecke teilen.
-        a, b = [k for k in range(3) if k != achse]
-        linien = shapely.node(shapely.MultiLineString([np.round(k, 4)[:, [a, b]] for k in kanten]))
-        for flaeche in shapely.get_parts(shapely.polygonize(shapely.get_parts(linien))):
-            for dreieck in shapely.get_parts(shapely.constrained_delaunay_triangles(flaeche)):
-                p = np.full((3, 3), float(stelle))
-                p[:, [a, b]] = shapely.get_coordinates(dreieck)[:3]
-                if np.cross(p[1] - p[0], p[2] - p[0])[achse] * vorzeichen < 0:
-                    p = p[[0, 2, 1]]
-                e_neu.append(p)
-                f_neu.append(np.tile(hexfarbe("#3a322c"), (3, 1)))
-        haelften.append((np.array(e_neu), np.array(f_neu)))
-    return haelften
-
-
 def quader(mitte, groesse, farbe, oben=1.0):
     """Ein Quader, dessen Oberseite in der Länge (z) schmaler sein darf."""
     p = np.array([[x, y, z] for y in (-1, 1) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))], float)
@@ -217,49 +197,6 @@ def quader(mitte, groesse, farbe, oben=1.0):
     seiten = [(0, 1, 2, 3), (7, 6, 5, 4), (4, 5, 1, 0), (5, 6, 2, 1), (6, 7, 3, 2), (7, 4, 0, 3)]
     ecken = np.array([[p[s[0]], p[s[i]], p[s[i + 1]]] for s in seiten for i in (1, 2)])
     return ecken, np.tile(hexfarbe(farbe), (len(ecken), 3, 1))
-
-
-def raumschiff():
-    """Zerlegt das Schiff in den Rumpf und die sechs Teile. Alle behalten ihren Platz am Schiff."""
-    ecken, farben, namen = laden("space-kit-remade", "craft_speederD", {})
-    unten, oben = ecken.reshape(-1, 3).min(0), ecken.reshape(-1, 3).max(0)
-    ecken = (ecken - [(unten[0] + oben[0]) / 2, unten[1], (unten[2] + oben[2]) / 2]) * SCHIFF_GROESSE
-    s = SCHIFF_GROESSE
-
-    # Die Cockpitscheibe ist alles Dunkle vorn. Darunter kommt ein dunkles Loch.
-    glas = (namen == "dark") & (ecken[:, :, 2].max(1) < -0.35 * s) & (ecken[:, :, 1].max(1) > 0.4 * s)
-    scheibe = ecken[glas], np.tile(hexfarbe("#3f6f8f"), (glas.sum(), 3, 1))
-    loch = ecken[glas].copy()
-    loch[:, :, 1] = 0.36 * s + (loch[:, :, 1] - 0.36 * s) * 0.35
-    ecken = np.concatenate([ecken[~glas], loch])
-    farben = np.concatenate([farben[~glas], np.tile(hexfarbe("#191b20"), (len(loch), 3, 1))])
-
-    rest, fluegel = schneiden(ecken, farben, 0, 0.62 * s)
-    vorn, hinten = schneiden(*rest, 2, 0.5 * s)
-    links, triebwerk = schneiden(*hinten, 0, 0.2 * s)
-    rumpf = tuple(np.concatenate([a, b]) for a, b in zip(vorn, links))
-    # Halter, an denen Flosse, Tank und Antenne sitzen.
-    for sockel in (quader((0, 1.86, 1.6), (0.3, 0.14, 1.0), "#98a2af"), quader((0, 1.0, 2.35), (0.7, 0.16, 0.5), "#98a2af")):
-        rumpf = tuple(np.concatenate([a, b]) for a, b in zip(rumpf, sockel))
-    speichern("schiff_rumpf", *rumpf, True)
-    speichern("schiff_cockpitscheibe", scheibe[0] + [0, 0.004, 0], scheibe[1], True)
-    speichern("schiff_tragflaeche", *fluegel)
-    speichern("schiff_triebwerk", *triebwerk, True)
-
-    flosse = [quader((0, 2.5, 1.65), (0.14, 1.2, 1.3), "#e08a2e", 0.55), quader((0, 3.14, 1.96), (0.2, 0.14, 0.76), "#d5dbe2")]
-    speichern("schiff_heckflosse", *(np.concatenate(x) for x in zip(*flosse)))
-
-    e, f, _ = laden("space-kit-remade", "barrel", {})
-    e = (e - (e.reshape(-1, 3).min(0) + e.reshape(-1, 3).max(0)) / 2)
-    e = e / np.ptp(e[:, :, 1]) * 1.3
-    e = np.stack([e[:, :, 0], -e[:, :, 2], e[:, :, 1]], 2)
-    speichern("schiff_treibstofftank", e + [0, 1.42, 2.45], f)
-
-    e, f, _ = laden("space-kit-remade", "satelliteDish", {})
-    p = e.reshape(-1, 3)
-    e = (e - [(p[:, 0].min() + p[:, 0].max()) / 2, p[:, 1].min(), (p[:, 2].min() + p[:, 2].max()) / 2]) * 1.35
-    speichern("schiff_antenne", e + [0, 2.13, -0.25], f)
-
 
 
 def zylinder(mitte, radius, breite, farbe, ecken=12):
@@ -301,10 +238,24 @@ def fahrzeug():
     eigenbau("kran_ausleger", quader((0, 0, 1.0), (0.18, 0.2, 2.2), orange), quader((0, 0, 2.08), (0.24, 0.26, 0.2), dunkel))
     eigenbau("kran_haken", quader((0, 0.06, 0), (0.2, 0.12, 0.2), dunkel), quader((0, -0.06, 0), (0.07, 0.16, 0.07), grau))
     eigenbau(
-        "lagerluke",
-        quader((0, 0.45, 0), (1.3, 0.8, 0.9), hell), quader((0, 0.9, 0), (1.4, 0.14, 1.0), orange),
-        quader((0, 0.62, 0.47), (0.36, 0.2, 0.06), dunkel),
-        quader((-0.55, 0.45, 0.46), (0.1, 0.8, 0.04), grau), quader((0.55, 0.45, 0.46), (0.1, 0.8, 0.04), grau),
+        "lager",
+        quader((0, 0.07, 0), (1.7, 0.14, 1.2), dunkel),
+        quader((0, 0.5, 0), (1.5, 0.76, 1.0), hell), quader((0, 0.94, 0), (1.6, 0.14, 1.1), orange),
+        quader((0, 0.66, 0.52), (0.36, 0.2, 0.06), dunkel), quader((0.5, 0.66, 0.51), (0.14, 0.14, 0.05), "#7be07b"),
+        quader((-0.62, 0.5, 0.51), (0.1, 0.76, 0.04), grau), quader((0.68, 0.5, 0.51), (0.1, 0.76, 0.04), grau),
+    )
+
+
+def drohnenstation():
+    """Vorn (+z) der Landeplatz, hinten der Speicher mit Holzklappe und Lampe."""
+    hell, orange, dunkel, grau = "#d5dbe2", "#e08a2e", "#2b3038", "#98a2af"
+    eigenbau(
+        "drohnenstation",
+        quader((0, 0.09, 0), (1.8, 0.18, 1.8), dunkel), quader((0, 0.21, 0.28), (1.3, 0.06, 1.1), grau),
+        *[quader((x, 0.25, 0.28), (0.12, 0.03, 0.8), orange) for x in (-0.4, 0.4)], quader((0, 0.25, 0.28), (0.8, 0.03, 0.12), orange),
+        quader((0, 0.58, -0.6), (1.5, 0.8, 0.5), hell), quader((0, 1.0, -0.6), (1.56, 0.08, 0.56), orange),
+        quader((-0.4, 0.62, -0.34), (0.5, 0.36, 0.04), dunkel), quader((0.42, 0.62, -0.34), (0.4, 0.26, 0.04), "#6fd0ff"),
+        quader((0.62, 1.2, -0.72), (0.05, 0.4, 0.05), grau), quader((0.62, 1.44, -0.72), (0.14, 0.1, 0.14), orange),
     )
 
 
@@ -324,8 +275,8 @@ def main():
         masse = hoehe / (oben[1] - unten[1])
         faktor = np.array([1.0, masse, 1.0]) if kit == "building-kit" else masse
         speichern(name, (e - [(unten[0] + oben[0]) / 2, unten[1], (unten[2] + oben[2]) / 2]) * faktor, f)
-    raumschiff()
     fahrzeug()
+    drohnenstation()
 
 
 if __name__ == "__main__":

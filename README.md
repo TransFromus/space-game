@@ -4,7 +4,7 @@ Ein kleines 3D-Survival-Spiel in Ego-Sicht und Low-Poly-Stil. Du bist mit einem 
 
 ![Ein Fluss auf dem ersten Planeten](bilder/planet.jpg)
 
-Das Spiel beginnt in deinem Raumschiff im Weltraum. Vom Cockpit aus fliegst du zu einem Planeten und wählst ihn aus. Auf dem ersten, einem erdähnlichen Planeten mit Wäldern, Flüssen und Bergen, sammelst du Holz und Steine, baust Werkzeuge, Generatoren und eine Basis. Schwere Schiffsteile holst du mit einem Fahrzeug mit Kran. Drohnen nehmen dir nach und nach Arbeit ab, und ein vorlauter Begleiter kommentiert alles. Wenn du alle sechs Schiffsteile gefunden und eingebaut hast, fliegst du nach Hause.
+Das Spiel beginnt in deinem Raumschiff im Weltraum. Vom Cockpit aus fliegst du zu einem Planeten und wählst ihn aus. Auf dem ersten, einem erdähnlichen Planeten mit Wäldern, Flüssen und Bergen, sammelst du Holz und Steine, baust Werkzeuge, Generatoren und eine Basis. Schwere Schiffsteile holst du mit einem Fahrzeug mit Kran. Mit Eisen aus den Bergen baust du bessere Werkzeuge und Laser, die Bäume und Steine zurückholen. Drohnen aus eigenen Stationen nehmen dir nach und nach Arbeit ab, und ein vorlauter Begleiter kommentiert alles. Wenn du alle sechs Schiffsteile gefunden und eingebaut hast, fliegst du nach Hause.
 
 Das Spiel ist in Arbeit, lässt sich aber schon ganz durchspielen.
 
@@ -19,12 +19,13 @@ Das Spiel ist in Arbeit, lässt sich aber schon ganz durchspielen.
 | Maus | Umsehen |
 | Umschalttaste | Rennen (kostet mehr Sauerstoff) |
 | Leertaste | Springen |
-| Linke Maustaste | Baum oder Stein abbauen (gedrückt halten), Bauteil setzen, im Fahrzeug: Kran |
-| E | Benutzen: hinsetzen im Cockpit, Planet starten (gedrückt halten), Holz nachlegen, Schiffsteile aufheben und einbauen, Lager öffnen, ein- und aussteigen |
-| I | Rucksack |
+| Linke Maustaste | Baum, Stein oder Erz abbauen (gedrückt halten), Laser benutzen, Bauteil setzen, im Fahrzeug: Kran |
+| E | Benutzen: hinsetzen im Cockpit, Planet starten (gedrückt halten), Holz nachlegen, Schiffsteile aufheben und einbauen, ein- und aussteigen, am Ende vom Pilotensitz aus starten |
+| I | Inventar: Rucksack, Hotbar und Verbesserungen für dich selbst |
 | Q | Menü zum Bauen und Verbessern |
-| 1 bis 9 | Bauteil direkt wählen, ohne Menü |
-| Rechtsklick | Bauen abbrechen |
+| Mausrad oder 1 bis 9 | Werkzeug in der Hotbar wählen |
+| Mausrad gedrückt halten | Laser wählen |
+| Rechtsklick | Lager, Drohnenstation oder Werkbank öffnen, beim Bauen: abbrechen |
 | X | Angesehenes Bauteil abreißen |
 | Tab | Begleiter auf die linke Hand rufen oder wegschicken. Ist er da und hast du kein Bauteil in der Hand, zeigt E den Weg zum Raumschiff. Lossprinten beendet beides |
 | Esc | Pause: Einstellungen, zum Titelbild |

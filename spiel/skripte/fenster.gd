@@ -1,0 +1,155 @@
+class_name Fenster
+extends CanvasLayer
+## Grundlage für alle Fenster im Spiel: links oben der Titel, rechts oben das eigene Material.
+## Solange ein Fenster offen ist, steht das Spiel. Die Karten der Vorschaugalerie legt karte_anlegen() an.
+
+## Hier hinein kommt, was das Fenster zeigt.
+var inhalt := VBoxContainer.new()
+var titel := schild("", 24)
+var bestand := HBoxContainer.new()
+var info := schild("", 14)
+var dunkel := ColorRect.new()
+
+@onready var spieler: Spieler = $"../Spieler"
+@onready var abflug: Abflug = $"../Abflug"
+@onready var ankunft: Ankunft = $"../Ankunft"
+
+
+func _ready() -> void:
+	layer = 11
+	visible = false
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	dunkel.color = Color(0, 0, 0, 0.66)
+	dunkel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(dunkel)
+	var mitte := CenterContainer.new()
+	mitte.set_anchors_preset(Control.PRESET_FULL_RECT)
+	mitte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(mitte)
+	var kasten := PanelContainer.new()
+	# Fast deckend, damit nichts vom Spiel durch die Schrift scheint.
+	var flaeche := StyleBoxFlat.new()
+	flaeche.bg_color = Color(0.09, 0.1, 0.13, 0.96)
+	flaeche.set_corner_radius_all(6)
+	kasten.add_theme_stylebox_override("panel", flaeche)
+	mitte.add_child(kasten)
+	var rand := MarginContainer.new()
+	for seite: String in ["left", "top", "right", "bottom"]:
+		rand.add_theme_constant_override("margin_" + seite, 14)
+	kasten.add_child(rand)
+	var liste := VBoxContainer.new()
+	liste.add_theme_constant_override("separation", 7)
+	rand.add_child(liste)
+	var kopf := HBoxContainer.new()
+	titel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bestand.add_theme_constant_override("separation", 5)
+	kopf.add_theme_constant_override("separation", 30)
+	kopf.add_child(titel)
+	kopf.add_child(bestand)
+	liste.add_child(kopf)
+	inhalt.add_theme_constant_override("separation", 7)
+	liste.add_child(inhalt)
+	info.custom_minimum_size.y = 22
+	liste.add_child(info)
+
+
+static func schild(text: String, groesse: int) -> Label:
+	var neu := Label.new()
+	neu.text = text
+	neu.add_theme_font_size_override("font_size", groesse)
+	return neu
+
+
+## Eine Reihe in der Galerie. Passt nicht alles nebeneinander, geht es darunter weiter.
+func galerie(spalten: int, wohin: Control = inhalt) -> GridContainer:
+	var gitter := GridContainer.new()
+	gitter.columns = spalten
+	gitter.add_theme_constant_override("h_separation", 5)
+	gitter.add_theme_constant_override("v_separation", 5)
+	wohin.add_child(gitter)
+	return gitter
+
+
+func karte_anlegen(gitter: Control, beschreibung: String, aktion: Callable) -> Karte:
+	var karte := Karte.new()
+	karte.beschreibung = beschreibung
+	karte.pressed.connect(func() -> void:
+		aktion.call()
+		if visible:
+			auffrischen())
+	karte.mouse_entered.connect(func() -> void: info.text = karte.beschreibung)
+	karte.mouse_exited.connect(func() -> void: info.text = standardinfo())
+	gitter.add_child(karte)
+	return karte
+
+
+## Die Karte einer Verbesserung zeigt, wie die nächste Stufe aussieht.
+func verbesserung_zeigen(karte: Karte, eintrag: Dictionary, stufe: int, braucht: String = "") -> void:
+	var voll: bool = stufe >= eintrag.hoechstens
+	var status := "Stufe %d von %d" % [stufe, eintrag.hoechstens]
+	if not braucht.is_empty():
+		status = "braucht " + braucht
+	var naechste: int = mini(stufe + 1, eintrag.hoechstens)
+	karte.bild.zeigen("%s %d" % [eintrag.name, naechste], Aussehen.verbesserung.bind(eintrag.name, naechste),
+			Vorschau.VORN if Anbauten.LISTE[eintrag.name].an == "Werkzeug" else _blick(eintrag.name))
+	karte.zeigen(eintrag.name, {} if voll else Verbesserungen.kosten_fuer(eintrag, stufe),
+			"fertig ausgebaut" if voll else status, braucht.is_empty(), spieler.inventar)
+
+
+## Was hinten sitzt, sieht man nur von hinten.
+func _blick(name_: String) -> Vector3:
+	match name_:
+		"Rucksack", "Sauerstoffflasche": return Vector3(0.7, 0.35, 1.0)
+		"Reinigungsfilter", "Drohnenmotor": return Vector3(0.9, 0.5, 1.0)
+		"Drohnengreifer": return Vector3(-0.8, 0.5, -1.0)
+	return Vorschau.SCHRAEG
+
+
+## Steht unten, solange die Maus auf keiner Karte ist.
+func standardinfo() -> String:
+	return ""
+
+
+## Füllt das Fenster neu. Jedes Fenster ergänzt hier seinen eigenen Inhalt.
+func auffrischen() -> void:
+	for kind in bestand.get_children():
+		kind.free()
+	var inventar := spieler.inventar
+	for art: String in Planeten.rohstoffe():
+		for name_: String in [art, art + Rohstoffe.UNREIN]:
+			var menge := inventar.verfuegbar(name_)
+			if menge > 0 or name_ == art:
+				bestand.add_child(Karte.icon(name_, 26))
+				bestand.add_child(schild(str(menge), 18))
+	bestand.tooltip_text = "Rucksack und Lager" if inventar.lager_ist_nah() else "Rucksack"
+
+
+## Darf man jetzt ein Fenster öffnen?
+func darf_auf() -> bool:
+	return not get_tree().paused and not abflug.laeuft and not ankunft.visible and not spieler.tot and spieler.fahrzeug == null
+
+
+func aufmachen() -> void:
+	visible = true
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Klang.spielen("klick")
+	info.text = standardinfo()
+	auffrischen()
+
+
+func schliessen() -> void:
+	visible = false
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	Klang.spielen("klick")
+
+
+func _input(event: InputEvent) -> void:
+	if not visible:
+		return
+	for aktion: String in ["menue", "benutzen", "baumenue", "inventar"]:
+		if event.is_action_pressed(aktion):
+			get_viewport().set_input_as_handled()
+			schliessen()
+			return

@@ -4,13 +4,16 @@ extends Node3D
 
 ## Auf jedem Feld dieser Größe (in Metern) steht höchstens ein Baum.
 const BAUMABSTAND := 5.5
+## Jede Baumart hat zwei Modelle. Das zweite heißt genauso, mit _2 am Ende.
 const LAUBBAEUME: Array[String] = ["baum_eiche", "baum_buche", "baum_linde", "baum_ahorn", "baum_birke"]
 const NADELBAEUME: Array[String] = ["baum_fichte", "baum_tanne", "baum_kiefer"]
 const STEINE: Array[String] = ["stein_a", "stein_b", "stein_c", "stein_d"]
+const ERZE: Array[String] = ["eisenerz_a", "eisenerz_b"]
 const FELSEN: Array[String] = ["fels_a", "fels_b", "fels_c"]
 const SCHIFFSTEIL := preload("res://szenen/schiffsteil.tscn")
 
 @export var anzahl_steine: int = 290
+@export var anzahl_erze: int = 70
 @export var anzahl_felsen: int = 80
 
 var _zufall := RandomNumberGenerator.new()
@@ -39,6 +42,7 @@ func _ready() -> void:
 		_schiffsteil_ablegen(nummer)
 	_baeume_verteilen()
 	_steine_verteilen()
+	_erze_verteilen()
 	_felsen_verteilen()
 	$Bewuchs.pflanzen(gelaende, $Spieler)
 
@@ -66,7 +70,7 @@ func _baeume_verteilen() -> void:
 			var ort := (Vector2(x, z) + Vector2(_zufall.randf(), _zufall.randf()) * 0.75) * BAUMABSTAND
 			# Auf der Wiese stehen nur einzelne Bäume, im Wald ist fast jedes Feld besetzt.
 			var chance := lerpf(0.045, 0.8, gelaende.walddichte(ort.x, ort.y))
-			if _zufall.randf() > chance or not _ist_platz(ort, 0.6, 2.0) or ort.length() < 13.0:
+			if _zufall.randf() > chance or not _ist_platz(ort, 0.6, 2.0):
 				continue
 			var hoehe := gelaende.hoehe(ort.x, ort.y)
 			# Oben in den Bergen wachsen Nadelbäume, unten meist Laubbäume.
@@ -85,11 +89,25 @@ func _steine_verteilen() -> void:
 			gesetzt += 1
 
 
+## Eisenerz liegt nicht am Raumschiff, sondern weiter draußen und vor allem in den Bergen.
+func _erze_verteilen() -> void:
+	var gesetzt := 0
+	while gesetzt < anzahl_erze:
+		var ort := Vector2.from_angle(_zufall.randf() * TAU) * lerpf(45.0, 240.0, sqrt(_zufall.randf()))
+		if gelaende.hoehe(ort.x, ort.y) < 8.0 and _zufall.randf() > 0.12:
+			continue
+		if _ist_platz(ort, 0.8, 2.5):
+			_rohstoff_setzen("Eisen", ERZE, ort, _zufall.randf_range(0.7, 1.0), 0.15)
+			gesetzt += 1
+
+
 func _rohstoff_setzen(art: String, sorten: Array[String], ort: Vector2, groesse: float, tief: float) -> void:
 	if not _szenen.has(art):
 		_szenen[art] = load(Rohstoffe.LISTE[art].szene)
 	var rohstoff: Rohstoff = _szenen[art].instantiate()
 	rohstoff.modell = sorten[_zufall.randi() % sorten.size()]
+	if art == "Holz" and _zufall.randf() < 0.5:
+		rohstoff.modell += "_2"
 	rohstoff.groesse = groesse
 	# Direkt am Raumschiff ist alles sauber, damit der Anfang leicht ist.
 	rohstoff.unrein = ort.length() > 22.0 and _zufall.randf() < Rohstoffe.ANTEIL_UNREIN
@@ -126,6 +144,9 @@ func _felsen_verteilen() -> void:
 
 
 func _ist_platz(ort: Vector2, steil: float, abstand: float) -> bool:
+	# Rund um das Raumschiff und vor seiner Rampe bleibt es frei.
+	if Raumschiff.im_weg(ort, 4.0) or ort.length() < 12.0:
+		return false
 	if gelaende.hoehe(ort.x, ort.y) < 1.2 or gelaende.steigung(ort.x, ort.y) > steil:
 		return false
 	for frei in _freihalten:

@@ -18,10 +18,12 @@
 [ext_resource type="Script" path="res://skripte/natur.gd" id="17"]
 [ext_resource type="PackedScene" path="res://szenen/ankunft.tscn" id="18"]
 
-[ext_resource type="PackedScene" path="res://szenen/baumenue.tscn" id="19"]
+[ext_resource type="Script" path="res://skripte/baumenue.gd" id="19"]
 [ext_resource type="Script" path="res://skripte/wegweiser.gd" id="20"]
 [ext_resource type="Script" path="res://skripte/inventarfenster.gd" id="21"]
-[ext_resource type="PackedScene" path="res://szenen/lagerluke.tscn" id="22"]
+[ext_resource type="Script" path="res://skripte/werkbankfenster.gd" id="22"]
+[ext_resource type="Script" path="res://skripte/stationsfenster.gd" id="23"]
+[ext_resource type="Script" path="res://skripte/entwickler.gd" id="24"]
 
 [sub_resource type="ShaderMaterial" id="erde"]
 shader = ExtResource("13")
@@ -64,10 +66,10 @@ mesh = SubResource("flaeche")
 script = ExtResource("16")
 
 [node name="Raumschiff" parent="." instance=ExtResource("5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -2)
 
 [node name="Spieler" parent="." instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 5.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 7.2)
 
 [node name="Reparatur" type="Node" parent="."]
 script = ExtResource("10")
@@ -88,13 +90,20 @@ autostart = true
 
 [node name="Menue" parent="." instance=ExtResource("7")]
 
-[node name="Baumenue" parent="." instance=ExtResource("19")]
+[node name="Baumenue" type="CanvasLayer" parent="."]
+script = ExtResource("19")
 
 [node name="Inventarfenster" type="CanvasLayer" parent="."]
 script = ExtResource("21")
 
-[node name="Lagerluke" parent="." instance=ExtResource("22")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.9, 3, -3.4)
+[node name="Werkbankfenster" type="CanvasLayer" parent="."]
+script = ExtResource("22")
+
+[node name="Stationsfenster" type="CanvasLayer" parent="."]
+script = ExtResource("23")
+
+[node name="Entwickler" type="Node" parent="."]
+script = ExtResource("24")
 
 [node name="Natur" type="Node" parent="."]
 script = ExtResource("17")

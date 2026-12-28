@@ -1,101 +1,62 @@
 class_name Baumenue
-extends CanvasLayer
-## Bauen und Verbessern. Q öffnet und schließt das Menü, das Spiel steht so lange.
-## Links stehen die Bauteile und Werkzeuge, rechts die Verbesserungen.
+extends Fenster
+## Bauen und Verbessern als Galerie. Q öffnet und schließt sie.
+## Was der Spieler an sich selbst verbessert, steht im Inventar (inventarfenster.gd).
 
-var _bauknoepfe: Array[Button] = []
-var _kaufknoepfe: Array[Button] = []
-
-@onready var spieler: Spieler = $"../Spieler"
-@onready var abflug: Abflug = $"../Abflug"
-@onready var ankunft: Ankunft = $"../Ankunft"
-@onready var vorrat: Label = $Mitte/Kasten/Rand/Liste/Vorrat
-@onready var bauen: VBoxContainer = $Mitte/Kasten/Rand/Liste/Spalten/Bauen
-@onready var angebote: VBoxContainer = $Mitte/Kasten/Rand/Liste/Spalten/Verbesserungen
+var _baukarten: Array[Karte] = []
+var _kaufkarten: Array[Karte] = []
+var _angebote: Array[Dictionary] = []
 
 
 func _ready() -> void:
-	visible = false
+	super()
+	titel.text = "Bauen und Verbessern"
+	var bauen := galerie(8)
 	for rezept in Rezepte.LISTE:
-		_bauknoepfe.append(_knopf(bauen, _bauen.bind(rezept)))
+		_baukarten.append(karte_anlegen(bauen, rezept.text, _bauen.bind(rezept)))
+	inhalt.add_child(schild("Geräte verbessern", 17))
+	var verbessern := galerie(8)
 	for eintrag in Verbesserungen.LISTE:
-		_kaufknoepfe.append(_knopf(angebote, _kaufen.bind(eintrag)))
-
-
-func _knopf(liste: Control, aktion: Callable) -> Button:
-	var knopf := Button.new()
-	knopf.focus_mode = Control.FOCUS_NONE
-	knopf.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	knopf.pressed.connect(aktion)
-	liste.add_child(knopf)
-	return knopf
+		if eintrag.ort == "geraet":
+			_angebote.append(eintrag)
+			_kaufkarten.append(karte_anlegen(verbessern, eintrag.text, spieler.verbesserungen.kaufen.bind(eintrag)))
 
 
 func _input(event: InputEvent) -> void:
-	var zu := visible and event.is_action_pressed("menue")
-	var auf := event.is_action_pressed("baumenue") and not abflug.laeuft and not ankunft.visible \
-			and not spieler.tot and spieler.fahrzeug == null
-	# Während der Pause mit Esc bleibt Q ohne Wirkung.
-	if zu or (auf and (visible or not get_tree().paused)):
-		umschalten()
+	if not visible and event.is_action_pressed("baumenue") and darf_auf():
 		get_viewport().set_input_as_handled()
-
-
-func umschalten() -> void:
-	visible = not visible
-	get_tree().paused = visible
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if visible else Input.MOUSE_MODE_CAPTURED
-	Klang.spielen("klick")
-	_auffrischen()
+		aufmachen()
+	else:
+		super(event)
 
 
 ## Werkzeuge gibt es sofort. Bei Bauteilen schließt sich das Menü, damit man den Platz aussuchen kann.
 func _bauen(rezept: Dictionary) -> void:
 	spieler.baumeister.abbrechen()
 	spieler.baumeister.waehlen(rezept)
-	if rezept.art == "werkzeug":
-		_auffrischen()
-	else:
-		umschalten()
+	if rezept.art != "werkzeug":
+		schliessen()
 
 
-func _kaufen(eintrag: Dictionary) -> void:
-	spieler.verbesserungen.kaufen(eintrag)
-	_auffrischen()
+func standardinfo() -> String:
+	return "Unreines Material zählt auch, du brauchst aber %d-mal so viel." % Rohstoffe.MEHRBEDARF
 
 
-func _verfuegbares() -> Dictionary:
-	var summe := {}
-	for art: String in Planeten.rohstoffe():
-		summe[art] = spieler.inventar.verfuegbar(art)
-		var unrein := spieler.inventar.verfuegbar(art + Rohstoffe.UNREIN)
-		if unrein > 0:
-			summe[art + Rohstoffe.UNREIN] = unrein
-	return summe
-
-
-func _auffrischen() -> void:
-	var inventar := spieler.inventar
-	$Mitte/Kasten/Rand/Liste/Tasten.text = Tasten.einsetzen(
-			"{baumenue} schließt das Menü. Die Schnellwahl {wahl_1} bis {wahl_9} geht auch ohne Menü.")
-	vorrat.text = "Du hast " + Rezepte.kosten_text(_verfuegbares()) + (" (mit Lager)" if inventar.lager_ist_nah() else "") \
-			+ ". Unreines Material zählt auch, du brauchst aber %d-mal so viel." % Rohstoffe.MEHRBEDARF
-	for i in _bauknoepfe.size():
+func auffrischen() -> void:
+	super()
+	var stufen := spieler.verbesserungen.stufen
+	for i in _baukarten.size():
 		var rezept := Rezepte.LISTE[i]
-		var vorhanden: bool = inventar.werkzeuge.has(rezept.name) or spieler.baumeister.schon_da(rezept)
-		var preis := "vorhanden" if vorhanden else Rezepte.kosten_text(rezept.kosten)
-		var nummer := "%d  " % (i + 1) if i < 9 else ""
-		_bauknoepfe[i].text = "%s%s  [%s]" % [nummer, rezept.name, preis]
-		_bauknoepfe[i].disabled = vorhanden or not inventar.reicht_fuer(rezept.kosten)
-	for i in _kaufknoepfe.size():
-		var eintrag := Verbesserungen.LISTE[i]
-		var kosten := spieler.verbesserungen.kosten(eintrag)
-		var voll := spieler.verbesserungen.ist_voll(eintrag)
-		var frei := spieler.verbesserungen.ist_frei(eintrag)
-		var preis := "fertig ausgebaut" if voll else Rezepte.kosten_text(kosten)
-		if not frei:
-			preis = "braucht: " + eintrag.braucht
-		_kaufknoepfe[i].text = "%s (%d von %d): %s  [%s]" % [
-			eintrag.name, spieler.verbesserungen.stufe(eintrag.name), eintrag.hoechstens, eintrag.text, preis
-		]
-		_kaufknoepfe[i].disabled = voll or not frei or not inventar.reicht_fuer(kosten)
+		var status := ""
+		if rezept.art == "werkzeug":
+			status = "vorhanden" if spieler.inventar.werkzeuge.has(rezept.name) else ""
+		elif rezept.has("hoechstens"):
+			status = "%d von %d" % [spieler.baumeister.anzahl(rezept.name), rezept.hoechstens]
+		var fertig: bool = status == "vorhanden" or spieler.baumeister.schon_da(rezept)
+		_baukarten[i].bild.zeigen("%s %s" % [rezept.name, stufen], Aussehen.bauteil.bind(rezept, stufen),
+				Vorschau.VORN if rezept.art == "werkzeug" else Vorschau.SCHRAEG)
+		_baukarten[i].zeigen(rezept.name, {} if fertig else rezept.kosten, status, true, spieler.inventar)
+	for i in _kaufkarten.size():
+		var eintrag := _angebote[i]
+		verbesserung_zeigen(_kaufkarten[i], eintrag, spieler.verbesserungen.stufe(eintrag.name),
+				"" if spieler.verbesserungen.ist_frei(eintrag) else eintrag.braucht)

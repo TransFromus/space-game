@@ -1,7 +1,7 @@
 class_name Spieler
 extends CharacterBody3D
 ## Spielfigur mit Ego-Kamera.
-## Laufen: WASD oder Pfeiltasten. Rennen: Umschalttaste. Umsehen: Maus. Springen: Leertaste. Abbauen: linke Maustaste (gedrückt halten). Benutzen: E.
+## Laufen: WASD oder Pfeiltasten. Rennen: Umschalttaste. Umsehen: Maus. Springen: Leertaste. Abbauen: linke Maustaste (gedrückt halten). Benutzen: E. Geräte öffnen: rechte Maustaste.
 ## Gebaut wird im Skript baumeister.gd.
 
 ## Meldet, wenn etwas Besonderes passiert. Der Begleiter hört darauf.
@@ -20,8 +20,6 @@ signal erlebnis(name: String)
 
 ## Sekunden zwischen zwei Schlägen beim Sammeln.
 @export var schlagpause: float = 0.35
-## So viel gibt ein Schlag mit einem Steinwerkzeug. Holzwerkzeuge geben 1 weniger, mit der Hand ist es immer 1.
-@export var ausbeute_mit_werkzeug: int = 3
 ## So viel schneller ist man mit der Umschalttaste.
 @export var renn_faktor: float = 1.75
 ## Über Stufen bis zu dieser Höhe (in Metern) läuft man einfach hinweg.
@@ -68,6 +66,8 @@ var _gleitzeit: float = 0.0
 @onready var gesundheit: Gesundheit = $Gesundheit
 @onready var verbesserungen: Verbesserungen = $Verbesserungen
 @onready var baumeister: Baumeister = $Baumeister
+@onready var hotbar: Hotbar = $Hotbar
+@onready var laser: Laser = $Laser
 
 
 func _ready() -> void:
@@ -218,7 +218,10 @@ func angesehenes() -> Object:
 
 ## Beim Bauen setzt dieselbe Taste Bauteile. Nach dem letzten Bauteil muss man sie erst loslassen.
 func _darf_abbauen() -> bool:
-	if not Input.is_action_pressed("abbauen") or not baumeister.auswahl.is_empty():
+	if not Input.is_action_pressed("abbauen") or not baumeister.auswahl.is_empty() or laser.rad_offen:
+		return false
+	# Wer ein Schiffsteil trägt, hat die Hände voll. Mit dem Lasergerät schlägt man nicht zu.
+	if traegt_teil or hotbar.aktuelles() == Laser.GERAET:
 		return false
 	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
@@ -227,29 +230,23 @@ func _darf_abbauen() -> bool:
 func _sammeln(delta: float) -> void:
 	_pause = maxf(_pause - delta, 0.0)
 	var rohstoff := angesehenes() as Rohstoff
-	var werkzeug := inventar.bestes(rohstoff.werkzeug) if rohstoff else ""
-	hand.zeigen(werkzeug)
+	var werkzeug := hotbar.aktuelles()
+	hand.zeigen("" if traegt_teil else werkzeug)
 	if rohstoff == null or _pause > 0.0 or not _darf_abbauen():
 		return
 	if not inventar.rucksack.hat_platz(rohstoff.material_name()):
 		_pause = 1.0
 		inventar.voll.emit()
 		return
-	if rohstoff.abbauen():
-		_pause = schlagpause
-		hand.schwingen()
-		if rohstoff.uebrig == 0:
-			Klang.spielen(Rohstoffe.LISTE[rohstoff.art].bruch)
-		else:
-			Klang.spielen(Rohstoffe.LISTE[rohstoff.art].schlag)
-		inventar.hinzufuegen(rohstoff.material_name(), ausbeute(werkzeug))
-
-
-## Wie viel ein Schlag mit diesem Werkzeug bringt.
-func ausbeute(werkzeug: String) -> int:
-	if werkzeug.is_empty():
-		return 1
-	return ausbeute_mit_werkzeug - (1 if werkzeug.begins_with("Holz") else 0)
+	if rohstoff.uebrig <= 0.0:
+		return
+	var anteil := 1.0 / Werkzeuge.schlaege(werkzeug, rohstoff, self)
+	var menge := rohstoff.abbauen(anteil, Werkzeuge.ertrag(werkzeug, rohstoff, self))
+	_pause = schlagpause
+	hand.schwingen()
+	Klang.spielen(Rohstoffe.LISTE[rohstoff.art]["bruch" if rohstoff.uebrig == 0.0 else "schlag"])
+	if menge > 0:
+		inventar.hinzufuegen(rohstoff.material_name(), menge)
 
 
 ## Benutzt das Angesehene, zum Beispiel den Generator oder das Raumschiff.
@@ -266,6 +263,13 @@ func _benutzen() -> void:
 		ding.benutzen(self)
 
 
+## Öffnet das Fenster des angesehenen Geräts, zum Beispiel vom Lager.
+func geraet_oeffnen() -> void:
+	var ding := angesehenes()
+	if ding and ding.has_method("oeffnen") and not traegt_teil:
+		ding.oeffnen(self)
+
+
 ## Spielt alle zwei Meter ein Schrittgeräusch, passend zum Untergrund.
 func _schritte(delta: float) -> void:
 	if is_on_floor() or im_wasser():
@@ -279,7 +283,7 @@ func _untergrund() -> String:
 	if global_position.y < Gelaende.WASSER - 0.05:
 		return "wasser"
 	var kontakt := get_last_slide_collision()
-	if kontakt and kontakt.get_collider() is Bauteil:
+	if kontakt and (kontakt.get_collider() is Bauteil or kontakt.get_collider().owner is Raumschiff):
 		return "bau"
 	if get_floor_normal().y < 0.8 or global_position.y > 18.0:
 		return "fels"

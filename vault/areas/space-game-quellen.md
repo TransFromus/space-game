@@ -7,13 +7,13 @@ aliases: [Lizenzen, Assets, Quellen Weltraumspiel]
 Im Spiel steckt nur, was man auch in einem verkauften Spiel benutzen darf. CC0 heißt: Der Urheber verzichtet auf alle Rechte. Man darf alles damit machen, auch verkaufen, und muss niemanden nennen.
 
 ## 3D-Modelle
-Alle von Kenney ([kenney.nl](https://kenney.nl)), Lizenz CC0. Größe und Farben sind angepasst, das macht `werkzeuge/modelle.py`. Heckflosse und Halterungen am Raumschiff, seine Räume mit allen Möbeln (`werkzeuge/innenraum.py`), das Fahrzeug mit Kran und die Lagerkiste sind selbst gemacht, ebenso alle Icons (`spiel/icons/`).
+Alle von Kenney ([kenney.nl](https://kenney.nl)), Lizenz CC0. Größe und Farben sind angepasst, das macht `werkzeuge/modelle.py`. Heckflosse und Halterungen am Raumschiff, seine Räume mit allen Möbeln (`werkzeuge/innenraum.py`), die Außenhaut, Werkbank und Kleiderschrank, das Fahrzeug mit Kran, Lager, Drohnenstation und die sichtbaren Verbesserungen sind selbst gemacht, ebenso alle Icons (`spiel/icons/`).
 
 | Paket | Benutzt für | Quelle |
 | --- | --- | --- |
-| Nature Kit 2.1 | Bäume, Steine, Felsen, Büsche, Blumen, Pilze, Schilf | [kenney.nl](https://kenney.nl/assets/nature-kit) |
-| Space Kit 2.0 | Raumschiff, Drohne, Generator, Tank, Antenne, Reinigungsmaschine, Kraftfeldgenerator | [kenney.nl](https://kenney.nl/assets/space-kit) |
-| Survival Kit 2.0 | Holz- und Steinwerkzeuge | [kenney.nl](https://kenney.nl/assets/survival-kit) |
+| Nature Kit 2.1 | Bäume, Baumstümpfe, Steine, Felsen, Büsche, Blumen, Pilze, Schilf | [kenney.nl](https://kenney.nl/assets/nature-kit) |
+| Space Kit 2.0 | Drohne, Spielerfigur, Eisenerz, Lasergerät, Generator, Tank, Antenne, Reinigungsmaschine, Kraftfeldgenerator | [kenney.nl](https://kenney.nl/assets/space-kit) |
+| Survival Kit 2.0 | Holz-, Stein- und Eisenwerkzeuge | [kenney.nl](https://kenney.nl/assets/survival-kit) |
 | Building Kit 1.0 | Boden, Wand, Türrahmen, Dach | [kenney.nl](https://kenney.nl/assets/building-kit) |
 
 ## Bodentexturen
@@ -79,7 +79,6 @@ Damit werden die Dateien vorbereitet. Sie sind nicht im Spiel enthalten.
 | Python | PSF | Alle Skripte in `werkzeuge/` |
 | NumPy | BSD | Modelle, Bodentextur, Töne |
 | Pillow | MIT-CMU | Bodentextur, Farben der Modelle |
-| Shapely | BSD | Modelle |
 | FFmpeg | GPL | Töne schneiden und umwandeln |
 | coqui-tts | MPL 2.0 | Stimme erzeugen |
 | gruut | MIT | Aussprache für die Stimme |

@@ -61,6 +61,7 @@ func _ready() -> void:
 	for netz: MeshInstance3D in $Innenraum.find_children("*", "MeshInstance3D", true, false):
 		var form := CollisionShape3D.new()
 		form.shape = netz.mesh.create_trimesh_shape()
+		form.transform = $Innenraum.global_transform.affine_inverse() * netz.global_transform
 		$Innenraum.add_child(form)
 	for eintrag in Planeten.LISTE:
 		_kugeln.append(_planet_bauen(eintrag))

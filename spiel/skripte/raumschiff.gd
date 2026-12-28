@@ -1,15 +1,25 @@
 class_name Raumschiff
-extends StaticBody3D
-## Das kaputte Raumschiff. Hier gibt man Teile ab, baut sie ein und fliegt am Ende weg.
+extends Node3D
+## Das abgestürzte Raumschiff. Es sieht innen und außen aus wie das aus der Lobby, und man kann hineingehen.
+## Von außen gibt man Teile ab und baut sie ein. Vom Pilotensitz aus fliegt man am Ende weg.
 
 ## So schief liegt das Schiff nach dem Absturz (Drehung um die Längsachse).
-const NEIGUNG := 0.175
+const NEIGUNG := 0.05
+## Wo es auf dem Planeten steht (x und z), und wie viel Platz es dort braucht. Die Rampe zeigt nach Süden (+z).
+const ORT := Vector2(0, -2)
+const GRUNDFLAECHE := Rect2(-7.0, -14.0, 14.0, 17.4)
 
 ## Im Titelbild ist das Schiff schon heil und fliegt.
 @export var immer_heil: bool = false
 
 @onready var reparatur: Reparatur = get_node_or_null("../Reparatur")
+@onready var neigung: Node3D = $Neigung
 @onready var einbau: Node3D = $Neigung/Einbau
+
+
+## Liegt diese Stelle unter dem Schiff oder näher als so viele Meter daran?
+static func im_weg(ort: Vector2, abstand: float) -> bool:
+	return GRUNDFLAECHE.grow(abstand).has_point(ort)
 
 
 func _ready() -> void:
@@ -20,17 +30,38 @@ func _ready() -> void:
 	if immer_heil:
 		$Luftzone.aktiv = false
 		$Rauch.visible = false
+		fliegt(true)
 		return
+	for netz: MeshInstance3D in $Neigung/Rumpf.find_children("*", "MeshInstance3D", true, false):
+		var form := CollisionShape3D.new()
+		form.shape = netz.mesh.create_trimesh_shape()
+		form.transform = (netz.get_parent() as Node3D).transform * netz.transform
+		$Neigung/Rumpf.add_child(form)
+	$Neigung/Tuer.figur = get_node_or_null("../Spieler")
+	fliegt(false)
 	if reparatur:
 		reparatur.geaendert.connect(_auffrischen)
 		_auffrischen()
 
 
+## Beim Fliegen ist die Luke zu und die Rampe eingefahren.
+func fliegt(ja: bool) -> void:
+	$Neigung/Luke.visible = ja
+	$Neigung/Rumpf/Rampe.visible = not ja
+	$Neigung/Lichter.visible = not immer_heil
+	neigung.rotation.z = 0.0 if ja and immer_heil else NEIGUNG
+
+
+## Ist dieser Punkt in einem der Räume?
+func ist_drinnen(punkt: Vector3) -> bool:
+	return AABB(Vector3(-3.2, -0.4, -8.6), Vector3(6.4, 3.2, 11.2)).has_point(neigung.to_local(punkt))
+
+
 func hinweis_text(spieler: Spieler) -> String:
-	if reparatur == null:
-		return ""
 	if reparatur.getragen() >= 0:
 		return "{benutzen}: %s ablegen" % Schiffsteile.LISTE[reparatur.getragen()].name
+	if ist_drinnen(spieler.global_position):
+		return ""
 	var nummer := reparatur.naechstes()
 	if nummer >= 0:
 		var kosten := Schiffsteile.kosten(nummer)
@@ -38,18 +69,20 @@ func hinweis_text(spieler: Spieler) -> String:
 			return "{benutzen}: %s einbauen (%s)" % [Schiffsteile.titel(nummer), Rezepte.kosten_text(kosten)]
 		return "%s einbauen kostet %s" % [Schiffsteile.titel(nummer), Rezepte.kosten_text(kosten)]
 	if reparatur.fertig():
-		return "{benutzen}: Starten und wegfliegen"
+		return "Alles repariert. Setz dich im Cockpit auf den Pilotensitz"
 	return "Es fehlen noch %d Schiffsteile" % (reparatur.anzahl("verloren") + reparatur.anzahl("geladen"))
 
 
-func benutzen(_spieler: Spieler) -> void:
-	if reparatur == null:
-		return
+func benutzen(spieler: Spieler) -> void:
 	if reparatur.getragen() >= 0:
 		reparatur.abgeben()
-	elif reparatur.anzahl("geborgen") > 0:
+	elif reparatur.anzahl("geborgen") > 0 and not ist_drinnen(spieler.global_position):
 		reparatur.einbauen()
-	elif reparatur.fertig():
+
+
+## Vom Pilotensitz aus geht es los, sobald alles eingebaut ist.
+func starten() -> void:
+	if reparatur.fertig():
 		$"../Abflug".starten()
 
 

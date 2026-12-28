@@ -3,6 +3,7 @@ class_name Modelle
 
 static var _netze: Dictionary[String, Mesh] = {}
 static var _formen: Dictionary[Mesh, Shape3D] = {}
+static var _dicken: Dictionary[Mesh, float] = {}
 
 
 static func netz(name: String) -> Mesh:
@@ -18,3 +19,14 @@ static func form(netz_: Mesh) -> Shape3D:
 	if not _formen.has(netz_):
 		_formen[netz_] = netz_.create_convex_shape()
 	return _formen[netz_]
+
+
+## Wie dick ein Baum oder Baumstumpf kurz über dem Boden ist.
+static func dicke_unten(netz_: Mesh) -> float:
+	if not _dicken.has(netz_):
+		var weite := 0.05
+		for punkt in netz_.get_faces():
+			if punkt.y < 0.2:
+				weite = maxf(weite, Vector2(punkt.x, punkt.z).length())
+		_dicken[netz_] = weite * 2.0
+	return _dicken[netz_]

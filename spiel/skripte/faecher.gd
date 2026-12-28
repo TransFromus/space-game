@@ -66,8 +66,11 @@ func hat_platz(art: String) -> bool:
 		return fach.is_empty() or (fach.art == art and fach.anzahl < STAPEL))
 
 
+func ist_leer() -> bool:
+	return inhalt.all(func(fach: Dictionary) -> bool: return fach.is_empty())
+
+
 func leeren() -> void:
-	inhalt.fill({})
 	for i in inhalt.size():
 		inhalt[i] = {}
 	geaendert.emit()

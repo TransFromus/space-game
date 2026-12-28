@@ -63,6 +63,13 @@ func _ready() -> void:
 	reset_physics_interpolation()
 	_kran_stellen()
 	last_wiederherstellen()
+	spieler.verbesserungen.geaendert.connect(_anbauten_zeigen)
+	_anbauten_zeigen()
+
+
+## Jede Stufe vom stärkeren Motor sieht man am Auspuff.
+func _anbauten_zeigen() -> void:
+	Anbauten.auffrischen(self, "Fahrzeug", spieler.verbesserungen.stufen)
 
 
 func hinweis_text(_spieler: Spieler) -> String:

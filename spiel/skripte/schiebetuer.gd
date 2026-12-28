@@ -14,7 +14,11 @@ var _anteil: float = 0.0
 
 
 func _physics_process(delta: float) -> void:
-	var nah := Vector2(figur.position.x - _zu.x, figur.position.z - _zu.z).length() < reichweite
+	if figur == null:
+		return
+	# Auf dem Planeten liegt das Schiff schief. Deshalb zählt, wo die Figur vom Schiff aus gesehen ist.
+	var ort: Vector3 = get_parent().to_local(figur.global_position)
+	var nah := Vector2(ort.x - _zu.x, ort.z - _zu.z).length() < reichweite
 	if nah != _offen:
 		_offen = nah
 		Klang.spielen("tuer")

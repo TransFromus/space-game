@@ -9,6 +9,9 @@
 [ext_resource type="PackedScene" path="res://szenen/anzeige.tscn" id="4"]
 [ext_resource type="Script" path="res://skripte/linke_hand.gd" id="8"]
 [ext_resource type="Script" path="res://skripte/gesundheit.gd" id="9"]
+[ext_resource type="Script" path="res://skripte/hotbar.gd" id="10"]
+[ext_resource type="Script" path="res://skripte/laser.gd" id="11"]
+[ext_resource type="Script" path="res://skripte/laserrad.gd" id="12"]
 
 [sub_resource type="CapsuleShape3D" id="form"]
 radius = 0.35
@@ -63,6 +66,12 @@ script = ExtResource("3")
 [node name="Gesundheit" type="Node" parent="."]
 script = ExtResource("9")
 
+[node name="Hotbar" type="Node" parent="."]
+script = ExtResource("10")
+
+[node name="Laser" type="Node3D" parent="."]
+script = ExtResource("11")
+
 [node name="Verbesserungen" type="Node" parent="."]
 script = ExtResource("7")
 
@@ -70,3 +79,12 @@ script = ExtResource("7")
 script = ExtResource("5")
 
 [node name="Anzeige" parent="." instance=ExtResource("4")]
+
+[node name="Laserrad" type="Control" parent="Anzeige"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("12")

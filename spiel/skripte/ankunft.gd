@@ -71,8 +71,8 @@ func starten() -> void:
 ## Der Begleiter kreist langsam um das Schiff und sieht es dabei an.
 func _process(delta: float) -> void:
 	_winkel += delta * 0.7
-	var mitte := raumschiff.global_position + Vector3(0, 2.2, 0)
-	var platz := mitte + Vector3(cos(_winkel) * 5.4, 1.2 + sin(_winkel * 2.3) * 0.3, sin(_winkel) * 5.8)
+	var mitte := raumschiff.global_position + Vector3(0, 2.2, -3.0)
+	var platz := mitte + Vector3(cos(_winkel) * 7.0, 1.2 + sin(_winkel * 2.3) * 0.3, sin(_winkel) * 11.0)
 	begleiter.global_position = platz
 	begleiter.look_at(mitte if scanner.visible else kamera.global_position)
 
@@ -119,7 +119,7 @@ func _scan_beginnen() -> void:
 ## Schiebt den Lichtring vom Bug zum Heck und wieder zurück. anteil läuft von 0 bis 1.
 func _scannen(anteil: float) -> void:
 	var hin_und_her := 1.0 - absf(1.0 - 2.0 * anteil)
-	scanner.global_position = raumschiff.global_position + Vector3(0, 1.6, lerpf(-5.2, 5.2, hin_und_her))
+	scanner.global_position = raumschiff.global_position + Vector3(0, 1.6, lerpf(-11.5, 5.0, hin_und_her))
 
 
 func _tafel_zeigen() -> void:

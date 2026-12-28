@@ -49,6 +49,7 @@ func starten() -> void:
 	begleiter.scale = Vector3.ONE
 	begleiter.auftreten(true)
 	raumschiff.get_node("Luftzone").aktiv = false
+	raumschiff.fliegt(true)
 	_start = raumschiff.global_transform
 	kamera.global_position = _start.origin + Vector3(13, 5.5, 19)
 	kamera.look_at(_start.origin + Vector3.UP)
@@ -83,7 +84,7 @@ func _tafel_zeigen() -> void:
 	begleiter.sprechblase.hide()
 	var minuten := roundi(begleiter.gemeinsame_zeit / 60.0)
 	bilanz.text = "Du hast das Raumschiff repariert und den Planeten verlassen.\n\nSpielzeit: %d Minuten\nDrohnen: %d\nBauteile: %d" % [
-		minuten, spieler.verbesserungen.stufe("Sammeldrohne"), get_tree().get_nodes_in_group("bauteile").size()
+		minuten, spieler.baumeister.anzahl("Drohnenstation"), get_tree().get_nodes_in_group("bauteile").size()
 	]
 	tafel.visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -97,6 +98,7 @@ func _weiterspielen() -> void:
 	raumschiff.reset_physics_interpolation()
 	raumschiff.get_node("Neigung").rotation.z = Raumschiff.NEIGUNG
 	raumschiff.get_node("Luftzone").aktiv = true
+	raumschiff.fliegt(false)
 	spieler.process_mode = Node.PROCESS_MODE_INHERIT
 	spieler.visible = true
 	spieler.anzeige.visible = true

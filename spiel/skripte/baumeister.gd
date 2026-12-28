@@ -1,7 +1,8 @@
 class_name Baumeister
 extends Node3D
-## Bauen: Q oder die Schnellwahl (1 bis 9) wählt ein Rezept, ein durchsichtiges Vorschaubild zeigt den Platz.
+## Bauen: Im Baumenü (Q) wählt man ein Rezept, ein durchsichtiges Vorschaubild zeigt den Platz.
 ## Linksklick baut, Rechtsklick bricht ab, X reißt das angesehene Bauteil ab.
+## Ist nichts ausgewählt, öffnet der Rechtsklick das angesehene Gerät.
 
 const FELD := 2.0
 const REICHWEITE := 6.0
@@ -33,15 +34,15 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or spieler.tot or spieler.fahrzeug:
 		return
-	for i in mini(Rezepte.LISTE.size(), 9):
-		if event.is_action_pressed("wahl_%d" % (i + 1)):
-			waehlen(Rezepte.LISTE[i])
 	if event.is_action_pressed("abreissen"):
 		abreissen()
 	elif event.is_action_pressed("abbauen"):
 		bauen()
 	elif event.is_action_pressed("abbrechen"):
-		abbrechen()
+		if auswahl.is_empty():
+			spieler.geraet_oeffnen()
+		else:
+			abbrechen()
 
 
 func _physics_process(_delta: float) -> void:
@@ -58,15 +59,19 @@ func _physics_process(_delta: float) -> void:
 	_farbe.albedo_color = Color(0.4, 1, 0.5, 0.45) if hindernis.is_empty() else Color(1, 0.3, 0.3, 0.45)
 
 
-## Von manchen Geräten darf man nur ein Stück haben.
+## Von manchen Geräten darf man nur eine bestimmte Anzahl haben.
 func schon_da(rezept: Dictionary) -> bool:
-	return rezept.get("einmalig", false) and gebaut(rezept.name)
+	return rezept.has("hoechstens") and anzahl(rezept.name) >= rezept.hoechstens
 
 
 ## Steht so ein Bauteil oder Gerät schon irgendwo?
 func gebaut(titel: String) -> bool:
-	return (get_tree().get_nodes_in_group("bauteile") + get_tree().get_nodes_in_group("fahrzeuge")).any(
-			func(ding: Node) -> bool: return not ding.is_queued_for_deletion() and ding.rezept.get("name", "") == titel)
+	return anzahl(titel) > 0
+
+
+func anzahl(titel: String) -> int:
+	return (get_tree().get_nodes_in_group("bauteile") + get_tree().get_nodes_in_group("fahrzeuge")).filter(
+			func(ding: Node) -> bool: return not ding.is_queued_for_deletion() and ding.rezept.get("name", "") == titel).size()
 
 
 ## Werkzeuge werden sofort hergestellt, für alles andere erscheint die Vorschau.
@@ -117,6 +122,7 @@ func bauen() -> void:
 	match auswahl.name:
 		"Generator": spieler.erlebnis.emit("generator_gebaut")
 		"Wand", "Türrahmen": spieler.erlebnis.emit("wand")
+		"Drohnenstation": spieler.erlebnis.emit("drohne")
 		_: spieler.erlebnis.emit(auswahl.name)
 	# Bis zum nächsten Physik-Schritt sperren, damit ein Doppelklick nicht zweimal baut.
 	hindernis = "Hier ist kein Platz"
@@ -139,6 +145,8 @@ func setzen(rezept: Dictionary, lage: Transform3D) -> Node3D:
 func abreissen() -> void:
 	var bauteil := spieler.angesehenes() as Node3D
 	if not (bauteil is Bauteil or bauteil is Fahrzeug) or bauteil.is_queued_for_deletion():
+		return
+	if bauteil is Bauteil and not bauteil.darf_weg():
 		return
 	bauteil.abgerissen(spieler)
 	for art in bauteil.rezept.kosten:
@@ -219,6 +227,8 @@ func _dachstuetze(mitte: Vector3) -> float:
 func _hindernis_pruefen(platz: Transform3D) -> String:
 	if not inventar.reicht_fuer(auswahl.kosten):
 		return "Zu wenig Rohstoffe"
+	if Raumschiff.im_weg(Vector2(platz.origin.x, platz.origin.z), 0.6):
+		return "Zu nah am Raumschiff"
 	if auswahl.art == "dach" and is_inf(_dachstuetze(platz.origin - Vector3.UP * WANDHOEHE)):
 		return "Ein Dach braucht eine Wand"
 	var form := BoxShape3D.new()

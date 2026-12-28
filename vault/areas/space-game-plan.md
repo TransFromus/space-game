@@ -24,16 +24,16 @@ aliases: [Entwicklungsplan Weltraumspiel, Space Game Plan]
 - [[space-game-phase-d|Phase D: Steuerung und Begleiter]]: fertig, [[2026-12-28-phase-d|Bericht]] und [[2026-12-28-phase-d-nachtrag|Bericht zum Nachtrag]] und [[2026-12-28-begleiter-und-spielstand|Bericht zu Begleiter und Spielstand]]
 - [[space-game-phase-e|Phase E: Rohstoffe]]: fertig, [[2026-12-28-phase-e|Bericht]]
 - [[space-game-phase-f|Phase F: Steam]]: ruht bis auf Weiteres
-- [[space-game-phase-g|Phase G: Kernmechaniken]]: fertig, [[2026-12-28-phase-g|Bericht]]
+- [[space-game-phase-g|Phase G: Kernmechaniken]]: fertig, [[2026-12-28-phase-g|Bericht]] und [[2026-12-28-nachtrag-d-g|Bericht zum Nachtrag D und G]]
 - [[space-game-phase-h|Phase H: 3D-Lobby]]: fertig, [[2026-12-28-phase-h|Bericht]]
-- [[space-game-phase-i|Phase I: Drohnenstationen, Laser, Werkzeuge und Raumschiff]]: in Arbeit
+- [[space-game-phase-i|Phase I: Drohnenstationen, Laser, Werkzeuge und Raumschiff]]: fertig, [[2026-12-28-phase-i|Bericht]]
 
 ## Offen, nicht bauen
 - Belohnungen (Münzen bei Meilensteinen)
 - Shop
 - Schwerkraft pro Planet
 - Name des Zeit-Werkzeugs (Chronostrahl gesetzt, aber nicht bestätigt)
-- Spielstände nach Änderungen (Versionsnummer oder Neustart)
+- Spielstände nach Änderungen (Versionsnummer oder Neustart), bis dahin Versionsnummer mit Hinweis
 - Planetenluft und Regen (Werte sind in der Planetenauswahl sichtbar)
 - Texturen des Begleiters
 - Zweiter Planet

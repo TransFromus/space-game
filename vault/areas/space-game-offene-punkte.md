@@ -43,4 +43,10 @@ Diese Fragen hat Claude in den Berichten gestellt, Timon hat sie noch nicht bean
 - Name, Inhalt und Preis der Erweiterungen im Werbebanner, siehe [[2026-12-28-phase-h]]
 - Warum die Luft auf einem erdähnlichen Planeten nicht reicht, gehört zur Backstory, siehe [[2026-12-27-phase-a]]
 
+- Ob es bei einem Lager pro Planet bleibt, siehe [[2026-12-28-nachtrag-d-g]]
+- Schläge und Ertrag der Holzwerkzeuge, siehe [[2026-12-28-phase-i]]
+- Fundort und Menge des Eisens, siehe [[2026-12-28-phase-i]]
+- Kosten und Bedingungen zum Freischalten der Laser, siehe [[2026-12-28-phase-i]]
+- Wie schnell Bäume und Steine von selbst zurückkommen, siehe [[2026-12-28-phase-i]]
+
 Verknüpft mit [[space-game-plan]] und [[space-game]].

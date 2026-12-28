@@ -1,17 +1,22 @@
-"""Baut die Räume im Raumschiff und speichert sie in spiel/modelle/. Alles ist selbst gemacht, ohne fremde Modelle.
+"""Baut das Raumschiff von innen und außen und speichert es in spiel/modelle/.
 
-Aufruf: python3 innenraum.py
+Alles ist selbst gemacht, nur Antenne und Tank stammen aus dem Space Kit von Kenney.
+In der Lobby und auf dem Planeten stehen dieselben Räume. Auf dem Planeten kommt die Außenhaut dazu.
+
+Aufruf: python3 innenraum.py QUELLORDNER   (derselbe wie bei modelle.py)
 Vorne ist -z, der Boden liegt bei y = 0, alle Maße in Metern. Aufteilung von vorn nach hinten:
 Cockpit (z -8.5 bis -4.5), Wohnraum mit vier Betten (z -4.5 bis 2.5), darin hinten rechts die Küche
 und hinten links die Toilette mit eigener Tür.
 """
 import numpy as np
 
-from modelle import eigenbau, quader, zylinder
+from modelle import eigenbau, hexfarbe, laden, quader, speichern, zylinder
 
 HELL, WAND, GRAU, DUNKEL, ORANGE = "#d5dbe2", "#b9c1cb", "#7d8794", "#2b3038", "#e08a2e"
 STOFF, KISSEN, HOLZ, WEISS, BLAU = "#3f6f8f", "#e9e4d8", "#a9825a", "#eef1f4", "#6fd0ff"
 HOEHE = 2.6
+# Die Luke hinten im Wohnraum: von, bis, unten, oben.
+LUKE = (-0.6, 0.6, 0, 2.1)
 DICKE = 0.16
 
 
@@ -76,27 +81,170 @@ def zylinder_stehend(mitte, radius, hoehe, farbe, ecken=12):
     return np.stack([e[:, :, 1], e[:, :, 0], -e[:, :, 2]], 2) + np.array(mitte), f
 
 
-def huelle():
+def huelle(luke_offen=False):
+    """Boden, Wände und Decke. In der Lobby ist die Luke hinten zu, auf dem Planeten ist sie der Eingang."""
     teile = [
         kasten((-2.4, 2.4), (-0.2, 0), (-8.6, -4.5), GRAU), kasten((-3.2, 3.2), (-0.2, 0), (-4.5, 2.6), GRAU),
         kasten((-2.5, 2.5), (HOEHE, HOEHE + 0.2), (-8.6, -4.5), HELL), kasten((-3.3, 3.3), (HOEHE, HOEHE + 0.2), (-4.5, 2.6), HELL),
         # Läufer auf dem Boden
         kasten((-0.7, 0.7), (0, 0.012), (-8.0, 2.4), "#8f99a6"),
-        # Bug vor der Scheibe, den sieht man vom Pilotensitz aus
-        quader((0, 0.42, -9.6), (3.6, 0.5, 2.2), ORANGE), quader((0, 0.5, -10.9), (2.4, 0.3, 0.9), DUNKEL),
     ]
+    if not luke_offen:
+        teile += bug()
     teile += wand("z", -8.5, -2.4, 2.4, [(-2.1, 2.1, 0.95, 2.35)])
     teile += [kasten((x - 0.05, x + 0.05), (0.95, 2.35), (-8.56, -8.44), DUNKEL) for x in (-0.95, 0.95)]
     teile += wand("x", -2.4, -8.5, -4.5, [(-7.9, -5.7, 1.0, 2.2)]) + wand("x", 2.4, -8.5, -4.5, [(-7.9, -5.7, 1.0, 2.2)])
     teile += wand("z", -4.5, -3.2, 3.2, [(-0.85, 0.85, 0, 2.2)])
     teile += wand("x", -3.2, -4.5, 2.5) + wand("x", 3.2, -4.5, 2.5, [(-3.9, -0.7, 0.95, 2.15)])
-    teile += wand("z", 2.5, -3.2, 3.2)
+    teile += wand("z", 2.5, -3.2, 3.2, [LUKE] if luke_offen else [])
     # Trennwände der Toilette
     teile += wand("z", 0.45, -3.2, -1.1) + wand("x", -1.1, 0.45, 2.5, [(1.0, 1.9, 0, 2.1)])
-    # Luke zum Maschinenraum
-    teile += [kasten((-0.6, 0.6), (0.1, 2.1), (2.36, 2.43), GRAU), kasten((-0.5, 0.5), (0.2, 2.0), (2.33, 2.37), DUNKEL),
-              kasten((0.25, 0.4), (1.0, 1.2), (2.29, 2.34), ORANGE)]
+    if not luke_offen:
+        teile += luke()
     return teile
+
+
+def luke():
+    """Die geschlossene Luke hinten im Wohnraum."""
+    return [kasten((-0.6, 0.6), (0, 2.1), (2.36, 2.74), GRAU), kasten((-0.5, 0.5), (0.2, 2.0), (2.33, 2.37), DUNKEL),
+            kasten((0.25, 0.4), (1.0, 1.2), (2.29, 2.34), ORANGE)]
+
+
+def verbinden(vorn, z_vorn, hinten, z_hinten, farbe):
+    """Ein Körper zwischen zwei Umrissen aus gleich vielen (x, y)-Punkten, gegen den Uhrzeiger von hinten gesehen."""
+    a = np.array([(x, y, z_vorn) for x, y in vorn], float)
+    b = np.array([(x, y, z_hinten) for x, y in hinten], float)
+    n, dreiecke = len(a), []
+    for i in range(n):
+        j = (i + 1) % n
+        dreiecke += [[a[i], a[j], b[i]], [a[j], b[j], b[i]]]
+    for i in range(1, n - 1):
+        dreiecke += [[a[0], a[i + 1], a[i]], [b[0], b[i], b[i + 1]]]
+    dreiecke = np.array(dreiecke)
+    return dreiecke, np.tile(hexfarbe(farbe), (len(dreiecke), 3, 1))
+
+
+def trapez(unten, oben, y_unten, y_oben):
+    """Umriss mit halber Breite unten und oben."""
+    return [(-unten, y_unten), (unten, y_unten), (oben, y_oben), (-oben, y_oben)]
+
+
+def achteck(x, y, radius):
+    winkel = np.pi / 8 + np.arange(8) * np.pi / 4
+    return [(x + radius * np.cos(w), y + radius * np.sin(w)) for w in winkel]
+
+
+def bug():
+    """Die Nase vor der Cockpitscheibe. Man sieht sie auch vom Pilotensitz aus."""
+    return [
+        verbinden(trapez(1.0, 0.9, 0.0, 0.4), -11.8, trapez(2.68, 2.5, -0.5, 0.84), -8.7, HELL),
+        verbinden(trapez(0.5, 0.45, 0.02, 0.43), -11.75, trapez(1.2, 1.1, 0.1, 0.88), -8.7, ORANGE),
+        verbinden(trapez(0.9, 0.8, 0.05, 0.32), -12.0, trapez(1.02, 0.92, -0.02, 0.42), -11.7, DUNKEL),
+    ]
+
+
+def fluegel(seite):
+    def umriss(von, bis, dicke):
+        # Der Flügel läuft nach außen, deshalb wird er entlang z gebaut und danach gedreht.
+        return [(von, 0.32 - dicke), (bis, 0.32 - dicke), (bis, 0.32 + dicke), (von, 0.32 + dicke)]
+
+    teile = []
+    for innen, aussen, a, b, farbe in ((3.46, 6.6, (-0.6, 2.4, 0.2), (0.9, 2.4, 0.1), HELL), (6.6, 7.0, (0.6, 2.7, 0.16), (0.8, 2.7, 0.13), ORANGE)):
+        e, f = verbinden(umriss(*a), innen, umriss(*b), aussen, farbe)
+        # (z, y, x) wird zu (x, y, z). Beim Tauschen dreht sich die Richtung der Dreiecke um.
+        e = np.stack([e[:, :, 2] * seite, e[:, :, 1], e[:, :, 0]], 2)
+        teile.append((e[:, ::-1] if seite > 0 else e, f))
+    return teile
+
+
+def aussenhaut():
+    fenster_vorn, fenster_seite, fenster_wohnen = (-2.1, 2.1, 0.95, 2.35), (-7.9, -5.7, 1.0, 2.2), (-3.9, -0.7, 0.95, 2.15)
+    teile = bug()
+    teile += wand("z", -8.66, -2.68, 2.68, [fenster_vorn], HELL)
+    teile += wand("x", -2.6, -8.7, -4.6, [fenster_seite], HELL) + wand("x", 2.6, -8.7, -4.6, [fenster_seite], HELL)
+    teile += wand("z", -4.66, -3.48, -2.5, (), HELL) + wand("z", -4.66, 2.5, 3.48, (), HELL)
+    teile += wand("x", -3.4, -4.7, 2.7, (), HELL) + wand("x", 3.4, -4.7, 2.7, [fenster_wohnen], HELL)
+    teile += wand("z", 2.66, -3.48, 3.48, [LUKE], HELL)
+    teile += [
+        # Dach mit schrägen Kanten, unten eine dunkle Wanne
+        verbinden(trapez(2.68, 1.7, 2.6, 2.75), -8.95, trapez(2.68, 1.9, 2.6, 3.1), -7.6, HELL),
+        verbinden(trapez(2.68, 1.9, 2.6, 3.1), -7.6, trapez(2.68, 1.9, 2.6, 3.1), -4.7, HELL),
+        verbinden(trapez(3.48, 2.4, 2.6, 3.25), -4.74, trapez(3.48, 2.4, 2.6, 3.25), 2.74, HELL),
+        verbinden(trapez(0.5, 0.45, 3.0, 3.31), -4.9, trapez(0.5, 0.45, 3.0, 3.31), 2.76, ORANGE),
+        verbinden(trapez(1.9, 2.68, -0.55, 0.0), -8.74, trapez(1.9, 2.68, -0.55, 0.0), -4.7, DUNKEL),
+        verbinden(trapez(2.6, 3.48, -0.55, 0.0), -4.74, trapez(2.6, 3.48, -0.55, 0.0), 2.74, DUNKEL),
+        # Vordach über dem Eingang und die dunklen Anschlüsse für Tank und Triebwerk
+        kasten((-0.85, 0.85), (2.3, 2.45), (2.7, 3.5), ORANGE),
+        verbinden(achteck(-2.1, 1.35, 0.85), 2.7, achteck(-2.1, 1.35, 0.85), 2.86, DUNKEL),
+        verbinden(achteck(2.1, 1.35, 1.05), 2.7, achteck(2.1, 1.35, 1.05), 2.9, DUNKEL),
+        kasten((-2.4, -1.8), (0.1, 0.45), (2.7, 4.6), GRAU),
+        # Sockel für Antenne und Heckflosse
+        kasten((-1.5, -0.7), (3.2, 3.34), (-3.4, -2.6), GRAU), kasten((-0.2, 0.2), (3.28, 3.4), (0.4, 2.5), GRAU),
+    ]
+    return teile + fluegel(-1)
+
+
+def raumschiff():
+    """Der Rumpf mit seinen Räumen und die sechs Teile, die beim Absturz abreißen. Alle haben ihren Platz am Schiff."""
+    eigenbau("schiff_rumpf", *huelle(True), *aussenhaut())
+    eigenbau("schiff_luke", *luke())
+    # Die Rampe zum Eingang. Beim Fliegen ist sie eingefahren.
+    rampe = [kasten((-0.75, 0.75), (-0.1, 0), (0, 2.5), GRAU)]
+    rampe += [kasten((-0.75, 0.75), (0, 0.015), (z, z + 0.12), ORANGE) for z in (0.3, 0.9, 1.5, 2.1)]
+    e, f = (np.concatenate(x) for x in zip(*rampe))
+    e[:, :, 1] -= e[:, :, 2] * 0.28
+    speichern("schiff_rampe", e + [0, 0, 2.7], f, True)
+    eigenbau("schiff_tragflaeche", *fluegel(1))
+    eigenbau(
+        "schiff_triebwerk", verbinden(achteck(2.1, 1.35, 0.98), 2.92, achteck(2.1, 1.35, 1.05), 3.5, HELL),
+        verbinden(achteck(2.1, 1.35, 1.09), 3.5, achteck(2.1, 1.35, 1.09), 3.85, ORANGE),
+        verbinden(achteck(2.1, 1.35, 1.0), 3.85, achteck(2.1, 1.35, 0.75), 4.7, GRAU),
+        verbinden(achteck(2.1, 1.35, 0.7), 4.7, achteck(2.1, 1.35, 0.95), 5.3, DUNKEL),
+        verbinden(achteck(2.1, 1.35, 0.8), 5.3, achteck(2.1, 1.35, 0.8), 5.32, BLAU))
+    e, f = verbinden(trapez(0.1, 0.1, 3.4, 5.1), 0, trapez(0.1, 0.1, 3.4, 5.1), 1.9, ORANGE)
+    # Nach oben wird die Flosse schmaler und zeigt nach hinten.
+    hoch = (e[:, :, 1] - 3.4) / 1.7
+    e[:, :, 2] = 0.5 + hoch * 1.3 + e[:, :, 2] * (1 - 0.5 * hoch)
+    eigenbau("schiff_heckflosse", (e, f), kasten((-0.14, 0.14), (5.08, 5.24), (1.75, 2.85), HELL))
+    # Die Scheibe hat einen festen Rahmen und durchsichtiges Glas.
+    rahmen = [kasten((-2.1, 2.1), y, (-8.72, -8.6), GRAU) for y in ((0.95, 1.03), (2.27, 2.35))]
+    rahmen += [kasten((x - 0.05, x + 0.05), (0.95, 2.35), (-8.72, -8.6), GRAU) for x in (-2.05, -0.95, 0.95, 2.05)]
+    glas = kasten((-2.05, 2.05), (1.0, 2.3), (-8.67, -8.65), BLAU)
+    deckkraft = [1.0] * len(rahmen) + [0.3]
+    e = np.concatenate([x[0] for x in rahmen + [glas]])
+    f = np.concatenate([np.dstack([x[1], np.full(x[1].shape[:2], d)]) for x, d in zip(rahmen + [glas], deckkraft)])
+    speichern("schiff_cockpitscheibe", e, f, True)
+
+    e, f, _ = laden("space-kit-remade", "barrel", {})
+    e = e - (e.reshape(-1, 3).min(0) + e.reshape(-1, 3).max(0)) / 2
+    e = e / np.ptp(e[:, :, 1]) * 1.9
+    speichern("schiff_treibstofftank", np.stack([e[:, :, 0], -e[:, :, 2], e[:, :, 1]], 2) + [-2.1, 1.35, 3.83], f)
+    e, f, _ = laden("space-kit-remade", "satelliteDish", {})
+    p = e.reshape(-1, 3)
+    e = (e - [(p[:, 0].min() + p[:, 0].max()) / 2, p[:, 1].min(), (p[:, 2].min() + p[:, 2].max()) / 2]) * 2.2
+    speichern("schiff_antenne", e + [-1.1, 3.34, -3.0], f)
+
+
+def werkbank():
+    """Die Vorderseite zeigt nach vorn (-z)."""
+    return [
+        kasten((-0.65, 0.65), (0.84, 0.92), (-0.32, 0.3), HOLZ), kasten((-0.62, 0.62), (0, 0.84), (-0.1, 0.28), GRAU),
+        kasten((-0.62, -0.5), (0, 0.84), (-0.3, -0.2), DUNKEL), kasten((0.5, 0.62), (0, 0.84), (-0.3, -0.2), DUNKEL),
+        kasten((-0.65, 0.65), (0.92, 1.75), (0.22, 0.28), DUNKEL),
+        kasten((-0.5, -0.44), (1.2, 1.6), (0.16, 0.22), HOLZ), kasten((-0.58, -0.36), (1.5, 1.62), (0.14, 0.22), GRAU),
+        kasten((-0.2, 0.2), (1.25, 1.6), (0.19, 0.22), BLAU),
+        kasten((0.35, 0.41), (1.15, 1.6), (0.16, 0.22), ORANGE), kasten((0.48, 0.54), (1.25, 1.6), (0.16, 0.22), GRAU),
+        kasten((0.2, 0.5), (0.92, 1.06), (-0.2, 0.05), ORANGE), zylinder_stehend((-0.3, 0.96, -0.1), 0.12, 0.08, GRAU),
+    ]
+
+
+def kleiderschrank():
+    return [
+        kasten((-0.6, 0.6), (0, 2.1), (-0.22, 0.28), HELL), kasten((-0.01, 0.01), (0.1, 2.0), (-0.24, -0.22), DUNKEL),
+        kasten((-0.57, -0.04), (0.12, 1.98), (-0.25, -0.22), STOFF), kasten((0.04, 0.57), (0.12, 1.98), (-0.25, -0.22), STOFF),
+        kasten((-0.12, -0.08), (0.95, 1.2), (-0.29, -0.25), ORANGE), kasten((0.08, 0.12), (0.95, 1.2), (-0.29, -0.25), ORANGE),
+        kasten((-0.62, 0.62), (2.1, 2.16), (-0.25, 0.3), ORANGE),
+    ]
 
 
 def einrichtung():
@@ -137,6 +285,9 @@ def einrichtung():
 
 
 if __name__ == "__main__":
+    raumschiff()
+    eigenbau("werkbank", *werkbank())
+    eigenbau("kleiderschrank", *kleiderschrank())
     eigenbau("innen_huelle", *huelle())
     eigenbau("innen_einrichtung", *einrichtung())
     eigenbau("innen_tuer", kasten((-0.03, 0.03), (0, 2.1), (-0.45, 0.45), ORANGE), kasten((-0.045, 0.045), (1.0, 1.1), (0.25, 0.37), DUNKEL))

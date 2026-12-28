@@ -21,6 +21,7 @@ var _pochen: float = 0.0
 @onready var tasten: Label = $Tasten
 @onready var gefahr: TextureRect = $Gefahr
 @onready var todesbild: ColorRect = $Todesbild
+@onready var hotbarleiste := Hotbarleiste.new(spieler)
 
 
 func _ready() -> void:
@@ -29,8 +30,26 @@ func _ready() -> void:
 		_teile_zahl = _zeile_anlegen(load("res://icons/schiffsteil.svg"), "Schiffsteile").get_node("Zahl")
 		reparatur.geaendert.connect(_inventar_zeigen)
 	inventar.geaendert.connect(_inventar_zeigen)
+	_hotbar_aufbauen.call_deferred()
 	# Erst zeigen, wenn die ganze Szene bereit ist.
 	_inventar_zeigen.call_deferred()
+
+
+## Die Hotbar sitzt unten in der Mitte.
+func _hotbar_aufbauen() -> void:
+	hotbarleiste.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 14)
+	hotbarleiste.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	add_child(hotbarleiste)
+	move_child(hotbarleiste, 1)
+	spieler.hotbar.geaendert.connect(_hotbar_zeigen)
+	spieler.laser.geaendert.connect(_hotbar_zeigen)
+	spieler.verbesserungen.geaendert.connect(_hotbar_zeigen)
+	_hotbar_zeigen()
+
+
+func _hotbar_zeigen() -> void:
+	hotbarleiste.markiert = spieler.hotbar.gewaehlt
+	hotbarleiste.auffrischen()
 
 
 func _process(delta: float) -> void:
@@ -49,8 +68,10 @@ func _process(delta: float) -> void:
 	hinweis.offset_top = 150.0 if spieler.fahrzeug else 30.0
 	hinweis.text = Tasten.einsetzen(_hinweis_text())
 	ziel.text = "Ziel: " + Tasten.einsetzen(Sprueche.ZIELE[naechstes_ziel()].ziel)
+	# Mit vollen Händen lässt sich nichts auswählen.
+	hotbarleiste.modulate.a = 0.35 if spieler.traegt_teil or spieler.fahrzeug else 1.0
 	tasten.text = "" if spieler.fahrzeug else Tasten.einsetzen(
-			"{baumenue}: Bauen und Verbessern\n{inventar}: Rucksack\n{begleiter}: Begleiter rufen")
+			"{baumenue}: Bauen und Verbessern\n{inventar}: Inventar\n{begleiter}: Begleiter rufen")
 
 
 func _zeile_anlegen(icon: Texture2D, titel: String) -> Control:
@@ -98,6 +119,8 @@ func tod_zeigen() -> void:
 func _hinweis_text() -> String:
 	if spieler.fahrzeug:
 		return spieler.fahrzeug.fahrhinweis()
+	if spieler.laser.rad_offen:
+		return ""
 	if not baumeister.auswahl.is_empty():
 		if baumeister.hindernis.is_empty():
 			return "{abbauen}: %s setzen, {abbrechen}: abbrechen" % baumeister.auswahl.name
@@ -107,6 +130,8 @@ func _hinweis_text() -> String:
 	var ding := spieler.angesehenes()
 	if ding is Rohstoff and not inventar.rucksack.hat_platz(ding.material_name()):
 		return "Dein Rucksack ist voll"
+	if spieler.hotbar.aktuelles() == Laser.GERAET and ding is Rohstoff:
+		return ""
 	if ding and ding.has_method("hinweis_text"):
 		return ding.hinweis_text(spieler)
 	return ""
@@ -124,9 +149,9 @@ func naechstes_ziel() -> String:
 		return "generator"
 	if not _ein_generator_laeuft():
 		return "brennholz"
-	if inventar.bestes("Axt") != "Steinaxt" or inventar.bestes("Spitzhacke") != "Steinspitzhacke":
+	if inventar.bestes("Axt").begins_with("Holz") or inventar.bestes("Spitzhacke").begins_with("Holz"):
 		return "steinwerkzeuge"
-	if spieler.verbesserungen.stufe("Sammeldrohne") == 0:
+	if not baumeister.gebaut("Drohnenstation"):
 		return "drohne"
 	return _reparatur_ziel()
 

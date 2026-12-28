@@ -6,12 +6,13 @@ class_name Tasten
 const LISTE: Dictionary[String, String] = {
 	"vorwaerts": "Vorwärts", "zurueck": "Rückwärts", "links": "Nach links", "rechts": "Nach rechts",
 	"springen": "Springen", "rennen": "Rennen",
-	"abbauen": "Abbauen, Bauteil setzen, Kran", "abbrechen": "Bauen abbrechen",
+	"abbauen": "Abbauen, Bauteil setzen, Kran", "abbrechen": "Gerät öffnen, Bauen abbrechen",
 	"benutzen": "Benutzen, Weg zeigen", "abreissen": "Bauteil abreißen",
-	"baumenue": "Bauen und Verbessern", "inventar": "Rucksack", "begleiter": "Begleiter rufen", "menue": "Pause",
-	"wahl_1": "Schnellwahl 1", "wahl_2": "Schnellwahl 2", "wahl_3": "Schnellwahl 3",
-	"wahl_4": "Schnellwahl 4", "wahl_5": "Schnellwahl 5", "wahl_6": "Schnellwahl 6",
-	"wahl_7": "Schnellwahl 7", "wahl_8": "Schnellwahl 8", "wahl_9": "Schnellwahl 9",
+	"baumenue": "Bauen und Verbessern", "inventar": "Inventar", "begleiter": "Begleiter rufen", "menue": "Pause",
+	"hotbar_vor": "Voriger Platz", "hotbar_zurueck": "Nächster Platz", "laserrad": "Laser-Rad (halten)",
+	"wahl_1": "Platz 1", "wahl_2": "Platz 2", "wahl_3": "Platz 3",
+	"wahl_4": "Platz 4", "wahl_5": "Platz 5", "wahl_6": "Platz 6",
+	"wahl_7": "Platz 7", "wahl_8": "Platz 8", "wahl_9": "Platz 9",
 }
 
 const DEUTSCH: Dictionary[int, String] = {

@@ -21,6 +21,12 @@ const SITUATIONEN: Dictionary[String, Array] = {
 	"erster_stein": [
 		"Ein Stein! Davon gibt es hier ja kaum welche.",
 	],
+	"erstes_eisen": [
+		"Eisen! Endlich etwas, das mehr kann als herumliegen.",
+	],
+	"laser": [
+		"Ein Laser. Bitte nicht auf mich zielen.",
+	],
 	"Holzaxt": [
 		"Eine Axt aus Holz, um Holz zu hacken. Mutig.",
 	],
@@ -170,8 +176,8 @@ const ZIELE: Dictionary[String, Dictionary] = {
 		"rat": "Dein Generator ist aus. Leg Holz hinein, dann hast du wieder Luft.",
 	},
 	"drohne": {
-		"ziel": "Kaufe mit {baumenue} eine Sammeldrohne",
-		"rat": "Kauf dir eine Sammeldrohne. Dann arbeitet endlich jemand hier.",
+		"ziel": "Baue mit {baumenue} eine Drohnenstation in der Kuppel des Generators",
+		"rat": "Bau dir eine Drohnenstation. Dann arbeitet endlich jemand hier.",
 	},
 	"suchen": {
 		"ziel": "Suche die kleinen Schiffsteile, die orangen Lichtstrahlen zeigen dir den Weg",
@@ -194,7 +200,7 @@ const ZIELE: Dictionary[String, Dictionary] = {
 		"rat": "Das Teil liegt schon am Schiff. Sammle genug Holz und Stein, dann bau es ein.",
 	},
 	"abflug": {
-		"ziel": "Alles repariert! Sieh das Raumschiff an und drücke {benutzen}",
+		"ziel": "Alles repariert! Setz dich im Cockpit auf den Pilotensitz ({benutzen})",
 		"rat": "Das Schiff ist fertig. Steig ein, ich komme mit.",
 	},
 	"ausprobieren": {"ziel": "Probiere alles aus", "rat": "Probier einfach alles aus."},

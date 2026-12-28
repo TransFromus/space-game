@@ -1,6 +1,6 @@
 class_name Inventar
 extends Node
-## Was der Spieler dabeihat: Materialien in Fächern und seine Werkzeuge. Dazu das Lager im Raumschiff.
+## Was der Spieler dabeihat: Materialien in Fächern und seine Werkzeuge. Dazu der Inhalt des Lagergeräts.
 
 ## Wird gesendet, sobald sich etwas ändert. Die Anzeige hört darauf.
 signal geaendert
@@ -9,17 +9,19 @@ signal voll
 
 ## So viele Fächer hat der Rucksack am Anfang.
 const FAECHER := 6
-## So nah (in Metern) muss man am Raumschiff sein, damit beim Bauen auch das Lager zählt.
+## So viele hat das Lager, bevor man es ausbaut.
+const LAGERFAECHER := 9
+## So nah (in Metern) muss man am Lagergerät sein, damit beim Bauen auch das Lager zählt.
 const LAGER_REICHWEITE := 14.0
 ## Welche Werkzeuge es gibt, das beste zuerst.
 const WERKZEUGE: Dictionary[String, Array] = {
-	"Axt": ["Steinaxt", "Holzaxt"],
-	"Spitzhacke": ["Steinspitzhacke", "Holzspitzhacke"],
+	"Axt": ["Eisenaxt", "Steinaxt", "Holzaxt"],
+	"Spitzhacke": ["Eisenspitzhacke", "Steinspitzhacke", "Holzspitzhacke"],
 }
 
 var rucksack := Faecher.new(FAECHER)
-## Ohne das Upgrade "Lagerraum" hat es keine Fächer.
-var lager := Faecher.new(0)
+## Benutzen kann man es erst, wenn das Gerät "Lager" gebaut ist.
+var lager := Faecher.new(LAGERFAECHER)
 var werkzeuge: Array[String] = []
 
 ## Alles im Rucksack, zusammengezählt nach Art.
@@ -47,14 +49,10 @@ func hinzufuegen(art: String, anzahl: int = 1) -> int:
 	return rest
 
 
-## Drohnen liefern ins Lager. Ohne Lager oder wenn es voll ist, landet alles im Rucksack.
-func anliefern(art: String, anzahl: int) -> int:
-	return rucksack.hineinlegen(art, lager.hineinlegen(art, anzahl))
-
-
 func lager_ist_nah() -> bool:
 	var spieler := get_parent() as Spieler
-	return not lager.inhalt.is_empty() and spieler.sauerstoff.entfernung() < LAGER_REICHWEITE
+	return get_tree().get_nodes_in_group("bauteile").any(func(bauteil: Bauteil) -> bool:
+		return bauteil is Lager and bauteil.global_position.distance_to(spieler.global_position) < LAGER_REICHWEITE)
 
 
 func verfuegbar(art: String) -> int:
