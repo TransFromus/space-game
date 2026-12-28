@@ -30,7 +30,7 @@ Vorheriger Bericht: [[2026-12-28-phase-i]]
 | 5 Stil | Bilder von Titel, Lobby, Planet, Wasser und allen Fenstern angeschaut, Nebel kommt aus der Datei des Planeten | in Ordnung |
 | 4 Musik | Überblendung nach 1 und 2 Sekunden gemessen, fehlendes Stück bleibt still, alle vier Zustände | in Ordnung. Dabei gefunden und behoben: Ein pausiertes Stück fing von vorn an, statt weiterzulaufen |
 
-Danach liefen alle bisherigen Tests und die drei neuen mit der fertigen Windows-Datei, ohne Fehler: Fahrzeug, Bauen, Inventar, Einstellungen, alte Spielstände, Vorspann, Lobby, Drohnen, Laser und Abflug.
+Danach liefen alle bisherigen Tests und die drei neuen mit der fertigen Windows-Datei, ohne Fehler: Fahrzeug, Bauen, Inventar, Einstellungen, alte Spielstände, Vorspann, Lobby, Drohnen, Laser und Abflug. Danach änderte sich nur noch die Musik (`musik.gd`), dafür liefen die neuen Tests, Drohnen und Laser noch einmal.
 
 Nicht geprüft: ein echter Windows-Rechner, die Geschwindigkeit dort und wie es klingt. Mit echten neuen Aufnahmen ging es noch nicht zu testen, weil es keine gibt.
 
