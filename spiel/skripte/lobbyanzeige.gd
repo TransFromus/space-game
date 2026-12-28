@@ -1,13 +1,12 @@
 class_name Lobbyanzeige
 extends CanvasLayer
-## Alles, was man in der Lobby auf dem Bildschirm sieht: Hinweise, Schilder an den Planeten,
+## Alles, was man in der Lobby auf dem Bildschirm sieht: das Ziel, Schilder an den Planeten,
 ## die Tafel zur Planetenauswahl und das Werbebanner für Erweiterungen.
 
 var _schilder: Array[Label] = []
 var _gezeigt: int = -1
 
 @onready var lobby: Lobby = $".."
-@onready var hinweis: Label = $Hinweis
 @onready var ziel: Label = $Ziel
 @onready var tasten: Label = $Tasten
 @onready var schilder: Control = $Schilder
@@ -40,7 +39,6 @@ func _process(_delta: float) -> void:
 	if lobby.startet:
 		tafel.visible = false
 		schilder.visible = false
-		hinweis.text = ""
 		return
 	schilder.visible = lobby.sitzt and lobby.planet < 0
 	if lobby.sitzt:
@@ -56,10 +54,6 @@ func _texte_setzen() -> void:
 	ziel.text = "Flieg zu einem Planeten" if lobby.sitzt else "Geh ins Cockpit und setz dich auf den Pilotensitz"
 	if lobby.planet >= 0:
 		ziel.text = ""
-	hinweis.text = ""
-	var ding := lobby.figur.angesehenes() if not lobby.sitzt else null
-	if ding:
-		hinweis.text = Tasten.einsetzen(ding.hinweis_text())
 	tasten.text = Tasten.einsetzen("Maus: lenken\n{vorwaerts}/{zurueck}: vor und zurück\n{rennen}: schneller\n{benutzen}: aufstehen"
 			if lobby.sitzt else "{menue}: Pause")
 

@@ -309,7 +309,8 @@ func _untergrund() -> String:
 	if global_position.y < Gelaende.WASSER - 0.05:
 		return "wasser"
 	var kontakt := get_last_slide_collision()
-	if kontakt and (kontakt.get_collider() is Bauteil or kontakt.get_collider().owner is Raumschiff):
+	if kontakt and (kontakt.get_collider() is Bauteil or kontakt.get_collider().owner is Raumschiff
+			or kontakt.get_collider().owner is Innenraum):
 		return "bau"
 	if get_floor_normal().y < 0.8 or global_position.y > 18.0:
 		return "fels"

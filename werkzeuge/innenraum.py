@@ -1,7 +1,7 @@
 """Baut das Raumschiff von innen und außen und speichert es in spiel/modelle/.
 
 Alles ist selbst gemacht, nur Antenne und Tank stammen aus dem Space Kit von Kenney.
-In der Lobby und auf dem Planeten stehen dieselben Räume. Auf dem Planeten kommt die Außenhaut dazu.
+In der Lobby und auf dem Planeten stehen dieselben Räume (szenen/innenraum.tscn) mit derselben Außenhaut.
 
 Aufruf: python3 innenraum.py QUELLORDNER   (derselbe wie bei modelle.py)
 Vorne ist -z, der Boden liegt bei y = 0, alle Maße in Metern. Aufteilung von vorn nach hinten:
@@ -81,31 +81,27 @@ def zylinder_stehend(mitte, radius, hoehe, farbe, ecken=12):
     return np.stack([e[:, :, 1], e[:, :, 0], -e[:, :, 2]], 2) + np.array(mitte), f
 
 
-def huelle(luke_offen=False):
-    """Boden, Wände und Decke. In der Lobby ist die Luke hinten zu, auf dem Planeten ist sie der Eingang."""
+def huelle():
+    """Boden, Wände und Decke. Hinten ist das Loch für die Luke."""
     teile = [
         kasten((-2.4, 2.4), (-0.2, 0), (-8.6, -4.5), GRAU), kasten((-3.2, 3.2), (-0.2, 0), (-4.5, 2.6), GRAU),
         kasten((-2.5, 2.5), (HOEHE, HOEHE + 0.2), (-8.6, -4.5), HELL), kasten((-3.3, 3.3), (HOEHE, HOEHE + 0.2), (-4.5, 2.6), HELL),
         # Läufer auf dem Boden
         kasten((-0.7, 0.7), (0, 0.012), (-8.0, 2.4), "#8f99a6"),
     ]
-    if not luke_offen:
-        teile += bug()
     teile += wand("z", -8.5, -2.4, 2.4, [(-2.1, 2.1, 0.95, 2.35)])
     teile += [kasten((x - 0.05, x + 0.05), (0.95, 2.35), (-8.56, -8.44), DUNKEL) for x in (-0.95, 0.95)]
     teile += wand("x", -2.4, -8.5, -4.5, [(-7.9, -5.7, 1.0, 2.2)]) + wand("x", 2.4, -8.5, -4.5, [(-7.9, -5.7, 1.0, 2.2)])
     teile += wand("z", -4.5, -3.2, 3.2, [(-0.85, 0.85, 0, 2.2)])
     teile += wand("x", -3.2, -4.5, 2.5) + wand("x", 3.2, -4.5, 2.5, [(-3.9, -0.7, 0.95, 2.15)])
-    teile += wand("z", 2.5, -3.2, 3.2, [LUKE] if luke_offen else [])
+    teile += wand("z", 2.5, -3.2, 3.2, [LUKE])
     # Trennwände der Toilette
     teile += wand("z", 0.45, -3.2, -1.1) + wand("x", -1.1, 0.45, 2.5, [(1.0, 1.9, 0, 2.1)])
-    if not luke_offen:
-        teile += luke()
     return teile
 
 
 def luke():
-    """Die geschlossene Luke hinten im Wohnraum."""
+    """Die geschlossene Luke hinten im Wohnraum. Auf dem Planeten ist sie offen, dort ist hier der Eingang."""
     return [kasten((-0.6, 0.6), (0, 2.1), (2.36, 2.74), GRAU), kasten((-0.5, 0.5), (0.2, 2.0), (2.33, 2.37), DUNKEL),
             kasten((0.25, 0.4), (1.0, 1.2), (2.29, 2.34), ORANGE)]
 
@@ -185,8 +181,8 @@ def aussenhaut():
 
 
 def raumschiff():
-    """Der Rumpf mit seinen Räumen und die sechs Teile, die beim Absturz abreißen. Alle haben ihren Platz am Schiff."""
-    eigenbau("schiff_rumpf", *huelle(True), *aussenhaut())
+    """Die Außenhaut und die sechs Teile, die beim Absturz abreißen. Alle haben ihren Platz am Schiff."""
+    eigenbau("schiff_rumpf", *aussenhaut())
     eigenbau("schiff_luke", *luke())
     # Die Rampe zum Eingang. Beim Fliegen ist sie eingefahren.
     rampe = [kasten((-0.75, 0.75), (-0.1, 0), (0, 2.5), GRAU)]
@@ -239,12 +235,31 @@ def werkbank():
 
 
 def kleiderschrank():
+    """Innen hängt der Raumanzug, oben liegt der Helm. Die Türen sind ein eigenes Modell, damit sie aufgehen."""
     return [
-        kasten((-0.6, 0.6), (0, 2.1), (-0.22, 0.28), HELL), kasten((-0.01, 0.01), (0.1, 2.0), (-0.24, -0.22), DUNKEL),
-        kasten((-0.57, -0.04), (0.12, 1.98), (-0.25, -0.22), STOFF), kasten((0.04, 0.57), (0.12, 1.98), (-0.25, -0.22), STOFF),
-        kasten((-0.12, -0.08), (0.95, 1.2), (-0.29, -0.25), ORANGE), kasten((0.08, 0.12), (0.95, 1.2), (-0.29, -0.25), ORANGE),
-        kasten((-0.62, 0.62), (2.1, 2.16), (-0.25, 0.3), ORANGE),
+        kasten((-0.6, 0.6), (0, 0.1), (-0.22, 0.28), GRAU), kasten((-0.6, 0.6), (2.0, 2.1), (-0.22, 0.28), HELL),
+        kasten((-0.6, -0.54), (0.1, 2.0), (-0.22, 0.28), HELL), kasten((0.54, 0.6), (0.1, 2.0), (-0.22, 0.28), HELL),
+        kasten((-0.54, 0.54), (0.1, 2.0), (0.24, 0.28), DUNKEL), kasten((-0.54, 0.54), (1.62, 1.66), (-0.2, 0.24), GRAU),
+        kasten((-0.62, 0.62), (2.1, 2.16), (-0.25, 0.3), ORANGE), kasten((-0.54, 0.54), (1.5, 1.53), (0.0, 0.03), GRAU),
+        # Der Anzug: Rumpf, Arme, Beine, Tornister, dazu Stiefel und Helm
+        kasten((-0.42, 0.02), (0.92, 1.42), (-0.08, 0.12), HELL), kasten((-0.52, -0.43), (0.86, 1.4), (-0.06, 0.1), HELL),
+        kasten((0.03, 0.12), (0.86, 1.4), (-0.06, 0.1), HELL), kasten((-0.41, -0.22), (0.3, 0.91), (-0.07, 0.11), HELL),
+        kasten((-0.18, 0.01), (0.3, 0.91), (-0.07, 0.11), HELL), kasten((-0.36, -0.04), (1.0, 1.36), (0.12, 0.22), ORANGE),
+        kasten((-0.3, -0.1), (1.14, 1.28), (-0.1, -0.08), DUNKEL), kasten((-0.42, 0.02), (0.9, 0.96), (-0.09, 0.13), ORANGE),
+        kasten((-0.4, -0.22), (0.1, 0.28), (-0.14, 0.12), DUNKEL), kasten((-0.17, 0.01), (0.1, 0.28), (-0.14, 0.12), DUNKEL),
+        zylinder_stehend((-0.25, 1.8, 0.0), 0.15, 0.26, HELL), kasten((-0.36, -0.14), (1.74, 1.9), (-0.16, -0.1), BLAU),
+        # Rechts gefaltete Kleidung in Fächern
+        kasten((0.16, 0.19), (0.1, 1.5), (-0.18, 0.24), GRAU), kasten((0.19, 0.54), (0.55, 0.58), (-0.18, 0.24), GRAU),
+        kasten((0.19, 0.54), (1.02, 1.05), (-0.18, 0.24), GRAU),
+        *[kasten((0.23, 0.5), (h, h + 0.07), (-0.12, 0.16), f) for h, f in ((0.1, DUNKEL), (0.18, STOFF), (0.58, KISSEN), (0.66, STOFF), (0.74, KISSEN), (1.05, STOFF), (1.13, DUNKEL))],
+        kasten((0.15, 0.45), (1.66, 1.86), (-0.12, 0.14), STOFF),
     ]
+
+
+def schranktuer():
+    """Die linke Tür. Ihr Scharnier ist der Nullpunkt, sie reicht von dort nach rechts (+x)."""
+    return [kasten((0, 0.585), (0.1, 2.0), (-0.03, 0), HELL), kasten((0.04, 0.54), (0.16, 1.94), (-0.045, -0.03), STOFF),
+            kasten((0.48, 0.52), (0.95, 1.2), (-0.085, -0.045), ORANGE)]
 
 
 def einrichtung():
@@ -254,7 +269,7 @@ def einrichtung():
     teile += [quader((x, 0.95, -8.12), (0.7, 0.1, 0.34), BLAU, 0.8) for x in (-1.75, -0.7, 0.7, 1.75)]
     for i, farbe in enumerate(["#e5483f", "#ffd34d", "#7be07b", BLAU] * 3):
         teile.append(kasten((-0.24 + 0.09 * (i % 4 * 1.4), -0.18 + 0.09 * (i % 4 * 1.4)), (0.9, 0.96), (-7.96 + 0.08 * (i // 4), -7.92 + 0.08 * (i // 4)), farbe))
-    teile += sitz(0, -6.75) + sitz(1.55, -6.3) + sitz(-1.55, -6.3)
+    teile += sitz(0, -6.75) + sitz(1.55, -6.95) + sitz(-1.55, -6.95)
     # Steuerknüppel
     teile += [kasten((-0.03, 0.03), (0.5, 0.86), (-7.42, -7.36), GRAU), kasten((-0.05, 0.05), (0.84, 1.0), (-7.44, -7.34), ORANGE)]
     # Wohnraum: Tisch mit Bank und Hockern unter dem Fenster
@@ -288,6 +303,7 @@ if __name__ == "__main__":
     raumschiff()
     eigenbau("werkbank", *werkbank())
     eigenbau("kleiderschrank", *kleiderschrank())
+    eigenbau("schranktuer", *schranktuer())
     eigenbau("innen_huelle", *huelle())
     eigenbau("innen_einrichtung", *einrichtung())
     eigenbau("innen_tuer", kasten((-0.03, 0.03), (0, 2.1), (-0.45, 0.45), ORANGE), kasten((-0.045, 0.045), (1.0, 1.1), (0.25, 0.37), DUNKEL))

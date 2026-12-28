@@ -48,6 +48,7 @@ var _abflugzeit: float = 0.0
 var _triebwerk: AudioStreamPlayer
 var _kugeln: Array[MeshInstance3D] = []
 
+@onready var raum: Innenraum = $Innenraum
 @onready var figur: Lobbyfigur = $Figur
 @onready var weltall: Node3D = $Weltall
 @onready var pilotenkamera: Camera3D = $Pilotenkamera
@@ -58,11 +59,10 @@ var _kugeln: Array[MeshInstance3D] = []
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	pilotenkamera.position = AUGEN_IM_SITZ
-	for netz: MeshInstance3D in $Innenraum.find_children("*", "MeshInstance3D", true, false):
-		var form := CollisionShape3D.new()
-		form.shape = netz.mesh.create_trimesh_shape()
-		form.transform = $Innenraum.global_transform.affine_inverse() * netz.global_transform
-		$Innenraum.add_child(form)
+	raum.steuer = self
+	raum.figur = figur
+	raum.begehbar_machen()
+	Innenraum.fest_machen($Luke)
 	for eintrag in Planeten.LISTE:
 		_kugeln.append(_planet_bauen(eintrag))
 	_triebwerk = Klang.dauerton("triebwerk")
@@ -104,6 +104,10 @@ func _vom_planeten_wegfliegen(eintrag: Dictionary) -> void:
 	hinsetzen()
 
 
+func sitz_hinweis() -> String:
+	return "{benutzen}: hinsetzen und fliegen"
+
+
 func hinsetzen() -> void:
 	if sitzt:
 		return
@@ -111,6 +115,7 @@ func hinsetzen() -> void:
 	_taste_frei = false
 	_gehalten = 0.0
 	figur.process_mode = Node.PROCESS_MODE_DISABLED
+	figur.blick.hide()
 	pilotenkamera.current = true
 	Klang.spielen("holz_nachlegen", 0.8)
 
@@ -121,6 +126,7 @@ func aufstehen() -> void:
 	anteil_start = 0.0
 	anteil_neu = 0.0
 	figur.process_mode = Node.PROCESS_MODE_INHERIT
+	figur.blick.show()
 	figur.position = Vector3(0, 0.05, -5.6)
 	figur.velocity = Vector3.ZERO
 	figur.reset_physics_interpolation()

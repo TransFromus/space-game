@@ -15,6 +15,7 @@ const GRUNDFLAECHE := Rect2(-7.0, -14.0, 14.0, 17.4)
 @onready var reparatur: Reparatur = get_node_or_null("../Reparatur")
 @onready var neigung: Node3D = $Neigung
 @onready var einbau: Node3D = $Neigung/Einbau
+@onready var raum: Innenraum = $Neigung/Innenraum
 
 
 ## Liegt diese Stelle unter dem Schiff oder näher als so viele Meter daran?
@@ -32,12 +33,10 @@ func _ready() -> void:
 		$Rauch.visible = false
 		fliegt(true)
 		return
-	for netz: MeshInstance3D in $Neigung/Rumpf.find_children("*", "MeshInstance3D", true, false):
-		var form := CollisionShape3D.new()
-		form.shape = netz.mesh.create_trimesh_shape()
-		form.transform = (netz.get_parent() as Node3D).transform * netz.transform
-		$Neigung/Rumpf.add_child(form)
-	$Neigung/Tuer.figur = get_node_or_null("../Spieler")
+	raum.steuer = self
+	raum.figur = get_node_or_null("../Spieler")
+	raum.begehbar_machen()
+	Innenraum.fest_machen($Neigung/Rumpf)
 	fliegt(false)
 	if reparatur:
 		reparatur.geaendert.connect(_auffrischen)
@@ -48,7 +47,7 @@ func _ready() -> void:
 func fliegt(ja: bool) -> void:
 	$Neigung/Luke.visible = ja
 	$Neigung/Rumpf/Rampe.visible = not ja
-	$Neigung/Lichter.visible = not immer_heil
+	raum.get_node("Lichter").visible = not immer_heil
 	neigung.rotation.z = 0.0 if ja and immer_heil else NEIGUNG
 
 
@@ -76,8 +75,12 @@ func benutzen(spieler: Spieler) -> void:
 		reparatur.einbauen()
 
 
+func sitz_hinweis() -> String:
+	return "{benutzen}: Starten und wegfliegen" if reparatur.fertig() else "Pilotensitz: Erst müssen alle Schiffsteile eingebaut sein"
+
+
 ## Vom Pilotensitz aus geht es los, sobald alles eingebaut ist.
-func starten() -> void:
+func hinsetzen() -> void:
 	if reparatur.fertig():
 		$"../Abflug".starten()
 

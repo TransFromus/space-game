@@ -1,0 +1,51 @@
+class_name Innenraum
+extends Node3D
+## Die Räume des Raumschiffs mit allem, was darin steht. Die Lobby und das Schiff auf dem Planeten benutzen beide diese Szene.
+##
+## Sie startet auch allein: in Godot innenraum.tscn öffnen und F6 drücken. Dann stellt sie selbst eine Figur hinein.
+
+const EINGANG := Vector3(0, 0.05, 0.6)
+
+## Bestimmt, was der Pilotensitz tut: die Lobby oder das Raumschiff.
+## Dieser Knoten braucht die Funktionen sitz_hinweis() und hinsetzen().
+var steuer: Node
+## Für diese Figur gehen die Türen auf.
+var figur: Node3D:
+	set(neu):
+		figur = neu
+		$Tuer.figur = neu
+
+
+func _ready() -> void:
+	if get_tree().current_scene == self:
+		_allein_starten()
+
+
+## Gibt Wänden und Möbeln eine Kollision, die genau ihrer Form folgt. Im Titelbild geht niemand hinein, dort fehlt sie.
+func begehbar_machen() -> void:
+	fest_machen($Raum)
+
+
+static func fest_machen(koerper: CollisionObject3D) -> void:
+	for netz: MeshInstance3D in koerper.find_children("*", "MeshInstance3D", true, false):
+		var form := CollisionShape3D.new()
+		form.shape = netz.mesh.create_trimesh_shape()
+		form.transform = koerper.global_transform.affine_inverse() * netz.global_transform
+		koerper.add_child(form)
+
+
+## Ein Stück Weltraum, eine Figur und eine geschlossene Luke, mehr braucht es nicht.
+func _allein_starten() -> void:
+	begehbar_machen()
+	var himmel := WorldEnvironment.new()
+	himmel.environment = load("res://szenen/weltraum.tres")
+	add_child(himmel)
+	var luke := StaticBody3D.new()
+	luke.add_child(load("res://modelle/schiff_luke.glb").instantiate())
+	add_child(luke)
+	fest_machen(luke)
+	var neue: Lobbyfigur = load("res://szenen/lobbyfigur.tscn").instantiate()
+	neue.position = EINGANG
+	add_child(neue)
+	figur = neue
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

@@ -15,6 +15,9 @@ var _schrittweg: float = 0.0
 @onready var kopf: Node3D = $Kopf
 @onready var kamera: Camera3D = $Kopf/Kamera
 @onready var greifstrahl: RayCast3D = $Kopf/Kamera/Greifstrahl
+## Fadenkreuz und Hinweis in der Bildmitte.
+@onready var blick: CanvasLayer = $Blick
+@onready var hinweis: Label = $Blick/Hinweis
 
 
 func _ready() -> void:
@@ -29,9 +32,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		var weg: Vector2 = event.screen_relative * maus_empfindlichkeit * Einstellungen.maus
 		rotate_y(-weg.x)
 		kopf.rotation.x = clampf(kopf.rotation.x - weg.y, -1.5, 1.5)
-	elif event.is_action_pressed("benutzen") and angesehenes():
-		get_viewport().set_input_as_handled()
-		angesehenes().benutzen(self)
+	elif event.is_action_pressed("benutzen"):
+		var ding := angesehenes()
+		if ding and ding.has_method("benutzen"):
+			get_viewport().set_input_as_handled()
+			ding.benutzen(self)
 
 
 func _physics_process(delta: float) -> void:
@@ -57,9 +62,11 @@ func _physics_process(delta: float) -> void:
 func _process(_delta: float) -> void:
 	kopf.global_position = get_global_transform_interpolated().origin + Vector3.UP * AUGENHOEHE
 	kopf.rotation.y = rotation.y
+	var ding := angesehenes()
+	hinweis.text = Tasten.einsetzen(ding.hinweis_text(self)) if ding else ""
 
 
-## Was die Figur gerade ansieht und benutzen kann, oder null.
+## Was die Figur gerade ansieht, wenn es dazu etwas zu sagen gibt, sonst null.
 func angesehenes() -> Object:
 	var ding := greifstrahl.get_collider()
-	return ding if ding and ding.has_method("benutzen") else null
+	return ding if ding and ding.has_method("hinweis_text") else null

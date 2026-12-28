@@ -3,43 +3,10 @@
 [ext_resource type="PackedScene" path="res://szenen/luftzone.tscn" id="1"]
 [ext_resource type="Script" path="res://skripte/raumschiff.gd" id="2"]
 [ext_resource type="PackedScene" path="res://modelle/schiff_rumpf.glb" id="3"]
-[ext_resource type="PackedScene" path="res://modelle/innen_einrichtung.glb" id="4"]
+[ext_resource type="PackedScene" path="res://szenen/innenraum.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://modelle/schiff_rampe.glb" id="5"]
 [ext_resource type="PackedScene" path="res://modelle/schiff_luke.glb" id="6"]
-[ext_resource type="PackedScene" path="res://modelle/innen_tuer.glb" id="7"]
-[ext_resource type="PackedScene" path="res://modelle/werkbank.glb" id="8"]
-[ext_resource type="PackedScene" path="res://modelle/kleiderschrank.glb" id="9"]
 [ext_resource type="Script" path="res://skripte/schiffsrumpf.gd" id="10"]
-[ext_resource type="Script" path="res://skripte/startsitz.gd" id="11"]
-[ext_resource type="Script" path="res://skripte/schiebetuer.gd" id="12"]
-[ext_resource type="Script" path="res://skripte/werkbank.gd" id="13"]
-[ext_resource type="Script" path="res://skripte/kleiderschrank.gd" id="14"]
-
-[sub_resource type="BoxShape3D" id="glas_vorn"]
-size = Vector3(4.8, 2.6, 0.1)
-
-[sub_resource type="BoxShape3D" id="glas_seite"]
-size = Vector3(0.1, 2.6, 4)
-
-[sub_resource type="BoxShape3D" id="sitz"]
-size = Vector3(0.9, 1.6, 0.9)
-
-[sub_resource type="BoxShape3D" id="tuer"]
-size = Vector3(0.08, 2.1, 0.9)
-
-[sub_resource type="BoxShape3D" id="werkbankform"]
-size = Vector3(1.3, 1.75, 0.6)
-
-[sub_resource type="BoxShape3D" id="schrankform"]
-size = Vector3(1.24, 2.16, 0.58)
-
-[sub_resource type="StandardMaterial3D" id="leuchten"]
-shading_mode = 0
-albedo_color = Color(1, 0.97, 0.9, 1)
-
-[sub_resource type="BoxMesh" id="lampe"]
-material = SubResource("leuchten")
-size = Vector3(0.9, 0.04, 0.22)
 
 [sub_resource type="StandardMaterial3D" id="rauchfarbe"]
 transparency = 1
@@ -67,136 +34,19 @@ script = ExtResource("2")
 
 [node name="Neigung" type="Node3D" parent="."]
 
+[node name="Innenraum" parent="Neigung" instance=ExtResource("4")]
+
 [node name="Rumpf" type="StaticBody3D" parent="Neigung"]
 script = ExtResource("10")
 
 [node name="Huelle" parent="Neigung/Rumpf" instance=ExtResource("3")]
 
-[node name="Einrichtung" parent="Neigung/Rumpf" instance=ExtResource("4")]
-
 [node name="Rampe" parent="Neigung/Rumpf" instance=ExtResource("5")]
-
-[node name="GlasVorn" type="CollisionShape3D" parent="Neigung/Rumpf"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -8.5)
-shape = SubResource("glas_vorn")
-
-[node name="GlasLinks" type="CollisionShape3D" parent="Neigung/Rumpf"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1.3, -6.6)
-shape = SubResource("glas_seite")
-
-[node name="GlasRechts" type="CollisionShape3D" parent="Neigung/Rumpf"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.3, -6.6)
-shape = SubResource("glas_seite")
-
-[node name="GlasWohnraum" type="CollisionShape3D" parent="Neigung/Rumpf"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 1.3, -2.4)
-shape = SubResource("glas_seite")
 
 [node name="Luke" parent="Neigung" instance=ExtResource("6")]
 visible = false
 
 [node name="Einbau" type="Node3D" parent="Neigung"]
-
-[node name="Startsitz" type="StaticBody3D" parent="Neigung"]
-script = ExtResource("11")
-
-[node name="Form" type="CollisionShape3D" parent="Neigung/Startsitz"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -6.72)
-shape = SubResource("sitz")
-
-[node name="Tuer" type="AnimatableBody3D" parent="Neigung"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0, 1.45)
-script = ExtResource("12")
-weg = -0.88
-
-[node name="Bild" parent="Neigung/Tuer" instance=ExtResource("7")]
-
-[node name="Form" type="CollisionShape3D" parent="Neigung/Tuer"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
-shape = SubResource("tuer")
-
-[node name="Werkbank" type="StaticBody3D" parent="Neigung"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 0, -4.92)
-script = ExtResource("13")
-
-[node name="Bild" parent="Neigung/Werkbank" instance=ExtResource("8")]
-
-[node name="Form" type="CollisionShape3D" parent="Neigung/Werkbank"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
-shape = SubResource("werkbankform")
-
-[node name="Kleiderschrank" type="StaticBody3D" parent="Neigung"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 0, -4.92)
-script = ExtResource("14")
-
-[node name="Bild" parent="Neigung/Kleiderschrank" instance=ExtResource("9")]
-
-[node name="Form" type="CollisionShape3D" parent="Neigung/Kleiderschrank"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, 0)
-shape = SubResource("schrankform")
-
-[node name="Lichter" type="Node3D" parent="Neigung"]
-
-[node name="Cockpit" type="OmniLight3D" parent="Neigung/Lichter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, -6)
-light_color = Color(0.7, 0.85, 1, 1)
-light_energy = 0.7
-omni_range = 5.0
-
-[node name="Pult" type="OmniLight3D" parent="Neigung/Lichter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -7.7)
-light_color = Color(0.4, 0.8, 1, 1)
-light_energy = 0.5
-omni_range = 2.5
-
-[node name="Wohnen1" type="OmniLight3D" parent="Neigung/Lichter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 2.3, -3)
-light_color = Color(1, 0.95, 0.86, 1)
-light_energy = 1.7
-omni_range = 5.5
-
-[node name="Wohnen2" type="OmniLight3D" parent="Neigung/Lichter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 2.3, -0.2)
-light_color = Color(1, 0.95, 0.86, 1)
-light_energy = 1.5
-omni_range = 5.0
-
-[node name="Kueche" type="OmniLight3D" parent="Neigung/Lichter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 2.2, 1.3)
-light_color = Color(1, 0.95, 0.86, 1)
-light_energy = 1.0
-omni_range = 3.5
-
-[node name="Toilette" type="OmniLight3D" parent="Neigung/Lichter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 2.2, 1.5)
-light_color = Color(1, 0.95, 0.86, 1)
-light_energy = 0.6
-omni_range = 2.6
-
-[node name="Lampe1" type="MeshInstance3D" parent="Neigung/Lichter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.57, -5.6)
-cast_shadow = 0
-mesh = SubResource("lampe")
-
-[node name="Lampe2" type="MeshInstance3D" parent="Neigung/Lichter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 2.57, -3)
-cast_shadow = 0
-mesh = SubResource("lampe")
-
-[node name="Lampe3" type="MeshInstance3D" parent="Neigung/Lichter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 2.57, -0.2)
-cast_shadow = 0
-mesh = SubResource("lampe")
-
-[node name="Lampe4" type="MeshInstance3D" parent="Neigung/Lichter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 2.57, 1.5)
-cast_shadow = 0
-mesh = SubResource("lampe")
-
-[node name="Lampe5" type="MeshInstance3D" parent="Neigung/Lichter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 2.57, 1.5)
-cast_shadow = 0
-mesh = SubResource("lampe")
 
 [node name="Luftzone" parent="." instance=ExtResource("1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)

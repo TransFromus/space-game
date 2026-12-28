@@ -1,12 +1,13 @@
 extends StaticBody3D
-## Der Sitz im Cockpit. Wer sich setzt, steuert das Raumschiff (siehe lobby.gd).
+## Der Pilotensitz. In der Lobby fliegt man von hier aus, auf dem Planeten startet man das reparierte Schiff.
 
-@onready var lobby: Lobby = $".."
-
-
-func hinweis_text() -> String:
-	return "{benutzen}: hinsetzen und fliegen"
+@onready var raum: Innenraum = owner
 
 
-func benutzen(_figur: Lobbyfigur) -> void:
-	lobby.hinsetzen()
+func hinweis_text(_figur: Node3D) -> String:
+	return raum.steuer.sitz_hinweis() if raum.steuer else "Pilotensitz"
+
+
+func benutzen(_figur: Node3D) -> void:
+	if raum.steuer:
+		raum.steuer.hinsetzen()
