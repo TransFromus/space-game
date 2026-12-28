@@ -1,6 +1,6 @@
 ---
 name: space-game-plan
-description: Entwicklungsplan für das Weltraumspiel in den Phasen A bis K, plus Vorgaben für Claude Code und Berichte
+description: Entwicklungsplan für das Weltraumspiel in den Phasen A bis K und Nachtrag 3, plus Vorgaben für Claude Code und Berichte
 sources: [chat]
 aliases: [Entwicklungsplan Weltraumspiel, Space Game Plan]
 ---
@@ -30,6 +30,8 @@ aliases: [Entwicklungsplan Weltraumspiel, Space Game Plan]
 - [[space-game-phase-j|Phase J: Look und Sound]]: fertig, [[phase-j-look-und-sound|Bericht]]
 - Großer Lauf (Nachtrag zu D, dann G, H, I und J noch einmal gründlich): fertig, [[grosser-lauf-bericht|Bericht]]
 - [[space-game-phase-k|Phase K: Höhlen, Kohle und Helmlampen]]: fertig, [[nachtrag-hoehlen-kohle-helm|Bericht]]
+- Nachtrag 2: noch nicht angekommen
+- [[space-game-nachtrag-3|Nachtrag 3: Cockpit-Start und Ende]]: fertig, [[nachtrag-3-cockpit-ende|Bericht]]
 - Fehlerliste von Timon: steht noch aus
 
 ## Offen, nicht bauen

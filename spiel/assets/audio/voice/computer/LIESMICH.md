@@ -25,6 +25,6 @@ mehrere Sätze zu einem Ereignis, bekommen die weiteren `_2`, `_3` und so weiter
 | `im_weltraum` | Der Abspann beginnt |
 
 Von den fünf Zeilen aus dem Cockpit ist bisher nur `cockpit_abheben` aufgenommen. Bei den anderen steht der Text im
-Bild, und es bleibt still. Es reicht, die fehlenden Dateien mit diesen Namen hier abzulegen.
+Bild, und es bleibt still. Die fehlenden Dateien kommen mit genau diesen Namen hierher.
 
 Jede Datei braucht eine Zeile in `assets/LIZENZ.md`, sonst bindet das Spiel sie nicht ein.

@@ -40,6 +40,13 @@ Aus [[space-game-phase-j|Phase J]], 28.12.2026:
 - Die Stimme des Begleiters ist eine eigene. Sie klingt nicht wie ein echter Sprecher und ahmt keine bekannte Figur nach
 - Dateien aus KI-Werkzeugen kommen nur mit Eintrag in `assets/LIZENZ.md` ins Spiel. Keine Stimmen oder Musik ohne Lizenzprüfung
 
+## Cockpit und Ende
+Aus [[space-game-nachtrag-3|Nachtrag 3]], 28.12.2026:
+- Das Ende beginnt im Pilotensitz mit vier Knöpfen: Triebwerke starten, Abheben, Rundflug (freiwillig), In den Orbit
+- Die Flugzone ist fest: höchstens 50 m über den Inselrand, mit Warnung und sanftem Abbremsen
+- Beim Starten der Triebwerke fällt immer eines aus. Erst nach der Reparatur läuft der nächste Start durch
+- `ship_repaired` und `final_repair_done` stehen im Spielstand
+
 ## Wo die Wünsche aus den Nachträgen stehen
 | Wunsch | Notiz |
 | --- | --- |
@@ -48,6 +55,7 @@ Aus [[space-game-phase-j|Phase J]], 28.12.2026:
 | Cheats für schnelleres Testen: F10 und unendlich Material | [[space-game-entwickler]] |
 | Drohnenstationen, Laser, Bäume und Steine, Werkzeuge, begehbares Raumschiff, Vorschaugalerie | [[space-game-phase-i]] |
 | Höhlen, Kohle als Brennstoff, Kohleverdichter, Helm-Taschenlampen mit Taste L | [[space-game-phase-k]] |
+| Cockpit mit Bedienpult, Rundflug, Flugzone, Triebwerksausfall, Endsequenz mit Abspann | [[space-game-nachtrag-3]] |
 
 ## Nicht mehr gültig
 - „Ändere keine Abbau-, Werkzeug- oder Sauerstoff-Logik, bis ich den Test von G abgeschlossen habe“ (28.12.2026). Danach hat Timon mit [[space-game-phase-i|Phase I]] neue Regeln für Abbau und Werkzeuge bestellt. Zum Sauerstoff kam nichts Neues, dort bleibt alles, wie es ist

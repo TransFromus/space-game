@@ -30,10 +30,15 @@ Die Stufe wählt man in den Einstellungen. Alle Werte stehen in `spiel/skripte/g
 | In der großen Höhle, Helmlampen an | 205 | 459.000 | 924.000 | 1,3 ms |
 | Vor der Höhle mit See | 194 | 1.137.000 | 912.000 | 1,3 ms |
 | In der Höhle mit See, Helmlampen an | 87 | 280.000 | 756.000 | 0,7 ms |
+| Im Cockpit, am Boden | 202 | 721.000 | 1.467.000 | 1,8 ms |
+| Rundflug, Mitte der Insel | 181 | 715.000 | 1.307.000 | 1,1 ms |
+| Rundflug, von der Küste zur Insel | 231 | 1.076.000 | 1.308.000 | 1,3 ms |
+| Endsequenz, die ganze Insel im Bild | 194 | 1.079.000 | 1.124.000 | 1,1 ms |
 
 - Die Spiellogik braucht 1,2 ms pro Bild, mit Anzeige und Grafikaufrufen 3 ms. Der Prozessor (Xeon mit 2,1 GHz) ist dabei langsamer als ein üblicher Spielerechner.
 - Grafikspeicher: 206 MB bei Mittel, 459 MB bei Hoch, Höhlen eingerechnet. Eine RTX 2060 hat 6 GB.
-- Eine Kachel Pflanzen neu anlegen dauert höchstens 3 ms. Beim Laufen ruckelt es dadurch nicht.
+- Eine Kachel Pflanzen neu anlegen dauert 3 bis 4 ms, höchstens eine pro Bild. Auch beim schnellsten Rundflug ist die nächste leere Kachel immer mehr als 140 m entfernt.
+- Wer über die ganze Insel fliegt, hat am Ende etwa 4.400 Dinge mit eigenen Werten für die Grafik, zum Beispiel „Lampe an“ oder „verunreinigt“. Von Godot aus sind 4.096 erlaubt, in den Projekteinstellungen steht die Grenze jetzt auf 16.384 (`rendering/limits/global_shader_variables/buffer_size`, geteilt durch 16).
 
 Für eine Karte dieser Klasse sind das kleine Zahlen. Deshalb ist das Ziel zu erwarten, bewiesen ist es erst auf einem echten Rechner.
 
