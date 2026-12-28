@@ -1,7 +1,8 @@
 class_name Spieler
 extends CharacterBody3D
 ## Spielfigur mit Ego-Kamera.
-## Laufen: WASD oder Pfeiltasten. Rennen: Umschalttaste. Umsehen: Maus. Springen: Leertaste. Abbauen: linke Maustaste (gedrückt halten). Benutzen: E. Geräte öffnen: rechte Maustaste.
+## Laufen: WASD oder Pfeiltasten. Rennen: Umschalttaste. Umsehen: Maus. Springen: Leertaste. Abbauen: linke Maustaste (gedrückt halten).
+## Benutzen: E, für ein Schiffsteil zwei Sekunden halten. Geräte öffnen und Laser: rechte Maustaste.
 ## Gebaut wird im Skript baumeister.gd.
 
 ## Meldet, wenn etwas Besonderes passiert. Der Begleiter hört darauf.
@@ -29,6 +30,8 @@ signal erlebnis(name: String)
 ## So tief steht man im Wasser, bevor man anfängt zu schwimmen.
 @export var schwimmtiefe: float = 1.1
 
+## So viele Sekunden muss man die Taste halten, um ein Schiffsteil aufzuheben.
+const HEBEDAUER := 2.0
 const AUGENHOEHE := 1.6
 const KOERPER_RADIUS := 0.35
 ## So viele Sekunden zu früh oder zu spät darf man die Sprungtaste drücken.
@@ -37,6 +40,8 @@ const SPRUNG_NACHSICHT := 0.12
 var startpunkt: Transform3D
 ## Mit einem Schiffsteil in den Händen läuft man langsamer.
 var traegt_teil: bool = false
+## Wie weit das Aufheben schon ist, von 0 bis 1. Die Anzeige zeichnet daraus den Kreis in der Bildmitte.
+var hebt: float = 0.0
 ## Rennt die Figur gerade? Das kostet mehr Sauerstoff.
 var rennt: bool = false
 ## Nach dem Tod läuft kurz nichts, dann geht es am Raumschiff weiter.
@@ -59,8 +64,9 @@ var _gleitzeit: float = 0.0
 @onready var dachstrahl: RayCast3D = $Dachstrahl
 @onready var hand: Hand = $Kopf/Kamera/Hand
 @onready var linke_hand: LinkeHand = $Kopf/Kamera/LinkeHand
-## Fehlt im Testraum.
+## Diese beiden fehlen im Testraum.
 @onready var begleiter: Begleiter = get_node_or_null("../Begleiter")
+@onready var reparatur: Reparatur = get_node_or_null("../Reparatur")
 @onready var inventar: Inventar = $Inventar
 @onready var sauerstoff: Sauerstoff = $Sauerstoff
 @onready var gesundheit: Gesundheit = $Gesundheit
@@ -160,6 +166,7 @@ func _physics_process(delta: float) -> void:
 	_am_weltrand_halten()
 
 	_sammeln(delta)
+	_heben(delta)
 	_schritte(delta)
 
 	var ueber_kopf := dachstrahl.get_collider() as Bauteil
@@ -249,25 +256,44 @@ func _sammeln(delta: float) -> void:
 		inventar.hinzufuegen(rohstoff.material_name(), menge)
 
 
-## Benutzt das Angesehene, zum Beispiel den Generator oder das Raumschiff.
+## Schiffsteile hebt man auf, indem man die Taste hält. Lässt man los oder schaut weg, beginnt es von vorn.
+func _heben(delta: float) -> void:
+	var teil := angesehenes() as Schiffsteil
+	if teil == null or not teil.laesst_sich_heben(self) or not Input.is_action_pressed("benutzen"):
+		hebt = 0.0
+		return
+	hebt += delta / HEBEDAUER
+	if hebt >= 1.0:
+		hebt = 0.0
+		teil.aufheben(self)
+
+
+## Benutzt das Angesehene, zum Beispiel das Fahrzeug oder das Raumschiff. Wer ein Schiffsteil trägt, legt es ab.
 func _benutzen() -> void:
 	if fahrzeug:
 		fahrzeug.aussteigen()
+		return
+	if traegt_teil:
+		reparatur.ablegen()
+		return
+	var ding := angesehenes()
+	if ding is Schiffsteil:
 		return
 	# Ist der Begleiter da, bittet man ihn mit derselben Taste um den Weg. Mit einem Bauteil in der Hand nicht.
 	if begleiter and begleiter.kann_weg_zeigen():
 		begleiter.weg_zeigen()
 		return
-	var ding := angesehenes()
 	if ding and ding.has_method("benutzen"):
 		ding.benutzen(self)
 
 
-## Öffnet das Fenster des angesehenen Geräts, zum Beispiel vom Lager.
-func geraet_oeffnen() -> void:
+## Öffnet das Fenster des angesehenen Geräts, zum Beispiel vom Lager. Gibt false zurück, wenn man keins ansieht.
+func geraet_oeffnen() -> bool:
 	var ding := angesehenes()
-	if ding and ding.has_method("oeffnen") and not traegt_teil:
-		ding.oeffnen(self)
+	if ding == null or not ding.has_method("oeffnen") or traegt_teil:
+		return false
+	ding.oeffnen(self)
+	return true
 
 
 ## Spielt alle zwei Meter ein Schrittgeräusch, passend zum Untergrund.

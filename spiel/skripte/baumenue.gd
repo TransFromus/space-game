@@ -48,13 +48,25 @@ func auffrischen() -> void:
 		var rezept := Rezepte.LISTE[i]
 		var status := ""
 		if rezept.art == "werkzeug":
-			status = "vorhanden" if spieler.inventar.werkzeuge.has(rezept.name) else ""
+			status = _werkzeugstatus(rezept.name)
 		elif rezept.has("hoechstens"):
 			status = "%d von %d" % [spieler.baumeister.anzahl(rezept.name), rezept.hoechstens]
-		var fertig: bool = status == "vorhanden" or spieler.baumeister.schon_da(rezept)
+		var fertig: bool = rezept.art == "werkzeug" and spieler.inventar.hat_mindestens(rezept.name) \
+				or spieler.baumeister.schon_da(rezept)
 		_baukarten[i].bild_setzen(rezept.name)
 		_baukarten[i].zeigen(rezept.name, {} if fertig else rezept.kosten, status, true, spieler.inventar)
 	for i in _kaufkarten.size():
 		var eintrag := _angebote[i]
 		verbesserung_zeigen(_kaufkarten[i], eintrag, spieler.verbesserungen.stufe(eintrag.name),
 				"" if spieler.verbesserungen.ist_frei(eintrag) else eintrag.braucht)
+
+
+## Ein besseres Werkzeug nimmt den Platz des alten ein. Das steht vorher auf der Karte.
+func _werkzeugstatus(name_: String) -> String:
+	var inventar := spieler.inventar
+	if inventar.werkzeuge.has(name_):
+		return "vorhanden"
+	if inventar.hat_mindestens(name_):
+		return "du hast ein besseres"
+	var altes := inventar.bestes(Werkzeuge.LISTE[name_].sorte)
+	return "" if altes.is_empty() else "ersetzt " + altes

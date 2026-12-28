@@ -38,6 +38,10 @@ func _ready() -> void:
 	_grundvorrat = sauerstoff.maximum
 
 
+static func finden(titel: String) -> Dictionary:
+	return LISTE[LISTE.find_custom(func(eintrag: Dictionary) -> bool: return eintrag.name == titel)]
+
+
 func stufe(titel: String) -> int:
 	return stufen.get(titel, 0)
 
@@ -62,7 +66,7 @@ static func kosten_fuer(eintrag: Dictionary, stufe_: int) -> Dictionary:
 ## Steht das Gebäude oder Gerät schon, zu dem das Upgrade gehört?
 func ist_frei(eintrag: Dictionary) -> bool:
 	var braucht: String = eintrag.braucht
-	return braucht.is_empty() or inventar.werkzeuge.has(braucht) or spieler.baumeister.gebaut(braucht)
+	return braucht.is_empty() or inventar.hat_mindestens(braucht) or spieler.baumeister.gebaut(braucht)
 
 
 func kaufen(eintrag: Dictionary) -> bool:

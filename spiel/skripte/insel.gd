@@ -59,6 +59,8 @@ func _schiffsteil_ablegen(nummer: int) -> void:
 	_freihalten.append(ort)
 	var teil: Schiffsteil = SCHIFFSTEIL.instantiate()
 	teil.nummer = nummer
+	# Ein unterwegs abgelegtes Teil liegt woanders. Der freie Platz bleibt trotzdem am ersten Fundort.
+	ort = Schiffsteile.lage[nummer].get("liegt", ort)
 	teil.position = Vector3(ort.x, gelaende.hoehe(ort.x, ort.y), ort.y)
 	add_child(teil)
 

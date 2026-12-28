@@ -1,7 +1,7 @@
 class_name Raumschiff
 extends Node3D
 ## Das abgestürzte Raumschiff. Es sieht innen und außen aus wie das aus der Lobby, und man kann hineingehen.
-## Von außen gibt man Teile ab und baut sie ein. Vom Pilotensitz aus fliegt man am Ende weg.
+## In seiner Nähe legt man gefundene Teile ab, von außen baut man sie ein. Vom Pilotensitz aus fliegt man am Ende weg.
 
 ## So schief liegt das Schiff nach dem Absturz (Drehung um die Längsachse).
 const NEIGUNG := 0.05
@@ -58,8 +58,6 @@ func ist_drinnen(punkt: Vector3) -> bool:
 
 
 func hinweis_text(spieler: Spieler) -> String:
-	if reparatur.getragen() >= 0:
-		return "{benutzen}: %s ablegen" % Schiffsteile.LISTE[reparatur.getragen()].name
 	if ist_drinnen(spieler.global_position):
 		return ""
 	var nummer := reparatur.naechstes()
@@ -74,9 +72,7 @@ func hinweis_text(spieler: Spieler) -> String:
 
 
 func benutzen(spieler: Spieler) -> void:
-	if reparatur.getragen() >= 0:
-		reparatur.abgeben()
-	elif reparatur.anzahl("geborgen") > 0 and not ist_drinnen(spieler.global_position):
+	if reparatur.anzahl("geborgen") > 0 and not ist_drinnen(spieler.global_position):
 		reparatur.einbauen()
 
 

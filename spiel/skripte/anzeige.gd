@@ -5,6 +5,7 @@ extends CanvasLayer
 var _zeilen: Dictionary[String, Control] = {}
 var _teile_zahl: Label
 var _pochen: float = 0.0
+var _kreis := Haltekreis.new()
 
 @onready var spieler: Spieler = get_parent()
 @onready var inventar: Inventar = $"../Inventar"
@@ -30,6 +31,8 @@ func _ready() -> void:
 		_teile_zahl = _zeile_anlegen(load("res://icons/schiffsteil.svg"), "Schiffsteile").get_node("Zahl")
 		reparatur.geaendert.connect(_inventar_zeigen)
 	inventar.geaendert.connect(_inventar_zeigen)
+	add_child(_kreis)
+	move_child(_kreis, 1)
 	_hotbar_aufbauen.call_deferred()
 	# Erst zeigen, wenn die ganze Szene bereit ist.
 	_inventar_zeigen.call_deferred()
@@ -64,14 +67,21 @@ func _process(delta: float) -> void:
 	# Der Rahmen um das Bild wird deutlicher, je weniger Leben man noch hat.
 	var wunde := 1.0 - gesundheit.leben / gesundheit.maximum
 	gefahr.modulate.a = wunde * (0.8 + 0.2 * sin(_pochen * 4.0))
+	_kreis.anteil = spieler.hebt
 	# Beim Fahren steht der Hinweis tiefer, sonst verdeckt er das Fahrzeug.
 	hinweis.offset_top = 150.0 if spieler.fahrzeug else 30.0
 	hinweis.text = Tasten.einsetzen(_hinweis_text())
 	ziel.text = "Ziel: " + Tasten.einsetzen(Sprueche.ZIELE[naechstes_ziel()].ziel)
 	# Mit vollen Händen lässt sich nichts auswählen.
 	hotbarleiste.modulate.a = 0.35 if spieler.traegt_teil or spieler.fahrzeug else 1.0
-	tasten.text = "" if spieler.fahrzeug else Tasten.einsetzen(
-			"{baumenue}: Bauen und Verbessern\n{inventar}: Inventar\n{begleiter}: Begleiter rufen")
+	tasten.text = "" if spieler.fahrzeug else Tasten.einsetzen(_tasten_text())
+
+
+func _tasten_text() -> String:
+	var text := "{baumenue}: Bauen und Verbessern\n{inventar}: Inventar\n{begleiter}: Begleiter rufen"
+	if spieler.hotbar.aktuelles() == Laser.GERAET and not spieler.traegt_teil:
+		text = "{abbrechen}: Laser einschalten\n{laserrad} halten: Laser wählen\n" + text
+	return text
 
 
 func _zeile_anlegen(icon: Texture2D, titel: String) -> Control:
@@ -124,16 +134,25 @@ func _hinweis_text() -> String:
 		if baumeister.hindernis.is_empty():
 			return "{abbauen}: %s setzen, {abbrechen}: abbrechen" % baumeister.auswahl.name
 		return baumeister.hindernis + " ({abbrechen}: abbrechen)"
-	if spieler.begleiter and spieler.begleiter.kann_weg_zeigen():
-		return "{benutzen}: Weg zum Raumschiff zeigen, {begleiter}: wegschicken"
+	if spieler.traegt_teil:
+		return _tragehinweis()
 	var ding := spieler.angesehenes()
+	if spieler.begleiter and spieler.begleiter.kann_weg_zeigen() and not ding is Schiffsteil:
+		return "{benutzen}: Weg zum Raumschiff zeigen, {begleiter}: wegschicken"
 	if ding is Rohstoff and not inventar.rucksack.hat_platz(ding.material_name()):
 		return "Dein Rucksack ist voll"
-	if spieler.hotbar.aktuelles() == Laser.GERAET and ding is Rohstoff:
-		return ""
+	if spieler.hotbar.aktuelles() == Laser.GERAET and (ding is Rohstoff or spieler.laser.schiesst()):
+		return "Im Gerät steckt noch kein Laser. Baue einen an der Werkbank" if spieler.laser.aktiv.is_empty() else ""
 	if ding and ding.has_method("hinweis_text"):
 		return ding.hinweis_text(spieler)
 	return ""
+
+
+func _tragehinweis() -> String:
+	var titel: String = Schiffsteile.LISTE[reparatur.getragen()].name
+	if reparatur.am_schiff():
+		return "{benutzen}: %s beim Raumschiff ablegen" % titel
+	return "{benutzen}: %s ablegen" % titel if reparatur.kann_ablegen() else "Hier ist kein Platz zum Ablegen"
 
 
 ## Der nächste sinnvolle Schritt. Die Texte dazu stehen in sprueche.gd unter ZIELE.

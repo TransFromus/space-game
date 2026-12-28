@@ -96,6 +96,8 @@ func _leisten() -> void:
 	_thema.set_stylebox("fill", "Lebensleiste", _fuellung(Farben.SIGNAL))
 	_thema.set_type_variation("Luftleiste", "ProgressBar")
 	_thema.set_stylebox("fill", "Luftleiste", _fuellung(Farben.LUFT))
+	_thema.set_type_variation("Glutleiste", "ProgressBar")
+	_thema.set_stylebox("fill", "Glutleiste", _fuellung(Farben.SIGNAL))
 
 
 func _regler() -> void:

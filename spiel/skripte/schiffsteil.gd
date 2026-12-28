@@ -40,12 +40,26 @@ func hinweis_text(spieler: Spieler) -> String:
 		return "%s steckt fest. Du brauchst eine Spitzhacke." % titel
 	if reparatur.getragen() >= 0:
 		return "Du trägst schon ein Teil"
-	return "{benutzen}: %s aufheben" % titel
+	return "{benutzen} halten: %s aufheben" % titel
 
 
-func benutzen(spieler: Spieler) -> void:
-	if not spieler.inventar.bestes("Spitzhacke").is_empty():
-		reparatur.aufheben(nummer)
+## Kleine Teile trägt man in den Händen. Für alles andere braucht man das Fahrzeug mit Kran.
+func laesst_sich_heben(spieler: Spieler) -> bool:
+	return liegt_hier() and Schiffsteile.LISTE[nummer].groesse == "klein" and reparatur.getragen() < 0 \
+			and not spieler.inventar.bestes("Spitzhacke").is_empty()
+
+
+func aufheben(spieler: Spieler) -> void:
+	reparatur.aufheben(nummer)
+	# Dafür braucht man beide Hände, der Begleiter muss Platz machen.
+	if spieler.begleiter and spieler.begleiter.ist_da():
+		spieler.begleiter.wegschicken()
+
+
+## Legt das Teil an eine andere Stelle.
+func hinlegen(ort: Vector3) -> void:
+	position = ort
+	Schiffsteile.lage[nummer].liegt = Vector2(ort.x, ort.z)
 
 
 ## Nur ein verlorenes Teil ist hier zu sehen.

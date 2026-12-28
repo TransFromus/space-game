@@ -17,20 +17,21 @@ Das Spiel ist in Arbeit, lässt sich aber schon ganz durchspielen.
 | --- | --- |
 | WASD oder Pfeiltasten | Laufen |
 | Maus | Umsehen |
-| Umschalttaste | Rennen (kostet mehr Sauerstoff) |
+| Umschalttaste | Rennen. Ohne sie gehst du langsamer und verbrauchst weniger Sauerstoff |
 | Leertaste | Springen |
-| Linke Maustaste | Baum, Stein oder Erz abbauen (gedrückt halten), Laser benutzen, Bauteil setzen, im Fahrzeug: Kran |
-| E | Benutzen: hinsetzen im Cockpit, Planet starten (gedrückt halten), Holz nachlegen, Schiffsteile aufheben und einbauen, ein- und aussteigen, am Ende vom Pilotensitz aus starten |
+| Linke Maustaste | Baum, Stein oder Erz abbauen (gedrückt halten), Bauteil setzen, im Fahrzeug: Kran |
+| Rechte Maustaste | Generator, Lager, Werkbank oder Drohnenstation öffnen. Mit dem Lasergerät in der Hand: Laser. Beim Bauen: abbrechen |
+| E | Benutzen: hinsetzen im Cockpit, Schiffsteile einbauen, ein- und aussteigen, am Ende vom Pilotensitz aus starten |
+| E gedrückt halten | Schiffsteil aufheben (2 Sekunden, noch einmal E legt es ab), im Cockpit: auf dem Planeten landen |
 | I | Inventar: Rucksack, Hotbar und Verbesserungen für dich selbst |
 | Q | Menü zum Bauen und Verbessern |
 | Mausrad oder 1 bis 9 | Werkzeug in der Hotbar wählen |
 | Mausrad gedrückt halten | Laser wählen |
-| Rechtsklick | Lager, Drohnenstation oder Werkbank öffnen, beim Bauen: abbrechen |
 | X | Angesehenes Bauteil abreißen |
-| Tab | Begleiter auf die linke Hand rufen oder wegschicken. Ist er da und hast du kein Bauteil in der Hand, zeigt E den Weg zum Raumschiff. Lossprinten beendet beides |
+| Tab | Begleiter auf die linke Hand rufen oder wegschicken. Ist er da und hast du kein Bauteil in der Hand, zeigt E den Weg zum Raumschiff. Rennen beendet beides |
 | Esc | Pause: Einstellungen, zum Titelbild |
 
-Alle Tasten lassen sich in den Einstellungen ändern. Das Spiel speichert von selbst, alle 20 Sekunden und beim Beenden.
+Alle Tasten lassen sich in den Einstellungen ändern. Das Spiel speichert von selbst, alle 20 Sekunden und beim Beenden. Jeder Spielstand trägt eine Versionsnummer. Stände aus einer anderen Version legt das Spiel als „nicht kompatibel“ zur Seite, es löscht sie nicht.
 
 ## Aufbau
 - `spiel/`: das Godot-Projekt, geschrieben in GDScript
@@ -40,4 +41,4 @@ Alle Tasten lassen sich in den Einstellungen ändern. Das Spiel speichert von se
 - `vault/`: Konzept, Plan und Berichte als Obsidian-Vault. Der [Entwicklungsplan](vault/areas/space-game-plan.md) zeigt, was als Nächstes kommt.
 
 ## Lizenz
-Der Programmcode steht unter der [GNU GPL Version 3](LICENSE). Modelle, Texturen, Töne und Musik sind CC0, die Stimme stammt aus einem Modell unter Apache 2.0, die Urheber stehen in der [Quellenliste](vault/areas/space-game-quellen.md). Dateien aus KI-Werkzeugen stehen in [LIZENZ.md](spiel/assets/LIZENZ.md), im Moment gibt es keine.
+Der Programmcode steht unter der [GNU GPL Version 3](LICENSE). Modelle, Texturen und die meisten Töne sind CC0, die Urheber stehen in der [Quellenliste](vault/areas/space-game-quellen.md). Dateien aus KI-Werkzeugen, zum Beispiel die Stimmen, stehen in [LIZENZ.md](spiel/assets/LIZENZ.md).

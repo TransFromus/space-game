@@ -6,6 +6,8 @@ extends Node
 signal geaendert
 ## Wird gesendet, wenn etwas nicht mehr hineinpasst.
 signal voll
+## Wird gesendet, wenn ein besseres Werkzeug ein altes ablöst. Die Hotbar gibt ihm dann denselben Platz.
+signal werkzeug_ersetzt(altes: String, neues: String)
 
 ## So viele Fächer hat der Rucksack am Anfang.
 const FAECHER := 6
@@ -87,9 +89,25 @@ func _nehmen(art: String, anzahl: int) -> int:
 	return genommen
 
 
+## Ein besseres Werkzeug ersetzt das alte derselben Sorte: Aus der Holzaxt wird die Steinaxt.
+## Das alte verschwindet dabei. Das ist so gewollt.
 func werkzeug_geben(werkzeug: String) -> void:
 	werkzeuge.append(werkzeug)
+	for sorte in WERKZEUGE:
+		for altes: String in WERKZEUGE[sorte]:
+			if WERKZEUGE[sorte].has(werkzeug) and altes != werkzeug and werkzeuge.has(altes):
+				werkzeuge.erase(altes)
+				werkzeug_ersetzt.emit(altes, werkzeug)
 	geaendert.emit()
+
+
+## Hat der Spieler dieses Werkzeug oder schon ein besseres derselben Sorte?
+func hat_mindestens(werkzeug: String) -> bool:
+	for sorte in WERKZEUGE:
+		var rang: int = WERKZEUGE[sorte].find(werkzeug)
+		if rang >= 0:
+			return WERKZEUGE[sorte].slice(0, rang + 1).any(werkzeuge.has)
+	return werkzeuge.has(werkzeug)
 
 
 ## Das beste Werkzeug dieser Sorte ("Axt" oder "Spitzhacke"), oder ein leerer Text.

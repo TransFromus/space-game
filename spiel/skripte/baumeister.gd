@@ -2,7 +2,7 @@ class_name Baumeister
 extends Node3D
 ## Bauen: Im Baumenü (Q) wählt man ein Rezept, ein durchsichtiges Vorschaubild zeigt den Platz.
 ## Linksklick baut, Rechtsklick bricht ab, X reißt das angesehene Bauteil ab.
-## Ist nichts ausgewählt, öffnet der Rechtsklick das angesehene Gerät.
+## Ist nichts ausgewählt, öffnet der Rechtsklick das angesehene Gerät. Sieht man keins an, schaltet er den Laser ein.
 
 const FELD := 2.0
 const REICHWEITE := 6.0
@@ -39,10 +39,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("abbauen"):
 		bauen()
 	elif event.is_action_pressed("abbrechen"):
-		if auswahl.is_empty():
-			spieler.geraet_oeffnen()
-		else:
+		if not auswahl.is_empty():
 			abbrechen()
+		elif not spieler.geraet_oeffnen():
+			spieler.laser.einschalten()
 
 
 func _physics_process(_delta: float) -> void:
@@ -81,7 +81,7 @@ func waehlen(rezept: Dictionary) -> void:
 	if schon_gewaehlt:
 		return
 	if rezept.art == "werkzeug":
-		if not inventar.werkzeuge.has(rezept.name) and inventar.bezahlen(rezept.kosten):
+		if not inventar.hat_mindestens(rezept.name) and inventar.bezahlen(rezept.kosten):
 			inventar.werkzeug_geben(rezept.name)
 			Klang.spielen("kaufen")
 			spieler.erlebnis.emit(rezept.name)

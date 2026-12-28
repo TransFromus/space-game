@@ -93,8 +93,8 @@ func ist_da() -> bool:
 
 ## Erscheint über der linken Hand und sagt, was als Nächstes hilft.
 func rufen() -> void:
-	# Im Fahrzeug hat man die Hände am Lenkrad, da antwortet er nur.
-	if spieler.fahrzeug:
+	# Im Fahrzeug hat man die Hände am Lenkrad, und ein Schiffsteil braucht beide. Da antwortet er nur.
+	if spieler.fahrzeug or spieler.traegt_teil:
 		sagen(Sprueche.ZIELE[spieler.anzeige.naechstes_ziel()].rat)
 		return
 	_gerufen = true

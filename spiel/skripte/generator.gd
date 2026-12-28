@@ -1,6 +1,6 @@
 class_name Generator
 extends Bauteil
-## Verbrennt Holz und erzeugt dabei eine Luftzone.
+## Verbrennt Holz und erzeugt dabei eine Luftzone. Rechtsklick öffnet ihn, dort legt man das Holz ein.
 
 ## Wird gesendet, wenn das Holz verbraucht ist.
 signal ausgegangen
@@ -38,15 +38,30 @@ func daten_laden(neu: Dictionary) -> void:
 
 
 func hinweis_text(_spieler: Spieler) -> String:
-	var befehl := "{benutzen}: 1 Holz nachlegen" if brennzeit < hoechstzeit else "Voll"
-	return "%s (läuft noch %d s), {abreissen}: abreißen" % [befehl, ceili(brennzeit)]
+	return "%s\n{abbrechen}: Generator öffnen, {abreissen}: abreißen" % lage()
 
 
-## Legt ein Holz nach.
-func benutzen(spieler: Spieler) -> void:
-	if brennzeit >= hoechstzeit or not spieler.inventar.bezahlen({"Holz": 1}):
-		return
+## Was gerade los ist, für das Fenster und den Hinweis.
+func lage() -> String:
+	return "Läuft noch %d Sekunden" % ceili(brennzeit) if brennzeit > 0.0 else "Der Generator ist aus. Er braucht Holz"
+
+
+func oeffnen(spieler: Spieler) -> void:
+	(spieler.get_node("../Generatorfenster") as Generatorfenster).zeigen(self)
+
+
+## So viele Stücke Holz nimmt er noch an.
+func platz(spieler: Spieler) -> int:
+	return maxi(ceili((hoechstzeit - brennzeit) / spieler.verbesserungen.brenndauer()), 0)
+
+
+## Legt Holz ein und gibt zurück, wie viel es wirklich war.
+func einlegen(spieler: Spieler, menge: int) -> int:
+	menge = mini(menge, platz(spieler))
+	if menge < 1 or not spieler.inventar.bezahlen({"Holz": menge}):
+		return 0
 	if brennzeit == 0.0:
 		spieler.erlebnis.emit("generator_an")
-	brennzeit += spieler.verbesserungen.brenndauer()
+	brennzeit += menge * spieler.verbesserungen.brenndauer()
 	Klang.spielen("holz_nachlegen")
+	return menge

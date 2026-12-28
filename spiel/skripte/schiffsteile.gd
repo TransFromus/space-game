@@ -29,6 +29,8 @@ const SZENARIEN: Array[Array] = [
 ]
 
 ## Für jedes Teil in der Liste: ort (x und z) und schaden. Gilt für das laufende Spiel und wird gespeichert.
+## Hat man ein Teil unterwegs abgelegt, steht unter liegt, wo es jetzt ist. ort bleibt gleich, denn danach richtet
+## sich, wo Bäume und Steine stehen.
 static var lage: Array[Dictionary] = []
 
 
@@ -44,19 +46,21 @@ static func auslosen() -> void:
 		lage.append({"ort": orte[i], "schaden": schaeden[i]})
 
 
-## Aus dem Spielstand. Ältere Spielstände kannten nur die erste Möglichkeit und keine Schäden.
+## Aus dem Spielstand.
 static func lage_laden(daten: Array) -> void:
 	lage.clear()
-	for i in LISTE.size():
-		if i < daten.size():
-			lage.append({"ort": Vector2(daten[i].ort[0], daten[i].ort[1]), "schaden": daten[i].schaden})
-		else:
-			lage.append({"ort": SZENARIEN[0][i], "schaden": "beschädigt"})
+	for eintrag: Dictionary in daten:
+		lage.append({"ort": Vector2(eintrag.ort[0], eintrag.ort[1]), "schaden": eintrag.schaden})
+		if eintrag.has("liegt"):
+			lage[-1].liegt = Vector2(eintrag.liegt[0], eintrag.liegt[1])
 
 
 static func lage_als_daten() -> Array:
 	return lage.map(func(eintrag: Dictionary) -> Dictionary:
-		return {"ort": [eintrag.ort.x, eintrag.ort.y], "schaden": eintrag.schaden})
+		var daten := {"ort": [eintrag.ort.x, eintrag.ort.y], "schaden": eintrag.schaden}
+		if eintrag.has("liegt"):
+			daten.liegt = [eintrag.liegt.x, eintrag.liegt.y]
+		return daten)
 
 
 ## Was der Einbau kostet. Das hängt vom Schaden ab.

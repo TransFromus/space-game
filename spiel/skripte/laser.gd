@@ -1,7 +1,7 @@
 class_name Laser
 extends Node3D
 ## Das Lasergerät und seine Laser. Das Gerät allein kann nichts. Laser schaltet man an der Werkbank frei und baut sie dort.
-## Mit gehaltenem Mausrad wählt man im Laser-Rad aus, welcher Laser im Gerät steckt.
+## Mit gehaltenem Mausrad wählt man im Laser-Rad aus, welcher Laser im Gerät steckt. Die rechte Maustaste schaltet ihn ein.
 
 signal geaendert
 
@@ -32,6 +32,8 @@ var rad_offen: bool = false
 var zeiger := Vector2.ZERO
 ## Worauf der Strahl gerade wirkt, oder null.
 var ziel: Rohstoff
+## Hat man die Taste für den Laser gedrückt? Bricht man mit derselben Taste das Bauen ab, zählt das nicht.
+var _eingeschaltet: bool = false
 
 var _strahl := MeshInstance3D.new()
 var _farbe := StandardMaterial3D.new()
@@ -103,16 +105,22 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("laserrad") and hat_geraet() and not spieler.traegt_teil and not spieler.tot \
+	if event.is_action_pressed("laserrad") and not spieler.traegt_teil and not spieler.tot \
 			and spieler.fahrzeug == null and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rad_offen = true
 		zeiger = Vector2.ZERO
 
 
+## Die rechte Maustaste, wenn man mit dem Lasergerät in der Hand kein Gerät ansieht. Das entscheidet baumeister.gd.
+func einschalten() -> void:
+	_eingeschaltet = spieler.hotbar.aktuelles() == GERAET
+
+
 func schiesst() -> bool:
-	return spieler.hotbar.aktuelles() == GERAET and not spieler.traegt_teil and not spieler.tot and not rad_offen \
-			and spieler.fahrzeug == null and spieler.baumeister.auswahl.is_empty() \
-			and Input.is_action_pressed("abbauen") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	_eingeschaltet = _eingeschaltet and Input.is_action_pressed("abbrechen")
+	return _eingeschaltet and spieler.hotbar.aktuelles() == GERAET and not spieler.traegt_teil and not spieler.tot \
+			and not rad_offen and spieler.fahrzeug == null and spieler.baumeister.auswahl.is_empty() \
+			and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 
 func _physics_process(delta: float) -> void:

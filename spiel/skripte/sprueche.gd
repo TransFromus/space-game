@@ -173,7 +173,7 @@ const ZIELE: Dictionary[String, Dictionary] = {
 		"rat": "Bau einen Generator. Er macht Luft, und Luft ist gerade sehr beliebt.",
 	},
 	"brennholz": {
-		"ziel": "Lege Holz in den Generator (ansehen und {benutzen} drücken)",
+		"ziel": "Lege Holz in den Generator (ansehen und {abbrechen})",
 		"rat": "Dein Generator ist aus. Leg Holz hinein, dann hast du wieder Luft.",
 	},
 	"drohne": {
@@ -181,7 +181,7 @@ const ZIELE: Dictionary[String, Dictionary] = {
 		"rat": "Bau dir eine Drohnenstation. Dann arbeitet endlich jemand hier.",
 	},
 	"suchen": {
-		"ziel": "Suche die kleinen Schiffsteile, die orangen Lichtstrahlen zeigen dir den Weg",
+		"ziel": "Suche die kleinen Schiffsteile bei den orangen Lichtstrahlen und halte {benutzen}, um sie aufzuheben",
 		"rat": "Uns fehlen noch Schiffsteile. Folge einem der orangen Lichter.",
 	},
 	"fahrzeug": {

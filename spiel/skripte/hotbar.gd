@@ -17,6 +17,7 @@ var gewaehlt: int = 0
 func _ready() -> void:
 	plaetze.resize(PLAETZE)
 	inventar.geaendert.connect(_neues_einsortieren)
+	inventar.werkzeug_ersetzt.connect(_ersetzen)
 
 
 func aktuelles() -> String:
@@ -31,6 +32,14 @@ func _neues_einsortieren() -> void:
 			plaetze[plaetze.find("")] = werkzeug
 			neu = true
 	if neu:
+		geaendert.emit()
+
+
+## Das bessere Werkzeug kommt genau dorthin, wo das alte lag.
+func _ersetzen(altes: String, neues: String) -> void:
+	var platz := plaetze.find(altes)
+	if platz >= 0:
+		plaetze[platz] = "" if plaetze.has(neues) else neues
 		geaendert.emit()
 
 
