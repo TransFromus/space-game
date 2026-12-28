@@ -7,7 +7,7 @@ aliases: [Entwickler-Cheat, Cheats, schnelleres Testen]
 
 # Schnelleres Testen
 
-- **F10** gibt +50 Holz und +50 Stein. Die Taste ist ein Vorschlag und noch nicht festgelegt
+- **F10** gibt von allen Rohstoffen +50, zurzeit Holz, Stein und Eisen (28.12.2026). Die Taste ist ein Vorschlag und noch nicht festgelegt
 - Der Cheat gilt nur für die Entwicklerversion und muss vor dem Release raus. Im Spiel wird er nirgends angezeigt
 
 ## Vor dem Release entfernen

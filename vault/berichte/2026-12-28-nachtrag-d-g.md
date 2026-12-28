@@ -15,7 +15,7 @@ Vorheriger Bericht: [[2026-12-28-begleiter-und-spielstand]]
 1. **Hand beim Sprinten:** Zeigt der Begleiter den Weg zum Schiff und man sprintet los, geht die Hand herunter und der Weg verschwindet. Das war schon im letzten Nachtrag gebaut und wurde noch einmal geprüft.
 2. **Lagergerät** (`skripte/lager.gd`): Das Lager ist jetzt ein eigenes Gerät und steht im Baumenü. Rechtsklick öffnet es, E nicht mehr. Im Fenster schiebt man das Material mit der Maus hinein.
 3. **Alte Spielstände:** Der Spielstand hat jetzt die Versionsnummer 6. Bei älteren Ständen kommt ein Hinweis, vorher legt das Spiel eine Kopie an.
-4. **Entwickler-Taste:** F10 gibt 50 Holz und 50 Stein. Im Spiel steht davon nichts, nur in [[space-game-entwickler]].
+4. **Entwickler-Taste:** F10 gibt von allen Rohstoffen 50, also Holz, Stein und Eisen. Im Spiel steht davon nichts, nur in [[space-game-entwickler]].
 
 ## Was ich selbst festgelegt habe
 - Das Lager kostet 30 Holz und 20 Stein, und es gibt nur eines.
