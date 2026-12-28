@@ -4,6 +4,11 @@ Ein kleines 3D-Survival-Spiel in Ego-Sicht und Low-Poly-Stil. Du bist mit einem 
 
 ![Das Raumschiff auf dem ersten Planeten](bilder/planet.jpg)
 
+| | |
+| --- | --- |
+| ![Der Gang im Raumschiff](bilder/innenraum.jpg) | ![Die Brücke im Weltraum](bilder/bruecke.jpg) |
+| ![Eine Basis mit Fahrzeug, Generator und Drohnenstation](bilder/basis.jpg) | |
+
 Das Spiel beginnt in deinem Raumschiff im Weltraum. Vom Cockpit aus fliegst du zu einem Planeten und wählst ihn aus. Auf dem ersten, einem erdähnlichen Planeten mit Wäldern, Flüssen und Bergen, sammelst du Holz und Steine, baust Werkzeuge, Generatoren und eine Basis. Schwere Schiffsteile holst du mit einem Fahrzeug mit Kran. Mit Eisen aus den Bergen baust du bessere Werkzeuge und Laser, die Bäume und Steine zurückholen. Drohnen aus eigenen Stationen nehmen dir nach und nach Arbeit ab, und ein vorlauter Begleiter kommentiert alles. Wenn du alle sechs Schiffsteile gefunden und eingebaut hast, fliegst du nach Hause.
 
 Das Spiel ist in Arbeit, lässt sich aber schon ganz durchspielen.
@@ -35,10 +40,12 @@ Alle Tasten lassen sich in den Einstellungen ändern. Das Spiel speichert von se
 
 ## Aufbau
 - `spiel/`: das Godot-Projekt, geschrieben in GDScript
-- `docs/stil.md`: Farben, Licht und Regeln für das Aussehen
-- `werkzeuge/`: Skripte, die freie Modelle, Texturen, Töne und die Stimme fürs Spiel vorbereiten
+- `docs/`: [Regeln für das Aussehen](docs/stil.md), [Leistung und Grafikstufen](docs/leistung.md) und [was noch fehlt](docs/assets-bedarf.md)
+- `werkzeuge/`: Python-Skripte, die alle 3D-Modelle und Texturen erzeugen und Töne und Stimmen fürs Spiel vorbereiten
 - `steam/`: Screenshots aus einer früheren Phase
 - `vault/`: Konzept, Plan und Berichte als Obsidian-Vault. Der [Entwicklungsplan](vault/areas/space-game-plan.md) zeigt, was als Nächstes kommt.
 
 ## Lizenz
-Der Programmcode steht unter der [GNU GPL Version 3](LICENSE). Modelle, Texturen und die meisten Töne sind CC0, die Urheber stehen in der [Quellenliste](vault/areas/space-game-quellen.md). Dateien aus KI-Werkzeugen, zum Beispiel die Stimmen, stehen in [LIZENZ.md](spiel/assets/LIZENZ.md).
+Der Programmcode steht unter der [GNU GPL Version 3](LICENSE). Das gilt auch für die 3D-Modelle, denn sie entstehen aus den Skripten in `werkzeuge/`. Die Bodentexturen von Poly Haven und die meisten Töne sind CC0, die Urheber stehen in der [Quellenliste](vault/areas/space-game-quellen.md).
+
+Die Stimmen, ein Teil der Geräusche und der größte Teil der Musik sind mit KI-Werkzeugen erzeugt. Jede dieser Dateien steht mit Werkzeug und Tarif in [LIZENZ.md](spiel/assets/LIZENZ.md). Elf Musikstücke dürfen nicht als einzelne Datei angeboten werden und liegen deshalb nicht in diesem Repository. Ohne sie läuft das Spiel mit dem einen freien Stück, sie sind nur in der fertigen Windows-Version enthalten.

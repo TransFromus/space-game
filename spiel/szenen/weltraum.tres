@@ -8,6 +8,7 @@ shader_parameter/planet_groesse = 0.0
 
 [sub_resource type="Sky" id="himmel"]
 sky_material = SubResource("material")
+radiance_size = 1
 
 [resource]
 background_mode = 2

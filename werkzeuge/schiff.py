@@ -1282,21 +1282,25 @@ PLATZ_WERKBANK, PLATZ_SCHRANK, PLATZ_TUER = (RECHTS, (BREIT - 0.05, 0, -1.42)), 
 
 def alles_bauen(strahlen):
     innen, moebel, haut = huelle(), einrichtung(), rumpf()
-    einzeln = [hinein(werkbank(), *PLATZ_WERKBANK), hinein(kleiderschrank(), *PLATZ_SCHRANK), hinein(tuer(), *PLATZ_TUER), hinein(luke(), 0, (0, 0, 0))]
+    einzeln = [hinein(werkbank(), *PLATZ_WERKBANK), hinein(kleiderschrank(), *PLATZ_SCHRANK)]
+    # Schiebetür und Luke sind im Spiel meistens offen. Deshalb werfen sie keinen Schatten auf ihre Rahmen und
+    # bekommen ihr eigenes Licht erst danach.
+    klappen = [hinein(tuer(), *PLATZ_TUER), luke()]
     # Die Schranktüren sind offen und zu. Eingerechnet wird der geschlossene Schrank mit einem Spalt Licht.
     links = Raum().einfuegen(schranktuer(), 0, (-0.6, 0, -0.52))
     einzeln.append(hinein(links, *PLATZ_SCHRANK))
     ziele = [innen, moebel, *einzeln]
-    lampen = [l for z in ziele + [haut] for l in z.lampen]
+    lampen = [l for z in ziele + klappen + [haut] for l in z.lampen]
     fertig = backen(ziele, [haut], lampen, strahlen, boden=-0.75, feinheit=1 if strahlen < 50 else 3)
     speichern("innen_huelle", fertig[0], fensterglas())
     speichern("innen_einrichtung", fertig[1])
     speichern("werkbank", heraus(fertig[2], *PLATZ_WERKBANK))
     speichern("kleiderschrank", heraus(fertig[3], *PLATZ_SCHRANK))
-    speichern("innen_tuer", heraus(fertig[4], *PLATZ_TUER))
-    speichern("schiff_luke", fertig[5])
-    e, f, l = heraus(fertig[6], *PLATZ_SCHRANK)
+    e, f, l = heraus(fertig[4], *PLATZ_SCHRANK)
     speichern("schranktuer", (e - [-0.6, 0, -0.52], f, l))
+    fertig = backen([*klappen, innen, moebel], [haut], lampen, min(strahlen, 64), boden=-0.75, feinheit=1)
+    speichern("innen_tuer", heraus(fertig[0], *PLATZ_TUER))
+    speichern("schiff_luke", fertig[1])
 
     fest = Raum()
     for z in (innen, moebel):

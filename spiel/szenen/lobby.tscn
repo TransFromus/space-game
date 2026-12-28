@@ -23,6 +23,7 @@ physics_interpolation_mode = 2
 transform = Transform3D(0.819, 0.236, -0.523, 0, 0.911, 0.411, 0.574, -0.337, 0.746, 0, 0, 0)
 light_energy = 1.6
 shadow_enabled = true
+directional_shadow_mode = 0
 directional_shadow_max_distance = 40.0
 
 [node name="Innenraum" parent="." instance=ExtResource("7")]

@@ -7,6 +7,13 @@ extends WorldEnvironment
 
 func _ready() -> void:
 	anwenden(Planeten.stil())
+	Einstellungen.grafik_geaendert.connect(_grafik_anwenden)
+	_grafik_anwenden()
+
+
+func _grafik_anwenden() -> void:
+	environment.ssao_enabled = Grafik.werte().ssao
+	sonne.directional_shadow_max_distance = Grafik.werte().schattenweite
 
 
 func anwenden(stil: Planetenstil) -> void:

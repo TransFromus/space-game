@@ -7,11 +7,10 @@ extends Node3D
 const KACHEL := 20.0
 const GRAS_JE_KACHEL := 900
 const HALME := 11
-const GRAS_SICHTWEITE := 55.0
 ## So weit um den Spieler herum wird bepflanzt.
 const UMKREIS := 150.0
 
-## Modell, Versuche pro Kachel, Sichtweite und wo es wächst.
+## Modell, Versuche pro Kachel, Sichtweite bei mittlerer Grafik und wo es wächst.
 const PFLANZEN: Array[Dictionary] = [
 	{"modell": "busch_a", "anzahl": 5, "sicht": 130.0, "wo": "wald"},
 	{"modell": "busch_b", "anzahl": 4, "sicht": 130.0, "wo": "ueberall"},
@@ -42,7 +41,6 @@ func pflanzen(gelaende: Gelaende, spieler: Node3D) -> void:
 	_gelaende = gelaende
 	_spieler = spieler
 	_gras_material.shader = preload("res://shader/gras.gdshader")
-	_gras_material.set_shader_parameter("sichtweite", GRAS_SICHTWEITE)
 	_gras = _grasbueschel()
 	for pflanze in PFLANZEN:
 		_netze[pflanze.modell] = Modelle.netz(pflanze.modell)
@@ -52,6 +50,8 @@ func pflanzen(gelaende: Gelaende, spieler: Node3D) -> void:
 		for z in range(-weite, weite + 1):
 			if Vector2(x, z).length() * KACHEL <= UMKREIS:
 				_reihenfolge.append(Vector2i(x, z))
+	Einstellungen.grafik_geaendert.connect(_sichtweiten_setzen)
+	_sichtweiten_setzen()
 	_reihenfolge.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.length_squared() < b.length_squared())
 	for i in 21:
 		_naechste_kachel()
@@ -98,7 +98,7 @@ func _gras_kachel(mitte: Vector3) -> void:
 		lagen.append(Transform3D(drehung, ort - mitte))
 		var farbe := Color(0.33, 0.52, 0.20).lerp(Color(0.53, 0.60, 0.27), _zufall.randf() * 0.6)
 		farben.append(farbe.lerp(Color(0.23, 0.36, 0.16), wald).srgb_to_linear())
-	_multimesh(mitte, _gras, lagen, farben, GRAS_SICHTWEITE + KACHEL)
+	_multimesh(mitte, _gras, lagen, farben, 0.0)
 
 
 func _pflanzen_kachel(mitte: Vector3, pflanze: Dictionary, netz: Mesh) -> void:
@@ -145,11 +145,24 @@ func _multimesh(mitte: Vector3, netz: Mesh, lagen: Array[Transform3D], farben: A
 	var knoten := MultiMeshInstance3D.new()
 	knoten.multimesh = viele
 	knoten.position = mitte
-	knoten.visibility_range_end = sicht
+	knoten.set_meta("sicht", sicht)
+	_sichtweite_setzen(knoten)
 	if netz == _gras:
 		knoten.material_override = _gras_material
 		knoten.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(knoten)
+
+
+## Wie weit man Gras und Pflanzen sieht, hängt von der Grafikstufe ab.
+func _sichtweiten_setzen() -> void:
+	_gras_material.set_shader_parameter("sichtweite", Grafik.werte().gras)
+	for knoten in get_children():
+		_sichtweite_setzen(knoten)
+
+
+func _sichtweite_setzen(knoten: MultiMeshInstance3D) -> void:
+	var ist_gras := knoten.multimesh.mesh == _gras
+	knoten.visibility_range_end = Grafik.werte().gras + KACHEL if ist_gras else knoten.get_meta("sicht") * Grafik.werte().pflanzen
 
 
 ## Ein Büschel aus schmalen, gebogenen Halmen. In der Ferne genügen fünf einfache Dreiecke.

@@ -13,14 +13,9 @@ func _ready() -> void:
 			func(wert: float) -> void: Einstellungen.sprache_computer = wert)
 	_regler("Effekte", Einstellungen.effekte, 1.0, func(wert: float) -> void: Einstellungen.effekte = wert)
 	_regler("Maus", Einstellungen.maus, 3.0, func(wert: float) -> void: Einstellungen.maus = maxf(wert, 0.1))
-	_beschriften("Vollbild")
-	var schalter := CheckButton.new()
-	schalter.focus_mode = Control.FOCUS_NONE
-	schalter.button_pressed = Einstellungen.vollbild
-	schalter.toggled.connect(func(an: bool) -> void:
-		Einstellungen.vollbild = an
-		_uebernehmen())
-	add_child(schalter)
+	_schalter("Vollbild", Einstellungen.vollbild, func(an: bool) -> void: Einstellungen.vollbild = an)
+	_grafikstufen()
+	_schalter("Bildrate anzeigen", Einstellungen.bildrate, func(an: bool) -> void: Einstellungen.bildrate = an)
 	_beschriften("Steuerung")
 	var tasten := Button.new()
 	tasten.text = "Tasten ändern"
@@ -42,6 +37,37 @@ func _regler(titel: String, wert: float, hoechstens: float, setzen: Callable) ->
 		setzen.call(neu)
 		_uebernehmen())
 	add_child(regler)
+
+
+func _schalter(titel: String, an: bool, setzen: Callable) -> void:
+	_beschriften(titel)
+	var schalter := CheckButton.new()
+	schalter.focus_mode = Control.FOCUS_NONE
+	schalter.button_pressed = an
+	schalter.toggled.connect(func(neu: bool) -> void:
+		setzen.call(neu)
+		_uebernehmen())
+	add_child(schalter)
+
+
+## Ein Knopf je Stufe aus grafik.gd. Es ist immer genau einer gedrückt.
+func _grafikstufen() -> void:
+	_beschriften("Grafik")
+	var reihe := HBoxContainer.new()
+	var gruppe := ButtonGroup.new()
+	for i in Grafik.STUFEN.size():
+		var knopf := Button.new()
+		knopf.text = Grafik.STUFEN[i].name
+		knopf.focus_mode = Control.FOCUS_NONE
+		knopf.toggle_mode = true
+		knopf.button_group = gruppe
+		knopf.button_pressed = i == Einstellungen.grafik
+		knopf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		knopf.pressed.connect(func() -> void:
+			Einstellungen.grafik = i
+			_uebernehmen())
+		reihe.add_child(knopf)
+	add_child(reihe)
 
 
 func _beschriften(titel: String) -> void:

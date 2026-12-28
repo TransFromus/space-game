@@ -16,4 +16,4 @@ Jede Datei braucht eine Zeile in `assets/LIZENZ.md`, sonst bindet das Spiel sie 
 
 Im öffentlichen Repository liegt nur `erkundung.ogg`. Die übrigen Stücke kommen aus Eleven Music. Sie dürfen im
 fertigen Spiel laufen, aber nicht als einzelne Datei zum Herunterladen angeboten werden
-(elevenlabs.io/eleven-music-model-specific-terms). Sie liegen in Timons Projektordner als Archiv.
+(elevenlabs.io/eleven-music-model-specific-terms). Sie liegen als Archiv im privaten Projektordner.

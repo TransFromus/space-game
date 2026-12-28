@@ -26,6 +26,9 @@ var _rauschen: AudioStreamPlayer
 
 func _ready() -> void:
 	auf_ebene_legen(self)
+	# Die Außenhaut hält die Sonne ab. Was drinnen steht, muss deshalb nicht noch einmal in jeden Schatten.
+	for bild: GeometryInstance3D in find_children("*", "MeshInstance3D", true, false):
+		bild.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if get_tree().current_scene == self:
 		_allein_starten()
 

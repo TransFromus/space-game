@@ -1,5 +1,8 @@
 extends Node
-## Lautstärke, Maus, Tasten und Vollbild. Bleibt gespeichert, auch wenn man ein neues Spiel beginnt.
+## Lautstärke, Maus, Tasten, Grafik und Vollbild. Bleibt gespeichert, auch wenn man ein neues Spiel beginnt.
+
+## Eine andere Grafikstufe ist gewählt.
+signal grafik_geaendert
 
 const PFAD := "user://einstellungen.cfg"
 
@@ -11,6 +14,12 @@ var sprache_begleiter: float = 1.0
 var effekte: float = 1.0
 var maus: float = 1.0
 var vollbild: bool = false
+## Welche Zeile aus grafik.gd gilt.
+var grafik: int = Grafik.MITTEL
+var bildrate: bool = false
+
+var _bildrate := Bildrate.new()
+var _angewendet: int = -1
 
 
 func _ready() -> void:
@@ -25,8 +34,11 @@ func _ready() -> void:
 		effekte = datei.get_value("ton", "effekte", effekte)
 		maus = datei.get_value("steuerung", "maus", maus)
 		vollbild = datei.get_value("bild", "vollbild", vollbild)
+		grafik = clampi(datei.get_value("bild", "grafik", grafik), 0, Grafik.STUFEN.size() - 1)
+		bildrate = datei.get_value("bild", "bildrate", bildrate)
 		for aktion in Tasten.LISTE:
 			Tasten.aus_text(aktion, datei.get_value("tasten", aktion, ""))
+	add_child(_bildrate)
 	anwenden()
 
 
@@ -42,6 +54,11 @@ func anwenden() -> void:
 		DisplayServer.window_set_mode(
 			DisplayServer.WINDOW_MODE_FULLSCREEN if vollbild else DisplayServer.WINDOW_MODE_WINDOWED
 		)
+	_bildrate.visible = bildrate
+	if grafik != _angewendet:
+		_angewendet = grafik
+		Grafik.anwenden(get_tree().root)
+		grafik_geaendert.emit()
 
 
 func speichern() -> void:
@@ -53,6 +70,8 @@ func speichern() -> void:
 	datei.set_value("ton", "effekte", effekte)
 	datei.set_value("steuerung", "maus", maus)
 	datei.set_value("bild", "vollbild", vollbild)
+	datei.set_value("bild", "grafik", grafik)
+	datei.set_value("bild", "bildrate", bildrate)
 	for aktion in Tasten.LISTE:
 		datei.set_value("tasten", aktion, Tasten.als_text(aktion))
 	datei.save(PFAD)

@@ -30,6 +30,8 @@ var _dran: Dictionary[String, int] = {}
 var _laufzeit: Dictionary[String, float] = {}
 ## Wie weit jedes Stück eingeblendet ist, von 0 bis 1.
 var _anteile: Dictionary[String, float] = {}
+## Wie laut jedes Stück zuletzt gestellt wurde.
+var _lautstaerken: Dictionary[String, float] = {}
 var _platz: float = 1.0
 
 
@@ -86,7 +88,11 @@ func _process(delta: float) -> void:
 		var abspieler := spieler[name_]
 		_anteile[name_] = move_toward(_anteile[name_], 1.0 if name_ == jetzt else 0.0, delta / UEBERBLENDEN)
 		# So bleibt die Musik beim Überblenden gleich laut. Mit einer geraden Linie gäbe es in der Mitte ein Loch.
-		abspieler.volume_linear = LAUTSTAERKE * _platz * sin(_anteile[name_] * PI / 2.0)
+		var laut := LAUTSTAERKE * _platz * sin(_anteile[name_] * PI / 2.0)
+		# Nur bei Änderungen, sonst bekäme der Ton in jedem Bild für jedes Stück einen neuen Auftrag.
+		if _lautstaerken.get(name_) != laut:
+			_lautstaerken[name_] = laut
+			abspieler.volume_linear = laut
 		var still := _anteile[name_] == 0.0
 		if still and name_ in VON_VORN:
 			abspieler.stop()
