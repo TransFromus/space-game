@@ -503,12 +503,12 @@ def backen(ziele, umgebung=(), lampen=(), strahlen=96, runden=3, boden=None, sch
 # --- Datei ------------------------------------------------------------------------------------------------------
 
 def speichern(name, *teile, ziel=ZIEL):
-    """Schreibt eine GLB-Datei. Jedes Teil ist (Ecken, Farben, Licht) aus backen() oder ein Bau aus Glas.
+    """Speichert Teile mit kantigen Flächen. Jedes Teil ist (Ecken, Farben, Licht) aus backen() oder ein Bau aus Glas.
 
     Farben hat vier Werte: Farbe und Himmelsanteil, bei Glas die Deckkraft. Im Spiel bekommen die Teile
     die Materialien szenen/material/lack.tres und glas.tres, das regelt die .import-Datei neben dem Modell.
     """
-    bloecke, flaechen, zugriff, zahl, material = [], [], [], 0, []
+    flaechen = []
     for teil in teile:
         if isinstance(teil, Bau):
             stoff, (ecken, farben, licht, _) = "glas", teil.alles()
@@ -517,10 +517,17 @@ def speichern(name, *teile, ziel=ZIEL):
             stoff, (ecken, farben, licht) = "lack", teil
         n, laenge = normalen(ecken)
         gut = laenge > 1e-10
-        ecken, farben, licht, n = ecken[gut], farben[gut], licht[gut], n[gut]
+        flaechen.append((stoff, ecken[gut], np.repeat(n[gut][:, None], 3, 1), farben[gut], licht[gut]))
+    schreiben(name, flaechen, ziel)
+
+
+def schreiben(name, flaechen, ziel=ZIEL):
+    """Schreibt eine GLB-Datei. Jede Fläche ist (Material, Ecken, Normalen, Farben, UV), alles mit je drei Ecken pro Dreieck."""
+    bloecke, teile, zugriff, zahlen, material = [], [], [], [], []
+    for stoff, ecken, richtung, farben, licht in flaechen:
         # Dunkle Farben brauchen feine Stufen. Deshalb stehen die Farben so in der Datei, wie der Bildschirm sie zählt.
         farben = np.dstack([schirmwert(np.clip(farben[..., :3], 0, 1)), farben[..., 3]])
-        alles = np.concatenate([ecken, np.repeat(n[:, None], 3, 1), farben, licht], 2).reshape(-1, 12).astype("<f4")
+        alles = np.concatenate([ecken, richtung, farben, licht], 2).reshape(-1, 12).astype("<f4")
         _, erste, index = np.unique(np.round(alles * 4096).astype(np.int64), axis=0, return_index=True, return_inverse=True)
         alles, index = alles[erste], index.ravel().astype("<u4")
         a = len(zugriff)
@@ -529,15 +536,15 @@ def speichern(name, *teile, ziel=ZIEL):
         zugriff[a]["min"], zugriff[a]["max"] = felder[0].min(0).tolist(), felder[0].max(0).tolist()
         zugriff.append({"bufferView": a + 4, "componentType": 5125, "count": len(index), "type": "SCALAR"})
         bloecke += [np.ascontiguousarray(f).tobytes() for f in felder] + [index.tobytes()]
-        flaechen.append({"attributes": {"POSITION": a, "NORMAL": a + 1, "COLOR_0": a + 2, "TEXCOORD_0": a + 3}, "indices": a + 4, "material": len(material)})
+        teile.append({"attributes": {"POSITION": a, "NORMAL": a + 1, "COLOR_0": a + 2, "TEXCOORD_0": a + 3}, "indices": a + 4, "material": len(material)})
         material.append({"name": stoff, **({"alphaMode": "BLEND"} if stoff == "glas" else {}), "pbrMetallicRoughness": {"metallicFactor": 0}})
-        zahl += len(index) // 3
+        zahlen.append(len(index) // 3)
     starts = np.cumsum([0] + [len(b) for b in bloecke])
     daten = b"".join(bloecke)
     baum = {
         "asset": {"version": "2.0", "generator": "werkzeuge/formen.py"},
         "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"name": name, "mesh": 0}],
-        "meshes": [{"name": name, "primitives": flaechen}], "materials": material, "accessors": zugriff,
+        "meshes": [{"name": name, "primitives": teile}], "materials": material, "accessors": zugriff,
         "bufferViews": [{"buffer": 0, "byteOffset": int(starts[i]), "byteLength": len(b)} for i, b in enumerate(bloecke)],
         "buffers": [{"byteLength": len(daten)}],
     }
@@ -547,7 +554,7 @@ def speichern(name, *teile, ziel=ZIEL):
         struct.pack("<4sII", b"glTF", 2, 28 + len(text) + len(daten))
         + struct.pack("<I4s", len(text), b"JSON") + text + struct.pack("<I4s", len(daten), b"BIN\0") + daten)
     _import_einstellen(ziel / f"{name}.glb.import", {m["name"] for m in material})
-    print(f"{name}: {zahl} Dreiecke")
+    print(f"{name}: {' / '.join(map(str, zahlen))} Dreiecke")
 
 
 def _import_einstellen(datei, stoffe):

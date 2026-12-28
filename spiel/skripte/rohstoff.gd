@@ -44,7 +44,6 @@ var _wartezeit: float = 0.0
 ## Bruchteile von Material, die beim letzten Schlag übrig blieben.
 var _rest: float = 0.0
 var _bewegung: Tween
-static var _schmutzschicht: StandardMaterial3D
 static var _abdruckfarbe: StandardMaterial3D
 
 @onready var netz: MeshInstance3D = $Netz
@@ -58,8 +57,7 @@ func _ready() -> void:
 	if not faellt_um():
 		kollision.shape = Modelle.form(netz.mesh)
 		kollision.scale = Vector3.ONE * groesse
-	if unrein:
-		netz.material_overlay = _schmutz()
+	_einfaerben(netz)
 	set_physics_process(false)
 
 
@@ -67,13 +65,9 @@ func faellt_um() -> bool:
 	return Rohstoffe.LISTE[art].faellt_um
 
 
-## Eine braune Schicht über dem Modell. Alle verunreinigten Rohstoffe teilen sie sich.
-static func _schmutz() -> StandardMaterial3D:
-	if _schmutzschicht == null:
-		_schmutzschicht = StandardMaterial3D.new()
-		_schmutzschicht.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_schmutzschicht.albedo_color = Color(0.34, 0.19, 0.07, 0.62)
-	return _schmutzschicht
+## Verunreinigte Rohstoffe bekommen braune Flecken (shader/natur.gdshader).
+func _einfaerben(bild: GeometryInstance3D) -> void:
+	bild.set_instance_shader_parameter("unrein", 1.0 if unrein else 0.0)
 
 
 ## So heißt das Material im Inventar.
@@ -172,7 +166,7 @@ func _splitter_stellen() -> void:
 		_splitter.multimesh.transform_format = MultiMesh.TRANSFORM_3D
 		_splitter.multimesh.mesh = netz.mesh
 		_splitter.multimesh.instance_count = SPLITTER
-		_splitter.material_overlay = netz.material_overlay
+		_einfaerben(_splitter)
 		add_child(_splitter)
 	_splitter.visible = sichtbar
 	for i in SPLITTER:
@@ -306,6 +300,7 @@ func _abdruck_setzen() -> void:
 		_abdruckfarbe = StandardMaterial3D.new()
 		_abdruckfarbe.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_abdruckfarbe.vertex_color_use_as_albedo = true
+		_abdruckfarbe.vertex_color_is_srgb = true
 		_abdruckfarbe.cull_mode = BaseMaterial3D.CULL_DISABLED
 		_abdruckfarbe.roughness = 1.0
 	_abdruck = MeshInstance3D.new()

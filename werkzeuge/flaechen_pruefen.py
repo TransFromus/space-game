@@ -25,7 +25,7 @@ KLEIN = 0.0004
 
 
 def ecken_lesen(datei, glas=False):
-    """Die Dreiecke einer GLB-Datei aus modelle.py oder schiff.py als (n, 3, 3), entweder alles Feste oder nur das Glas."""
+    """Die Dreiecke einer GLB-Datei aus schiff.py oder geraete.py als (n, 3, 3), entweder alles Feste oder nur das Glas."""
     roh = datei.read_bytes()
     laenge = struct.unpack("<I", roh[12:16])[0]
     baum, daten = json.loads(roh[20:20 + laenge]), roh[28 + laenge:]

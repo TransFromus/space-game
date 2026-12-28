@@ -1,6 +1,6 @@
 shader_type spatial;
-render_mode cull_disabled;
-// Grashalme, die sich im Wind wiegen. Die Farbe jedes Büschels kommt aus dem MultiMesh.
+render_mode cull_disabled, specular_disabled;
+// Grashalme, die sich im Wind wiegen. Die Farbe jedes Büschels kommt aus dem MultiMesh. UV.y ist die Höhe am Halm.
 
 uniform float sichtweite = 60.0;
 
@@ -18,8 +18,8 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = COLOR.rgb * mix(0.62, 1.2, UV.y);
-	ROUGHNESS = 0.9;
-	SPECULAR = 0.1;
+	ALBEDO = COLOR.rgb * mix(0.55, 1.25, UV.y);
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 }

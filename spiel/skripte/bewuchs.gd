@@ -6,6 +6,7 @@ extends Node3D
 ## Kantenlänge einer Kachel in Metern. Nur Kacheln in der Nähe werden gezeichnet.
 const KACHEL := 20.0
 const GRAS_JE_KACHEL := 900
+const HALME := 11
 const GRAS_SICHTWEITE := 55.0
 ## So weit um den Spieler herum wird bepflanzt.
 const UMKREIS := 150.0
@@ -17,7 +18,7 @@ const PFLANZEN: Array[Dictionary] = [
 	{"modell": "farn", "anzahl": 12, "sicht": 90.0, "wo": "wald"},
 	{"modell": "pilz_rot", "anzahl": 2, "sicht": 50.0, "wo": "wald"},
 	{"modell": "pilz_braun", "anzahl": 3, "sicht": 50.0, "wo": "wald"},
-	{"modell": "stumpf", "anzahl": 1, "sicht": 130.0, "wo": "wald"},
+	{"modell": "stamm", "anzahl": 1, "sicht": 130.0, "wo": "wald"},
 	{"modell": "blume_rot", "anzahl": 5, "sicht": 60.0, "wo": "wiese"},
 	{"modell": "blume_gelb", "anzahl": 9, "sicht": 60.0, "wo": "wiese"},
 	{"modell": "blume_lila", "anzahl": 5, "sicht": 60.0, "wo": "wiese"},
@@ -151,24 +152,40 @@ func _multimesh(mitte: Vector3, netz: Mesh, lagen: Array[Transform3D], farben: A
 	add_child(knoten)
 
 
-## Ein Büschel aus fünf spitzen Halmen. Jeder Halm ist ein einziges Dreieck.
+## Ein Büschel aus schmalen, gebogenen Halmen. In der Ferne genügen fünf einfache Dreiecke.
 func _grasbueschel() -> ArrayMesh:
 	var punkte := PackedVector3Array()
 	var uv := PackedVector2Array()
 	var normalen := PackedVector3Array()
-	for i in 5:
-		var winkel := i * TAU / 5.0 + 0.4 * (i % 2)
-		var fuss := Vector3(cos(winkel), 0, sin(winkel)) * 0.13
-		var quer := Vector3(-sin(winkel), 0, cos(winkel)) * 0.035
-		var spitze := fuss * 1.9 + Vector3.UP * (0.3 + 0.05 * (i % 3))
-		punkte.append_array([fuss - quer, spitze, fuss + quer])
-		uv.append_array([Vector2(0, 0), Vector2(0.5, 1), Vector2(1, 0)])
-		normalen.append_array([Vector3.UP, Vector3.UP, Vector3.UP])
+	var ecken: Array[PackedInt32Array] = [PackedInt32Array(), PackedInt32Array()]
+	for i in HALME:
+		var winkel := i * 2.4
+		var aussen := Vector3(cos(winkel), 0, sin(winkel))
+		var fuss := aussen * (0.03 + 0.065 * sqrt(i))
+		var hoch := 0.42 - 0.035 * (i * 3 % HALME)
+		for grob in 2:
+			if grob == 1 and i >= 5:
+				continue
+			var quer := Vector3(-aussen.z, 0, aussen.x) * (0.032 if grob else 0.016)
+			var knick := fuss + aussen * hoch * 0.13 + Vector3.UP * hoch * 0.6
+			var spitze := fuss + aussen * hoch * 0.48 + Vector3.UP * hoch
+			var erste := punkte.size()
+			if grob:
+				punkte.append_array([fuss - quer, fuss + quer, spitze])
+				uv.append_array([Vector2.ZERO, Vector2.ZERO, Vector2.DOWN])
+				ecken[1].append_array([erste, erste + 1, erste + 2])
+			else:
+				punkte.append_array([fuss - quer, fuss + quer, knick - quer * 0.75, knick + quer * 0.75, spitze])
+				uv.append_array([Vector2.ZERO, Vector2.ZERO, Vector2(0, 0.6), Vector2(0, 0.6), Vector2.DOWN])
+				ecken[0].append_array([erste, erste + 1, erste + 2, erste + 1, erste + 3, erste + 2, erste + 2, erste + 3, erste + 4])
+	normalen.resize(punkte.size())
+	normalen.fill(Vector3.UP)
 	var felder := []
 	felder.resize(Mesh.ARRAY_MAX)
 	felder[Mesh.ARRAY_VERTEX] = punkte
 	felder[Mesh.ARRAY_TEX_UV] = uv
 	felder[Mesh.ARRAY_NORMAL] = normalen
+	felder[Mesh.ARRAY_INDEX] = ecken[0]
 	var netz := ArrayMesh.new()
-	netz.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, felder)
+	netz.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, felder, [], {Modelle.STUFENWEITEN[0]: ecken[1]})
 	return netz
