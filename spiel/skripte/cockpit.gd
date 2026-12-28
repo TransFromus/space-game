@@ -412,11 +412,13 @@ func hinweis() -> String:
 	return knopf.hinweis_text(spieler) if knopf and schritt != Schritt.RUNDFLUG else ""
 
 
-## Steht rechts unten.
+## Steht rechts unten. Die Taste zum Benutzen steht nur einmal da: Sieht man einen Knopf an, drückt sie ihn, sonst steht man auf.
 func tasten_text() -> String:
 	if schritt == Schritt.RUNDFLUG:
 		return "Maus: Schiff drehen\n{vorwaerts}, {zurueck}: vor und zurück\n{links}, {rechts}: zur Seite\n{rennen}: schneller\n{benutzen}: Rundflug beenden"
-	return "Maus: umsehen\n{abbauen} oder {benutzen}: Knopf drücken" + ("\n{benutzen}: aufstehen" if darf_aufstehen() else "")
+	if angesehener_knopf():
+		return "Maus: umsehen\n{abbauen} oder {benutzen}: Knopf drücken"
+	return "Maus: umsehen\n{abbauen}: Knopf drücken" + ("\n{benutzen}: aufstehen" if darf_aufstehen() else "")
 
 
 func ziel_text() -> String:
