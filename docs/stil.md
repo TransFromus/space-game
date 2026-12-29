@@ -1,60 +1,73 @@
 # Stil
 
-So soll das Spiel aussehen: einheitlich, ruhig und klar. Jede neue Fläche, jedes Modell und jedes Bild hält sich an diese Regeln.
+So soll das Spiel aussehen: stilisiertes Low Poly in weichen Pastellfarben, bei warmem Sonnenuntergang. Jede neue Fläche, jedes Modell und jedes Bild hält sich an diese Regeln.
+
+Vorlage für den Look ist `docs/referenz/stil-referenz.png`. Das Bild ist nur zum Anschauen da. Es darf weder als Textur noch als Himmel noch sonst irgendwo ins Spiel.
 
 ## Die Stilentscheidung
-Low-Poly bleibt, aber alles kommt aus einer Hand. Früher stammten die Modelle aus mehreren fertigen Paketen und passten nicht zusammen: verschiedene Farben, verschiedene Feinheit, glatte Flächen neben kantigen. Das wirkte billig. Jetzt entstehen alle Modelle aus eigenen Skripten nach denselben Regeln:
+- **Wie aus Papier gefaltet.** Felsen, Wolken, Baumkronen, Boden und Meer bestehen aus ebenen Flächen. Jede Fläche hat genau eine Farbe.
+- **Weiche Farben.** Hell und leicht warm, nichts Grelles. Auch Schatten sind farbig (rosa bis lila), nie schwarz.
+- **Abendlicht.** Die Sonne steht tief über dem Meer. Schatten sind lang und haben weiche Ränder.
+- **Dunst.** Je weiter etwas weg ist, desto mehr nimmt es die Farbe des Horizonts an.
+- **Matt.** Keine Glanzlichter, kein Glühen um helle Stellen (Glow), keine Fotos als Textur.
 
-- **Kanten sind gebrochen.** Jede harte Kante hat eine schmale Schräge, die etwas heller ist, als wäre die Farbe dort abgegriffen. Daran erkennt das Auge ein gebautes Ding statt eines Grundkörpers.
-- **Licht ist eingerechnet.** In Ecken, unter Möbeln und zwischen Rohren ist es dunkler. Im Schiff ist auch das Licht der Lampen schon in den Modellen enthalten.
-- **Materialien sind abgenutzt**, aber matt: Kratzer, Wischspuren und Schmutz in den Ecken statt Glanz.
-- **Pflanzen haben echte Blätter.** Keine Kugeln auf Stöcken.
+## Farbpalette der Welt
 
-## Farbpalette
-Es gibt fünf Farben. Erlaubt sind außerdem hellere, dunklere und durchsichtige Stufen davon. Im Programm stehen sie in `spiel/skripte/farben.gd`.
+| Was | Farben | Wo sie stehen |
+| --- | --- | --- |
+| Himmel am Horizont, darüber, ganz oben | Pfirsich `#F8AD83`, Rosa `#F7BCB0`, helles Creme-Rosa `#FDE4D6` | `spiel/planeten/planet_1.tres` |
+| Sonnenlicht und Sonnenscheibe | `#FFC48C`, `#FF9A52` | `spiel/planeten/planet_1.tres` |
+| Dunst | `#F3B596` | `spiel/planeten/planet_1.tres` |
+| Meer flach, Meer tief, Schaum | Türkis `#8FD6C7`, Blaugrün `#338F99`, Creme `#FFF7EB` | `spiel/shader/wasser.gdshader` |
+| Sand | `#E6C499` | `spiel/shader/boden.gdshader` |
+| Wiese, trockene Wiese, Waldboden | `#A8B875`, `#CCBF80`, `#80996B` | `spiel/shader/boden.gdshader` |
+| Felsen und Steine | `#B8A8A2`, im Schatten `#93868B`, Kanten `#DCCDC2` | `werkzeuge/natur.py` |
+| Wolken | oben `#FFF4E8`, unten `#EFBFB4` | `werkzeuge/natur.py` |
+| Wrack, Schiff außen, Schiffsteile | Grau mit etwas Blau `#4B5768`, hell `#5D6A7C`, dunkel `#3A4452` | `werkzeuge/formen.py` |
+| Raumanzug und Begleiter | Weiß `#F7F3EC`, Akzente in Orange und Türkis | `werkzeuge/formen.py` |
+
+## Farbpalette für Geräte und Bedienelemente
+Es gibt fünf Farben. Erlaubt sind außerdem hellere, dunklere und durchsichtige Stufen davon. Im Programm stehen sie in `spiel/skripte/farben.gd`, für die Modelle in `werkzeuge/formen.py`.
 
 | Name | Farbe | Wofür |
 | --- | --- | --- |
-| Tinte | `#1B2430` | Fenster, leere Leisten, Umrandung von Schrift, Fugen und Rahmen an Geräten |
-| Papier | `#EFE9DC` | Schrift, helle Flächen, Verkleidung von Schiff und Geräten |
-| Signal | `#D9532C` | Raumschiff, Leben, Warnungen, alles Gewählte, Griffe und Türrahmen |
-| Luft | `#5BA7C7` | Sauerstoff, Kuppeln, Wegweiser, Begleiter, Bildschirme |
-| Moos | `#7A9E4B` | Geht, ist frei, ist fertig, Polster und Küche |
+| Tinte | gedämpftes Blau-Grau `#3A4A5C` | Fenster, leere Leisten, Umrandung von Schrift |
+| Papier | Creme `#FBF1E1` | Schrift, Verkleidung von Geräten und Innenraum |
+| Signal | Orange `#EE8B4E` | Leben, Warnungen, alles Gewählte, Griffe und Türrahmen |
+| Luft | Türkis `#4DB6AC` | Sauerstoff, Kuppeln, Wegweiser, Bildschirme |
+| Moos | weiches Grün `#8DB580` | Geht, ist frei, ist fertig |
 
-Naturfarben (Gras, Holz, Stein, Sand, Wasser) sind gedeckt und passen dazu. Leuchtende Neonfarben und lila Schimmer gibt es nicht. Die Strahlen der Laser behalten ihre eigenen Farben, weil man sie daran erkennt.
+Die Strahlen der Laser behalten ihre eigenen Farben, weil man sie daran erkennt.
 
 ## Licht
-- Eine Sonne, leicht warm, mit Schatten.
-- Ein kühles Fülllicht von der Gegenseite, viel schwächer und ohne Schatten.
-- Kein Leuchten um helle Stellen (Glow).
+- Eine warme Sonne, 17 Grad über dem Horizont, hinter dem Heck des Raumschiffs. Nur sie wirft Schatten.
+- Ein weiches, leicht lila Fülllicht von der Gegenseite, ohne Schatten.
+- Helles Umgebungslicht in Rosa, damit Schatten weich und farbig bleiben.
 - Im Schiff und an den Geräten ist das Lampenlicht eingerechnet. Echte Lichter gibt es drinnen nur für das, was sich bewegt: Figur, Hände, Türen.
 - Ein Gerät, das aus ist, hat dunkle Lampen und dunkle Bildschirme.
 - In Höhlen scheinen Sonne und Fülllicht nicht. Das Tageslicht vom Eingang ist in den Fels eingerechnet, echte Lichter sind nur die zwei Helmlampen.
 
-## Himmel und Nebel pro Planet
-Alle Planeten benutzen dieselbe Szene `spiel/szenen/umgebung.tscn`. Die Werte stehen für jeden Planeten in einer eigenen Datei in `spiel/planeten/`. In Godot kann man sie anklicken und rechts im Inspektor ändern.
+## Eine Umgebung für alles
+Titelbild, Lobby, Vorspann und alle Planeten benutzen dieselbe Szene `spiel/szenen/umgebung.tscn` mit derselben Umgebung `spiel/szenen/umgebung.tres`. Verschieden sind nur die Werte. Jeder Planet hat dafür eine Datei in `spiel/planeten/`. In Godot kann man sie anklicken und rechts im Inspektor ändern.
 
-| Planet | Himmel oben | Horizont | Nebel | Dichte |
-| --- | --- | --- | --- | --- |
-| Erster Planet (`planet_1.tres`) | `#2F67A0` | `#B4D0DE` | `#A4C0D2` | 0,0014 |
-| DLC-Planeten | noch offen | noch offen | noch offen | noch offen |
+| Datei | Himmel | Besonderheit |
+| --- | --- | --- |
+| `planet_1.tres` | Pfirsich bis Creme-Rosa | gilt für den ersten Planeten und das Titelbild |
+| `weltraum.tres` | dunkles Blau mit einem Schimmer Pflaume | Sterne, kein Dunst. Gilt für Lobby und Vorspann |
 
-Ein neuer Planet braucht: eine Kopie von `planet_1.tres` und den Pfad dazu bei `stil` in `spiel/skripte/planeten.gd`.
+Ein neuer Planet braucht nur eine Kopie von `planet_1.tres` mit anderen Farben und den Pfad dazu bei `stil` in `spiel/skripte/planeten.gd`.
 
 ## Materialien
-Es gibt nur fünf Materialien für alle Modelle, in `spiel/szenen/material/` und `spiel/shader/`:
 
 | Material | Für | Besonderheit |
 | --- | --- | --- |
-| Lack (`lack`) | Schiff, Geräte, Fahrzeug, Drohne, Werkzeuge, Bauteile, Raumanzug | abgegriffene Kanten, Kratzer, Schmutz in den Ecken, eingerechnetes Licht |
+| Lack (`lack`) | Schiff, Geräte, Fahrzeug, Drohne, Werkzeuge, Raumanzug, Begleiter | matt, helle Kanten, wenig Abnutzung, eingerechnetes Lampenlicht |
 | Glas (`glas`) | Fenster, Tanks | leicht getönt, keine Spiegelung |
-| Natur (`natur`) | Bäume, Pflanzen, Steine, Erz | Blätter bewegen sich im Wind und lassen Sonne durch, verunreinigt gibt es braune Flecken |
-| Höhle (`hoehle`) | Fels der Höhlen, Felsentor am Eingang. Der See darin hat `hoehlenwasser` | große ebene Flächen mit hellen Graten, eingerechnetes Tageslicht |
-| Boden, Gras, Wasser | der Planet selbst | eine Farbe pro Untergrund, dazu ein graues Muster für kleine Unebenheiten, keine farbigen Fotos |
-
-- Matt: Rauheit mindestens 0,85, kein Metall, keine Glanzpunkte. Das gilt auch für Wasser.
-- Keine Verläufe auf Texturen. Der Himmel ist die einzige Ausnahme.
-- Nichts leuchtet von selbst, außer Lampen, Bildschirme, Triebwerke, Feuer, Lichtstrahlen über Schiffsteilen und am Reparaturpunkt und Laser.
+| Natur (`natur`) | Bäume, Pflanzen, Steine, Erz | wiegt sich im Wind. Erz schimmert etwas, damit man es findet. Verunreinigt gibt es braune Flecken |
+| Fern (`fern`) | Wolken und schwebende Felsen | bekommt nur einen Teil des Dunstes |
+| Wasser (`wasser`) | Meer, Seen, Flüsse, Titelbild | Dreiecke, die sich mit den Wellen neigen, Schaum am Ufer |
+| Höhle (`hoehle`, `hoehlenwasser`) | Fels und See der Höhlen | eingerechnetes Tageslicht |
+| Boden, Gras | der Planet selbst | jedes Dreieck hat eine Farbe, keine Textur |
 
 ## Raumschiff innen
 Ein gerader Gang führt von der Luke bis ins Cockpit. Zwei orange Streifen am Boden zeigen ihn, er ist überall mindestens 1,2 m breit und frei. Links und rechts liegen Zonen, jede hat eine Aufgabe und eine eigene Leitfarbe:
@@ -69,25 +82,28 @@ Ein gerader Gang führt von der Luke bis ins Cockpit. Zwei orange Streifen am Bo
 Möbel ohne Aufgabe gibt es nicht. Wer etwas dazustellt, überlegt zuerst, wofür es an Bord da ist.
 
 ## Natur
-- Jede Baumart erkennt man am Umriss: Eiche breit, Birke schmal mit weißem Stamm, Fichte spitz mit hängenden Zweigen, Kiefer hoch mit Wolken obenauf, Ahorn mit Zacken (einer davon orange).
-- Steine sehen aus wie gehauen: große ebene Flächen, helle Kanten, Moos nur auf dem, was nach oben zeigt.
+- Jede Baumart erkennt man am Umriss: Eiche breit, Birke schmal mit weißem Stamm, Fichte spitz, Kiefer hoch mit flachen Wolken obenauf, Ahorn orange oder rosa.
+- Baumkronen sind kantige Ballen, unten dunkler und oben heller. Einzelne Blätter gibt es nicht.
+- Steine sind große ebene Flächen in einer Farbe. Was nach oben zeigt, ist heller.
+- **Erz muss man auf einen Blick finden:** Eisen ist leuchtend rostorange, Kohle dunkelblau mit hellen Kanten. Beides schimmert etwas.
+- Wolken ziehen langsam. Felsen schweben nur weit draußen über dem Meer, dort kommt das Schiff nicht hin.
+- Am Strand liegen kleine helle Steine und Dünengras.
 - Kein Baum hat genau dieselbe Farbe wie der nächste. Das macht der Shader aus dem Standort.
-- Baumstümpfe gehören zu gefällten Bäumen. Als Dekoration liegt deshalb ein bemooster Stamm im Wald, kein Stumpf.
 - In der Ferne werden Pflanzen und Steine von selbst einfacher.
 
 ## Höhlen
-- Man erkennt den Eingang von weitem: ein Tor aus großen, hellen Felsen in einem Hang, dahinter ist es schwarz.
-- Der Fels sieht aus wie bei den Steinen draußen: große ebene Flächen, helle Kanten. Moos gibt es drinnen nicht.
-- Am Eingang ist es taghell. Je weiter man hineingeht und je mehr Ecken dazwischen liegen, desto dunkler wird es, bis auf etwa ein Zehntel. Ganz schwarz wird es nie, man sieht immer noch die Wände.
+- Man erkennt den Eingang von weitem: ein Tor aus großen, hellen Felsen in einem Hang, dahinter ist es dunkel.
+- Am Eingang ist es taghell. Je weiter man hineingeht, desto dunkler wird es, bis auf etwa ein Zehntel. Ganz schwarz wird es nie.
 - Beim Hineingehen gewöhnen sich die Augen in anderthalb Sekunden an die Dunkelheit. Hände, Werkzeug, Begleiter und Erz werden genauso dunkel wie die Wand daneben.
 - Eine Höhle leuchtet nicht von selbst: keine Kristalle, keine Pilze, keine Fackeln.
-- Eisen ist rostrot, Kohle schwarz mit hellen Kanten. Beides muss man auch im Dunkeln unterscheiden können.
 
 ## Bedienelemente
 - Alle Knöpfe, Balken, Fenster und Schriften kommen aus `spiel/oberflaeche.tres`. Einzelne Szenen legen keine eigenen Farben oder Schriftgrößen fest.
-- Flache Flächen, dünner Rand, Ecken mit 3 Bildpunkten Rundung. Keine Schatten, keine Verläufe.
+- Fenster sind blau-grau, Schrift ist creme. Auf Orange steht dunkle Schrift.
+- Flache Flächen, dünner Rand, Ecken mit 6 Bildpunkten Rundung. Keine Schatten, keine Verläufe.
+- Schrift ohne Fenster hat einen dunklen Rand, sonst liest man sie auf dem hellen Himmel nicht.
 - Schriftgrößen: Großtitel 56, Titel 26, Überschrift 19, Anzeige 18, normal 16, kleine Anzeige 15, klein 13, winzig 11.
-- Leben und Sauerstoff: rechteckige Leiste mit dunklem Rand und einem Strich bei jedem Viertel. Leben ist die dickere in Signal, Sauerstoff die dünnere in Luft.
+- Leben und Sauerstoff: rechteckige Leiste mit dunklem Rand und einem Strich bei jedem Viertel. Leben ist die dickere in Orange, Sauerstoff die dünnere in Türkis.
 - Verletzt: ein einfarbiger Rahmen um das Bild, der mit jeder Wunde deutlicher wird.
 
 ## Modelle ändern
