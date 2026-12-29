@@ -24,7 +24,7 @@ Vorlage für den Look ist `docs/referenz/stil-referenz.png`. Das Bild ist nur zu
 | Felsen und Steine | `#B8A8A2`, im Schatten `#93868B`, Kanten `#DCCDC2` | `werkzeuge/natur.py` |
 | Wolken | oben `#FFF4E8`, unten `#EFBFB4` | `werkzeuge/natur.py` |
 | Wrack, Schiff außen, Schiffsteile | Grau mit etwas Blau `#4B5768`, hell `#5D6A7C`, dunkel `#3A4452` | `werkzeuge/formen.py` |
-| Raumanzug und Begleiter | Weiß `#F7F3EC`, Akzente in Orange und Türkis | `werkzeuge/formen.py` |
+| Raumanzug und Begleiter | Vorgabe Weiß `#F7F3EC`, Akzente in Orange und Türkis. Der Spieler kann sie am Kleiderschrank ändern | Auswahl in `spiel/skripte/kleidung.gd`, Vorgabe in `werkzeuge/formen.py` |
 
 ## Farbpalette für Geräte und Bedienelemente
 Es gibt fünf Farben. Erlaubt sind außerdem hellere, dunklere und durchsichtige Stufen davon. Im Programm stehen sie in `spiel/skripte/farben.gd`, für die Modelle in `werkzeuge/formen.py`.
@@ -43,7 +43,7 @@ Die Strahlen der Laser behalten ihre eigenen Farben, weil man sie daran erkennt.
 - Eine warme Sonne, 17 Grad über dem Horizont, hinter dem Heck des Raumschiffs. Nur sie wirft Schatten.
 - Ein weiches, leicht lila Fülllicht von der Gegenseite, ohne Schatten.
 - Helles Umgebungslicht in Rosa, damit Schatten weich und farbig bleiben.
-- Im Schiff und an den Geräten ist das Lampenlicht eingerechnet. Echte Lichter gibt es drinnen nur für das, was sich bewegt: Figur, Hände, Türen.
+- Im Schiff und an den Geräten ist das Lampenlicht eingerechnet. Der Kleiderschrank ist innen für offene Türen gerechnet, außen für geschlossene. Echte Lichter gibt es drinnen nur für das, was sich bewegt: Figur, Hände, Türen.
 - Ein Gerät, das aus ist, hat dunkle Lampen und dunkle Bildschirme.
 - Im Weltraum sind die dunklen Ecken (SSAO) aus. Im Schiff stehen sie schon im Modell.
 - In Höhlen scheinen Sonne und Fülllicht nicht. Das Tageslicht vom Eingang ist in den Fels eingerechnet, echte Lichter sind nur die zwei Helmlampen.
@@ -81,6 +81,12 @@ Ein gerader Gang führt von der Luke bis ins Cockpit. Zwei orange Streifen am Bo
 | Brücke | dunkles Luftblau, nur Bildschirmlicht | fliegen |
 
 Möbel ohne Aufgabe gibt es nicht. Wer etwas dazustellt, überlegt zuerst, wofür es an Bord da ist.
+
+## Farbslots für Anzug und Begleiter
+Sieben Teile haben eine wählbare Farbe: Anzug, Handschuhe und Stiefel, Streifen, Visier, dazu Körper, Ring und Augen des Begleiters. Jedes Teil hat ein eigenes Material in `spiel/szenen/material/` (`anzug.tres`, `streifen.tres` und so weiter). Hände, Figur, Begleiter und der Anzug im Schrank benutzen dieselben Materialien, deshalb ändern sich alle zugleich.
+
+- **Andere Farben zur Auswahl:** in `spiel/skripte/kleidung.gd` die Listen `STOFFFARBEN` oder `GLASFARBEN` ändern. Mehr ist nicht nötig.
+- **Neuer Slot:** in `kleidung.gd` unter `SLOTS` eintragen, ein Material anlegen, in `werkzeuge/formen.py` eine `Slotfarbe` dazu und die Modelle neu bauen.
 
 ## Natur
 - Jede Baumart erkennt man am Umriss: Eiche breit, Birke schmal mit weißem Stamm, Fichte spitz, Kiefer hoch mit flachen Wolken obenauf, Ahorn orange oder rosa.

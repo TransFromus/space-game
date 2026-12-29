@@ -33,6 +33,7 @@ aliases: [Entwicklungsplan Weltraumspiel, Space Game Plan]
 - Nachtrag 2: noch nicht angekommen
 - [[space-game-nachtrag-3|Nachtrag 3: Cockpit-Start und Ende]]: fertig, [[nachtrag-3-cockpit-ende|Bericht]]
 - [[space-game-nachtrag-4|Nachtrag 4: Stilumstellung auf die Referenz]]: fertig, [[nachtrag-4-stil|Bericht]]
+- Charakter-Editor im Kleiderschrank: fertig, [[kleiderschrank-editor|Bericht]]
 - Fehlerliste von Timon: steht noch aus
 
 ## Offen, nicht bauen

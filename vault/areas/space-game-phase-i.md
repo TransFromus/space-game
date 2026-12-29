@@ -34,6 +34,7 @@ aliases: [Phase I]
 ## Spieler und Gebäude
 - Spieler-Upgrades vorerst im Inventar, jeder Spieler für sich
 - Später Kleiderschrank im Schiff, wo man für Echtgeld kosmetische Skins für seinen Charakter kaufen kann
+- Beim Öffnen des Kleiderschranks soll sich ein Bildschirm zum Bearbeiten des Charakters öffnen (29.12.2026), gebaut, siehe [[kleiderschrank-editor]]
 - Das Raumschiffmodell auf dem Planeten muss an das aus der Lobby angepasst werden und soll begehbar sein, damit man mit der Werkbank und dem Kleiderschrank im Schiff interagieren kann
 - Das UI-Element mit Upgrades und Bauelementen wird überall zu einer Vorschaugalerie: ein Vorschaubild zeigt, wie es aussieht (Upgrades brauchen eine visuelle Änderung), man sieht, was alles kostet, und oben rechts steht der eigene Materialbestand
 

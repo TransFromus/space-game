@@ -10,7 +10,7 @@ Was dem Spiel noch fehlt, und wie neue Dateien klingen und aussehen müssen, dam
 | Text: Art der Fehlfunktion | Bordcomputer im Vorspann, bei Sekunde 6 | ein kurzer Satz, danach Aufnahme `audio/voice/computer/intro_2` | sachlich, kurze Wörter |
 | Text: Vorgeschichte | Bordcomputer im Vorspann, bei Sekunde 10 | ein kurzer Satz, danach Aufnahme `audio/voice/computer/intro_3` | sachlich, macht neugierig |
 | Name des Begleiters | Steht vor allem, was er sagt. „Geist“ ist nur ein Platzhalter und heißt in Destiny 2 auch so | ein Wort | kurz, gut auszusprechen |
-| Farbslots für Anzug und Begleiter | Eigene Farben für die zwei Akzente (Nachtrag 2 ist nicht angekommen) | welche Slots es gibt und welche Farben man wählen darf | Weiß bleibt, nur die Akzente wechseln. Bis dahin Orange und Türkis |
+| Farbslots für Anzug und Begleiter (gebaut, Auswahl ist ein Vorschlag) | Eigene Farben für die zwei Akzente (Nachtrag 2 ist nicht angekommen) | welche Slots es gibt und welche Farben man wählen darf | Weiß bleibt, nur die Akzente wechseln. Bis dahin Orange und Türkis |
 | Name des Spiels und Schriftzug | Titelbild, Fenster, Programmsymbol. „Space Game“ ist ein Arbeitstitel | SVG oder PNG, durchsichtig, mindestens 2000 Bildpunkte breit | Papier auf Tinte, keine Verläufe |
 | Name, Inhalt und Preis der Erweiterungen | Tafeln der gesperrten Planeten in der Lobby | Text | – |
 | Himmel und Licht weiterer Planeten | Je Planet eine Datei wie `planeten/planet_1.tres` | sechs Farben und ein paar Zahlen, siehe docs/stil.md | – |
