@@ -115,7 +115,7 @@ render_target_update_mode = 1
 [node name="Anzeige" type="ColorRect" parent="Bildschirm"]
 offset_right = 396.0
 offset_bottom = 100.0
-color = Color(0.106, 0.141, 0.188, 1)
+color = Color(0.227, 0.29, 0.361, 1)
 script = ExtResource("4")
 
 [node name="Titel" type="Label" parent="Bildschirm/Anzeige"]
@@ -141,7 +141,7 @@ offset_left = 212.0
 offset_top = 12.0
 offset_right = 213.0
 offset_bottom = 88.0
-color = Color(0.29, 0.345, 0.416, 1)
+color = Color(0.373, 0.455, 0.537, 1)
 
 [node name="Werte" type="VBoxContainer" parent="Bildschirm/Anzeige"]
 layout_mode = 0

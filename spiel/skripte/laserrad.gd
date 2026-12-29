@@ -41,5 +41,5 @@ func _draw() -> void:
 
 func _schrift(schrift: Font, platz: Vector2, text: String) -> void:
 	var breite := schrift.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-	draw_string_outline(schrift, platz + Vector2(-breite / 2.0, 6), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 6, Farben.TINTE)
+	draw_string_outline(schrift, platz + Vector2(-breite / 2.0, 6), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 6, Farben.TINTE_TIEF)
 	draw_string(schrift, platz + Vector2(-breite / 2.0, 6), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Farben.PAPIER)

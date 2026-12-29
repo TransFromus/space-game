@@ -22,8 +22,10 @@ func _ready() -> void:
 ## Schriftgrößen gibt es nur diese. "Anzeige" ist Schrift, die ohne Fenster direkt über dem Spiel steht.
 func _schriften() -> void:
 	_thema.set_color("font_color", "Label", Farben.PAPIER)
-	_thema.set_color("font_outline_color", "Label", Farben.TINTE)
+	_thema.set_color("font_outline_color", "Label", Farben.TINTE_TIEF)
 	_schrift("Grosstitel", 56)
+	_schrift("Spielname", 56)
+	_thema.set_color("font_color", "Spielname", Farben.TINTE)
 	_schrift("Titel", 26)
 	_schrift("Ueberschrift", 19)
 	_schrift("Klein", 13)
@@ -47,8 +49,8 @@ func _knoepfe() -> void:
 	for art: String in ["Button", "CheckButton"]:
 		_thema.set_color("font_color", art, Farben.PAPIER)
 		_thema.set_color("font_hover_color", art, Farben.PAPIER)
-		_thema.set_color("font_pressed_color", art, Farben.PAPIER)
-		_thema.set_color("font_hover_pressed_color", art, Farben.PAPIER)
+		_thema.set_color("font_pressed_color", art, Farben.TINTE_TIEF if art == "Button" else Farben.PAPIER)
+		_thema.set_color("font_hover_pressed_color", art, Farben.TINTE_TIEF if art == "Button" else Farben.PAPIER)
 		_thema.set_color("font_focus_color", art, Farben.PAPIER)
 		_thema.set_color("font_disabled_color", art, Color(Farben.PAPIER, 0.45))
 	_thema.set_stylebox("normal", "Button", _kasten(Farben.TINTE_HELL, Farben.TINTE_RAND, 1, 12, 6))
@@ -90,7 +92,7 @@ func _flaechen() -> void:
 
 
 func _leisten() -> void:
-	_thema.set_stylebox("background", "ProgressBar", _kasten(Farben.TINTE, Farben.TINTE, 2))
+	_thema.set_stylebox("background", "ProgressBar", _kasten(Farben.TINTE, Farben.TINTE_TIEF, 2))
 	_thema.set_stylebox("fill", "ProgressBar", _fuellung(Farben.MOOS))
 	_thema.set_type_variation("Lebensleiste", "ProgressBar")
 	_thema.set_stylebox("fill", "Lebensleiste", _fuellung(Farben.SIGNAL))
@@ -120,7 +122,7 @@ func _kasten(farbe: Color, rand: Color, dicke: int, innen_x: int = 0, innen_y: i
 	stil.bg_color = farbe
 	stil.border_color = rand
 	stil.set_border_width_all(dicke)
-	stil.set_corner_radius_all(3)
+	stil.set_corner_radius_all(6)
 	stil.content_margin_left = innen_x
 	stil.content_margin_right = innen_x
 	stil.content_margin_top = innen_y
@@ -130,6 +132,6 @@ func _kasten(farbe: Color, rand: Color, dicke: int, innen_x: int = 0, innen_y: i
 
 ## Die Füllung sitzt innerhalb des dunklen Randes der Leiste.
 func _fuellung(farbe: Color) -> StyleBoxFlat:
-	var stil := _kasten(farbe, Farben.TINTE, 2)
-	stil.set_corner_radius_all(3)
+	var stil := _kasten(farbe, Farben.TINTE_TIEF, 2)
+	stil.set_corner_radius_all(5)
 	return stil

@@ -20,5 +20,5 @@ func _init() -> void:
 
 
 func _draw() -> void:
-	draw_arc(Vector2.ZERO, RADIUS, 0.0, TAU, 48, Color(Farben.TINTE, 0.6), 8.0, true)
+	draw_arc(Vector2.ZERO, RADIUS, 0.0, TAU, 48, Color(Farben.TINTE_TIEF, 0.6), 8.0, true)
 	draw_arc(Vector2.ZERO, RADIUS, -PI / 2.0, -PI / 2.0 + TAU * anteil, 48, Farben.PAPIER, 5.0, true)

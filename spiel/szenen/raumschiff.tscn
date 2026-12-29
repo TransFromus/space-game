@@ -37,7 +37,7 @@ blend_mode = 1
 cull_mode = 2
 shading_mode = 0
 disable_fog = true
-albedo_color = Color(0.357, 0.655, 0.78, 0.4)
+albedo_color = Color(0.302, 0.714, 0.675, 0.4)
 
 [sub_resource type="CylinderMesh" id="schub_aussen"]
 material = SubResource("schubfarbe")

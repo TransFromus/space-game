@@ -19,7 +19,7 @@ func _ready() -> void:
 	layer = 11
 	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	dunkel.color = Color(Farben.TINTE, 0.7)
+	dunkel.color = Color(Farben.TINTE_TIEF, 0.6)
 	dunkel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(dunkel)
 	var mitte := CenterContainer.new()

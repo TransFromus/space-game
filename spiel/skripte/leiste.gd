@@ -9,4 +9,4 @@ func _ready() -> void:
 func _draw() -> void:
 	for viertel in range(1, 4):
 		var x := roundf(size.x * viertel / 4.0)
-		draw_rect(Rect2(x - 1.0, 2.0, 2.0, size.y - 4.0), Farben.TINTE)
+		draw_rect(Rect2(x - 1.0, 2.0, 2.0, size.y - 4.0), Farben.TINTE_TIEF)

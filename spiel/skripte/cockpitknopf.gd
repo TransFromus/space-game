@@ -35,7 +35,7 @@ func stellen(aufschrift: String, licht: Licht, neue_aufgabe: String, grund: Stri
 	aufgabe = neue_aufgabe
 	sperre = grund
 	schrift.text = aufschrift
-	schrift.modulate = Color(Farben.PAPIER, 0.4) if licht == Licht.AUS else Farben.TINTE
+	schrift.modulate = Color(Farben.PAPIER, 0.4) if licht == Licht.AUS else Farben.TINTE_TIEF
 	if licht != _licht or kappe.mesh == null:
 		_licht = licht
 		_zeit = 0.0
