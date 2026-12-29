@@ -19,14 +19,14 @@ Vorheriger Bericht: [[nachtrag-hoehlen-kohle-helm]]
 
 | Teilaufgabe | Stand | Commit |
 | --- | --- | --- |
-| 1. Cockpit-Sitz und Bedienpult | fertig | [bc49f67](https://github.com/tfrommichen-source/space-game/commit/bc49f67) |
-| 2. Knöpfe in der Reihenfolge, Abheben, Rundflug | fertig | [f16e2f0](https://github.com/tfrommichen-source/space-game/commit/f16e2f0) |
-| 3. Flugzone | fertig | [4cb8f6e](https://github.com/tfrommichen-source/space-game/commit/4cb8f6e) |
-| 4. Triebwerksausfall, Reparaturpunkt, Flags | fertig, Reparaturpunkt ist ein Platzhalter | [1c9a81d](https://github.com/tfrommichen-source/space-game/commit/1c9a81d) |
-| 5. Endsequenz | fertig, Namen im Abspann sind Platzhalter | [52b098b](https://github.com/tfrommichen-source/space-game/commit/52b098b) |
-| 6. Sprache und Geräusche | fertig, vier Aufnahmen fehlen und bleiben still | [2955c02](https://github.com/tfrommichen-source/space-game/commit/2955c02) |
+| 1. Cockpit-Sitz und Bedienpult | fertig | [bc49f67](https://github.com/TransFromus/space-game/commit/bc49f67) |
+| 2. Knöpfe in der Reihenfolge, Abheben, Rundflug | fertig | [f16e2f0](https://github.com/TransFromus/space-game/commit/f16e2f0) |
+| 3. Flugzone | fertig | [4cb8f6e](https://github.com/TransFromus/space-game/commit/4cb8f6e) |
+| 4. Triebwerksausfall, Reparaturpunkt, Flags | fertig, Reparaturpunkt ist ein Platzhalter | [1c9a81d](https://github.com/TransFromus/space-game/commit/1c9a81d) |
+| 5. Endsequenz | fertig, Namen im Abspann sind Platzhalter | [52b098b](https://github.com/TransFromus/space-game/commit/52b098b) |
+| 6. Sprache und Geräusche | fertig, vier Aufnahmen fehlen und bleiben still | [2955c02](https://github.com/TransFromus/space-game/commit/2955c02) |
 
-Danach kamen noch drei kleine Änderungen: ein Fehler im Log, wenn man über die ganze Insel fliegt ([abf2abe](https://github.com/tfrommichen-source/space-game/commit/abf2abe)), F10 im Pilotensitz zum Testen ([3c2b534](https://github.com/tfrommichen-source/space-game/commit/3c2b534)) und eine klarere Tastenliste im Sitz ([9931dd2](https://github.com/tfrommichen-source/space-game/commit/9931dd2)).
+Danach kamen noch drei kleine Änderungen: ein Fehler im Log, wenn man über die ganze Insel fliegt ([abf2abe](https://github.com/TransFromus/space-game/commit/abf2abe)), F10 im Pilotensitz zum Testen ([3c2b534](https://github.com/TransFromus/space-game/commit/3c2b534)) und eine klarere Tastenliste im Sitz ([9931dd2](https://github.com/TransFromus/space-game/commit/9931dd2)).
 
 ## 2. So probierst du es aus
 1. Geh im Raumschiff auf dem Planeten nach vorn ins Cockpit und setz dich mit E.

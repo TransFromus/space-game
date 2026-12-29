@@ -11,7 +11,7 @@ Was im Spiel vorkommt, steht in den Phasen im [[space-game-plan]]. Hier stehen d
 
 ## Projekt
 - Engine: Godot 4.8 mit GDScript
-- Das Spiel ist Open Source und liegt in einem öffentlichen Repository: [github.com/tfrommichen-source/space-game](https://github.com/tfrommichen-source/space-game)
+- Das Spiel ist Open Source und liegt in einem öffentlichen Repository: [github.com/TransFromus/space-game](https://github.com/TransFromus/space-game)
 - Lizenz des Repositorys: GPL 3 (27.12.2026)
 - Das Spiel soll verkauft werden. Deshalb nur lizenzfreie Assets und Libraries, jede Quelle steht in [[space-game-quellen]]
 - Phase F (Steam) ruht bis auf Weiteres, für Steam wird nichts vorbereitet (28.12.2026). Der Entwurf von vorher liegt in [[space-game-steam]]

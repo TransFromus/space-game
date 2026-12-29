@@ -19,12 +19,12 @@ Vorheriger Bericht: [[grosser-lauf-bericht]]
 
 | Teilaufgabe | Stand | Commit |
 | --- | --- | --- |
-| 1. Höhlen und Untergrund | fertig | [0be911d](https://github.com/tfrommichen-source/space-game/commit/0be911d) |
-| 2. Kohle und Generator | fertig | [c96557d](https://github.com/tfrommichen-source/space-game/commit/c96557d) |
-| 3. Kohleverdichter | fertig, Modell danach noch einmal verbessert | [e9284f5](https://github.com/tfrommichen-source/space-game/commit/e9284f5) |
-| 4. Helm-Taschenlampen | fertig | [012de4f](https://github.com/tfrommichen-source/space-game/commit/012de4f) |
+| 1. Höhlen und Untergrund | fertig | [0be911d](https://github.com/TransFromus/space-game/commit/0be911d) |
+| 2. Kohle und Generator | fertig | [c96557d](https://github.com/TransFromus/space-game/commit/c96557d) |
+| 3. Kohleverdichter | fertig, Modell danach noch einmal verbessert | [e9284f5](https://github.com/TransFromus/space-game/commit/e9284f5) |
+| 4. Helm-Taschenlampen | fertig | [012de4f](https://github.com/TransFromus/space-game/commit/012de4f) |
 
-Die Verbesserung am Kohleverdichter, die Anleitungen und dieser Bericht kamen danach mit [37a69f1](https://github.com/tfrommichen-source/space-game/commit/37a69f1) dazu.
+Die Verbesserung am Kohleverdichter, die Anleitungen und dieser Bericht kamen danach mit [37a69f1](https://github.com/TransFromus/space-game/commit/37a69f1) dazu.
 
 ## 2. So probierst du es aus
 1. **Erste Höhle:** Geh aus der Luke geradeaus. Nach etwa 80 m kommt ein felsiger Hügel, der Eingang zeigt zum Schiff. Drinnen liegen sieben Brocken Eisen und Kohle. Hin und zurück kostet etwa die Hälfte deiner Luft. Länger bleibst du mit einem Generator vor dem Eingang.
