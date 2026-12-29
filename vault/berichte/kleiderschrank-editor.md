@@ -52,7 +52,7 @@ Eine Beschreibung des Editors gab es nicht, Nachtrag 2 fehlt weiter. Deshalb sin
 | --- | --- |
 | Editor | Mit echten Maus- und Tasteneingaben in der Lobby und auf dem Planeten bedient: öffnen, Farbe und Helm wählen, drehen, mit Esc und E schließen, speichern und wieder laden |
 | Esc | Schließt nur das Fenster. Das Pausenmenü geht dabei nicht mit auf |
-| Spielregeln | 40 Testprogramme. Zwei meldeten zuerst einen Fehler, den sie bei zufälligen Karten öfter melden. Beide liefen beim zweiten Mal ohne Fehler |
+| Spielregeln | 40 Testprogramme mit der fertigen Windows-Datei. 38 liefen sofort ohne Fehler. Eines meldete einen bekannten Zufallsfehler, eines wartete zu kurz auf einen Spruch des Begleiters. Diese Wartezeit im Test ist verlängert, danach liefen beide ohne Fehler |
 | Aussehen | Schrank, Lager, Gang, Küche und Cockpit mit demselben Renderer angesehen wie auf einem Spielerechner |
 | Modelle | Keine Flächen, die flackern würden |
 
