@@ -37,6 +37,9 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Musik.zustand = "lobby"
 	untertitel.text = ""
+	var farbe := ShaderMaterial.new()
+	farbe.shader = preload("res://shader/planet.gdshader")
+	$Planet.mesh = Planeten.kugel(100.0, farbe)
 	$Bild/Hinweis.text = Tasten.einsetzen("{springen}: überspringen")
 	_triebwerk = Klang.dauerton("triebwerk")
 	_triebwerk.volume_linear = 0.35

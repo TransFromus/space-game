@@ -5,8 +5,8 @@ render_mode cull_disabled, ambient_light_disabled;
 
 #include "res://shader/hoehlenlicht.gdshaderinc"
 
-uniform vec3 flach_farbe : source_color = vec3(0.28, 0.46, 0.47);
-uniform vec3 tief_farbe : source_color = vec3(0.05, 0.16, 0.21);
+uniform vec3 flach_farbe : source_color = vec3(0.50, 0.77, 0.72);
+uniform vec3 tief_farbe : source_color = vec3(0.15, 0.42, 0.47);
 /// Ort des Spalts in der Höhle und seine halbe Breite.
 uniform vec3 spalt = vec3(3.4, 7.2, -16.4);
 uniform float spaltweite = 1.0;
@@ -41,6 +41,6 @@ void fragment() {
 	ALBEDO = abgeben(farbe * 0.5);
 	ROUGHNESS = 0.1;
 	SPECULAR = 0.5;
-	EMISSION = abgeben(farbe * hoehlenlicht(UV.x) + vec3(0.85, 0.95, 1.0) * fresnel * (hell + UV.x * 0.5));
+	EMISSION = abgeben(farbe * hoehlenlicht(UV.x) + vec3(1.0, 0.9, 0.8) * fresnel * (hell + UV.x * 0.5));
 	ALPHA = clamp(smoothstep(0.0, 0.08, COLOR.a) * mix(0.35, 0.9, t) + fresnel * 0.5, 0.0, 1.0);
 }

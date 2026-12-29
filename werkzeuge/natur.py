@@ -172,6 +172,9 @@ def kerne(netz, ballen, faktor, farbe, samen, feinheit=1, buckel=0.1, wind=0.35,
 def krone(netz, ballen, farben, samen, feinheit=1, buckel=0.2, wind=0.35):
     """Kantige Ballen, jede Fläche in einer Farbe: unten dunkler, oben und nach außen hell. farben sind (unten, oben)."""
     tief, hoch = min(m[1] - r[1] for m, r in ballen), max(m[1] + r[1] for m, r in ballen)
+    farben = [farbwert(f) for f in farben]
+    # Die Abendsonne macht helles Grün gelb. Deshalb bekommt grünes Laub hier etwas weniger Rot.
+    farben = [f * [0.8, 0.97, 1.12] if f[1] > f[0] * 0.95 else f for f in farben]
     for i, (m, r) in enumerate(ballen):
         m, r = np.asarray(m, float), np.asarray(r, float)
         e = kugel(feinheit)
@@ -181,7 +184,7 @@ def krone(netz, ballen, farben, samen, feinheit=1, buckel=0.2, wind=0.35):
         n = norm(np.cross(e[:, 1] - e[:, 0], e[:, 2] - e[:, 0]))
         w = np.random.default_rng(samen + 50 + i)
         t = np.clip((e[..., 1].mean(1) - tief) / (hoch - tief) * 0.6 + n[:, 1] * 0.3 + 0.15 + w.uniform(-0.12, 0.12, len(e)), 0, 1)[:, None, None]
-        netz.dazu(e, farbwert(farben[0]) * (1 - t) + farbwert(farben[1]) * t, wind=wind, durch=0.25)
+        netz.dazu(e, farben[0] * (1 - t) + farben[1] * t, wind=wind, durch=0.25)
     return netz
 
 
@@ -678,12 +681,23 @@ def busch(name, ballen, farben, samen):
     fertig(name, stufen, hindernis.alles()[0], 0.0, 0.3)
 
 
+def viele_ballen(breit, hoch, zahl, samen):
+    """Kleine Ballen dicht beisammen, außen niedriger. So sieht ein Busch nicht aus wie ein Stein."""
+    w = np.random.default_rng(samen)
+    liste = [((0, hoch * 0.62, 0), (breit * 0.42, hoch * 0.4, breit * 0.42))]
+    for i in range(zahl):
+        r, wink = breit * w.uniform(0.5, 0.68), i * 6.283 / zahl + w.uniform(-0.25, 0.25)
+        g = breit * w.uniform(0.28, 0.38)
+        liste.append(((np.cos(wink) * r, g * 0.8 + hoch * w.uniform(0.0, 0.22), np.sin(wink) * r), (g, g * 1.05, g)))
+    return liste
+
+
 def busch_a():
-    busch("busch_a", [((0, 0.42, 0), (0.62, 0.46, 0.58)), ((0.5, 0.3, 0.25), (0.42, 0.34, 0.4)), ((-0.45, 0.28, -0.2), (0.4, 0.32, 0.42))], ("#6f9468", "#b4c684"), 101)
+    busch("busch_a", viele_ballen(0.95, 0.95, 7, 101), ("#5f8a62", "#a3c487"), 101)
 
 
 def busch_b():
-    busch("busch_b", [((0, 0.34, 0), (0.72, 0.4, 0.62)), ((-0.35, 0.42, 0.25), (0.4, 0.34, 0.38))], ("#93a86c", "#d8d08e"), 102)
+    busch("busch_b", viele_ballen(1.05, 0.7, 6, 102), ("#7f9c66", "#bccb8c"), 102)
 
 
 def wedel(netz, wink, lang, hoch, farben, w, stufe, paare=8, breit=0.16):

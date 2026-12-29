@@ -38,7 +38,7 @@ func _ready() -> void:
 	dunkel.position = Vector3(0, 1.9, -3.95)
 	dunkel.material_override = StandardMaterial3D.new()
 	dunkel.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	dunkel.material_override.albedo_color = Color(0.035, 0.04, 0.05)
+	dunkel.material_override.albedo_color = Color(0.05, 0.042, 0.052)
 	dunkel.visibility_range_begin = SICHTWEITE
 	dunkel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(dunkel)

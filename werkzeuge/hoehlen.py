@@ -578,13 +578,13 @@ def anmalen(h, e, n):
     grob = rauschen(schwer, 3.4, s + 11)[:, None, None]
     flaeche = rauschen(schwer, 0.9, s + 12)[:, None, None]
     warm = np.clip(rauschen(e, 5.0, s + 13)[..., None] * 0.5 + 0.35, 0, 1)
-    fels = mischen(STEIN_DUNKEL, STEIN, 0.55) * (1 - warm) + mischen("#6f6455", STEIN, 0.35) * warm
+    fels = mischen(STEIN_DUNKEL, STEIN, 0.55) * (1 - warm) + mischen("#a48d83", STEIN, 0.35) * warm
     schichten = np.sin(e[..., 1:2] * 4.2 + rauschen(e, 3.0, s + 14)[..., None] * 1.6 + e[..., :1] * 0.25)
-    farbe = fels * (1 + grob * 0.14 + flaeche * 0.12 + schichten * 0.09)
+    farbe = fels * (1 + grob * 0.1 + flaeche * 0.1 + schichten * 0.05)
     boden = h.boden(e[..., 0].ravel(), e[..., 2].ravel()).reshape(e.shape[:2])[..., None]
     # Der Boden ist festgetretene Erde mit Steinen.
     unten = np.clip(1 - (e[..., 1:2] - boden) / 0.35, 0, 1) * np.clip(n[:, None, 1:2] * 2 - 0.6, 0, 1)
-    erde = mischen(ERDE, "#7a6e5c", 0.35) * (1 + rauschen(e, 1.3, s + 15)[..., None] * 0.16)
+    erde = mischen(ERDE, "#b39a80", 0.35) * (1 + rauschen(e, 1.3, s + 15)[..., None] * 0.16)
     farbe = farbe * (1 - unten * 0.8) + erde * unten * 0.8
     if h.see:
         spiegel = h.see[5]

@@ -86,17 +86,11 @@ func _ready() -> void:
 
 func _planet_bauen(eintrag: Dictionary) -> MeshInstance3D:
 	var kugel := MeshInstance3D.new()
-	var form := SphereMesh.new()
-	form.radius = eintrag.radius
-	form.height = eintrag.radius * 2.0
-	form.radial_segments = 128
-	form.rings = 64
 	var farbe := ShaderMaterial.new()
 	farbe.shader = preload("res://shader/planet.gdshader")
 	for name_: String in eintrag.farben:
 		farbe.set_shader_parameter(name_, eintrag.farben[name_])
-	form.material = farbe
-	kugel.mesh = form
+	kugel.mesh = Planeten.kugel(eintrag.radius, farbe)
 	kugel.position = eintrag.ort
 	kugel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	weltall.add_child(kugel)

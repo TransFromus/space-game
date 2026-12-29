@@ -4,17 +4,6 @@
 [ext_resource type="PackedScene" path="res://szenen/umgebung.tscn" id="2"]
 [ext_resource type="Resource" path="res://planeten/weltraum.tres" id="stil"]
 [ext_resource type="PackedScene" path="res://szenen/raumschiff.tscn" id="3"]
-[ext_resource type="Shader" path="res://shader/planet.gdshader" id="4"]
-
-[sub_resource type="ShaderMaterial" id="erde"]
-shader = ExtResource("4")
-
-[sub_resource type="SphereMesh" id="kugel"]
-material = SubResource("erde")
-radius = 100.0
-height = 200.0
-radial_segments = 128
-rings = 64
 
 [sub_resource type="StandardMaterial3D" id="funkenfarbe"]
 shading_mode = 0
@@ -27,7 +16,7 @@ size = Vector3(0.07, 0.07, 0.25)
 [sub_resource type="Gradient" id="glutverlauf"]
 interpolation_mode = 1
 offsets = PackedFloat32Array(0, 0.45, 1)
-colors = PackedColorArray(0.937, 0.914, 0.863, 0.6, 0.851, 0.325, 0.173, 0.35, 0.851, 0.325, 0.173, 0)
+colors = PackedColorArray(0.984, 0.945, 0.882, 0.6, 0.933, 0.545, 0.306, 0.35, 0.933, 0.545, 0.306, 0)
 
 [sub_resource type="GradientTexture2D" id="glutbild"]
 gradient = SubResource("glutverlauf")
@@ -66,7 +55,6 @@ immer_heil = true
 
 [node name="Planet" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, -70, -430)
-mesh = SubResource("kugel")
 
 [node name="Warnlicht" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.5, 3)
@@ -99,7 +87,7 @@ mesh = SubResource("glutflaeche")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.851, 0.325, 0.173, 0)
+color = Color(0.933, 0.545, 0.306, 0)
 
 [node name="Untertitel" type="Label" parent="Bild"]
 theme_type_variation = &"Titel"
