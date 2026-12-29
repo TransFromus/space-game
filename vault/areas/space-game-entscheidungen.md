@@ -47,6 +47,14 @@ Aus [[space-game-nachtrag-3|Nachtrag 3]], 28.12.2026:
 - Beim Starten der Triebwerke fällt immer eines aus. Erst nach der Reparatur läuft der nächste Start durch
 - `ship_repaired` und `final_repair_done` stehen im Spielstand
 
+## Stil
+Aus [[space-game-nachtrag-4|Nachtrag 4]], 29.12.2026. Ersetzt die Farben aus Phase J:
+- Das ganze Spiel ist stilisiertes Low Poly in weichen Pastellfarben bei warmem Sonnenuntergang. Die Regeln stehen in `docs/stil.md`
+- Es gibt eine Umgebung für alle Planeten und Szenen. Ein Planet ändert nur Farbwerte
+- Wrack und Schiff sind außen aus dunklem Metall, Raumanzug und Begleiter sind weiß mit wenigen Akzenten
+- Das Referenzbild ist nur Vorlage und kommt nie ins Spiel
+- Vor dem Verkauf werden die Rechte an allen KI-Dateien geklärt, Liste in `docs/assets-bedarf.md`
+
 ## Wo die Wünsche aus den Nachträgen stehen
 | Wunsch | Notiz |
 | --- | --- |
@@ -56,6 +64,7 @@ Aus [[space-game-nachtrag-3|Nachtrag 3]], 28.12.2026:
 | Drohnenstationen, Laser, Bäume und Steine, Werkzeuge, begehbares Raumschiff, Vorschaugalerie | [[space-game-phase-i]] |
 | Höhlen, Kohle als Brennstoff, Kohleverdichter, Helm-Taschenlampen mit Taste L | [[space-game-phase-k]] |
 | Cockpit mit Bedienpult, Rundflug, Flugzone, Triebwerksausfall, Endsequenz mit Abspann | [[space-game-nachtrag-3]] |
+| Look wie die Referenz: Low Poly, Pastell, Sonnenuntergang | [[space-game-nachtrag-4]] |
 
 ## Nicht mehr gültig
 - „Ändere keine Abbau-, Werkzeug- oder Sauerstoff-Logik, bis ich den Test von G abgeschlossen habe“ (28.12.2026). Danach hat Timon mit [[space-game-phase-i|Phase I]] neue Regeln für Abbau und Werkzeuge bestellt. Zum Sauerstoff kam nichts Neues, dort bleibt alles, wie es ist
