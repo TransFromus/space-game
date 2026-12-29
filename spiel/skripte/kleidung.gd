@@ -19,15 +19,31 @@ const GLASFARBEN: Dictionary[String, Color] = {
 	"Petrol": Color("347c80"), "Blau": Color("4a78b5"), "Lila": Color("8a6fb0"), "Rosa": Color("d98fa0"),
 	"Kupfer": Color("c96f4a"), "Gold": Color("d9a441"), "Grün": Color("6f9d63"), "Silber": Color("b4bcc6"),
 }
+const AUGENFARBEN: Dictionary[String, Color] = {
+	"Braun": Color("7a4f35"), "Bernstein": Color("c08a3e"), "Grün": Color("5f9a62"), "Türkis": Color("3fa7a0"),
+	"Blau": Color("4f86c6"), "Grau": Color("8791a0"), "Violett": Color("8a6fb0"),
+}
 ## Alles, was eine Farbe hat, in der Reihenfolge des Fensters. vorgabe gilt, solange man nichts gewählt hat.
 const SLOTS: Dictionary[String, Dictionary] = {
-	"anzug": {"titel": "Anzug", "gruppe": "Raumanzug", "farben": STOFFFARBEN, "vorgabe": "Weiß"},
-	"handschuhe": {"titel": "Handschuhe, Stiefel", "gruppe": "Raumanzug", "farben": STOFFFARBEN, "vorgabe": "Hellgrau"},
-	"streifen": {"titel": "Streifen", "gruppe": "Raumanzug", "farben": STOFFFARBEN, "vorgabe": "Orange"},
-	"visier": {"titel": "Visier", "gruppe": "Raumanzug", "farben": GLASFARBEN, "vorgabe": "Petrol"},
+	"augen": {"titel": "Augenfarbe", "gruppe": "Figur", "farben": AUGENFARBEN, "vorgabe": "Braun"},
+	"anzug": {"titel": "Anzug", "gruppe": "Figur", "farben": STOFFFARBEN, "vorgabe": "Weiß"},
+	"hose": {"titel": "Hose", "gruppe": "Figur", "farben": STOFFFARBEN, "vorgabe": "Weiß"},
+	"schuhe": {"titel": "Schuhe", "gruppe": "Figur", "farben": STOFFFARBEN, "vorgabe": "Hellgrau"},
+	"handschuhe": {"titel": "Handschuhe", "gruppe": "Figur", "farben": STOFFFARBEN, "vorgabe": "Hellgrau"},
+	"streifen": {"titel": "Streifen", "gruppe": "Figur", "farben": STOFFFARBEN, "vorgabe": "Orange"},
+	"visier": {"titel": "Visier", "gruppe": "Figur", "farben": GLASFARBEN, "vorgabe": "Petrol"},
 	"geist": {"titel": "Körper", "gruppe": "Begleiter", "farben": STOFFFARBEN, "vorgabe": "Weiß"},
 	"geist_ring": {"titel": "Ring", "gruppe": "Begleiter", "farben": STOFFFARBEN, "vorgabe": "Orange"},
 	"geist_licht": {"titel": "Augen", "gruppe": "Begleiter", "farben": STOFFFARBEN, "vorgabe": "Türkis"},
+}
+const KOERPER: Dictionary[String, Dictionary] = {
+	"mann": {"titel": "Mann", "modell": "astronaut", "kopf": "kopf_mann"},
+	"frau": {"titel": "Frau", "modell": "astronautin", "kopf": "kopf_frau"},
+}
+## Muster für den Anzug. Bisher gibt es nur das erste. Ein neues braucht hier einen Eintrag mit einem Bild, das der Shader
+## über den Farbslot legt, und im Fenster eine Auswahl. slots nennt, wozu es passt. Kaufen kann man nichts.
+const MUSTER: Dictionary[String, Dictionary] = {
+	"einfarbig": {"titel": "Einfarbig", "bild": "", "slots": ["anzug", "hose"]},
 }
 const HELME: Dictionary[String, Dictionary] = {
 	"kugel": {"titel": "Kugel", "modell": "helm"},
@@ -37,13 +53,22 @@ const HELME: Dictionary[String, Dictionary] = {
 ## Zusammenstellungen, die man mit einem Klick anzieht. Was fehlt, bekommt die Vorgabe.
 const FERTIGE: Dictionary[String, Dictionary] = {
 	"Standard": {},
-	"Rettung": {"anzug": "Orange", "handschuhe": "Nachtblau", "streifen": "Weiß", "visier": "Silber", "geist": "Orange", "geist_ring": "Weiß"},
-	"Nachtflug": {"anzug": "Nachtblau", "handschuhe": "Grau", "streifen": "Türkis", "visier": "Gold", "geist": "Nachtblau", "geist_ring": "Türkis", "geist_licht": "Gelb"},
-	"Wald": {"anzug": "Moosgrün", "handschuhe": "Nachtblau", "streifen": "Gelb", "visier": "Kupfer", "geist": "Moosgrün", "geist_ring": "Gelb", "geist_licht": "Weiß"},
-	"Bonbon": {"anzug": "Rosa", "handschuhe": "Weiß", "streifen": "Lila", "visier": "Lila", "geist": "Rosa", "geist_ring": "Lila", "geist_licht": "Gelb"},
+	"Rettung": {"anzug": "Orange", "hose": "Orange", "schuhe": "Nachtblau", "handschuhe": "Nachtblau", "streifen": "Weiß", "visier": "Silber", "geist": "Orange", "geist_ring": "Weiß"},
+	"Nachtflug": {"anzug": "Nachtblau", "hose": "Nachtblau", "schuhe": "Grau", "handschuhe": "Grau", "streifen": "Türkis", "visier": "Gold", "geist": "Nachtblau", "geist_ring": "Türkis", "geist_licht": "Gelb"},
+	"Wald": {"anzug": "Moosgrün", "hose": "Grau", "schuhe": "Nachtblau", "handschuhe": "Nachtblau", "streifen": "Gelb", "visier": "Kupfer", "geist": "Moosgrün", "geist_ring": "Gelb", "geist_licht": "Weiß"},
+	"Bonbon": {"anzug": "Rosa", "hose": "Weiß", "schuhe": "Lila", "handschuhe": "Weiß", "streifen": "Lila", "visier": "Lila", "geist": "Rosa", "geist_ring": "Lila", "geist_licht": "Gelb"},
 }
 
-## Slot zu Name der Farbe, dazu "helm".
+## Andere Einstellungen als Farben: alle Möglichkeiten und die Vorgabe. person ist die Persönlichkeit des Begleiters.
+const EXTRAS: Dictionary[String, Dictionary] = {
+	"koerper": {"liste": KOERPER, "vorgabe": "mann"},
+	"helm": {"liste": HELME, "vorgabe": "kugel"},
+	"person": {"liste": {"geist_a": {}, "geist_b": {}}, "vorgabe": "geist_a"},
+	"muster_anzug": {"liste": MUSTER, "vorgabe": "einfarbig"},
+	"muster_hose": {"liste": MUSTER, "vorgabe": "einfarbig"},
+}
+
+## Slot zu Name der Farbe, dazu alles aus EXTRAS.
 var wahl: Dictionary[String, String] = {}
 ## Die Materialien müssen hier bleiben. Sonst lädt Godot sie später neu, und die Farben wären wieder die alten.
 var _stoffe: Dictionary[String, ShaderMaterial] = {}
@@ -58,18 +83,22 @@ func _ready() -> void:
 	if datei.load(PFAD) == OK:
 		for name_ in datei.get_section_keys("kleidung") if datei.has_section("kleidung") else PackedStringArray():
 			gespeichert[name_] = datei.get_value("kleidung", name_)
+	# In älteren Dateien hatten Anzug und Hose eine gemeinsame Farbe, genauso Handschuhe und Schuhe.
+	gespeichert.get_or_add("hose", gespeichert.get("anzug"))
+	gespeichert.get_or_add("schuhe", gespeichert.get("handschuhe"))
 	anziehen(gespeichert)
 
 
 ## Zieht eine ganze Zusammenstellung an. Was fehlt oder was es nicht mehr gibt, bekommt die Vorgabe.
-## Ohne "helm" bleibt der Helm, wie er ist.
+## Alles aus EXTRAS und die Augenfarbe bleiben, wie sie sind, wenn sie nicht dabei sind.
 func anziehen(neu: Dictionary) -> void:
 	for slot in SLOTS:
 		# Mit str() darf in der Datei auch Unsinn stehen.
-		var farbe := str(neu.get(slot))
+		var farbe := str(neu.get(slot, wahl.get(slot) if slot == "augen" else null))
 		wahl[slot] = farbe if SLOTS[slot].farben.has(farbe) else SLOTS[slot].vorgabe
-	var helm := str(neu.get("helm", wahl.get("helm")))
-	wahl.helm = helm if HELME.has(helm) else "kugel"
+	for extra in EXTRAS:
+		var neues := str(neu.get(extra, wahl.get(extra)))
+		wahl[extra] = neues if EXTRAS[extra].liste.has(neues) else EXTRAS[extra].vorgabe
 	_anwenden()
 
 
@@ -78,14 +107,18 @@ func faerben(slot: String, farbe: String) -> void:
 	_anwenden()
 
 
-func helm_aufsetzen(helm: String) -> void:
-	wahl.helm = helm
+## Stellt etwas aus EXTRAS um, zum Beispiel einstellen("helm", "kamm").
+func einstellen(extra: String, wert: String) -> void:
+	wahl[extra] = wert
 	_anwenden()
 
 
 func wuerfeln() -> void:
+	# Körper, Augen und die Persönlichkeit des Begleiters würfelt man nicht aus Versehen weg.
 	var neu := {"helm": HELME.keys().pick_random()}
 	for slot in SLOTS:
+		if slot == "augen":
+			continue
 		neu[slot] = SLOTS[slot].farben.keys().pick_random()
 	anziehen(neu)
 

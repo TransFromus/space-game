@@ -1,6 +1,6 @@
 class_name Himmelsdeko
 extends Node3D
-## Kantige Wolken am Himmel und schwebende Felsen weit draußen über dem Meer. Reine Dekoration ohne Kollision.
+## Kantige Wolken am Himmel, schwebende Felsen über dem Meer und Land am Horizont. Reine Dekoration ohne Kollision.
 ## Die Felsen liegen außerhalb der Flugzone, deshalb kann man nicht hineinfliegen.
 
 const WOLKEN: Array[String] = ["wolke_a", "wolke_b", "wolke_c"]
@@ -9,6 +9,13 @@ const FELSEN: Array[String] = ["schwebefels_a", "schwebefels_b"]
 const ZUG := 0.0012
 ## Näher als so viele Meter an der Mitte schwebt kein Fels.
 const FELSABSTAND := 400.0
+## Land am Horizont: Modell, Himmelsrichtung in Grad (0 ist -Z, 90 ist -X), Abstand und Größe in Metern.
+## Es liegt nur an drei Seiten. Dazwischen ist offenes Meer, auch dort, wo die Sonne steht.
+const LAND: Array[Array] = [
+	["fernland_a", 38.0, 1150.0, 470.0], ["fernland_c", 62.0, 1000.0, 260.0],
+	["fernland_b", 158.0, 1250.0, 520.0], ["fernland_c", 182.0, 1400.0, 400.0],
+	["fernland_a", 287.0, 1350.0, 430.0], ["fernland_b", 268.0, 1050.0, 230.0],
+]
 
 @export var anzahl_wolken: int = 42
 @export var anzahl_felsen: int = 16
@@ -39,6 +46,15 @@ func _ready() -> void:
 			var weit := _zufall.randf_range(FELSABSTAND, 760.0)
 			lagen.append(_lage(weit, _zufall.randf_range(28.0, 130.0), Vector3.ONE * _zufall.randf_range(8.0, 30.0)))
 		_viele(_felsen, FELSEN[i], lagen)
+	for eintrag in LAND:
+		var land := MeshInstance3D.new()
+		land.mesh = Modelle.netz(eintrag[0])
+		land.material_override = preload("res://szenen/material/fern.tres")
+		land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Vorn ist +z, und das zeigt zur Insel.
+		land.basis = Basis(Vector3.UP, deg_to_rad(eintrag[1])).scaled(Vector3.ONE * eintrag[3])
+		land.position = Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(eintrag[1])) * eintrag[2]
+		add_child(land)
 
 
 func _process(delta: float) -> void:

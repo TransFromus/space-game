@@ -1,7 +1,7 @@
 class_name Kleiderschrankfenster
 extends Fenster
-## Der Charakter-Editor. Links steht die Figur mit dem Begleiter, man dreht sie mit der Maus. Rechts sucht man Helm und
-## Farben aus. Was es gibt, steht in kleidung.gd. Jede Änderung sieht man sofort, beim Schließen wird gespeichert.
+## Der Charakter-Editor. Links steht die Figur mit dem Begleiter, man dreht sie mit der Maus. Rechts sucht man Figur, Helm und
+## Farben aus, auf der zweiten Seite den Begleiter. Was es gibt, steht in kleidung.gd. Jede Änderung sieht man sofort, beim Schließen wird gespeichert.
 
 signal geschlossen
 
@@ -16,7 +16,14 @@ var _figur := Vorschau.new(Vector2(330, 456), true)
 var _drehung: float = 0.0
 var _felder: Dictionary[String, Array] = {}
 var _namen: Dictionary[String, Label] = {}
-var _helme: Dictionary[String, Button] = {}
+## Die Knöpfe zu Kleidung.EXTRAS, je Einstellung und Wert.
+var _auswahl: Dictionary[String, Dictionary] = {}
+var _seiten: Dictionary[String, Dictionary] = {}
+## Hier steht ein Satz der gewählten Persönlichkeit, damit man sie kennenlernt.
+var _spruch: Label
+var _helmknopf: Button
+## Ohne Helm sieht man das Gesicht. Das gilt nur für dieses Fenster.
+var _mit_helm: bool = true
 
 
 func _ready() -> void:
@@ -37,32 +44,61 @@ func _ready() -> void:
 	buehne.add_child(_figur)
 	reihe.add_child(buehne)
 	var rechts := VBoxContainer.new()
-	rechts.add_theme_constant_override("separation", 5)
+	rechts.add_theme_constant_override("separation", 6)
 	reihe.add_child(rechts)
-	var gruppe := ""
+	var reiter := HBoxContainer.new()
+	rechts.add_child(reiter)
+	for gruppe: String in ["Figur", "Begleiter"]:
+		var seite := VBoxContainer.new()
+		seite.add_theme_constant_override("separation", 5)
+		# Beide Seiten sind gleich hoch, sonst springt das Fenster.
+		seite.custom_minimum_size.y = 392
+		var knopf_ := _wahlknopf(reiter, _seite_zeigen.bind(gruppe))
+		knopf_.text = gruppe
+		knopf_.toggle_mode = true
+		knopf_.custom_minimum_size.x = 130
+		_seiten[gruppe] = {"knopf": knopf_, "seite": seite}
+		rechts.add_child(seite)
+	var figur: Control = _seiten["Figur"].seite
+	var begleiter: Control = _seiten["Begleiter"].seite
+	_auswahl_anlegen(figur, "Figur", "koerper", Kleidung.KOERPER)
+	_auswahl_anlegen(figur, "Helm", "helm", Kleidung.HELME)
+	var personen := {}
+	for person: String in Sprueche.GEISTER:
+		personen[person] = {"titel": "%s (%s)" % [Sprueche.ueber_geist(person, "geschlecht"), Sprueche.ueber_geist(person, "name")]}
+	_auswahl_anlegen(begleiter, "Persönlichkeit", "person", personen)
+	_spruch = schild("", "Klein")
+	_spruch.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_spruch.custom_minimum_size = Vector2(560, 44)
+	begleiter.add_child(_spruch)
 	for slot in Kleidung.SLOTS:
-		if Kleidung.SLOTS[slot].gruppe != gruppe:
-			gruppe = Kleidung.SLOTS[slot].gruppe
-			rechts.add_child(schild(gruppe, "Ueberschrift"))
-			if gruppe == "Raumanzug":
-				_helme_anlegen(rechts)
-		_farben_anlegen(rechts, slot)
-	rechts.add_child(schild("Fertig zusammengestellt", "Ueberschrift"))
+		_farben_anlegen(_seiten[Kleidung.SLOTS[slot].gruppe].seite, slot)
+	figur.add_child(schild("Fertig zusammengestellt", "Ueberschrift"))
 	var fertige := HBoxContainer.new()
-	rechts.add_child(fertige)
+	figur.add_child(fertige)
 	for name_ in Kleidung.FERTIGE:
 		_wahlknopf(fertige, Kleidung.anziehen.bind(Kleidung.FERTIGE[name_])).text = name_
 	_wahlknopf(fertige, Kleidung.wuerfeln).text = "Zufällig"
 	var unten := HBoxContainer.new()
-	unten.alignment = BoxContainer.ALIGNMENT_END
 	unten.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
 	rechts.add_child(unten)
+	_helmknopf = _wahlknopf(unten, func() -> void: _mit_helm = not _mit_helm)
+	var luecke := Control.new()
+	luecke.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	unten.add_child(luecke)
 	var fertig := Button.new()
 	fertig.text = "Fertig"
 	fertig.custom_minimum_size.x = 130
 	fertig.focus_mode = Control.FOCUS_NONE
 	fertig.pressed.connect(schliessen)
 	unten.add_child(fertig)
+	_seite_zeigen("Figur")
+
+
+func _seite_zeigen(gruppe: String) -> void:
+	for name_ in _seiten:
+		_seiten[name_].seite.visible = name_ == gruppe
+		_seiten[name_].knopf.set_pressed_no_signal(name_ == gruppe)
 
 
 ## Eine Zeile mit der Beschriftung links. Zurück kommt der Platz für die Auswahl.
@@ -82,13 +118,15 @@ func _wahlknopf(wohin: Control, aktion: Callable) -> Button:
 		Klang.spielen("klick"))
 
 
-func _helme_anlegen(wohin: Control) -> void:
-	var zeile := _zeile(wohin, "Helm")
-	for helm in Kleidung.HELME:
-		var neu := _wahlknopf(zeile, Kleidung.helm_aufsetzen.bind(helm))
-		neu.text = Kleidung.HELME[helm].titel
+## Eine Zeile mit Knöpfen für etwas aus Kleidung.EXTRAS.
+func _auswahl_anlegen(wohin: Control, text: String, extra: String, liste: Dictionary) -> void:
+	var zeile := _zeile(wohin, text)
+	_auswahl[extra] = {}
+	for wert: String in liste:
+		var neu := _wahlknopf(zeile, Kleidung.einstellen.bind(extra, wert))
+		neu.text = liste[wert].titel
 		neu.toggle_mode = true
-		_helme[helm] = neu
+		_auswahl[extra][wert] = neu
 
 
 func _farben_anlegen(wohin: Control, slot: String) -> void:
@@ -99,6 +137,8 @@ func _farben_anlegen(wohin: Control, slot: String) -> void:
 		var feld := Farbfeld.new(farbe, farben[farbe])
 		feld.pressed.connect(func() -> void:
 			Kleidung.faerben(slot, farbe)
+			# Augen sieht man nur ohne Helm, und das Visier nur mit.
+			_mit_helm = slot != "augen" and (_mit_helm or slot == "visier")
 			Klang.spielen("klick")
 			auffrischen())
 		zeile.add_child(feld)
@@ -122,6 +162,7 @@ func darf_auf() -> bool:
 
 func aufmachen() -> void:
 	_drehung = 0.0
+	_mit_helm = true
 	super()
 
 
@@ -143,15 +184,18 @@ func auffrischen() -> void:
 		for feld: Farbfeld in _felder[slot]:
 			feld.gewaehlt = feld.tooltip_text == Kleidung.wahl[slot]
 		_namen[slot].text = Kleidung.wahl[slot]
-	for helm in _helme:
-		_helme[helm].set_pressed_no_signal(helm == Kleidung.wahl.helm)
+	for extra in _auswahl:
+		for wert: String in _auswahl[extra]:
+			_auswahl[extra][wert].set_pressed_no_signal(wert == Kleidung.wahl[extra])
+	_helmknopf.text = "Helm abnehmen" if _mit_helm else "Helm aufsetzen"
+	_spruch.text = "„%s“" % Sprueche.geist().SITUATIONEN["start"][0]
 	var stufen: Dictionary = traeger.verbesserungen.stufen if traeger is Spieler else {}
-	_figur.zeigen(Kleidung.merkmal() + str(stufen), _bauen.bind(stufen), BLICK, RAHMEN)
+	_figur.zeigen(Kleidung.merkmal() + str(stufen) + str(_mit_helm), _bauen.bind(stufen), BLICK, RAHMEN)
 	_figur.drehen(_drehung)
 
 
 func _bauen(stufen: Dictionary) -> Node3D:
-	var ding := Aussehen.figur(stufen)
+	var ding := Aussehen.figur(stufen, _mit_helm)
 	var begleiter := Aussehen.begleiter()
 	begleiter.position = BEGLEITER_ORT
 	begleiter.scale = Vector3.ONE * Begleiter.GROESSE_AUF_DER_HAND

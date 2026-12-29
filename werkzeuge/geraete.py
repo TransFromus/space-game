@@ -13,7 +13,7 @@ import numpy as np
 
 from formen import (
     ANZUG, ANZUG_MATT, BLECH, HOLZ, HOLZ_HELL, LUFT, LUFT_TIEF, MOOS, MOOS_TIEF, PAPIER, PAPIER_MATT, SIGNAL, SIGNAL_DUNKEL, STAHL, STOFF, STREIFEN,
-    GEIST, GEIST_LICHT, GEIST_MATT, GEIST_RING, VISIER, VISIER_TIEF, TINTE, TINTE_HELL, TINTE_RAND, Bau, abgewetzt, backen, drehmatrix, farbwert, nach_aussen, speichern, wuerfel,
+    AUGE, HANDSCHUH, HOSE, HOSE_MATT, SCHUH, GEIST, GEIST_LICHT, GEIST_MATT, GEIST_RING, VISIER, VISIER_TIEF, TINTE, TINTE_HELL, TINTE_RAND, Bau, abgewetzt, backen, drehmatrix, farbwert, nach_aussen, speichern, wuerfel,
 )
 from schiff import WARM, Raum, bildschirm, kiste
 
@@ -855,20 +855,21 @@ def helm(art="kugel"):
     return r
 
 
-def astronaut(haengt=False):
+def astronaut(haengt=False, frau=False):
     """Die Spielfigur ohne Helm, mit Helm 1,85 m groß, schaut nach -z. Man sieht sie am Kleiderschrank und auf den Bildern
-    der Verbesserungen. haengt ist der leere Anzug auf dem Bügel im Schrank: Arme gerade nach unten, kein Tornister."""
+    der Verbesserungen. haengt ist der leere Anzug auf dem Bügel im Schrank: Arme gerade nach unten, kein Tornister.
+    frau hat schmalere Schultern, eine Taille und breitere Hüften (figurform)."""
     r = Raum()
     for s in (-1, 1):
         x = s * 0.14
         # Stiefel, Beine mit Knieschutz
         r.kasten((x - 0.095, x + 0.095), (0, 0.05), (-0.17, 0.14), TINTE, 0.015, "y-")
-        r.kasten((x - 0.088, x + 0.088), (0.05, 0.17), (-0.16, 0.13), ANZUG_MATT, 0.03)
-        r.kasten((x - 0.085, x + 0.085), (0.15, 0.4), (-0.095, 0.115), ANZUG, 0.03)
+        r.kasten((x - 0.088, x + 0.088), (0.05, 0.17), (-0.16, 0.13), SCHUH, 0.03)
+        r.kasten((x - 0.085, x + 0.085), (0.15, 0.4), (-0.095, 0.115), HOSE, 0.03)
         r.kasten((x - 0.092, x + 0.092), (0.36, 0.41), (-0.102, 0.122), STREIFEN, 0.012)
         r.koerper([(x + a * 0.075, 0.4, b * 0.08 + 0.01) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))],
-                  [(x + a * 0.09, 0.88, b * 0.1) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], ANZUG, 0.3)
-        r.kasten((x - 0.055, x + 0.055), (0.53, 0.66), (-0.112, -0.07), ANZUG_MATT, 0.02)
+                  [(x + a * 0.09, 0.88, b * 0.1) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], HOSE, 0.3)
+        r.kasten((x - 0.055, x + 0.055), (0.53, 0.66), (-0.112, -0.07), HOSE_MATT, 0.02)
         # Arme: Schulter, Oberarm, Ellbogen, Unterarm nach vorn, Handschuh
         oben, unten = (drehmatrix("z", s * 11), (s * 0.3, 1.37, 0)), (drehmatrix("x", 28), (s * 0.357, 1.1, 0.0))
         if haengt:
@@ -879,10 +880,10 @@ def astronaut(haengt=False):
         r.kasten((-0.068, 0.068), (-0.055, 0.045), (-0.074, 0.074), ANZUG_MATT, 0.03, lage=unten)
         r.kasten((-0.058, 0.058), (-0.24, -0.02), (-0.06, 0.06), ANZUG, 0.022, lage=unten)
         r.kasten((-0.066, 0.066), (-0.265, -0.225), (-0.068, 0.068), TINTE_RAND, 0.012, lage=unten)
-        r.kasten((-0.048, 0.048), (-0.37, -0.26), (-0.055, 0.05), ANZUG_MATT, 0.025, lage=unten)
-        r.kasten(sorted((-s * 0.04, -s * 0.075)), (-0.34, -0.27), (-0.07, -0.02), ANZUG_MATT, 0.014, lage=unten)
+        r.kasten((-0.048, 0.048), (-0.37, -0.26), (-0.055, 0.05), HANDSCHUH, 0.025, lage=unten)
+        r.kasten(sorted((-s * 0.04, -s * 0.075)), (-0.34, -0.27), (-0.07, -0.02), HANDSCHUH, 0.014, lage=unten)
     # Becken mit Gürtel und Rumpf
-    r.kasten((-0.215, 0.215), (0.82, 0.98), (-0.125, 0.125), ANZUG, 0.04)
+    r.kasten((-0.215, 0.215), (0.82, 0.98), (-0.125, 0.125), HOSE, 0.04)
     r.kasten((-0.225, 0.225), (0.95, 1.01), (-0.135, 0.135), TINTE_RAND, 0.015)
     for x in (-0.13, 0.13):
         r.kasten((x - 0.05, x + 0.05), (0.9, 1.0), (-0.165, -0.12), STOFF, 0.014)
@@ -912,6 +913,93 @@ def astronaut(haengt=False):
     r.kasten((-0.07, 0.07), (1.19, 1.31), (0.285, 0.302), STREIFEN, 0.008)
     r.zylinder((-0.12, 1.45, 0.2), 0.012, 0.3, STAHL, 6, 0.002)
     r.zylinder((-0.12, 1.75, 0.2), 0.02, 0.03, STREIFEN, 8, 0.004)
+    return figurform(r) if frau else r
+
+
+def figurform(r):
+    """Macht aus der Figur eine Frau: Jede Höhe wird ein Stück schmaler oder breiter. Der Hals bleibt, damit der Helm passt."""
+    hoch = [0, 0.4, 0.82, 0.92, 1.04, 1.12, 1.24, 1.38, 1.46, 3]
+    breit = [0.86, 0.88, 1.0, 1.04, 0.8, 0.83, 0.88, 0.86, 1, 1]
+    tief = [0.9, 0.92, 1.02, 1.04, 0.86, 0.92, 1.04, 0.95, 1, 1]
+    for e in r.ecken:
+        y = e[..., 1].copy()
+        # Der Tornister ist nur ein Gerät und behält seine Form.
+        koerper = e[..., 2] < 0.127
+        e[..., 0] *= np.where(koerper, np.interp(y, hoch, breit), 0.92)
+        e[..., 2] *= np.where(koerper, np.interp(y, hoch, tief), 1.0)
+    return r
+
+
+# --- Kopf -------------------------------------------------------------------------------------------------------
+
+HAUT, LIPPE = "#d9a583", "#b9705f"
+
+
+def schale(r, ringe, farbe, mitte, ab=0, bis=None):
+    """Verbindet waagerechte Ringe zu einer Haut aus Vierecken. ab und bis nennen die Ecken, zwischen denen sie offen ist."""
+    n = len(ringe[0])
+    for u, o in zip(ringe[:-1], ringe[1:]):
+        for i in range(ab, n if bis is None else bis):
+            k = (i + 1) % n
+            r.dazu(nach_aussen(np.array([[u[i], u[k], o[k]], [u[i], o[k], o[i]]]), mitte), farbe, fein=None)
+
+
+def kopfring(y, breit, vorn, hinten, ecken=12):
+    """Ein Ring um den Kopf. Ecke 0 liegt hinten, die Mitte der Liste vorn bei -z."""
+    w = np.arange(ecken) * 2 * np.pi / ecken
+    z = np.cos(w)
+    return np.stack([np.sin(w) * breit, np.full(ecken, y), np.where(z > 0, z * hinten, z * vorn)], 1)
+
+
+def kopf(frau=False):
+    """Der Kopf unter dem Helm, an seiner Stelle auf der Figur. Man sieht ihn nur am Kleiderschrank, wenn der Helm ab ist."""
+    r = Raum()
+    mitte = np.array([0, 1.64, 0.0])
+    kinn = 0.052 if frau else 0.068
+    haar = "#7a4a34" if frau else "#4d3a33"
+    r.zylinder((0, 1.44, 0.01), 0.058 if frau else 0.068, 0.12, HAUT, 10, 0.004)
+    ringe = [kopfring(1.535, kinn, 0.092, 0.03), kopfring(1.572, kinn + 0.03, 0.11, 0.075), kopfring(1.625, 0.112, 0.118, 0.112),
+             kopfring(1.69, 0.118, 0.12, 0.13), kopfring(1.755, 0.108, 0.108, 0.122), kopfring(1.8, 0.066, 0.066, 0.08)]
+    schale(r, ringe, HAUT, mitte)
+    for ring, s in ((ringe[0], -1), (ringe[-1], 1)):
+        r.dazu(nach_aussen(np.array([[ring[0], ring[i], ring[i + 1]] for i in range(1, 11)]), mitte), HAUT, fein=None)
+    for s in (-1, 1):
+        # Augen: weiß, Iris, Pupille, ein Glanzpunkt, darüber Lid und Braue
+        x = s * 0.044
+        lage = (drehmatrix("y", -s * 14), (x, 1.665, -0.112))
+        r.kasten((-0.022, 0.022), (-0.015, 0.015), (-0.008, 0.012), "#fbf6ee", 0.007, "z+", lage)
+        r.kasten((-0.0125, 0.0125), (-0.0135, 0.0125), (-0.0105, 0), AUGE, 0.004, "z+", lage)
+        r.kasten((-0.0055, 0.0055), (-0.006, 0.006), (-0.0122, 0), TINTE, 0.002, "z+", lage)
+        r.kasten((0.002, 0.0055), (0.002, 0.0055), (-0.0132, 0), "#ffffff", 0, "z+", lage)
+        r.kasten((-0.024, 0.024), (0.013, 0.0185 if frau else 0.017), (-0.012, 0.012), haar if frau else HAUT, 0.003, "z+", lage)
+        r.kasten((-0.024, 0.024), (0.03, 0.036 if frau else 0.041), (-0.01, 0.012), haar, 0.003, "z+", (drehmatrix("y", -s * 14) @ drehmatrix("z", s * (8 if frau else 3)), (x, 1.665, -0.112)))
+        r.kasten(sorted((s * 0.112, s * 0.13)), (1.635, 1.685), (-0.012, 0.024), HAUT, 0.008)
+    r.koerper([(-0.012, 1.672, -0.112), (0.012, 1.672, -0.112), (0.016, 1.625, -0.112), (-0.016, 1.625, -0.112)],
+              [(-0.005, 1.668, -0.122), (0.005, 1.668, -0.122), (0.01, 1.63, -0.14), (-0.01, 1.63, -0.14)], HAUT, None)
+    r.kasten((-0.026, 0.026), (1.59, 1.603 if frau else 1.599), (-0.117, -0.1), LIPPE, 0.005, "z+")
+    # Haare: eine Schale über Hinterkopf und Seiten, oben zu, vorn ein Pony
+    unten = 1.56 if frau else 1.625
+    haarringe = [kopfring(unten, 0.118 if frau else 0.112, 0.1, 0.135), kopfring(1.7, 0.128, 0.13, 0.146), kopfring(1.77, 0.12, 0.124, 0.138), kopfring(1.825, 0.076, 0.078, 0.092)]
+    schale(r, haarringe[:2], haar, mitte, 0, 4)
+    schale(r, haarringe[:2], haar, mitte, 8, 12)
+    # Die Schnittkante an den Schläfen
+    for i, s in ((4, 1), (8, -1)):
+        u, o = haarringe[0][i], haarringe[1][i]
+        r.viereck([u, o, o * [0.86, 1, 0.86], u * [0.86, 1, 0.86]], haar, zu=np.array([0, u[1], -2.0]))
+    stirn = [q.copy() for q in haarringe]
+    # Vorn beginnt das Haar erst über der Stirn.
+    stirn[1][5:8, 1] = 1.738
+    schale(r, stirn[1:], haar, mitte)
+    for i in range(4, 8):
+        u, o = stirn[1][i], stirn[1][i + 1]
+        r.viereck([u, o, o * [0.85, 1, 0.85], u * [0.85, 1, 0.85]], haar, zu=np.array([0, 0, -1.0]))
+    r.dazu(nach_aussen(np.array([[haarringe[-1][0], haarringe[-1][i], haarringe[-1][i + 1]] for i in range(1, 11)]), mitte), haar, fein=None)
+    if frau:
+        r.zylinder((0, 1.755, 0.145), 0.03, 0.02, SIGNAL, 8, 0.004, achse="z")
+        r.koerper([(-0.032, 1.79, 0.15), (0.032, 1.79, 0.15), (0.032, 1.73, 0.15), (-0.032, 1.73, 0.15)], [(-0.045, 1.72, 0.2), (0.045, 1.72, 0.2), (0.04, 1.68, 0.165), (-0.04, 1.68, 0.165)], haar, None)
+        r.koerper([(-0.045, 1.72, 0.2), (0.045, 1.72, 0.2), (0.04, 1.68, 0.165), (-0.04, 1.68, 0.165)], [(-0.012, 1.53, 0.19), (0.012, 1.53, 0.19), (0.012, 1.53, 0.165), (-0.012, 1.53, 0.165)], haar, None)
+    else:
+        r.koerper([(-0.09, 1.795, -0.09), (0.085, 1.79, -0.095), (0.075, 1.8, 0.06), (-0.08, 1.8, 0.06)], [(-0.075, 1.845, -0.105), (0.07, 1.828, -0.1), (0.055, 1.835, 0.03), (-0.06, 1.842, 0.03)], haar, None)
     return r
 
 
@@ -956,13 +1044,13 @@ def linke_hand():
     r.kasten((-0.03, 0.03), (0.058, 0.075), (0.09, 0.19), TINTE, 0.008, lage=schraeg)
     r.kasten((-0.022, 0.022), (0.074, 0.08), (0.1, 0.18), LUFT_TIEF, 0, "y-", schraeg, (0, 1.0))
     # Handfläche mit Polster
-    r.kasten((-0.072, 0.072), (-0.03, 0.018), (-0.075, 0.105), ANZUG_MATT, 0.018)
+    r.kasten((-0.072, 0.072), (-0.03, 0.018), (-0.075, 0.105), HANDSCHUH, 0.018)
     r.kasten((-0.055, 0.055), (0.014, 0.024), (-0.05, 0.07), STOFF, 0.008, "y-")
     for i in range(4):
         x = -0.054 + i * 0.036
         lang = (0.88, 1.0, 1.0, 0.82)[i]
-        finger(r, [(x, -0.004, -0.07), (x * 1.06, 0.004, -0.07 - 0.052 * lang), (x * 1.1, 0.022, -0.07 - 0.092 * lang), (x * 1.12, 0.046, -0.07 - 0.12 * lang)], 0.033, ANZUG_MATT)
-    finger(r, [(0.062, -0.002, 0.045), (0.108, 0.012, 0.005), (0.125, 0.034, -0.035)], 0.037, ANZUG_MATT)
+        finger(r, [(x, -0.004, -0.07), (x * 1.06, 0.004, -0.07 - 0.052 * lang), (x * 1.1, 0.022, -0.07 - 0.092 * lang), (x * 1.12, 0.046, -0.07 - 0.12 * lang)], 0.033, HANDSCHUH)
+    finger(r, [(0.062, -0.002, 0.045), (0.108, 0.012, 0.005), (0.125, 0.034, -0.035)], 0.037, HANDSCHUH)
     return r
 
 
@@ -975,11 +1063,11 @@ def rechte_hand():
     r.kasten((-0.055, 0.055), (-0.048, 0.048), (-0.02, 0.035), TINTE_RAND, 0.014, lage=schraeg)
     r.kasten((-0.057, 0.057), (-0.05, 0.05), (-0.004, 0.014), STREIFEN, 0.01, lage=schraeg)
     # Handrücken rechts vom Stiel, die Finger greifen vorn herum
-    r.kasten((0.014, 0.05), (-0.055, 0.055), (-0.035, 0.075), ANZUG_MATT, 0.014)
+    r.kasten((0.014, 0.05), (-0.055, 0.055), (-0.035, 0.075), HANDSCHUH, 0.014)
     for i in range(4):
         y = 0.041 - i * 0.027
-        finger(r, [(0.036, y, -0.028), (0.012, y, -0.047), (-0.024, y, -0.036), (-0.031, y, 0.0)], 0.0265, ANZUG_MATT)
-    finger(r, [(0.03, 0.045, 0.045), (-0.006, 0.05, 0.037), (-0.034, 0.045, 0.012)], 0.028, ANZUG_MATT)
+        finger(r, [(0.036, y, -0.028), (0.012, y, -0.047), (-0.024, y, -0.036), (-0.031, y, 0.0)], 0.0265, HANDSCHUH)
+    finger(r, [(0.03, 0.045, 0.045), (-0.006, 0.05, 0.037), (-0.034, 0.045, 0.012)], 0.028, HANDSCHUH)
     return r
 
 
@@ -1140,7 +1228,7 @@ MODELLE = {
     "holzaxt": (lambda: axt("holz"), 0, None), "steinaxt": (lambda: axt("stein"), 0, None), "eisenaxt": (lambda: axt("eisen"), 0, None),
     "holzspitzhacke": (lambda: spitzhacke("holz"), 0, None), "steinspitzhacke": (lambda: spitzhacke("stein"), 0, None),
     "eisenspitzhacke": (lambda: spitzhacke("eisen"), 0, None), "lasergeraet": (lasergeraet, 0, None),
-    "linke_hand": (linke_hand, 0, None), "rechte_hand": (rechte_hand, 0, None), "astronaut": (astronaut, 0, 0), "helm": (helm, 0, None), "helm_panorama": (lambda: helm("panorama"), 0, None), "helm_kamm": (lambda: helm("kamm"), 0, None),
+    "linke_hand": (linke_hand, 0, None), "rechte_hand": (rechte_hand, 0, None), "astronaut": (astronaut, 0, 0), "astronautin": (lambda: astronaut(frau=True), 0, 0), "kopf_mann": (kopf, 0, None), "kopf_frau": (lambda: kopf(True), 0, None), "helm": (helm, 0, None), "helm_panorama": (lambda: helm("panorama"), 0, None), "helm_kamm": (lambda: helm("kamm"), 0, None),
     "begleiter": (begleiter, 0, None),
     "fundament_boden": (lambda: fundament(1.94, 1.94, 2.18, 0.0), 0, None), "fundament_wand": (lambda: fundament(2.0, 0.08, 0.8), 0, None),
     "fundament_generator": (lambda: fundament(1.72, 1.24, 0.8), 0, None), "fundament_lager": (lambda: fundament(1.7, 1.2, 0.8), 0, None),

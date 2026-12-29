@@ -30,11 +30,10 @@ aliases: [Entwicklungsplan Weltraumspiel, Space Game Plan]
 - [[space-game-phase-j|Phase J: Look und Sound]]: fertig, [[phase-j-look-und-sound|Bericht]]
 - Großer Lauf (Nachtrag zu D, dann G, H, I und J noch einmal gründlich): fertig, [[grosser-lauf-bericht|Bericht]]
 - [[space-game-phase-k|Phase K: Höhlen, Kohle und Helmlampen]]: fertig, [[nachtrag-hoehlen-kohle-helm|Bericht]]
-- Nachtrag 2: noch nicht angekommen
 - [[space-game-nachtrag-3|Nachtrag 3: Cockpit-Start und Ende]]: fertig, [[nachtrag-3-cockpit-ende|Bericht]]
 - [[space-game-nachtrag-4|Nachtrag 4: Stilumstellung auf die Referenz]]: fertig, [[nachtrag-4-stil|Bericht]]
 - Charakter-Editor im Kleiderschrank: fertig, [[kleiderschrank-editor|Bericht]]
-- Fehlerliste von Timon: steht noch aus
+- Gesamtauftrag vom 29.12.2026 (Nachträge 2 bis 8): in Arbeit, [[gesamtauftrag-nachtraege|Bericht]]
 
 ## Offen, nicht bauen
 - Belohnungen (Münzen bei Meilensteinen)

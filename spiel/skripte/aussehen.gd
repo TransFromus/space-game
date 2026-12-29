@@ -40,10 +40,15 @@ static func drohne(stufen: Dictionary = {}) -> Node3D:
 
 
 ## Die Spielfigur mit allem, was sie schon anhat.
-static func figur(stufen: Dictionary = {}) -> Node3D:
+## Ohne Helm sieht man das Gesicht, aber auch keine Lampen am Helm.
+static func figur(stufen: Dictionary = {}, mit_helm := true) -> Node3D:
 	var ding := Node3D.new()
-	ding.add_child(modell("astronaut"))
-	ding.add_child(modell(Kleidung.helmmodell()))
+	var koerper := Kleidung.KOERPER[Kleidung.wahl.koerper]
+	ding.add_child(modell(koerper.modell))
+	ding.add_child(modell(Kleidung.helmmodell() if mit_helm else koerper.kopf))
+	if not mit_helm:
+		stufen = stufen.duplicate()
+		stufen.erase(Helmlampen.AUSBAU)
 	Anbauten.auffrischen(ding, "Figur", stufen)
 	return ding
 

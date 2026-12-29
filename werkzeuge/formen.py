@@ -37,7 +37,9 @@ class Slotfarbe(str):
 
 
 # Raumanzug: Stoff, Handschuhe und Stiefel, Streifen, Visier (oben hell, unten dunkel)
-ANZUG, ANZUG_MATT, STREIFEN = Slotfarbe("#f7f3ec", "anzug"), Slotfarbe("#ddd8d2", "handschuhe"), Slotfarbe(SIGNAL, "streifen")
+ANZUG, ANZUG_MATT, STREIFEN = Slotfarbe("#f7f3ec", "anzug"), Slotfarbe("#ddd8d2", "anzug"), Slotfarbe(SIGNAL, "streifen")
+HOSE, HOSE_MATT, HANDSCHUH, SCHUH = Slotfarbe("#f7f3ec", "hose"), Slotfarbe("#ddd8d2", "hose"), Slotfarbe("#ddd8d2", "handschuhe"), Slotfarbe("#ddd8d2", "schuhe")
+AUGE = Slotfarbe("#7a4f35", "augen")
 VISIER, VISIER_TIEF = Slotfarbe(LUFT_TIEF, "visier"), Slotfarbe(TINTE, "visier")
 # Begleiter: Körper, Ring und alles, was leuchtet
 GEIST, GEIST_MATT, GEIST_RING, GEIST_LICHT = Slotfarbe("#f7f3ec", "geist"), Slotfarbe("#ddd8d2", "geist"), Slotfarbe(SIGNAL, "geist_ring"), Slotfarbe(LUFT, "geist_licht")

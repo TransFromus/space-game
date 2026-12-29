@@ -323,7 +323,7 @@ func _physics_process(delta: float) -> void:
 			if _seit > _countdown:
 				# Genau in diesem Schritt ist der Countdown vorbei.
 				if _seit - delta <= _countdown:
-					spieler.begleiter.sagen(Sprueche.zufaellig(Sprueche.ABHEBEN))
+					spieler.begleiter.sagen(Sprueche.zufaellig(Sprueche.geist().ABHEBEN))
 				if flug.steigen(delta):
 					_wechseln(Schritt.SCHWEBT)
 		Schritt.SCHWEBT:

@@ -32,6 +32,8 @@ KLIPPE = ([0, 2, 4, 6, 8], [5.4, 5.0, 3.6, 1.8, 0.6])
 # So breit ist ein Würfel im Raster, aus dem das Netz entsteht.
 WEITE = 0.4
 FERN = 9.0
+# Halbe Breite, Höhe und Tiefe eines Lochs für Erz. natur.erzfuellung passt hinein.
+NISCHE = (0.62, 0.5, 0.58)
 # Loses Geröll trägt statt FERN diese Zahl. Daran erkennt hoehle.gd die Steinchen, über die niemand stolpern soll.
 GEROELL = 10.0
 
@@ -232,6 +234,8 @@ class Hoehle:
         self.tiefen = np.array(tiefen, float)
         self.see = None
         self.spalt = None
+        # Löcher in der Wand, in denen das Erz sitzt, mit Ort und Richtung in den Raum.
+        self.nischen, self.nischenorte, self.nischenrichtungen = [], np.zeros((0, 3)), np.zeros((0, 3))
 
     def boden(self, x, z):
         d = (x[:, None] - self.tiefen[:, 0]) ** 2 + (z[:, None] - self.tiefen[:, 1]) ** 2 + 1.0
@@ -257,7 +261,38 @@ class Hoehle:
         draussen = np.minimum(draussen, _vereint(self.tor, p))
         innen = self.hohl(p) if mit_boden else -_vereint(self.raeume, p)
         # Die Brocken stehen in der Höhle. Was von ihnen durch den Hang nach draußen ragen würde, zählt nicht.
-        return np.maximum(draussen, np.minimum(innen, _vereint(self.felsen, p)) if self.felsen else innen)
+        luft = np.maximum(draussen, np.minimum(innen, _vereint(self.felsen, p)) if self.felsen else innen)
+        return np.maximum(luft, -_vereint(self.nischen, p)) if self.nischen else luft
+
+    def nischen_hauen(self):
+        """Schlägt neben jeder Erzstelle ein Loch in die nächste Wand. Darin sitzt das Erz (natur.erzfuellung).
+
+        Nach dem Abbauen bleibt das Loch als Lücke in der Wand zurück."""
+        orte, richtungen, koerper = [], [], []
+        winkel = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+        strahl = np.stack([np.cos(winkel), winkel * 0, np.sin(winkel)], 1)
+        for i, stelle in enumerate(self.stellen):
+            bestes = None
+            for hoch in (0.95, 0.8, 1.15, 0.65):
+                von = stelle + [0, hoch, 0]
+                for t in np.arange(0.1, 2.6, 0.05):
+                    d = self.luft(von + strahl * t, False)
+                    if d.min() < 0:
+                        break
+                ort = von + strahl[d.argmin()] * t
+                n = norm(np.array([self.luft((ort + e)[None], False)[0] - self.luft((ort - e)[None], False)[0] for e in np.eye(3) * 0.25]))
+                # Die Wand soll möglichst senkrecht stehen und das Loch nicht in ein anderes übergehen.
+                eng = min([np.linalg.norm(ort - o) for o in orte] or [9.0])
+                guete = t + abs(n[1]) * 1.5 + (5.0 if eng < 1.3 else 0.0)
+                if bestes is None or guete < bestes[0]:
+                    bestes = (guete, ort, n)
+            _, ort, n = bestes
+            flach = norm(n * [1, 0, 1])
+            dreh = np.degrees(np.arctan2(flach[0], flach[2]))
+            koerper.append(gehauen(NISCHE, ort - flach * 0.02, self.samen * 7 + i, 12, dreh, 0, 0.12, (0.9, 1.0)))
+            orte.append(ort)
+            richtungen.append(flach)
+        self.nischen, self.nischenorte, self.nischenrichtungen = koerper, np.array(orte), np.array(richtungen)
 
     def flaechenfrei(self, weite=0.25, mit_erz=False):
         """Eine Karte von oben: Höhe des Bodens und wie viele Meter Platz es dort bis zur nächsten Wand gibt.
@@ -695,7 +730,7 @@ def bauen(h):
     m = punkte[dreiecke].mean(1)
     x, y, z = m.T
     # Wiese und Hang zeichnet das Gelände selbst. Was darunter liegt, sieht man nie.
-    im_raum = h.hohl(m) > -0.3
+    im_raum = (h.hohl(m) > -0.3) | (_vereint(h.nischen, m) < 0.1)
     tief = y - klippe(x, z)
     gelaende = (_vereint(h.tor, m) > 0.1) & ((tief < 0.15) | ((z > 0) & (y - h.boden(x, z) < 0.15)))
     sichtbar = im_raum | ((z > -4.6) & (tief > -1.0) & ~gelaende) | ((np.abs(x) < 2.4) & (z > -2.3) & (z < 0.6))
@@ -834,14 +869,16 @@ ZEICHEN = "0123456789abcdefghijklmnopqrstuvwxyz"
 
 def plan_schreiben(daten):
     text = ['class_name Hoehlenplan', '## Maße der vier Höhlen. Diese Datei schreibt werkzeuge/hoehlen.py, bitte nicht von Hand ändern.', '##',
-            '## stellen: Hier kann Eisen oder Kohle wachsen (Ort in der Höhle, in Metern).',
+            '## stellen: Hier ist ein Loch in der Wand, in dem Eisen oder Kohle sitzt (Ort in der Höhle, in Metern).',
+            '## richtungen: Dahin zeigt das Loch, als Drehung um die Hochachse in Radiant.',
             '## decke: So hoch über dem Eingang muss das Gelände an diesen Rasterpunkten mindestens sein (x, z, Höhe).',
             '## licht: Wie hell es in Brusthöhe ist, ein Zeichen je Quadratmeter von 0 (dunkel) bis z (Tageslicht), ab ecke.',
             '## weg: In welche Richtung es nach draußen geht (Nummer in Hoehle.SEITEN), ein Zeichen je halben Meter. Punkt heißt Fels.',
             '## see: Mitte (x, z), Halbmesser (x, z) und Höhe des Wasserspiegels.', '', 'const LISTE: Dictionary[String, Dictionary] = {']
     for h, (rx, rz, licht) in daten:
         text.append(f'\t"{h.name}": {{')
-        text.append('\t\t"stellen": [' + ", ".join(f"Vector3({a:.2f}, {b:.2f}, {c:.2f})" for a, b, c in h.stellen) + "],")
+        text.append('\t\t"stellen": [' + ", ".join(f"Vector3({a:.2f}, {b:.2f}, {c:.2f})" for a, b, c in h.nischenorte) + "],")
+        text.append('\t\t"richtungen": [' + ", ".join(f"{np.arctan2(a, c):.3f}" for a, _, c in h.nischenrichtungen) + "],")
         text.append('\t\t"decke": [' + ", ".join(f"Vector3({a}, {b}, {c})" for a, b, c in _decke(h)) + "],")
         if h.see:
             text.append('\t\t"see": {"mitte": Vector2(%s, %s), "weite": Vector2(%s, %s), "spiegel": %s},' % (h.see[0], h.see[1], h.see[2], h.see[3], h.see[5]))
@@ -859,6 +896,7 @@ def plan_schreiben(daten):
 def _eine(name):
     hoehle = globals()[name]()
     platz = hoehle.begehbar()
+    hoehle.nischen_hauen()
     licht = bauen(hoehle)
     print(f"  {name}: {platz:.0f} m² Boden, {len(hoehle.stellen)} Erzstellen, {len(hoehle.felsen)} Felsen, {len(hoehle.tropfen)} Tropfsteine")
     return hoehle, licht

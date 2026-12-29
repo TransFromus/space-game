@@ -92,7 +92,7 @@ func spielen(ton: String, hoehe: float = 1.0) -> void:
 	abspieler.play()
 
 
-## Der Begleiter sagt einen Satz. Gibt zurück, nach wie vielen Sekunden er fertig ist, oder 0 ohne Aufnahme.
+## Der Begleiter sagt einen Satz. Fehlt die Aufnahme seiner Persönlichkeit, bleibt er still. Gibt zurück, nach wie vielen Sekunden er fertig ist, oder 0 ohne Aufnahme.
 func geist_sagt(text: String) -> float:
 	var aufnahme := _geist_aufnahme(text)
 	if aufnahme == null:
@@ -123,9 +123,9 @@ func computer_meldet(ereignis: String, text: String = "") -> float:
 	return dauer
 
 
+## Jede Persönlichkeit hat ihren eigenen Ordner.
 func _geist_aufnahme(text: String) -> AudioStream:
-	var aufnahme := Assets.ton("audio/voice/geist/" + Sprueche.schluessel(text))
-	return aufnahme if aufnahme else _vorlaeufig(text)
+	return Assets.ton("audio/voice/%s/%s" % [Kleidung.wahl.person, Sprueche.schluessel(text)])
 
 
 ## Die bisherige Stimme spricht, bis es eine neue Aufnahme gibt. Sie macht werkzeuge/stimme.py,

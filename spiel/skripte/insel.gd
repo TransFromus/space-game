@@ -9,6 +9,8 @@ const LAUBBAEUME: Array[String] = ["baum_eiche", "baum_buche", "baum_linde", "ba
 const NADELBAEUME: Array[String] = ["baum_fichte", "baum_tanne", "baum_kiefer"]
 const STEINE: Array[String] = ["stein_a", "stein_b", "stein_c", "stein_d"]
 const ERZE: Dictionary[String, Array] = {"Eisen": ["eisenerz_a", "eisenerz_b"], "Kohle": ["kohle_a", "kohle_b"]}
+## Die Felsen, in denen das Erz draußen sitzt, mit der Mitte des Lochs (ERZPLATZ in werkzeuge/natur.py).
+const ERZFELSEN: Dictionary[String, Vector3] = {"erzfels_a": Vector3(0, 0.88, 0.86), "erzfels_b": Vector3(0.05, 0.98, 0.8)}
 const FELSEN: Array[String] = ["fels_a", "fels_b", "fels_c"]
 const SCHIFFSTEIL := preload("res://szenen/schiffsteil.tscn")
 
@@ -105,21 +107,52 @@ func _erze_verteilen(art: String, anzahl: int) -> void:
 		var ort := Vector2.from_angle(_zufall.randf() * TAU) * lerpf(45.0, 240.0, sqrt(_zufall.randf()))
 		if gelaende.hoehe(ort.x, ort.y) < 8.0 and _zufall.randf() > 0.12:
 			continue
-		if _ist_platz(ort, 0.8, 2.5):
-			_rohstoff_setzen(art, ERZE[art], ort, _zufall.randf_range(0.7, 1.0), 0.15)
+		if _ist_platz(ort, 0.8, 3.0):
+			_erzfels_setzen(art, ort)
 			gesetzt += 1
 
 
-## An jeder Erzstelle einer Höhle wächst, was dafür ausgelost wurde.
+## Ein großer Fels, in dem Erz sitzt. Das Loch zeigt den Hang hinunter, dort kommt man am besten hin.
+func _erzfels_setzen(art: String, ort: Vector2) -> void:
+	var modell: String = ERZFELSEN.keys()[_zufall.randi() % ERZFELSEN.size()]
+	var gross := _zufall.randf_range(0.95, 1.25)
+	var hinunter := gelaende.normale(ort.x, ort.y)
+	var drehung := atan2(hinunter.x, hinunter.z) + _zufall.randf_range(-0.3, 0.3)
+	var platz := Transform3D(Basis(Vector3.UP, drehung).scaled(Vector3.ONE * gross), gelaende.auf_boden(Vector3(ort.x, 0, ort.y)) + Vector3.DOWN * 0.12)
+	var fels := _fester_fels(Modelle.netz(modell), Modelle.netz(modell).create_trimesh_shape(), platz)
+	fels.add_to_group("erzfelsen")
+	_freihalten.append(ort)
+	_erz_setzen(art, platz * ERZFELSEN[modell], drehung, gross, null)
+
+
+## Setzt Erz in ein Loch: ort ist die Mitte der Öffnung, drehung sagt, wohin sie zeigt.
+func _erz_setzen(art: String, ort: Vector3, drehung: float, groesse: float, hoehle: Hoehle) -> void:
+	var erz := _neuer_rohstoff(art, ERZE[art], groesse, hoehle)
+	erz.position = ort
+	erz.rotation.y = drehung
+	add_child(erz)
+
+
+## In jedem Loch einer Höhlenwand sitzt, was dafür ausgelost wurde.
 func _hoehlen_fuellen() -> void:
 	for hoehle: Hoehle in $Hoehlen.get_children():
 		for nummer in hoehle.erze.size():
-			var art: String = hoehle.erze[nummer]
-			_rohstoff_setzen(art, ERZE[art], Vector2.ZERO, _zufall.randf_range(0.6, 0.85), 0.1, hoehle, nummer)
+			_erz_setzen(hoehle.erze[nummer], hoehle.stelle(nummer), hoehle.rotation.y + hoehle.plan.richtungen[nummer], _zufall.randf_range(0.95, 1.08), hoehle)
 
 
-## Setzt einen Rohstoff ins Gelände. Mit hoehle und stelle kommt er stattdessen an diese Erzstelle.
-func _rohstoff_setzen(art: String, sorten: Array, ort: Vector2, groesse: float, tief: float, hoehle: Hoehle = null, stelle: int = 0) -> void:
+## Setzt einen Baum oder Stein ins Gelände.
+func _rohstoff_setzen(art: String, sorten: Array, ort: Vector2, groesse: float, tief: float) -> void:
+	var rohstoff := _neuer_rohstoff(art, sorten, groesse, null)
+	# Direkt am Raumschiff ist alles sauber, damit der Anfang leicht ist.
+	rohstoff.unrein = rohstoff.unrein and ort.length() > 22.0
+	# Etwas im Boden versenkt, damit am Hang nichts schwebt.
+	rohstoff.position = gelaende.auf_boden(Vector3(ort.x, 0, ort.y)) + Vector3.DOWN * tief
+	rohstoff.rotation.y = _zufall.randf() * TAU
+	add_child(rohstoff)
+
+
+## Ein Rohstoff mit ausgelostem Modell. Der Ort fehlt noch.
+func _neuer_rohstoff(art: String, sorten: Array, groesse: float, hoehle: Hoehle) -> Rohstoff:
 	if not _szenen.has(art):
 		_szenen[art] = load(Rohstoffe.LISTE[art].szene)
 	var rohstoff: Rohstoff = _szenen[art].instantiate()
@@ -128,38 +161,40 @@ func _rohstoff_setzen(art: String, sorten: Array, ort: Vector2, groesse: float, 
 	if art == "Holz" and _zufall.randf() < 0.5:
 		rohstoff.modell += "_2"
 	rohstoff.groesse = groesse
-	# Direkt am Raumschiff ist alles sauber, damit der Anfang leicht ist.
-	rohstoff.unrein = (hoehle != null or ort.length() > 22.0) and _zufall.randf() < Rohstoffe.ANTEIL_UNREIN
-	# Etwas im Boden versenkt, damit am Hang nichts schwebt.
-	var platz := hoehle.stelle(stelle) if hoehle else gelaende.auf_boden(Vector3(ort.x, 0, ort.y))
-	rohstoff.position = platz + Vector3.DOWN * tief
-	rohstoff.rotation.y = _zufall.randf() * TAU
-	add_child(rohstoff)
+	rohstoff.unrein = _zufall.randf() < Rohstoffe.ANTEIL_UNREIN
+	return rohstoff
+
+
+## Ein Fels, den man nicht abbauen kann.
+func _fester_fels(netz: Mesh, form: Shape3D, platz: Transform3D) -> StaticBody3D:
+	var fels := StaticBody3D.new()
+	fels.transform = platz.orthonormalized()
+	var bild := MeshInstance3D.new()
+	bild.mesh = netz
+	bild.scale = platz.basis.get_scale()
+	var kollision := CollisionShape3D.new()
+	kollision.shape = form
+	kollision.scale = bild.scale
+	fels.add_child(bild)
+	fels.add_child(kollision)
+	add_child(fels)
+	return fels
 
 
 ## Große Felsen in den Bergen. Man kann sie nicht abbauen, nur drumherum gehen.
 func _felsen_verteilen() -> void:
+	var schon := _freihalten.size()
 	for versuch in anzahl_felsen * 30:
 		var ort := Vector2.from_angle(_zufall.randf() * TAU) * lerpf(30.0, 245.0, sqrt(_zufall.randf()))
 		var hoehe := gelaende.hoehe(ort.x, ort.y)
 		if hoehe < 10.0 and _zufall.randf() > 0.06 or not _ist_platz(ort, 1.2, 6.0) or Hoehlen.darunter(ort):
 			continue
 		var netz := Modelle.netz(FELSEN[_zufall.randi() % FELSEN.size()])
-		var fels := StaticBody3D.new()
-		fels.position = Vector3(ort.x, hoehe - 0.8 - gelaende.steigung(ort.x, ort.y) * 1.5, ort.y)
-		fels.rotation.y = _zufall.randf() * TAU
-		var groesse := Vector3.ONE * _zufall.randf_range(0.5, 1.1)
-		var bild := MeshInstance3D.new()
-		bild.mesh = netz
-		bild.scale = groesse
-		var form := CollisionShape3D.new()
-		form.shape = Modelle.form(netz)
-		form.scale = groesse
-		fels.add_child(bild)
-		fels.add_child(form)
-		add_child(fels)
+		var platz := Vector3(ort.x, hoehe - 0.8 - gelaende.steigung(ort.x, ort.y) * 1.5, ort.y)
+		var drehung := Basis(Vector3.UP, _zufall.randf() * TAU)
+		_fester_fels(netz, Modelle.form(netz), Transform3D(drehung.scaled(Vector3.ONE * _zufall.randf_range(0.5, 1.1)), platz))
 		_freihalten.append(ort)
-		if _freihalten.size() >= anzahl_felsen + Schiffsteile.LISTE.size():
+		if _freihalten.size() >= anzahl_felsen + schon:
 			return
 
 
