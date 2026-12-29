@@ -31,7 +31,7 @@ func _init(groesse: Vector2) -> void:
 		_umgebung.background_mode = Environment.BG_CLEAR_COLOR
 		_umgebung.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 		_umgebung.ambient_light_color = Color(0.98, 0.88, 0.87)
-		_umgebung.ambient_light_energy = 0.7
+		_umgebung.ambient_light_energy = 0.95
 	_kamera.environment = _umgebung
 	_kamera.fov = 30.0
 	# Sonst gleitet sie von der Lage des vorigen Bildes in die neue.

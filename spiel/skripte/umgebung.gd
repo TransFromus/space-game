@@ -19,6 +19,7 @@ var hoehle: float = 0.0:
 			environment.tonemap_exposure = _belichtung * lerpf(1.0, AUGEN, hoehle)
 
 var _belichtung: float
+var _im_weltraum: bool = false
 
 @onready var sonne: DirectionalLight3D = $Sonne
 @onready var fuelllicht: DirectionalLight3D = $Fuelllicht
@@ -40,11 +41,13 @@ func _ready() -> void:
 
 
 func _grafik_anwenden() -> void:
-	environment.ssao_enabled = Grafik.werte().ssao
+	# Im Weltraum gibt es nur das Schiff, und dessen dunkle Ecken stehen schon im Modell.
+	environment.ssao_enabled = Grafik.werte().ssao and not _im_weltraum
 	sonne.directional_shadow_max_distance = schattenweite if schattenweite > 0.0 else Grafik.werte().schattenweite
 
 
 func anwenden(neu: Planetenstil) -> void:
+	_im_weltraum = neu.sterne > 0.0
 	var himmel: ShaderMaterial = environment.sky.sky_material
 	himmel.set_shader_parameter("horizont", neu.himmel_horizont)
 	himmel.set_shader_parameter("mitte", neu.himmel_mitte)
@@ -71,7 +74,7 @@ func anwenden(neu: Planetenstil) -> void:
 	var fels: ShaderMaterial = preload("res://szenen/material/hoehle.tres")
 	fels.set_shader_parameter("nebelfarbe", neu.nebelfarbe)
 	fels.set_shader_parameter("nebeldichte", neu.nebeldichte)
-	fels.set_shader_parameter("himmelslicht", neu.grundfarbe.srgb_to_linear() * neu.grundstaerke * 1.6)
+	fels.set_shader_parameter("himmelslicht", neu.grundfarbe.lerp(neu.himmel_oben, 0.6).srgb_to_linear() * neu.grundstaerke * 1.4)
 	# Wolken und schwebende Felsen sind weit weg und bekommen nur einen Teil des Dunstes, sonst sähe man sie nicht.
 	var fern: ShaderMaterial = preload("res://szenen/material/fern.tres")
 	fern.set_shader_parameter("nebelfarbe", neu.nebelfarbe)

@@ -12,5 +12,5 @@ nebeldichte = 0.0019
 sonnenfarbe = Color(1, 0.804, 0.624, 1)
 sonnenstaerke = 2.3
 saettigung = 1.08
-grundfarbe = Color(0.847, 0.765, 0.878, 1)
+grundfarbe = Color(0.855, 0.772, 0.85, 1)
 grundstaerke = 0.74
