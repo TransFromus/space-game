@@ -51,7 +51,9 @@ var _kugeln: Array[MeshInstance3D] = []
 @onready var figur: Lobbyfigur = $Figur
 @onready var weltall: Node3D = $Weltall
 @onready var pilotenkamera: Camera3D = $Pilotenkamera
-@onready var umgebung: Environment = $Umgebung.environment
+@onready var umgebung: Umgebung = $Umgebung
+@onready var _sonne: Basis = umgebung.sonne.basis
+@onready var _fuelllicht: Basis = umgebung.fuelllicht.basis
 @onready var anzeige: Lobbyanzeige = $Anzeige
 
 
@@ -203,7 +205,9 @@ func _lage() -> Transform3D:
 ## Dreht und verschiebt den Weltraum genau andersherum als das Schiff.
 func _weltall_stellen() -> void:
 	weltall.transform = _lage().affine_inverse()
-	umgebung.sky_rotation = weltall.transform.basis.get_euler()
+	umgebung.environment.sky_rotation = weltall.basis.get_euler()
+	umgebung.sonne.basis = weltall.basis * _sonne
+	umgebung.fuelllicht.basis = weltall.basis * _fuelllicht
 
 
 func abstand(nummer: int) -> float:

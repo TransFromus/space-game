@@ -1,8 +1,8 @@
-"""Baut Bäume, Steine, Erz und alle kleinen Pflanzen selbst.
+"""Baut Bäume, Steine, Erz, Wolken und alle kleinen Pflanzen selbst.
 
-Der Stil: klare, kantige Formen wie bei den Geräten, aber dicht belaubt. Ein Baum ist kein glatter Ballen, sondern hat
-einen dunklen Kern und darauf Hunderte einzelne Blätter. Steine sind behauen, ihre Kanten sind heller, oben wächst Moos.
-Wie viel Himmel jede Ecke sieht, ist eingerechnet, deshalb wird es unter den Zweigen und am Boden dunkler.
+Der Stil: wie aus Papier gefaltet. Jede Fläche ist eben und hat genau eine Farbe, die Farben sind weich und hell.
+Baumkronen sind kantige Ballen, Steine große ebene Flächen. Wie viel Himmel jede Ecke sieht, ist eingerechnet, deshalb
+wird es unter den Zweigen und am Boden etwas dunkler.
 
 Jedes Modell hat mehrere Feinheitsstufen. Das Spiel nimmt in der Ferne von selbst die groben (Modelle.netz).
 
@@ -10,15 +10,17 @@ Aufruf: python3 natur.py [NAME ...]      Ohne Namen baut es alles neu.
 Braucht numpy, embreex und scipy. Das Material ist spiel/szenen/material/natur.tres.
 
 Bedeutung der Werte an jeder Ecke: Farbe, a = Himmelsanteil, UV.x = wie stark der Wind sie bewegt (0 bis 1),
-UV.y = wie viel Sonne durchscheint (0 ist Holz oder Stein, 1 ein dünnes Blatt).
+UV.y = wie viel Sonne durchscheint (0 ist Holz oder Stein, 1 ein dünnes Blatt). Genau ERZ heißt: Erz, das schimmert etwas.
 """
 import sys
 
 import numpy as np
 
-from formen import Lichtrechner, farbwert, schreiben
+from formen import Lichtrechner, farbwert, linear, schirmwert, schreiben
 
 OBEN = np.array([0.0, 1.0, 0.0])
+# Dieser Wert in UV.y lässt Erz ein wenig heller wirken als den Stein darum (natur.gdshader).
+ERZ = 0.03
 
 
 def norm(v):
@@ -67,13 +69,22 @@ def himmel(orte, richtung, hindernis, boden=0.0, strahlen=64):
     return frei[zurueck.ravel()].reshape(orte.shape[:2])
 
 
-def fertig(name, stufen, hindernis=None, boden=0.0, dunkel=0.0):
+def pastell(f):
+    """Macht Farben heller und weicher und zieht sie ein wenig zum warmen Abendlicht."""
+    f = schirmwert(np.clip(f, 0, 1))
+    grau = f.mean(-1, keepdims=True)
+    return linear((grau + (f - grau) * 0.8) * 0.72 + np.array([0.97, 0.86, 0.76]) * 0.28)
+
+
+def fertig(name, stufen, hindernis=None, boden=0.0, dunkel=0.0, stoff="natur"):
     """Rechnet das Himmelslicht aus und speichert alle Stufen. dunkel ist der kleinste Himmelsanteil."""
     flaechen = []
     for netz in stufen:
         e, n, f, u = netz.alles()
+        if name.startswith(("blume", "pilz", "farn", "schilf", "stumpf", "stamm")):
+            f = pastell(f)
         a = np.clip(himmel(e, n, hindernis, boden), dunkel, 1)
-        flaechen.append(("natur", e, n, np.dstack([f, a]), u))
+        flaechen.append((stoff, e, n, np.dstack([f, a]), u))
     schreiben(name, flaechen)
 
 
@@ -158,45 +169,19 @@ def kerne(netz, ballen, faktor, farbe, samen, feinheit=1, buckel=0.1, wind=0.35,
     return netz
 
 
-def laub(netz, ballen, farben, w, dichte, lang, breit, blaetter=3, aussen=0.88, haengen=0.25, falten=0.12, faecher=38, spitz=0.45, drehung=0.9, licht=1.0):
-    """Setzt Blattbüschel auf alle Ballen. dichte ist die Zahl der Büschel pro Quadratmeter, farben sind (unten, oben)."""
-    tief = min(m[1] - r[1] for m, r in ballen)
-    hoch = max(m[1] + r[1] for m, r in ballen)
+def krone(netz, ballen, farben, samen, feinheit=1, buckel=0.2, wind=0.35):
+    """Kantige Ballen, jede Fläche in einer Farbe: unten dunkler, oben und nach außen hell. farben sind (unten, oben)."""
+    tief, hoch = min(m[1] - r[1] for m, r in ballen), max(m[1] + r[1] for m, r in ballen)
     for i, (m, r) in enumerate(ballen):
         m, r = np.asarray(m, float), np.asarray(r, float)
-        flaeche = 4 * np.pi * ((r[0] * r[1]) ** 1.6 / 3 + (r[0] * r[2]) ** 1.6 / 3 + (r[1] * r[2]) ** 1.6 / 3) ** (1 / 1.6)
-        d = norm(verteilt(max(6, round(flaeche * dichte))) + w.normal(0, 0.12, (max(6, round(flaeche * dichte)), 3)))
-        orte = m + d * r * aussen
-        n = norm(d / r)
-        gut = ~steckt_in(orte + n * 0.12, ballen, i)
-        orte, n = orte[gut], n[gut]
-        k = len(orte)
-        tangente = norm(np.cross(n, norm(w.normal(size=(k, 3)))))
-        achse0 = norm(tangente * drehung + n * 0.5 - OBEN * haengen)
-        seite0 = norm(np.cross(achse0, n))
-        ton0 = w.uniform(0.86, 1.14, k)
-        for b in range(blaetter):
-            wink = np.radians((b - (blaetter - 1) / 2) * faecher + w.uniform(-9, 9, k))[:, None]
-            achse = norm(achse0 * np.cos(wink) + seite0 * np.sin(wink) + n * w.uniform(-0.15, 0.2, (k, 1)))
-            seite = norm(np.cross(achse, n))
-            quer = np.cross(seite, achse)
-            l = (lang * w.uniform(0.75, 1.2, k))[:, None]
-            q = (breit * w.uniform(0.8, 1.15, k))[:, None] / 2
-            fuss = orte + n * w.uniform(-0.05, 0.05, (k, 1))
-            spitze = fuss + achse * l - OBEN * l * haengen * 0.35
-            mitte = fuss + achse * l * spitz
-            links, rechts = mitte + seite * q - quer * l * falten, mitte - seite * q - quer * l * falten
-            e = np.concatenate([np.stack([fuss, rechts, spitze], 1), np.stack([fuss, spitze, links], 1)])
-            # Weiche Richtung: fast wie die Oberfläche des Ballens, damit das Licht über die ganze Krone läuft.
-            blatt = norm(np.where((quer * n).sum(1, keepdims=True) < 0, -quer, quer))
-            rund = norm(n * 0.8 + blatt * 0.35 + OBEN * 0.15)
-            hoehe = np.clip((spitze[:, 1] - tief) / (hoch - tief), 0, 1)[:, None]
-            farbe = (farbwert(farben[0]) * (1 - hoehe) + farbwert(farben[1]) * hoehe) * (ton0 * w.uniform(0.92, 1.08, k))[:, None] * licht
-            f_fuss, f_mitte, f_spitze = farbe * 0.52, farbe * 0.92, farbe * 1.12
-            f = np.concatenate([np.stack([f_fuss, f_mitte, f_spitze], 1), np.stack([f_fuss, f_spitze, f_mitte * 0.94], 1)])
-            weht = w.uniform(0.6, 1.0, k)
-            u = np.concatenate([np.stack([weht * 0.45, weht * 0.75, weht], 1), np.stack([weht * 0.45, weht, weht * 0.75], 1)])
-            netz.dazu(e, f, np.repeat(np.concatenate([rund, rund])[:, None], 3, 1), u, np.where(u > 0, 1.0, 1.0))
+        e = kugel(feinheit)
+        e = m + e * (1 + rauschen(e, 0.7, samen + i)[..., None] * buckel) * r
+        weg = steckt_in(e.reshape(-1, 3), ballen, i, 0.86).reshape(-1, 3).all(1)
+        e = e[~weg]
+        n = norm(np.cross(e[:, 1] - e[:, 0], e[:, 2] - e[:, 0]))
+        w = np.random.default_rng(samen + 50 + i)
+        t = np.clip((e[..., 1].mean(1) - tief) / (hoch - tief) * 0.6 + n[:, 1] * 0.3 + 0.15 + w.uniform(-0.12, 0.12, len(e)), 0, 1)[:, None, None]
+        netz.dazu(e, farbwert(farben[0]) * (1 - t) + farbwert(farben[1]) * t, wind=wind, durch=0.25)
     return netz
 
 
@@ -208,7 +193,7 @@ def stamm_mit_aesten(netz, hoehe, dick, ballen, rinde, w, ecken, ringe, biegung=
     radien = dick * (1 - 0.62 * t) * (1 + wurzel * np.exp(-linie[:, 1].clip(0) / (dick * 1.1)))
     if birke:
         flecken = w.random((ringe, ecken)) < 0.16
-        farbe = lambda i, k: farbwert("#3a3733") if flecken[i, k] else mischen(rinde[0], rinde[1], w.uniform(0, 1))
+        farbe = lambda i, k: farbwert("#6b5f5e") if flecken[i, k] else mischen(rinde[0], rinde[1], w.uniform(0, 1))
     else:
         farbe = lambda i, k: mischen(rinde[0], rinde[1], min(1, i / max(1, ringe - 1) * 0.8 + 0.2 * (k % 2)))
     rohr(netz, linie, radien, ecken, farbe, w, 0.14, (0, 0.3))
@@ -225,193 +210,137 @@ def stamm_mit_aesten(netz, hoehe, dick, ballen, rinde, w, ecken, ringe, biegung=
     return linie
 
 
-def laubbaum(name, hoehe, dick, ballen, rinde, farben, samen, lang=0.42, breit=0.26, dichte=6.0, birke=False, haengen=0.25, blaetter=3, gabel=0.6, biegung=0.15, **mehr):
-    """Drei Stufen: dichtes Laub, weniger und größere Blätter, nur noch kantige Ballen."""
+def laubbaum(name, hoehe, dick, ballen, rinde, farben, samen, birke=False, gabel=0.6, biegung=0.15):
+    """Drei Stufen: Stamm und Ballen werden in der Ferne einfacher."""
     ballen = [(np.array(m, float), np.array(r if np.ndim(r) else (r, r * 0.85, r), float)) for m, r in ballen]
-    kern = mischen(farben[0], "#1d2a1a", 0.45)
     oben = max(m[1] for m, r in ballen)
-    stufen = []
     hindernis = Netz()
-    kerne(hindernis, ballen, 0.8, kern, samen)
+    kerne(hindernis, ballen, 0.8, farben[0], samen)
     stamm_mit_aesten(hindernis, oben, dick, ballen, rinde, np.random.default_rng(samen), 5, 6, biegung, gabel=gabel)
+    stufen = []
     for stufe in range(3):
-        w = np.random.default_rng(samen)
         netz = Netz()
-        stamm_mit_aesten(netz, oben, dick, ballen, rinde, np.random.default_rng(samen), (8, 6, 4)[stufe], (22 if birke else 9, 12 if birke else 5, 3)[stufe], biegung, stufe < 2, birke=birke, gabel=gabel)
-        if stufe == 0:
-            kerne(netz, ballen, 0.84, kern, samen)
-            laub(netz, ballen, farben, w, dichte, lang, breit, blaetter, haengen=haengen, **mehr)
-        elif stufe == 1:
-            kerne(netz, ballen, 0.86, mischen(kern, farben[0], 0.35), samen)
-            laub(netz, ballen, farben, w, dichte * 0.5, lang * 1.7, breit * 1.9, 1, haengen=haengen, **{**mehr, "falten": 0.05})
-        else:
-            kerne(netz, ballen, 1.0, mischen(farben[0], farben[1], 0.45), samen, 1 if len(ballen) < 6 else 0, 0.16, unten=0.6)
+        stamm_mit_aesten(netz, oben, dick, ballen, rinde, np.random.default_rng(samen), (7, 6, 4)[stufe], (12 if birke else 6, 8 if birke else 4, 3)[stufe], biegung, stufe < 2, birke=birke, gabel=gabel)
+        krone(netz, ballen, farben, samen, (1, 1, 0)[stufe])
         stufen.append(netz)
-    fertig(name, stufen, hindernis.alles()[0], dunkel=0.12)
+    fertig(name, stufen, hindernis.alles()[0], dunkel=0.3)
 
 
-EICHE, BUCHE, LINDE = ("#3f6f2c", "#7aa646"), ("#4d7f33", "#93b956"), ("#3b6b35", "#6f9f4b")
-AHORN, AHORN_ROT, BIRKE = ("#5f8a34", "#a9bf55"), ("#8f4a26", "#d08a3c"), ("#6a9440", "#b4c868")
-RINDE, RINDE_GRAU, RINDE_BIRKE = ("#4c3b2c", "#6d5540"), ("#6a655c", "#857f73"), ("#d9d4c7", "#bfb9ab")
+EICHE, BUCHE, LINDE = ("#6f9468", "#adc27e"), ("#7ba276", "#c0ce8a"), ("#68907a", "#a0bf90")
+AHORN, AHORN_ROT, BIRKE = ("#c98f5e", "#efc185"), ("#c97a62", "#f0a68a"), ("#a3b26c", "#ddd290")
+RINDE, RINDE_GRAU, RINDE_BIRKE = ("#7a5f4e", "#9a7c66"), ("#8f8583", "#ada19c"), ("#f1e6da", "#d9c9bc")
 
 
 def eiche():
     laubbaum("baum_eiche", 5.6, 0.3, [((0, 4.1, 0), (1.55, 1.15, 1.5)), ((1.35, 3.5, 0.35), 0.98), ((-1.2, 3.45, 0.75), 1.02), ((-0.65, 3.6, -1.25), 1.0), ((0.75, 3.7, -1.15), 0.9), ((0.35, 3.5, 1.35), 0.92)],
-             RINDE, EICHE, 11, 0.4, 0.27, spitz=0.55)
+             RINDE, EICHE, 11)
 
 
 def eiche_2():
     laubbaum("baum_eiche_2", 5.8, 0.32, [((0.2, 4.5, 0.1), (1.35, 0.95, 1.35)), ((1.65, 3.7, -0.2), (1.15, 0.72, 1.1)), ((-1.55, 3.95, 0.5), (1.2, 0.75, 1.1)), ((-0.35, 3.3, -1.5), (1.1, 0.7, 1.0)), ((0.35, 3.2, 1.55), (1.0, 0.65, 0.95))],
-             RINDE, EICHE, 12, 0.4, 0.27, spitz=0.55)
+             RINDE, EICHE, 12)
 
 
 def buche():
     laubbaum("baum_buche", 7.2, 0.24, [((0, 3.6, 0), (1.45, 1.15, 1.4)), ((0.15, 5.0, 0.1), (1.3, 1.15, 1.25)), ((-0.05, 6.25, 0), (0.85, 0.95, 0.85)), ((0.95, 4.2, -0.6), 0.75), ((-0.95, 4.4, 0.5), 0.78)],
-             RINDE_GRAU, BUCHE, 13, 0.38, 0.22, gabel=0.7)
+             RINDE_GRAU, BUCHE, 13, gabel=0.7)
 
 
 def buche_2():
     laubbaum("baum_buche_2", 8.0, 0.25, [((0.1, 3.7, 0), (1.15, 1.05, 1.15)), ((-0.15, 5.1, 0.1), (1.2, 1.1, 1.15)), ((0.1, 6.4, -0.05), (0.95, 0.95, 0.95)), ((0, 7.3, 0), (0.55, 0.7, 0.55)), ((0.8, 4.6, 0.55), 0.68), ((-0.75, 3.9, -0.6), 0.66)],
-             RINDE_GRAU, BUCHE, 14, 0.38, 0.22, gabel=0.7)
+             RINDE_GRAU, BUCHE, 14, gabel=0.7)
 
 
 def linde():
     laubbaum("baum_linde", 6.4, 0.28, [((0, 3.3, 0), (1.75, 1.3, 1.7)), ((0.1, 4.6, 0), (1.35, 1.1, 1.35)), ((0, 5.65, 0), (0.75, 0.8, 0.75)), ((1.15, 3.0, 0.95), 0.72), ((-1.2, 3.1, -0.8), 0.74)],
-             RINDE, LINDE, 15, 0.34, 0.3, spitz=0.6, dichte=6.5)
+             RINDE, LINDE, 15)
 
 
 def linde_2():
     laubbaum("baum_linde_2", 6.2, 0.26, [((0, 3.4, 0), (1.45, 1.35, 1.45)), ((0.35, 4.75, 0.2), (1.1, 1.0, 1.1)), ((-0.5, 4.9, -0.3), (0.95, 0.95, 0.95)), ((0, 5.65, 0), 0.6), ((-1.05, 3.0, 0.85), 0.7)],
-             RINDE, LINDE, 16, 0.34, 0.3, spitz=0.6, dichte=6.5)
+             RINDE, LINDE, 16)
 
 
 def ahorn():
     laubbaum("baum_ahorn", 5.4, 0.26, [((0, 3.6, 0), (1.6, 1.3, 1.6)), ((0.75, 4.35, 0.5), 0.9), ((-0.7, 4.4, -0.4), 0.88), ((1.05, 3.0, -0.9), 0.8), ((-1.1, 3.05, 0.9), 0.82)],
-             RINDE, AHORN, 17, 0.36, 0.2, blaetter=4, faecher=44, dichte=5.0)
+             RINDE, AHORN, 17)
 
 
 def ahorn_2():
     laubbaum("baum_ahorn_2", 5.0, 0.24, [((0, 3.2, 0), (1.35, 1.2, 1.35)), ((0.45, 4.1, -0.25), 0.85), ((-0.8, 3.3, 0.75), 0.78), ((0.9, 2.8, 0.7), 0.72)],
-             RINDE, AHORN_ROT, 18, 0.36, 0.2, blaetter=4, faecher=44, dichte=5.0)
+             RINDE, AHORN_ROT, 18)
 
 
 def birke():
     laubbaum("baum_birke", 6.8, 0.15, [((0.1, 6.0, 0), (0.6, 0.85, 0.6)), ((-0.35, 4.9, 0.25), (0.85, 0.85, 0.8)), ((0.55, 4.4, -0.3), (0.85, 0.8, 0.8)), ((-0.2, 3.5, -0.4), (0.9, 0.75, 0.85)), ((0.35, 3.1, 0.55), (0.7, 0.6, 0.7))],
-             RINDE_BIRKE, BIRKE, 19, 0.35, 0.2, birke=True, haengen=0.75, dichte=9.5, biegung=0.3, gabel=0.75)
+             RINDE_BIRKE, BIRKE, 19, birke=True, biegung=0.3, gabel=0.75)
 
 
 def birke_2():
     laubbaum("baum_birke_2", 6.8, 0.14, [((-0.05, 6.1, 0.05), (0.5, 0.8, 0.5)), ((0.4, 5.1, 0.2), (0.72, 0.8, 0.7)), ((-0.45, 4.4, -0.2), (0.8, 0.8, 0.75)), ((0.3, 3.4, -0.4), (0.8, 0.7, 0.75))],
-             RINDE_BIRKE, BIRKE, 20, 0.35, 0.2, birke=True, haengen=0.75, dichte=9.5, biegung=0.4, gabel=0.75)
+             RINDE_BIRKE, BIRKE, 20, birke=True, biegung=0.4, gabel=0.75)
 
 
 # --- Nadelbäume -------------------------------------------------------------------------------------------------
 
-def zweig(netz, fuss, richtung, lang, breit, farben, w, kipp, haengen, stufe):
-    """Ein Nadelzweig: eine Mittelrippe mit spitzen Seitentrieben, außen heller. Ab Stufe 1 nur noch ein Blatt aus zwei Dreiecken."""
-    quer = norm(np.cross(OBEN, richtung))
-    aussen = norm(richtung + OBEN * kipp)
-    punkt = lambda t: fuss + aussen * lang * t - OBEN * lang * haengen * t * t
-    innen, rand = farbwert(farben[0]) * w.uniform(0.85, 1.05), farbwert(farben[1]) * w.uniform(0.88, 1.14)
-    ton = lambda t: innen * (1 - t) + rand * t
-    ab = OBEN * breit * 0.28
-    if stufe:
-        m = punkt(0.5) - ab
-        d = [[fuss, punkt(1), m + quer * breit / 2], [fuss, m - quer * breit / 2, punkt(1)]]
-        f = [[innen, rand, ton(0.6)], [innen, ton(0.6), rand]]
-        u = [[0.15, 0.9, 0.4], [0.15, 0.4, 0.9]]
-    else:
-        d, f, u = [], [], []
-        stellen = np.linspace(0.12, 0.8, 4 if lang > 0.7 else 3)
-        for i, t in enumerate(stellen):
-            weite = breit * (0.62, 1.0, 0.82, 0.5)[i] / 2 * w.uniform(0.85, 1.15)
-            t0, t1 = max(t - 0.12, 0), min(t + 0.22, 1)
-            for s in (-1, 1):
-                ende = punkt(min(t + 0.3, 1.04)) + quer * s * weite - ab * w.uniform(0.7, 1.3) * weite / breit * 2
-                d.append([punkt(t0), punkt(t1), ende])
-                f.append([ton(t0 * 0.7), ton(t1 * 0.8), ton(min(t + 0.35, 1))])
-                u.append([t0 * 0.8, t1 * 0.8, t * 0.8 + 0.2])
-        d.append([punkt(0.78) + quer * breit * 0.09, punkt(0.78) - quer * breit * 0.09, punkt(1.06)])
-        f.append([ton(0.7), ton(0.7), rand])
-        u.append([0.7, 0.7, 1.0])
-    d = np.array(d)
-    flach = norm(np.cross(d[:, 1] - d[:, 0], d[:, 2] - d[:, 0]))
-    flach *= np.sign(flach[:, 1:2])
-    netz.dazu(d, np.array(f), norm(flach * 0.6 + richtung * 0.4 + OBEN * 0.2)[:, None], np.array(u), 0.55)
-
-
-def nadelbaum(name, hoehe, dick, weit, etagen, zweige, farben, samen, kipp=0.1, haengen=0.25, ab=0.13, form=0.9, breite=0.42, rinde=RINDE):
-    """Zweige in Etagen um den Stamm, unten lang und oben kurz, innen ein dunkler Kegel."""
-    def kegel(netz, faktor, ecken, stockwerke, farbe, zacken, w):
+def nadelbaum(name, hoehe, dick, weit, etagen, farben, samen, ab=0.13, form=0.9, rinde=RINDE):
+    """Kantige Kegel übereinander, unten breit und oben schmal, mit Zacken am Rand."""
+    def kegel(netz, faktor, ecken, stockwerke, zacken, w):
         y = np.linspace(ab * hoehe, hoehe * 0.97, stockwerke + 1)
         for i in range(stockwerke):
-            r = weit * (1 - (y[i] / hoehe - ab) / (1 - ab)) ** form * faktor
+            r = weit * (1 - (y[i] / hoehe - ab) / (1 - ab)) ** form * faktor + 0.12
             k = np.arange(ecken * 2)
-            wink = k * np.pi / ecken + i * 0.4
-            weite = np.where(k % 2, 1 - zacken, 1.0) * r
-            rand = np.stack([np.cos(wink) * weite, np.where(k % 2, 0.1, -0.05) * r + y[i], np.sin(wink) * weite], 1)
-            spitze = np.array([0, y[i] + (y[i + 1] - y[i]) * 1.65 if i < stockwerke - 1 else hoehe, 0])
+            wink = k * np.pi / ecken + i * 0.45 + w.uniform(-0.05, 0.05, ecken * 2)
+            weite = np.where(k % 2, 1 - zacken, 1.0) * r * w.uniform(0.93, 1.07, ecken * 2)
+            rand = np.stack([np.cos(wink) * weite, np.where(k % 2, 0.12, -0.10) * r + y[i], np.sin(wink) * weite], 1)
+            spitze = np.array([0, y[i] + (y[i + 1] - y[i]) * 1.75 if i < stockwerke - 1 else hoehe, 0])
+            innen = np.array([0, y[i] + 0.2 * r, 0])
+            t = (i + 0.5) / stockwerke
             for j in k:
-                netz.dazu([spitze, rand[(j + 1) % len(k)], rand[j]], np.array([farbwert(farbe) * 0.75, farbwert(farbe) * w.uniform(0.95, 1.2), farbwert(farbe) * w.uniform(0.95, 1.2)]), wind=[[0.2, 0.4, 0.4]], durch=0.3)
+                ton = mischen(farben[0], farben[1], np.clip(t * 0.6 + 0.2 + w.uniform(-0.12, 0.2), 0, 1))
+                a, b = rand[j], rand[(j + 1) % len(k)]
+                netz.dazu([[spitze, b, a]], ton, wind=[[0.2, 0.4, 0.4]], durch=0.25)
+                netz.dazu([[innen, a, b]], farbwert(farben[0]) * 0.8, wind=[[0.2, 0.4, 0.4]], durch=0.25)
 
     hindernis = Netz()
-    kegel(hindernis, 0.6, 6, etagen, farben[0], 0.2, np.random.default_rng(samen))
+    kegel(hindernis, 0.6, 6, etagen, 0.2, np.random.default_rng(samen))
     stufen = []
     for stufe in range(3):
         w = np.random.default_rng(samen)
         netz = Netz()
-        t = np.linspace(0, 1, (6, 4, 2)[stufe])
-        linie = np.stack([t * 0, t * hoehe * (0.96, 0.96, 0.5)[stufe] - 0.25 * (t == 0), t * 0], 1)
+        t = np.linspace(0, 1, (4, 3, 2)[stufe])
+        linie = np.stack([t * 0, t * hoehe * (0.9, 0.9, 0.5)[stufe] - 0.25 * (t == 0), t * 0], 1)
         radien = dick * (1 - 0.88 * t * (1, 1, 0.5)[stufe]) * (1 + 0.6 * np.exp(-linie[:, 1].clip(0) / dick))
-        rohr(netz, linie, radien, (7, 5, 4)[stufe], lambda i, k: mischen(rinde[0], rinde[1], w.uniform(0, 1)), w, 0.12, (0, 0.3))
-        if stufe == 2:
-            kegel(netz, 0.95, 5, max(4, etagen // 2), mischen(farben[0], farben[1], 0.45), 0.28, w)
-        else:
-            kegel(netz, 0.62, 6, etagen, mischen(farben[0], farben[1], 0.12), 0.3, w)
-            for i in range(etagen):
-                anteil = i / etagen
-                y = hoehe * (ab + (1 - ab) * (1 - (1 - anteil) ** 1.3))
-                lang = weit * (1 - (y / hoehe - ab) / (1 - ab)) ** form + 0.2
-                n = max(6, round(zweige * (1 - anteil * 0.45) * (1, 0.75)[stufe]))
-                for k in range(n):
-                    wink = (k + 0.5 * (i % 2)) * 2 * np.pi / n + w.uniform(-0.14, 0.14)
-                    r = np.array([np.cos(wink), 0, np.sin(wink)])
-                    l = lang * w.uniform(0.82, 1.14)
-                    fuss = np.array([0, y + w.uniform(-0.05, 0.09) * hoehe / etagen * 2, 0]) + r * dick * 0.3
-                    zweig(netz, fuss, r, l, l * breite * (1.25, 1.3)[stufe] + 0.12, farben, w, kipp + anteil * 0.3, haengen, stufe)
-            spitze = np.array([0, hoehe * 0.955, 0])
-            for k in range(5):
-                r = np.array([np.cos(k * 1.257), 0, np.sin(k * 1.257)])
-                zweig(netz, spitze, r, 0.34, 0.16, farben, w, 1.6, 0.0, 1)
+        rohr(netz, linie, radien, (6, 5, 4)[stufe], lambda i, k: mischen(rinde[0], rinde[1], w.uniform(0, 1)), w, 0.12, (0, 0.3))
+        kegel(netz, 1.0, (7, 6, 4)[stufe], (etagen, etagen, max(3, etagen - 2))[stufe], 0.2, w)
         stufen.append(netz)
-    fertig(name, stufen, hindernis.alles()[0], dunkel=0.32)
+    fertig(name, stufen, hindernis.alles()[0], dunkel=0.4)
 
 
-FICHTE, TANNE, KIEFER = ("#1f4430", "#4c7a48"), ("#28503a", "#5f8f52"), ("#2f5a34", "#6f9a4e")
+FICHTE, TANNE, KIEFER = ("#4c7a70", "#8bb096"), ("#55826f", "#9aba98"), ("#5f8a68", "#abc288")
 
 
 def fichte():
-    nadelbaum("baum_fichte", 7.5, 0.17, 1.6, 13, 12, FICHTE, 31, 0.1, 0.4)
+    nadelbaum("baum_fichte", 7.5, 0.17, 1.6, 7, FICHTE, 31)
 
 
 def fichte_2():
-    nadelbaum("baum_fichte_2", 7.5, 0.16, 1.35, 15, 11, FICHTE, 32, 0.05, 0.48, 0.07, 0.8)
+    nadelbaum("baum_fichte_2", 7.5, 0.16, 1.35, 8, FICHTE, 32, 0.07, 0.8)
 
 
 def tanne():
-    nadelbaum("baum_tanne", 8.5, 0.19, 1.95, 13, 13, TANNE, 33, 0.25, 0.22, 0.14, 0.95, 0.44)
+    nadelbaum("baum_tanne", 8.5, 0.19, 1.95, 6, TANNE, 33, 0.14, 0.95)
 
 
 def tanne_2():
-    nadelbaum("baum_tanne_2", 8.5, 0.18, 1.7, 14, 12, TANNE, 34, 0.3, 0.25, 0.1, 0.8, 0.44)
+    nadelbaum("baum_tanne_2", 8.5, 0.18, 1.7, 7, TANNE, 34, 0.1, 0.8)
 
 
 def kiefer_bauen(name, hoehe, wolken, samen, biegung):
-    """Ein hoher, oben rötlicher Stamm und flache Wolken aus Nadelbüscheln."""
+    """Ein hoher, oben rötlicher Stamm und flache, kantige Wolken aus Nadeln."""
     wolken = [(np.array(m, float), np.array(r, float)) for m, r in wolken]
-    kern = mischen(KIEFER[0], "#16211a", 0.4)
     hindernis = Netz()
-    kerne(hindernis, wolken, 0.8, kern, samen)
+    kerne(hindernis, wolken, 0.8, KIEFER[0], samen)
     stufen = []
     for stufe in range(3):
         netz, w = Netz(), np.random.default_rng(samen)
@@ -419,23 +348,16 @@ def kiefer_bauen(name, hoehe, wolken, samen, biegung):
         t = np.linspace(0, 1, n)
         linie = np.stack([np.sin(t * 2.4) * biegung, t * hoehe * 0.93 - 0.25 * (t == 0), np.sin(t * 3.1) * biegung * 0.5], 1)
         radien = 0.23 * (1 - 0.68 * t) * (1 + 0.5 * np.exp(-linie[:, 1].clip(0) / 0.25))
-        rohr(netz, linie, radien, (8, 6, 4)[stufe], lambda i, k: mischen(mischen("#54443a", "#6b5546", w.uniform(0, 1)), "#b06b3f", np.clip(i / (n - 1) * 2 - 0.7, 0, 0.9)), w, 0.14, (0, 0.3))
+        rohr(netz, linie, radien, (8, 6, 4)[stufe], lambda i, k: mischen(mischen("#7d6456", "#96796a", w.uniform(0, 1)), "#cf9070", np.clip(i / (n - 1) * 2 - 0.7, 0, 0.9)), w, 0.14, (0, 0.3))
         if stufe < 2:
             for m, r in wolken[1:]:
                 y = m[1] - 0.45 - 0.2 * np.linalg.norm(m[[0, 2]])
                 fuss = np.array([np.interp(y, linie[:, 1], linie[:, a]) for a in range(3)])
                 ziel = m - OBEN * r[1] * 0.3
-                rohr(netz, [fuss, fuss * 0.4 + ziel * 0.6 - OBEN * 0.08, ziel], [0.075, 0.055, 0.03], (5, 4)[stufe], "#a06340", w, 0.1, (0.1, 0.3))
-        if stufe == 0:
-            kerne(netz, wolken, 0.8, kern, samen)
-            laub(netz, wolken, KIEFER, w, 7.0, 0.42, 0.1, 5, 0.82, -0.12, 0.05, 30, 0.35, 0.55)
-        elif stufe == 1:
-            kerne(netz, wolken, 0.86, mischen(kern, KIEFER[0], 0.4), samen)
-            laub(netz, wolken, KIEFER, w, 4.5, 0.6, 0.42, 1, 0.85, -0.1, 0.05, 30, 0.4, 0.6)
-        else:
-            kerne(netz, wolken, 1.0, mischen(*KIEFER, 0.45), samen, 1 if len(wolken) < 6 else 0, 0.2, unten=0.55)
+                rohr(netz, [fuss, fuss * 0.4 + ziel * 0.6 - OBEN * 0.08, ziel], [0.075, 0.055, 0.03], (5, 4)[stufe], "#c48a6c", w, 0.1, (0.1, 0.3))
+        krone(netz, wolken, KIEFER, samen, (1, 1, 0)[stufe])
         stufen.append(netz)
-    fertig(name, stufen, hindernis.alles()[0], dunkel=0.14)
+    fertig(name, stufen, hindernis.alles()[0], dunkel=0.3)
 
 
 def kiefer():
@@ -448,10 +370,10 @@ def kiefer_2():
 
 # --- Steine -----------------------------------------------------------------------------------------------------
 
-STEIN, STEIN_DUNKEL, KANTE = "#83857f", "#5f625f", "#aeb0a6"
-MOOS, MOOS_HELL, ERDE = "#48642f", "#74903f", "#54483a"
+STEIN, STEIN_DUNKEL, KANTE = "#b8a8a2", "#93868b", "#dccdc2"
+MOOS, MOOS_HELL, ERDE = "#8fa672", "#b3c088", "#a08672"
 # Farben der Erzbrocken: zwei Töne für die Flächen und einer für die blanken Kanten.
-ROST, KOHLE = ("#9c5530", "#b87846", "#cc956a"), ("#1b1c21", "#2b2d35", "#6d7687")
+ROST, KOHLE = ("#d0703f", "#ea9256", "#ffc490"), ("#34374a", "#474c63", "#a0a8c8")
 
 
 def huelle(punkte):
@@ -504,60 +426,22 @@ def oberflaeche(e, von, richtung):
     return von + r * t[i], n * np.sign(n @ r)
 
 
-def teilen(e, werte, laenge):
-    """Halbiert lange Kanten, bis alle kurz genug sind. Nachbarn teilen gleich, es entstehen keine Risse."""
-    while True:
-        kanten = np.linalg.norm(e[:, [1, 2, 0]] - e, axis=2)
-        lang = kanten > laenge
-        if not lang.any():
-            return e, werte
-        neu, w = [], []
-        for d, k, wert in zip(e, lang, werte):
-            m = (d + d[[1, 2, 0]]) / 2
-            if k.sum() == 3:
-                stuecke = [(d[0], m[0], m[2]), (m[0], d[1], m[1]), (m[2], m[1], d[2]), tuple(m)]
-            elif k.sum() == 2:
-                i = int(np.flatnonzero(~k)[0])
-                x, y, z = d[i], d[(i + 1) % 3], d[(i + 2) % 3]
-                stuecke = [(z, (z + x) / 2, (y + z) / 2), (x, y, (y + z) / 2), (x, (y + z) / 2, (z + x) / 2)]
-            elif k.sum() == 1:
-                i = int(np.flatnonzero(k)[0])
-                x, y, z = d[i], d[(i + 1) % 3], d[(i + 2) % 3]
-                stuecke = [(x, (x + y) / 2, z), ((x + y) / 2, y, z)]
-            else:
-                stuecke = [tuple(d)]
-            neu += stuecke
-            w += [wert] * len(stuecke)
-        e, werte = np.array(neu), np.array(w)
-
-
-def gestein(netz, teile, samen, fein, moos=0.5, ton=STEIN, fleck=None):
-    """Färbt Brocken ein: dunkler zum Boden hin, abgewetzte Kanten, waagerechte Schichten und Moos auf dem, was nach oben zeigt."""
+def gestein(netz, teile, samen, ton=STEIN):
+    """Färbt Brocken ein: eine Farbe für alle, jede Fläche eine Spur anders, was nach oben zeigt und die Kanten sind heller."""
     w = np.random.default_rng(samen)
     for e, kante in teile:
-        if fein:
-            e, kante = teilen(e, kante, fein)
-            # Leicht verbeulen. Es hängt nur vom Ort ab, deshalb reißt nichts auf.
-            e = e + np.stack([rauschen(e, fein * 2.2, samen + 21 + i) for i in range(3)], -1) * fein * 0.09
         n = norm(np.cross(e[:, 1] - e[:, 0], e[:, 2] - e[:, 0]))
-        hoehe = max(e[..., 1].max(), 0.3)
-        grund = mischen(STEIN_DUNKEL, ton, w.uniform(0.6, 1.0))
-        flaeche = rauschen(e.mean(1), 0.7, samen + 3)[:, None, None]
-        farbe = grund * (1 + flaeche * 0.12 + 0.07 * np.sin(e[..., 1:2] * 14.0 / hoehe ** 0.5 + rauschen(e, 1.2, samen + 5)[..., None] * 2.5))
-        abgewetzt = np.where(kante[:, None, None], np.clip(0.4 + rauschen(e.mean(1), 0.5, samen + 7)[:, None, None] * 0.8, 0, 0.75), 0)
-        farbe = farbe * (1 - abgewetzt) + mischen(ton, KANTE, 0.7) * abgewetzt
-        if fleck is not None:
-            f = np.clip(rauschen(e, 0.35, samen + 13)[..., None] * 1.4 - 0.25, 0, 0.6)
-            farbe = farbe * (1 - f) + farbwert(fleck) * f
-        unten = np.clip(1 - e[..., 1:2] / (0.3 * hoehe), 0, 1) ** 1.5
-        farbe = farbe * (1 - unten * 0.55) + farbwert(ERDE) * unten * 0.55
-        bewachsen = np.clip((n[:, None, 1:2] - 0.5) * 9 + rauschen(e, 0.4 * hoehe ** 0.5, samen + 9)[..., None] * 7 - (1 - moos) * 10, 0, 1)
-        gruen = farbwert(MOOS) + (farbwert(MOOS_HELL) - farbwert(MOOS)) * np.clip(rauschen(e, 0.18, samen + 11)[..., None] * 0.6 + 0.35, 0, 1)
-        netz.dazu(e, farbe * (1 - bewachsen) + gruen * bewachsen)
+        # Dreiecke, die zu derselben ebenen Fläche gehören, bekommen dieselbe Farbe.
+        _, flaeche = np.unique(np.round(n, 3), axis=0, return_inverse=True)
+        hell = np.clip(0.55 + n[:, 1] * 0.35, 0, 1) + w.uniform(-0.1, 0.1, flaeche.max() + 1)[flaeche.ravel()]
+        hell = np.clip(hell, 0, 1)[:, None, None]
+        farbe = mischen(STEIN_DUNKEL, ton, 0.25) * (1 - hell) + farbwert(ton) * hell
+        rand = np.where(kante, 0.45, 0.0)[:, None, None]
+        netz.dazu(e, farbe * (1 - rand) + farbwert(KANTE) * rand)
 
 
-def stein(name, teile, samen, fein=0.3, moos=0.5, erz=(), polster=(), fase=0.06, erzfarben=ROST, **mehr):
-    """teile sind (Radien, Ort, Drehung, Kippen), erz und polster sind (Richtung, Größe) von der Mitte des ersten Brockens aus."""
+def stein(name, teile, samen, erz=(), fase=0.06, erzfarben=ROST, ton=STEIN):
+    """teile sind (Radien, Ort, Drehung, Kippen), erz sind (Richtung, Größe) von der Mitte des ersten Brockens aus."""
     stufen, hindernis = [], []
     mitte = np.asarray(teile[0][1], float)
     for stufe in range(2):
@@ -566,72 +450,128 @@ def stein(name, teile, samen, fein=0.3, moos=0.5, erz=(), polster=(), fase=0.06,
         e = np.concatenate([x for x, _ in stuecke])
         if stufe == 0:
             hindernis = e
-        gestein(netz, [(x, k & (stufe == 0)) for x, k in stuecke], samen, fein if stufe == 0 else 0, moos, **mehr)
+        gestein(netz, [(x, k & (stufe == 0)) for x, k in stuecke], samen, ton)
         for i, (r, gross) in enumerate(erz):
             ort, n = oberflaeche(e, mitte, r)
             x, kante = brocken((gross, gross * 0.75, gross * 0.85), ort - n * gross * 0.25, samen + 300 + i, 9 if stufe == 0 else 7, 0.1 if stufe == 0 else 0.0001, i * 40)
-            ton = mischen(erzfarben[0], erzfarben[1], w.uniform(0, 0.6))
-            netz.dazu(x, np.where((kante & (stufe == 0))[:, None, None], farbwert(erzfarben[2]), ton) * w.uniform(0.85, 1.12, (len(x), 1, 1)))
-        for i, (r, gross) in enumerate(polster):
-            ort, n = oberflaeche(e, mitte, r)
-            k = kugel(1 if stufe == 0 else 0)
-            quer = norm(np.cross(n, [0.3, 0.2, 1.0]))
-            k = ort + (k[..., :1] * quer + k[..., 2:] * np.cross(quer, n)) * gross * (1 + rauschen(k * 1.0 + i * 3, 0.8, samen + 40 + i)[..., None] * 0.25) + k[..., 1:2] * n * gross * 0.3
-            f = farbwert(MOOS) + (farbwert(MOOS_HELL) - farbwert(MOOS)) * np.clip(k[..., 1:2] * 0 + (norm(np.cross(k[:, 1] - k[:, 0], k[:, 2] - k[:, 0]))[:, None, 1:2]) * 0.6 + rauschen(k, 0.15, samen + 60)[..., None] * 0.4, 0, 1)
-            netz.dazu(k[(k.mean(1) - ort) @ n > -gross * 0.12], f[(k.mean(1) - ort) @ n > -gross * 0.12])
+            grund = mischen(erzfarben[0], erzfarben[1], w.uniform(0, 1))
+            netz.dazu(x, np.where((kante & (stufe == 0))[:, None, None], farbwert(erzfarben[2]), grund) * w.uniform(0.92, 1.08, (len(x), 1, 1)), durch=ERZ)
         stufen.append(netz)
-    fertig(name, stufen, hindernis, 0.0, 0.1)
+    fertig(name, stufen, hindernis, 0.0, 0.3)
 
 
 def stein_a():
-    stein("stein_a", [((0.95, 0.72, 0.78), (0, 0.32, 0), 10, 6), ((0.4, 0.34, 0.38), (0.82, 0.1, 0.45), 60, 0)], 51, polster=[((0.25, 1, 0.3), 0.26), ((-0.2, 1, 0.15), 0.17)])
+    stein("stein_a", [((0.95, 0.72, 0.78), (0, 0.32, 0), 10, 6), ((0.4, 0.34, 0.38), (0.82, 0.1, 0.45), 60, 0)], 51)
 
 
 def stein_b():
-    stein("stein_b", [((0.74, 0.74, 0.88), (-0.1, 0.36, 0), 30, -8), ((0.5, 0.44, 0.52), (0.62, 0.16, -0.35), 5, 14), ((0.26, 0.22, 0.3), (0.55, 0.04, 0.6), 80, 0)], 52, polster=[((-0.3, 1, -0.2), 0.24)])
+    stein("stein_b", [((0.74, 0.74, 0.88), (-0.1, 0.36, 0), 30, -8), ((0.5, 0.44, 0.52), (0.62, 0.16, -0.35), 5, 14), ((0.26, 0.22, 0.3), (0.55, 0.04, 0.6), 80, 0)], 52)
 
 
 def stein_c():
-    stein("stein_c", [((1.05, 0.55, 0.85), (0, 0.24, 0), -20, 5), ((0.6, 0.4, 0.55), (-0.25, 0.68, -0.05), 25, -6)], 53, moos=0.6, polster=[((-0.4, 1, 0.1), 0.24), ((0.75, 0.5, 0.2), 0.2)])
+    stein("stein_c", [((1.05, 0.55, 0.85), (0, 0.24, 0), -20, 5), ((0.6, 0.4, 0.55), (-0.25, 0.68, -0.05), 25, -6)], 53)
 
 
 def stein_d():
-    stein("stein_d", [((0.6, 1.02, 0.58), (0, 0.6, 0), 15, 9), ((0.46, 0.5, 0.48), (-0.5, 0.2, 0.25), 70, -10), ((0.3, 0.28, 0.32), (0.48, 0.06, 0.42), 0, 0)], 54, polster=[((0.05, 1, 0.1), 0.2), ((-0.9, -0.15, 0.5), 0.17)])
+    stein("stein_d", [((0.6, 1.02, 0.58), (0, 0.6, 0), 15, 9), ((0.46, 0.5, 0.48), (-0.5, 0.2, 0.25), 70, -10), ((0.3, 0.28, 0.32), (0.48, 0.06, 0.42), 0, 0)], 54)
 
 
 def eisenerz_a():
-    stein("eisenerz_a", [((0.86, 0.8, 0.8), (0, 0.38, 0), 12, 5), ((0.46, 0.5, 0.44), (0.62, 0.14, 0.42), 40, -12)], 61, moos=0.0, ton="#6f6a68", fleck="#7c4a30",
+    stein("eisenerz_a", [((0.86, 0.8, 0.8), (0, 0.38, 0), 12, 5), ((0.46, 0.5, 0.44), (0.62, 0.14, 0.42), 40, -12)], 61, ton="#a39590",
           erz=[((0.2, 1, 0.25), 0.27), ((-0.6, 0.6, 0.5), 0.25), ((0.25, 0.35, 1), 0.27), ((-0.3, 0.8, -0.6), 0.25), ((0.9, 0.5, -0.3), 0.23), ((-1, 0.1, -0.2), 0.23), ((0.9, 0.05, 0.7), 0.17), ((-0.35, 0.15, 1), 0.19), ((0.1, 0.3, -1), 0.24)])
 
 
 def eisenerz_b():
-    stein("eisenerz_b", [((0.64, 0.98, 0.62), (-0.1, 0.5, 0), -15, 8), ((0.56, 0.52, 0.56), (0.5, 0.2, -0.3), 20, 0), ((0.3, 0.32, 0.32), (-0.35, 0.08, 0.62), 0, 0)], 62, moos=0.0, ton="#6f6a68", fleck="#7c4a30",
+    stein("eisenerz_b", [((0.64, 0.98, 0.62), (-0.1, 0.5, 0), -15, 8), ((0.56, 0.52, 0.56), (0.5, 0.2, -0.3), 20, 0), ((0.3, 0.32, 0.32), (-0.35, 0.08, 0.62), 0, 0)], 62, ton="#a39590",
           erz=[((0.05, 1, 0.1), 0.23), ((-0.8, 0.5, 0.6), 0.25), ((0.6, 0.6, 0.7), 0.24), ((0.05, -0.05, 1), 0.25), ((1, 0.25, -0.5), 0.22), ((-1, 0.2, -0.6), 0.24), ((1, -0.2, 0.3), 0.19), ((0.2, 0.7, -0.9), 0.22), ((-0.2, 0.05, -1), 0.22)])
 
 
 def kohle_a():
-    stein("kohle_a", [((0.9, 0.7, 0.8), (0, 0.34, 0), 24, -6), ((0.5, 0.56, 0.46), (-0.6, 0.2, 0.36), 60, 10)], 64, moos=0.0, ton="#64636a", fleck="#26262b", erzfarben=KOHLE,
+    stein("kohle_a", [((0.9, 0.7, 0.8), (0, 0.34, 0), 24, -6), ((0.5, 0.56, 0.46), (-0.6, 0.2, 0.36), 60, 10)], 64, ton="#a29aa0", erzfarben=KOHLE,
           erz=[((0.1, 1, 0.1), 0.34), ((0.7, 0.7, 0.4), 0.3), ((-0.5, 0.8, -0.4), 0.29), ((0.3, 0.3, 1), 0.33), ((-0.75, 0.5, 0.8), 0.27), ((1, 0.1, -0.3), 0.3), ((-1, 0.2, -0.3), 0.29), ((0.2, 0.3, -1), 0.3), ((0.75, -0.05, 0.9), 0.2)])
 
 
 def kohle_b():
-    stein("kohle_b", [((0.7, 0.86, 0.66), (0.08, 0.44, 0), 35, 9), ((0.6, 0.46, 0.56), (-0.52, 0.16, -0.28), 10, 0), ((0.34, 0.34, 0.34), (0.5, 0.08, 0.55), 0, 0)], 65, moos=0.0, ton="#64636a", fleck="#26262b", erzfarben=KOHLE,
+    stein("kohle_b", [((0.7, 0.86, 0.66), (0.08, 0.44, 0), 35, 9), ((0.6, 0.46, 0.56), (-0.52, 0.16, -0.28), 10, 0), ((0.34, 0.34, 0.34), (0.5, 0.08, 0.55), 0, 0)], 65, ton="#a29aa0", erzfarben=KOHLE,
           erz=[((-0.05, 1, 0.15), 0.3), ((0.8, 0.5, 0.5), 0.31), ((-0.6, 0.6, 0.6), 0.29), ((0, 0.0, 1), 0.32), ((-1, 0.2, -0.4), 0.28), ((1, 0.15, -0.5), 0.28), ((-0.2, 0.7, -0.9), 0.29), ((0.4, -0.05, -1), 0.27)])
 
 
+def strandstein_a():
+    stein("strandstein_a", [((0.42, 0.26, 0.34), (0, 0.08, 0), 10, 6), ((0.22, 0.15, 0.2), (0.42, 0.03, 0.2), 60, 0), ((0.13, 0.09, 0.12), (-0.3, 0.02, 0.33), 0, 0)], 57, ton="#cbb6a6")
+
+
+def strandstein_b():
+    stein("strandstein_b", [((0.2, 0.12, 0.17), (0, 0.03, 0), 30, 0), ((0.12, 0.08, 0.1), (0.32, 0.02, -0.12), 5, 0), ((0.09, 0.06, 0.08), (-0.2, 0.01, -0.22), 80, 0)], 58, ton="#d6c0ae")
+
+
 def fels_a():
-    stein("fels_a", [((2.2, 3.7, 2.0), (0, 2.4, 0), 20, 7), ((1.6, 2.5, 1.5), (1.7, 1.4, 0.7), 50, -9), ((1.4, 1.8, 1.5), (-1.6, 0.8, 1.0), -10, 10), ((1.0, 1.1, 1.1), (0.6, 0.45, 2.1), 30, 0), ((0.7, 0.6, 0.8), (-0.9, 0.25, -2.0), 0, 0)], 71, 0.7, 0.55, fase=0.04,
-          polster=[((0.1, 1, 0.1), 0.6), ((0.75, 0.45, 0.35), 0.5), ((-0.9, 0.1, 0.6), 0.5), ((0.3, -0.4, 1), 0.4)])
+    stein("fels_a", [((2.2, 3.7, 2.0), (0, 2.4, 0), 20, 7), ((1.6, 2.5, 1.5), (1.7, 1.4, 0.7), 50, -9), ((1.4, 1.8, 1.5), (-1.6, 0.8, 1.0), -10, 10), ((1.0, 1.1, 1.1), (0.6, 0.45, 2.1), 30, 0), ((0.7, 0.6, 0.8), (-0.9, 0.25, -2.0), 0, 0)], 71, fase=0.04)
 
 
 def fels_b():
-    stein("fels_b", [((2.6, 2.5, 1.9), (0, 1.7, 0), -15, 5), ((1.7, 1.9, 1.6), (-0.5, 3.9, -0.2), 40, -8), ((1.5, 1.5, 1.4), (2.0, 0.7, 0.9), 10, 12), ((1.2, 1.0, 1.3), (-2.0, 0.45, 0.8), 70, 0)], 72, 0.7, 0.6, fase=0.04,
-          polster=[((-0.15, 1, 0), 0.6), ((0.5, 1, 0.2), 0.55), ((0.9, 0, 0.4), 0.5), ((-1, -0.1, 0.4), 0.4)])
+    stein("fels_b", [((2.6, 2.5, 1.9), (0, 1.7, 0), -15, 5), ((1.7, 1.9, 1.6), (-0.5, 3.9, -0.2), 40, -8), ((1.5, 1.5, 1.4), (2.0, 0.7, 0.9), 10, 12), ((1.2, 1.0, 1.3), (-2.0, 0.45, 0.8), 70, 0)], 72, fase=0.04)
 
 
 def fels_c():
-    stein("fels_c", [((2.7, 1.6, 2.2), (0, 0.95, 0), 25, 4), ((1.7, 1.3, 1.5), (0.6, 2.35, -0.3), -20, -7), ((1.2, 1.0, 1.1), (-2.0, 0.45, 1.0), 45, 0)], 73, 0.65, 0.65, fase=0.045,
-          polster=[((0.38, 1, -0.22), 0.5), ((-0.75, 0.6, 0.15), 0.5), ((-1, -0.05, 0.5), 0.35)])
+    stein("fels_c", [((2.7, 1.6, 2.2), (0, 0.95, 0), 25, 4), ((1.7, 1.3, 1.5), (0.6, 2.35, -0.3), -20, -7), ((1.2, 1.0, 1.1), (-2.0, 0.45, 1.0), 45, 0)], 73, fase=0.045)
+
+
+# --- Himmel: Wolken und schwebende Felsen -----------------------------------------------------------------------------
+
+def wolke(name, samen, anzahl):
+    """Kantige Ballen nebeneinander, unten flach. Etwa 2 m breit, das Spiel vergrößert sie (himmelsdeko.gd)."""
+    w = np.random.default_rng(samen)
+    netz = Netz()
+    for i in range(anzahl):
+        x = (i / (anzahl - 1) - 0.5) * 2.2
+        r = (0.62 - 0.36 * abs(x)) * w.uniform(0.8, 1.15)
+        e = kugel(1)
+        e = e * (1 + rauschen(e, 0.7, samen + i)[..., None] * 0.22) * np.array([r * 1.15, r * 0.85, r]) + [x, r * 0.35, w.uniform(-0.22, 0.22)]
+        e[..., 1] = np.maximum(e[..., 1], -0.05 - 0.04 * np.sin(e[..., 0] * 5))
+        n = np.cross(e[:, 1] - e[:, 0], e[:, 2] - e[:, 0])
+        e, n = e[np.linalg.norm(n, axis=1) > 1e-6], norm(n[np.linalg.norm(n, axis=1) > 1e-6])
+        t = np.clip(n[:, 1] * 0.5 + 0.55 + w.uniform(-0.08, 0.08, len(e)), 0, 1)[:, None, None]
+        netz.dazu(e, farbwert("#efbfb4") * (1 - t) + farbwert("#fff4e8") * t)
+    fertig(name, [netz], None, -9.0, 1.0, "fern")
+
+
+def wolke_a():
+    wolke("wolke_a", 151, 6)
+
+
+def wolke_b():
+    wolke("wolke_b", 152, 8)
+
+
+def wolke_c():
+    wolke("wolke_c", 153, 5)
+
+
+def schwebefels(name, samen, teile):
+    """Ein Fels, der oben fast eben ist und nach unten spitz zuläuft, mit einer hellen Sandkappe. Etwa 2 m breit."""
+    netz = Netz()
+    for i, (r, ort, dreh) in enumerate(teile):
+        e, _ = brocken((r, r * 1.5, r), (0, 0, 0), samen + i, 17, 0.0001, dreh)
+        # Unten schmaler, oben abgeflacht.
+        y = e[..., 1:2] / r
+        e = e * np.where(y < 0, np.clip(1 + y * 0.52, 0.12, 1), 1) ** np.array([1, 0, 1])
+        e[..., 1] = np.minimum(e[..., 1], r * (0.42 + 0.06 * np.sin(e[..., 0] * 3)))
+        flaeche = np.cross(e[:, 1] - e[:, 0], e[:, 2] - e[:, 0])
+        gut = np.linalg.norm(flaeche, axis=1) > 1e-6
+        e, n = e[gut] + np.asarray(ort, float), norm(flaeche[gut])
+        w = np.random.default_rng(samen + 9 + i)
+        t = np.clip(n[:, 1] * 0.4 + 0.5 + w.uniform(-0.15, 0.15, len(e)), 0, 1)[:, None, None]
+        stein_ = farbwert("#8b7f8a") * (1 - t) + farbwert("#c4b0aa") * t
+        netz.dazu(e, np.where((n[:, 1] > 0.75)[:, None, None], farbwert("#ecd0a8"), stein_))
+    fertig(name, [netz], None, -9.0, 1.0, "fern")
+
+
+def schwebefels_a():
+    schwebefels("schwebefels_a", 161, [(0.9, (0, 0, 0), 0), (0.42, (0.85, -0.22, 0.25), 40), (0.2, (-0.9, -0.75, 0.2), 10)])
+
+
+def schwebefels_b():
+    schwebefels("schwebefels_b", 171, [(0.75, (0, 0, 0), 20), (0.6, (-0.62, 0.18, -0.2), 70), (0.17, (0.75, -0.7, -0.3), 0), (0.12, (0.3, -1.25, 0.4), 0)])
 
 
 # --- Baumstümpfe und Totholz ------------------------------------------------------------------------------------
@@ -730,29 +670,20 @@ def stamm():
 
 # --- Kleine Pflanzen --------------------------------------------------------------------------------------------
 
-def busch(name, ballen, farben, samen, lang, breit, dichte, **mehr):
+def busch(name, ballen, farben, samen):
     ballen = [(np.array(m, float), np.array(r, float)) for m, r in ballen]
-    kern = mischen(farben[0], "#1a2618", 0.45)
     hindernis = Netz()
-    kerne(hindernis, ballen, 0.75, kern, samen)
-    stufen = []
-    for stufe in range(3):
-        netz, w = Netz(), np.random.default_rng(samen)
-        if stufe == 2:
-            kerne(netz, ballen, 1.0, mischen(*farben, 0.45), samen, 0, 0.2)
-        else:
-            kerne(netz, ballen, 0.8, kern, samen, 1 - stufe)
-            laub(netz, ballen, farben, w, dichte * (1, 0.45)[stufe], lang * (1, 1.6)[stufe], breit * (1, 1.8)[stufe], (3, 1)[stufe], **mehr)
-        stufen.append(netz)
-    fertig(name, stufen, hindernis.alles()[0], 0.0, 0.1)
+    kerne(hindernis, ballen, 0.75, farben[0], samen)
+    stufen = [krone(Netz(), ballen, farben, samen, 1 - stufe, 0.25) for stufe in range(2)]
+    fertig(name, stufen, hindernis.alles()[0], 0.0, 0.3)
 
 
 def busch_a():
-    busch("busch_a", [((0, 0.42, 0), (0.62, 0.46, 0.58)), ((0.5, 0.3, 0.25), (0.42, 0.34, 0.4)), ((-0.45, 0.28, -0.2), (0.4, 0.32, 0.42))], ("#355f2c", "#7ea24a"), 101, 0.24, 0.13, 16.0, haengen=0.05)
+    busch("busch_a", [((0, 0.42, 0), (0.62, 0.46, 0.58)), ((0.5, 0.3, 0.25), (0.42, 0.34, 0.4)), ((-0.45, 0.28, -0.2), (0.4, 0.32, 0.42))], ("#6f9468", "#b4c684"), 101)
 
 
 def busch_b():
-    busch("busch_b", [((0, 0.34, 0), (0.72, 0.4, 0.62)), ((-0.35, 0.42, 0.25), (0.4, 0.34, 0.38))], ("#4a6f33", "#9ab356"), 102, 0.3, 0.09, 15.0, haengen=-0.1, drehung=0.7)
+    busch("busch_b", [((0, 0.34, 0), (0.72, 0.4, 0.62)), ((-0.35, 0.42, 0.25), (0.4, 0.34, 0.38))], ("#93a86c", "#d8d08e"), 102)
 
 
 def wedel(netz, wink, lang, hoch, farben, w, stufe, paare=8, breit=0.16):
@@ -822,6 +753,19 @@ def schilf():
             rohr(netz, [spitze - OBEN * 0.02, spitze + OBEN * 0.02, spitze + OBEN * 0.15, spitze + OBEN * 0.17], [0.006, 0.022, 0.02, 0.004], (6, 4)[stufe], "#6b452b", w, 0, (0.8, 0.9))
         stufen.append(netz)
     fertig("schilf", stufen, None, 0.0, 0.4)
+
+
+def strandgras():
+    """Ein Büschel heller, breiter Halme, wie sie auf Dünen wachsen."""
+    stufen = []
+    for stufe in range(2):
+        netz, w = Netz(), np.random.default_rng(125)
+        for k in range((16, 7)[stufe]):
+            wink = k * 2.39996
+            richtung = np.array([np.cos(wink), 0, np.sin(wink)])
+            halm(netz, richtung * 0.025 * np.sqrt(k), richtung, w.uniform(0.35, 0.62), (0.035, 0.06)[stufe], ("#a9a56c", "#e6d59a"), w, w.uniform(0.3, 0.7), (3, 1)[stufe])
+        stufen.append(netz)
+    fertig("strandgras", stufen, None, 0.0, 0.6)
 
 
 def blume(name, samen, stiele, hoehe, gruen, bluete):
@@ -928,8 +872,8 @@ def pilz_braun():
 
 
 BAEUME = (eiche, eiche_2, buche, buche_2, linde, linde_2, ahorn, ahorn_2, birke, birke_2, fichte, fichte_2, tanne, tanne_2, kiefer, kiefer_2)
-REST = (stein_a, stein_b, stein_c, stein_d, eisenerz_a, eisenerz_b, kohle_a, kohle_b, fels_a, fels_b, fels_c, stumpf_1, stumpf_2, stumpf_3, stumpf_4, stumpf_5, stamm,
-        busch_a, busch_b, farn, schilf, blume_rot, blume_gelb, blume_lila, pilz_rot, pilz_braun)
+REST = (stein_a, stein_b, stein_c, stein_d, strandstein_a, strandstein_b, eisenerz_a, eisenerz_b, kohle_a, kohle_b, fels_a, fels_b, fels_c, stumpf_1, stumpf_2, stumpf_3, stumpf_4, stumpf_5, stamm,
+        wolke_a, wolke_b, wolke_c, schwebefels_a, schwebefels_b, busch_a, busch_b, farn, schilf, strandgras, blume_rot, blume_gelb, blume_lila, pilz_rot, pilz_braun)
 MODELLE = {"baum_" + f.__name__: f for f in BAEUME} | {f.__name__: f for f in REST}
 
 

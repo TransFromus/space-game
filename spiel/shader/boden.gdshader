@@ -1,39 +1,42 @@
 shader_type spatial;
-// Bodenfarbe: Wiese, Waldboden, Fels und Sand. Wie viel wovon, steht in den Eckpunktfarben:
-// rot = Sand, grün = Wald, blau = Fels.
+render_mode specular_disabled;
+// Bodenfarbe: Wiese, Waldboden, Fels und Sand. Jedes Dreieck hat genau eine Farbe und eine Richtung, wie gefaltetes
+// Papier. Wovon wie viel da ist, steht in den Eckpunktfarben (gelaende.gd): rot = Sand, grün = Wald, blau = Fels.
 
-uniform sampler2D muster : filter_linear_mipmap_anisotropic, repeat_enable;
-uniform vec3 wiese : source_color = vec3(0.35, 0.49, 0.24);
-uniform vec3 wiese_trocken : source_color = vec3(0.52, 0.56, 0.30);
-uniform vec3 wald : source_color = vec3(0.25, 0.33, 0.17);
-uniform vec3 fels : source_color = vec3(0.50, 0.49, 0.47);
-uniform vec3 sand : source_color = vec3(0.78, 0.72, 0.57);
+uniform vec3 wiese : source_color = vec3(0.66, 0.72, 0.46);
+uniform vec3 wiese_trocken : source_color = vec3(0.80, 0.75, 0.50);
+uniform vec3 wald : source_color = vec3(0.50, 0.60, 0.42);
+uniform vec3 fels : source_color = vec3(0.62, 0.56, 0.56);
+uniform vec3 sand : source_color = vec3(0.90, 0.77, 0.60);
+/// So sieht der Grund unter Wasser aus.
+uniform vec3 meeresgrund : source_color = vec3(0.45, 0.68, 0.64);
 
-varying vec3 ort;
+// flat heißt: Der Wert der ersten Ecke gilt für das ganze Dreieck.
+varying flat vec4 anteile;
+varying flat vec2 ecke;
+varying float hoehe;
+
+float zufall(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
 
 void vertex() {
-	ort = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	anteile = COLOR;
+	ecke = VERTEX.xz;
+	hoehe = VERTEX.y;
 }
 
 void fragment() {
-	vec4 nah = texture(muster, ort.xz / 4.0);
-	vec4 fern = texture(muster, ort.zx / 23.0);
-	vec4 m = mix(nah, fern, 0.4) - 0.5;
-	// Das Muster verschiebt auch die Grenzen, so gehen die Böden ausgefranst ineinander über.
-	float s = smoothstep(0.35, 0.65, COLOR.r + m.a * 0.5);
-	float w = smoothstep(0.3, 0.7, COLOR.g + m.g * 0.6);
-	float f = smoothstep(0.35, 0.6, COLOR.b + m.b * 0.5);
-	vec3 farbe = mix(wiese, wiese_trocken, clamp(fern.r * 1.6 - 0.45, 0.0, 1.0) * 0.55) * (1.0 + m.r * 0.9);
-	farbe = mix(farbe, wald * (1.0 + m.g * 1.1), w);
-	farbe = mix(farbe, sand * (1.0 + m.a * 0.5), s);
-	farbe = mix(farbe, fels * (1.0 + m.b * 1.1), f);
-	// Unter Wasser wird der Boden dunkler.
-	farbe *= mix(0.55, 1.0, smoothstep(-1.2, 0.15, ort.y));
-	ALBEDO = farbe;
-	ROUGHNESS = 0.95;
-	SPECULAR = 0.2;
-	// Kantige Flächen für den Low-Poly-Look, etwas abgemildert.
 	vec3 flach = normalize(cross(dFdy(VERTEX), dFdx(VERTEX)));
 	flach *= sign(dot(flach, NORMAL));
-	NORMAL = normalize(mix(NORMAL, flach, 0.75));
+	NORMAL = flach;
+	float z = zufall(ecke * 0.37);
+	float weit = 0.5 + 0.5 * sin(ecke.x * 0.09 + 1.7 * sin(ecke.y * 0.06)) * sin(ecke.y * 0.08);
+	vec3 farbe = mix(wiese, wiese_trocken, clamp(weit * 0.7 + z * 0.3 - 0.1, 0.0, 1.0));
+	farbe = mix(farbe, wald, smoothstep(0.3, 0.7, anteile.g + (z - 0.5) * 0.3));
+	farbe = mix(farbe, sand, step(0.5, anteile.r + (z - 0.5) * 0.35));
+	farbe = mix(farbe, fels, step(0.5, anteile.b + (z - 0.5) * 0.2));
+	farbe *= 0.91 + 0.18 * z;
+	ALBEDO = mix(meeresgrund, farbe, smoothstep(-1.6, 0.1, hoehe));
+	ROUGHNESS = 1.0;
 }

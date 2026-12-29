@@ -5,8 +5,8 @@ extends Node3D
 
 ## Kantenlänge einer Kachel in Metern. Nur Kacheln in der Nähe werden gezeichnet.
 const KACHEL := 20.0
-const GRAS_JE_KACHEL := 900
-const HALME := 11
+const GRAS_JE_KACHEL := 600
+const HALME := 9
 ## So weit um den Spieler herum wird bepflanzt.
 const UMKREIS := 150.0
 
@@ -22,6 +22,9 @@ const PFLANZEN: Array[Dictionary] = [
 	{"modell": "blume_gelb", "anzahl": 9, "sicht": 60.0, "wo": "wiese"},
 	{"modell": "blume_lila", "anzahl": 5, "sicht": 60.0, "wo": "wiese"},
 	{"modell": "schilf", "anzahl": 30, "sicht": 110.0, "wo": "ufer"},
+	{"modell": "strandstein_a", "anzahl": 3, "sicht": 150.0, "wo": "strand"},
+	{"modell": "strandstein_b", "anzahl": 4, "sicht": 150.0, "wo": "strand"},
+	{"modell": "strandgras", "anzahl": 7, "sicht": 90.0, "wo": "strand"},
 ]
 
 var _zufall := RandomNumberGenerator.new()
@@ -90,14 +93,14 @@ func _gras_kachel(mitte: Vector3) -> void:
 	for i in GRAS_JE_KACHEL:
 		var ort := _zufallsort(mitte)
 		var wald := _gelaende.walddichte(ort.x, ort.z)
-		if ort.y < 1.0 or ort.y > 24.0 or Raumschiff.im_weg(Vector2(ort.x, ort.z), -1.0) or Hoehlen.im_weg(Vector2(ort.x, ort.z), -2.0) or _zufall.randf() < wald * 0.75 or _gelaende.steigung(ort.x, ort.z) > 0.6:
+		if ort.y < 1.8 or ort.y > 24.0 or Raumschiff.im_weg(Vector2(ort.x, ort.z), -1.0) or Hoehlen.im_weg(Vector2(ort.x, ort.z), -2.0) or _zufall.randf() < wald * 0.75 or _gelaende.steigung(ort.x, ort.z) > 0.6:
 			continue
 		var hoch := _zufall.randf_range(0.6, 1.25)
 		var breit := _zufall.randf_range(0.8, 1.3)
 		var drehung := Basis(Vector3.UP, _zufall.randf() * TAU).scaled(Vector3(breit, hoch, breit))
 		lagen.append(Transform3D(drehung, ort - mitte))
-		var farbe := Color(0.33, 0.52, 0.20).lerp(Color(0.53, 0.60, 0.27), _zufall.randf() * 0.6)
-		farben.append(farbe.lerp(Color(0.23, 0.36, 0.16), wald).srgb_to_linear())
+		var farbe := Color(0.66, 0.73, 0.46).lerp(Color(0.84, 0.78, 0.52), _zufall.randf() * 0.7)
+		farben.append(farbe.lerp(Color(0.52, 0.63, 0.43), wald).srgb_to_linear())
 	_multimesh(mitte, _gras, lagen, farben, 0.0)
 
 
@@ -115,6 +118,8 @@ func _pflanzen_kachel(mitte: Vector3, pflanze: Dictionary, netz: Mesh) -> void:
 func _waechst_hier(wo: String, ort: Vector3) -> bool:
 	if wo == "ufer":
 		return ort.y > -0.35 and ort.y < 0.25 and Vector2(ort.x, ort.z).length() < 215.0
+	if wo == "strand":
+		return ort.y > 0.15 and ort.y < 1.7 and not Hoehlen.im_weg(Vector2(ort.x, ort.z), 0.0)
 	if ort.y < 1.3 or ort.y > 22.0 or _gelaende.steigung(ort.x, ort.z) > 0.55 or Raumschiff.im_weg(Vector2(ort.x, ort.z), 1.0) \
 			or Hoehlen.im_weg(Vector2(ort.x, ort.z), -1.0) or Vector2(ort.x, ort.z).length() < 7.0:
 		return false
@@ -176,11 +181,11 @@ func _grasbueschel() -> ArrayMesh:
 		var winkel := i * 2.4
 		var aussen := Vector3(cos(winkel), 0, sin(winkel))
 		var fuss := aussen * (0.03 + 0.065 * sqrt(i))
-		var hoch := 0.42 - 0.035 * (i * 3 % HALME)
+		var hoch := 0.40 - 0.03 * (i * 3 % HALME)
 		for grob in 2:
 			if grob == 1 and i >= 5:
 				continue
-			var quer := Vector3(-aussen.z, 0, aussen.x) * (0.032 if grob else 0.016)
+			var quer := Vector3(-aussen.z, 0, aussen.x) * (0.04 if grob else 0.026)
 			var knick := fuss + aussen * hoch * 0.13 + Vector3.UP * hoch * 0.6
 			var spitze := fuss + aussen * hoch * 0.48 + Vector3.UP * hoch
 			var erste := punkte.size()
