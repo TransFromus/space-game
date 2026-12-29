@@ -18,7 +18,7 @@ from formen import drehmatrix
 from schiff import PLATZ_SCHRANK, PLATZ_TUER, PLATZ_WERKBANK
 
 # Diese Möbel sind eigene Modelle und stehen im Schiff an diesen Plätzen (Drehung und Ort).
-EINZELN = {"werkbank": PLATZ_WERKBANK, "kleiderschrank": PLATZ_SCHRANK, "innen_tuer": PLATZ_TUER, "bedienpult": PLATZ_PULT}
+EINZELN = {"werkbank": PLATZ_WERKBANK, "kleiderschrank": PLATZ_SCHRANK, "schrankanzug": PLATZ_SCHRANK, "innen_tuer": PLATZ_TUER, "bedienpult": PLATZ_PULT}
 # Näher als so viele Meter dürfen sich zwei gleich gerichtete Flächen nicht kommen.
 ABSTAND = 0.004
 # Kleinere Überdeckungen in Quadratmetern sieht man nicht.

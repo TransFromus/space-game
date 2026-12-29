@@ -21,8 +21,26 @@ SIGNAL, SIGNAL_DUNKEL, LUFT, LUFT_TIEF, MOOS, MOOS_TIEF = "#e98548", "#b8603c", 
 HOLZ, HOLZ_HELL, STOFF = "#a07a5a", "#c9a47c", "#8a8f86"
 # Wrack, Schiff von außen und Schiffsteile: dunkles Metall mit etwas Blau
 RUMPF, RUMPF_HELL, RUMPF_TIEF = "#4b5768", "#5d6a7c", "#3a4452"
-# Raumanzug und Begleiter. Alle farbigen Stellen des Anzugs benutzen nur diese zwei Akzente.
-ANZUG, ANZUG_MATT, AKZENT_1, AKZENT_2 = "#f7f3ec", "#ddd8d2", SIGNAL, LUFT
+
+
+class Slotfarbe(str):
+    """Eine Farbe, die man im Spiel am Kleiderschrank ändern kann.
+
+    slot ist der Name des Farbslots und zugleich der Name des Materials in spiel/szenen/material/. Alles in dieser Farbe
+    wird im Modell eine eigene Fläche mit diesem Material (nach_slots). Welche Farben es gibt, steht in spiel/skripte/kleidung.gd.
+    """
+
+    def __new__(cls, farbe, slot):
+        neu = super().__new__(cls, farbe)
+        neu.slot = slot
+        return neu
+
+
+# Raumanzug: Stoff, Handschuhe und Stiefel, Streifen, Visier (oben hell, unten dunkel)
+ANZUG, ANZUG_MATT, STREIFEN = Slotfarbe("#f7f3ec", "anzug"), Slotfarbe("#ddd8d2", "handschuhe"), Slotfarbe(SIGNAL, "streifen")
+VISIER, VISIER_TIEF = Slotfarbe(LUFT_TIEF, "visier"), Slotfarbe(TINTE, "visier")
+# Begleiter: Körper, Ring und alles, was leuchtet
+GEIST, GEIST_MATT, GEIST_RING, GEIST_LICHT = Slotfarbe("#f7f3ec", "geist"), Slotfarbe("#ddd8d2", "geist"), Slotfarbe(SIGNAL, "geist_ring"), Slotfarbe(LUFT, "geist_licht")
 
 wuerfel = np.random.default_rng(7)
 
@@ -38,11 +56,20 @@ def schirmwert(farbe):
     return np.where(f <= 0.0031308, f * 12.92, 1.055 * f ** (1 / 2.4) - 0.055)
 
 
+class Farbzahlen(np.ndarray):
+    """Drei Farbwerte, die sich ihren Farbslot merken, auch wenn man mit ihnen rechnet."""
+
+    def __array_finalize__(self, quelle):
+        self.slot = getattr(quelle, "slot", None)
+
+
 def farbwert(text):
     """Aus "#rrggbb" wird eine lineare Farbe, so wie die Grafikkarte rechnet."""
     if not isinstance(text, str):
-        return np.asarray(text, float)
-    return linear([int(text[i:i + 2], 16) / 255 for i in (1, 3, 5)])
+        return np.asanyarray(text, float)
+    f = linear([int(text[i:i + 2], 16) / 255 for i in (1, 3, 5)]).view(Farbzahlen)
+    f.slot = getattr(text, "slot", None)
+    return f
 
 
 def abgewetzt(farbe, wie_sehr=0.45):
@@ -55,20 +82,30 @@ class Bau:
     """Sammelt Dreiecke. Jede Ecke hat eine Farbe, eine Leuchtkraft (Lampe, Bildschirm) und eine Feinheit."""
 
     def __init__(self):
-        self.ecken, self.farben, self.leuchten, self.fein = [], [], [], []
+        self.ecken, self.farben, self.leuchten, self.fein, self.slots = [], [], [], [], []
 
     def dazu(self, ecken, farbe, leuchten=(0.0, 0.0), fein=0.35):
         """fein ist die längste erlaubte Kante. Größere Dreiecke werden geteilt, damit Schatten weich werden."""
         ecken = np.asarray(ecken, float).reshape(-1, 3, 3)
-        farbe = farbwert(farbe) if isinstance(farbe, str) else np.asarray(farbe, float)
+        farbe = farbwert(farbe)
+        self.slots.append(getattr(farbe, "slot", None))
         self.ecken.append(ecken)
-        self.farben.append(np.broadcast_to(farbe, (len(ecken), 3, 3)).copy())
+        self.farben.append(np.broadcast_to(np.asarray(farbe), (len(ecken), 3, 3)).copy())
         self.leuchten.append(np.tile(np.asarray(leuchten, float), (len(ecken), 3, 1)))
         self.fein.append(np.full(len(ecken), fein if fein else 1e9))
         return self
 
     def alles(self):
         return tuple(np.concatenate(x) for x in (self.ecken, self.farben, self.leuchten, self.fein))
+
+    def nach_slots(self):
+        """Teilt den Bau nach Farbslots auf: Name des Materials zu Bau. Alles ohne Slot steht unter "lack"."""
+        teile = {}
+        for e, f, l, n, slot in zip(self.ecken, self.farben, self.leuchten, self.fein, self.slots):
+            teil = teile.setdefault(slot or "lack", Bau())
+            for liste, wert in ((teil.ecken, e), (teil.farben, f), (teil.leuchten, l), (teil.fein, n), (teil.slots, slot)):
+                liste.append(wert)
+        return teile
 
     def einfuegen(self, anderer, drehung=0.0, ort=(0, 0, 0), spiegeln=False):
         """Setzt einen anderen Bau hinein, um die Hochachse gedreht (in Grad) und verschoben."""
@@ -83,6 +120,7 @@ class Bau:
             self.farben.append(f.copy())
             self.leuchten.append(l.copy())
             self.fein.append(n.copy())
+        self.slots += anderer.slots
         return self
 
     # --- Formen ---------------------------------------------------------------------------------------------
@@ -336,12 +374,15 @@ def lampe(ort, staerke, gruppe=0, groesse=(0.3, 0.0, 0.3), nach=(0, -1, 0), rund
 
 
 def _halbkugel(n, anzahl):
-    """Zufällige Richtungen, die sich gut verteilen und zur Fläche hin häufiger werden (Lambert)."""
+    """Richtungen, die sich gut verteilen und zur Fläche hin häufiger werden (Lambert).
+
+    Alle Punkte einer ebenen Fläche schauen in dieselben Richtungen. Würfelte jeder für sich, wäre jeder ein bisschen
+    anders falsch, und auf großen hellen Flächen sähe man Flecken.
+    """
     k = np.arange(anzahl)
     u = (k + 0.5) / anzahl
     v = k * 0.61803398875 % 1.0
-    dreh = wuerfel.uniform(0, 1, len(n))[:, None]
-    r, w = np.sqrt(u)[None], 2 * np.pi * (v[None] + dreh)
+    r, w = np.sqrt(u)[None], 2 * np.pi * v[None]
     hilfe = np.where(np.abs(n[:, :1]) < 0.7, [[1.0, 0, 0]], [[0, 1.0, 0]])
     a = np.cross(n, hilfe)
     a /= np.linalg.norm(a, axis=1)[:, None]
@@ -435,6 +476,29 @@ def _auffuellen(werte, begraben):
     return werte
 
 
+def _glaetten(werte, von, runden=2, weit=0.25):
+    """Mischt das Licht jeder Ecke mit dem ihrer Nachbarn auf derselben ebenen Fläche. Das nimmt Schatten die Zacken."""
+    n, _ = normalen(werte[..., :3])
+    schluessel = np.round(np.concatenate([werte[..., :3].reshape(-1, 3) * 4000, np.repeat(n, 3, 0) * 50, np.repeat(von, 3)[:, None]], 1)).astype(np.int64)
+    _, punkt = np.unique(schluessel, axis=0, return_inverse=True)
+    punkt = punkt.ravel()
+    anzahl = punkt.max() + 1
+    fest = np.bincount(punkt, werte[..., 6:8].max(2).ravel(), anzahl) > 0
+    a = punkt.reshape(-1, 3)
+    b, laenge = a[:, [1, 2, 0]], np.linalg.norm(werte[:, [1, 2, 0], :3] - werte[..., :3], axis=2).ravel()
+    # Weit entfernte Nachbarn zählen nicht, nahe umso mehr.
+    zahl = np.where(laenge < weit, 1 / np.maximum(laenge, 0.01), 0)
+    von_, nach = np.concatenate([a.ravel(), b.ravel()]), np.concatenate([b.ravel(), a.ravel()])
+    zahl = np.concatenate([zahl, zahl])
+    summe = np.bincount(von_, zahl, anzahl)
+    licht = np.stack([np.bincount(punkt, werte[..., k].ravel(), anzahl) for k in range(8, 12)], 1) / np.bincount(punkt)[:, None]
+    for _ in range(runden):
+        rund = np.stack([np.bincount(von_, zahl * licht[nach, k], anzahl) for k in range(4)], 1) / np.maximum(summe, 1e-9)[:, None]
+        licht = np.where(((summe > 0) & ~fest)[:, None], (licht + rund) / 2, licht)
+    werte[..., 8:12] = licht[a]
+    return werte
+
+
 def backen(ziele, umgebung=(), lampen=(), strahlen=96, runden=3, boden=None, schmutz=0.4, nahbereich=0.4, feinheit=3):
     """Rechnet für jede Ecke aus, wie viel Himmel sie sieht und wie viel Lampenlicht sie bekommt.
 
@@ -496,6 +560,7 @@ def backen(ziele, umgebung=(), lampen=(), strahlen=96, runden=3, boden=None, sch
         werte, eltern = _spalten(werte, mitten, lang)
         von = von[eltern]
 
+    werte = _glaetten(werte, von)
     lampenglas = werte[..., 6:8].max(2, keepdims=True) > 0
     licht = np.where(lampenglas, werte[..., 6:8], werte[..., 8:10])
     # In Ecken sammelt sich Schmutz.
@@ -508,9 +573,10 @@ def backen(ziele, umgebung=(), lampen=(), strahlen=96, runden=3, boden=None, sch
 
 def speichern(name, *teile, ziel=ZIEL):
     """Speichert Teile mit kantigen Flächen. Jedes Teil ist (Ecken, Farben, Licht) aus backen() oder ein Bau aus Glas.
+    Ein vierter Wert nennt das Material, wenn es nicht "lack" ist (siehe Bau.nach_slots).
 
     Farben hat vier Werte: Farbe und Himmelsanteil, bei Glas die Deckkraft. Im Spiel bekommen die Teile
-    die Materialien szenen/material/lack.tres und glas.tres, das regelt die .import-Datei neben dem Modell.
+    die Materialien aus szenen/material/ (lack.tres, glas.tres und die Farbslots), das regelt die .import-Datei neben dem Modell.
     """
     flaechen = []
     for teil in teile:
@@ -518,7 +584,7 @@ def speichern(name, *teile, ziel=ZIEL):
             stoff, (ecken, farben, licht, _) = "glas", teil.alles()
             farben = np.dstack([farben, np.full(farben.shape[:2], 0.16)])
         else:
-            stoff, (ecken, farben, licht) = "lack", teil
+            ecken, farben, licht, stoff = teil if len(teil) == 4 else (*teil, "lack")
         n, laenge = normalen(ecken)
         gut = laenge > 1e-10
         flaechen.append((stoff, ecken[gut], np.repeat(n[gut][:, None], 3, 1), farben[gut], licht[gut]))

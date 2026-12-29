@@ -42,10 +42,25 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
+"anzug": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://szenen/material/anzug.tres",
+"use_external/path": "res://szenen/material/anzug.tres"
+},
+"handschuhe": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://szenen/material/handschuhe.tres",
+"use_external/path": "res://szenen/material/handschuhe.tres"
+},
 "lack": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://szenen/material/lack.tres",
 "use_external/path": "res://szenen/material/lack.tres"
+},
+"streifen": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://szenen/material/streifen.tres",
+"use_external/path": "res://szenen/material/streifen.tres"
 }
 }
 }
