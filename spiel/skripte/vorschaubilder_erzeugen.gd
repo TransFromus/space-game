@@ -9,6 +9,8 @@ const GROESSE := Vector2(122, 62) * 1.5
 
 
 func _ready() -> void:
+	# Auf den Bildern trägt die Figur immer dasselbe, egal was man am Kleiderschrank gewählt hat.
+	Kleidung.anziehen({"helm": "kugel"})
 	var ordner := ProjectSettings.globalize_path(Vorschaubilder.ORDNER)
 	DirAccess.make_dir_recursive_absolute(ordner)
 	var liste := Vorschaubilder.alle()

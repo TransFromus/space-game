@@ -2,13 +2,10 @@
 
 [ext_resource type="Script" path="res://skripte/begleiter.gd" id="1"]
 [ext_resource type="PackedScene" path="res://modelle/begleiter.glb" id="2"]
-
-[sub_resource type="StandardMaterial3D" id="auge"]
-shading_mode = 0
-albedo_color = Color(0.55, 0.93, 0.87, 1)
+[ext_resource type="Material" path="res://szenen/material/geist_auge.tres" id="3"]
 
 [sub_resource type="BoxMesh" id="augen"]
-material = SubResource("auge")
+material = ExtResource("3")
 size = Vector3(0.05, 0.1, 0.02)
 
 [node name="Begleiter" type="Node3D"]

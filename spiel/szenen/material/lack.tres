@@ -10,4 +10,4 @@ shader_parameter/lampenfarbe = Vector3(1, 0.89, 0.73)
 shader_parameter/schirmfarbe = Vector3(0.35, 0.86, 0.85)
 shader_parameter/lampen = 1.0
 shader_parameter/schirme = 1.0
-shader_parameter/abnutzung = 0.22
+shader_parameter/abnutzung = 0.05

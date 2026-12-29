@@ -64,6 +64,7 @@ Aus [[space-game-nachtrag-4|Nachtrag 4]], 29.12.2026. Ersetzt die Farben aus Pha
 | Drohnenstationen, Laser, Bäume und Steine, Werkzeuge, begehbares Raumschiff, Vorschaugalerie | [[space-game-phase-i]] |
 | Höhlen, Kohle als Brennstoff, Kohleverdichter, Helm-Taschenlampen mit Taste L | [[space-game-phase-k]] |
 | Cockpit mit Bedienpult, Rundflug, Flugzone, Triebwerksausfall, Endsequenz mit Abspann | [[space-game-nachtrag-3]] |
+| Bildschirm zum Bearbeiten des Charakters am Kleiderschrank | [[space-game-phase-i]] |
 | Look wie die Referenz: Low Poly, Pastell, Sonnenuntergang | [[space-game-nachtrag-4]] |
 
 ## Nicht mehr gültig

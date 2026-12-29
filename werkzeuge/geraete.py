@@ -12,8 +12,8 @@ import sys
 import numpy as np
 
 from formen import (
-    AKZENT_1, AKZENT_2, ANZUG, ANZUG_MATT, BLECH, HOLZ, HOLZ_HELL, LUFT, LUFT_TIEF, MOOS, MOOS_TIEF, PAPIER, PAPIER_MATT, SIGNAL, SIGNAL_DUNKEL, STAHL, STOFF,
-    TINTE, TINTE_HELL, TINTE_RAND, Bau, abgewetzt, backen, drehmatrix, farbwert, nach_aussen, speichern, wuerfel,
+    ANZUG, ANZUG_MATT, BLECH, HOLZ, HOLZ_HELL, LUFT, LUFT_TIEF, MOOS, MOOS_TIEF, PAPIER, PAPIER_MATT, SIGNAL, SIGNAL_DUNKEL, STAHL, STOFF, STREIFEN,
+    GEIST, GEIST_LICHT, GEIST_MATT, GEIST_RING, VISIER, VISIER_TIEF, TINTE, TINTE_HELL, TINTE_RAND, Bau, abgewetzt, backen, drehmatrix, farbwert, nach_aussen, speichern, wuerfel,
 )
 from schiff import WARM, Raum, bildschirm, kiste
 
@@ -806,7 +806,11 @@ def lasergeraet():
 
 # --- Figur ------------------------------------------------------------------------------------------------------
 
-def helm():
+# Die drei Helme: Name, Visier und Rahmen (jeweils von, bis in der Höhe und halbe Breite in Grad)
+HELME = {"kugel": ((-32, 39, 60), (-49, 56, 75)), "panorama": ((-32, 56, 75), (-49, 73, 90)), "kamm": ((-15, 21, 75), (-32, 39, 90))}
+
+
+def helm(art="kugel"):
     """Der Helm der Spielfigur, an der Stelle, an der er auf ihr sitzt: eine Kugel, vorn das dunkle Visier mit Rahmen."""
     r = Raum()
     r.zylinder((0, 1.45, 0), 0.155, 0.05, STAHL, 16, 0.012)
@@ -816,32 +820,44 @@ def helm():
     def punkt(b, l, radius):
         return mitte + radius * np.array([np.sin(l) * np.cos(b), np.sin(b) * 0.96, -np.cos(l) * np.cos(b)])
 
+    def in_grenzen(hoch, quer, grenzen):
+        return grenzen[0] < hoch < grenzen[1] and quer < grenzen[2]
+
     for u, o in zip(breiten[:-1], breiten[1:]):
         for a, b in zip(laengen[:-1], laengen[1:]):
             hoch, quer = np.degrees((u + o) / 2), abs(np.degrees((a + b) / 2))
-            visier = quer < 60 and -38 < hoch < 34
-            rahmen = not visier and quer < 75 and -55 < hoch < 51
+            visier = in_grenzen(hoch, quer, HELME[art][0])
+            rahmen = not visier and in_grenzen(hoch, quer, HELME[art][1])
             dick = weit - 0.012 if visier else weit + (0.008 if rahmen else 0)
-            ton = (LUFT_TIEF if hoch - quer * 0.3 > 8 else TINTE) if visier else AKZENT_1 if rahmen else ANZUG
+            ton = (VISIER if hoch - quer * 0.3 > 8 else VISIER_TIEF) if visier else STREIFEN if rahmen else ANZUG
             r.dazu(nach_aussen(np.array([[punkt(u, a, dick), punkt(u, b, dick), punkt(o, b, dick)], [punkt(u, a, dick), punkt(o, b, dick), punkt(o, a, dick)]]), mitte), ton, fein=None)
     # Die Ränder zwischen Visier, Rahmen und Helm schließen
-    for grenze_q, grenze_h, innen, aussen in ((60, (-40.0, 38.0), weit - 0.012, weit + 0.008), (75, (-57.3, 55.3), weit + 0.008, weit)):
-        us, ls = [b for b in breiten if grenze_h[0] - 1 <= np.degrees(b) <= grenze_h[1] + 1], [l for l in laengen if abs(np.degrees(l)) <= grenze_q + 1]
+    kante = farbwert(STREIFEN) * 0.55
+    for grenzen, innen, aussen in ((HELME[art][0], weit - 0.012, weit + 0.008), (HELME[art][1], weit + 0.008, weit)):
+        us = [b for b in breiten if grenzen[0] <= np.degrees(b) <= grenzen[1]]
+        ls = [l for l in laengen if abs(np.degrees(l)) <= grenzen[2] + 1]
         for l in (ls[0], ls[-1]):
             for u, o in zip(us[:-1], us[1:]):
                 q = [punkt(u, l, innen), punkt(u, l, aussen), punkt(o, l, aussen), punkt(o, l, innen)]
-                r.dazu(np.array([[q[0], q[1], q[2]], [q[0], q[2], q[3]], [q[2], q[1], q[0]], [q[3], q[2], q[0]]]), SIGNAL_DUNKEL, fein=None)
+                r.dazu(np.array([[q[0], q[1], q[2]], [q[0], q[2], q[3]], [q[2], q[1], q[0]], [q[3], q[2], q[0]]]), kante, fein=None)
         for u in (us[0], us[-1]):
             for a, b in zip(ls[:-1], ls[1:]):
                 q = [punkt(u, a, innen), punkt(u, a, aussen), punkt(u, b, aussen), punkt(u, b, innen)]
-                r.dazu(np.array([[q[0], q[1], q[2]], [q[0], q[2], q[3]], [q[2], q[1], q[0]], [q[3], q[2], q[0]]]), SIGNAL_DUNKEL, fein=None)
+                r.dazu(np.array([[q[0], q[1], q[2]], [q[0], q[2], q[3]], [q[2], q[1], q[0]], [q[3], q[2], q[0]]]), kante, fein=None)
     for s in (-1, 1):
         r.zylinder((s * 0.2 - 0.02, 1.66, 0.02), 0.055, 0.04, TINTE_RAND, 12, 0.01, achse="x")
+    if art == "kamm":
+        # Ein Kamm von der Stirn über den Scheitel bis in den Nacken
+        bogen = np.radians(np.linspace(48, 168, 9))
+        for a, b in zip(bogen[:-1], bogen[1:]):
+            ecken = [[(x, 1.655 + np.sin(w) * h * 0.96, -np.cos(w) * h) for w, h in ((a, 0.19), (b, 0.19), (b, 0.232), (a, 0.232))] for x in (-0.022, 0.022)]
+            r.koerper(ecken[0], ecken[1], STREIFEN, None)
     return r
 
 
-def astronaut():
-    """Die Spielfigur, 1,85 m groß, schaut nach -z. Man sieht sie auf den Bildern der Verbesserungen."""
+def astronaut(haengt=False):
+    """Die Spielfigur ohne Helm, mit Helm 1,85 m groß, schaut nach -z. Man sieht sie am Kleiderschrank und auf den Bildern
+    der Verbesserungen. haengt ist der leere Anzug auf dem Bügel im Schrank: Arme gerade nach unten, kein Tornister."""
     r = Raum()
     for s in (-1, 1):
         x = s * 0.14
@@ -849,16 +865,18 @@ def astronaut():
         r.kasten((x - 0.095, x + 0.095), (0, 0.05), (-0.17, 0.14), TINTE, 0.015, "y-")
         r.kasten((x - 0.088, x + 0.088), (0.05, 0.17), (-0.16, 0.13), ANZUG_MATT, 0.03)
         r.kasten((x - 0.085, x + 0.085), (0.15, 0.4), (-0.095, 0.115), ANZUG, 0.03)
-        r.kasten((x - 0.092, x + 0.092), (0.36, 0.41), (-0.102, 0.122), AKZENT_1, 0.012)
+        r.kasten((x - 0.092, x + 0.092), (0.36, 0.41), (-0.102, 0.122), STREIFEN, 0.012)
         r.koerper([(x + a * 0.075, 0.4, b * 0.08 + 0.01) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))],
                   [(x + a * 0.09, 0.88, b * 0.1) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], ANZUG, 0.3)
         r.kasten((x - 0.055, x + 0.055), (0.53, 0.66), (-0.112, -0.07), ANZUG_MATT, 0.02)
         # Arme: Schulter, Oberarm, Ellbogen, Unterarm nach vorn, Handschuh
+        oben, unten = (drehmatrix("z", s * 11), (s * 0.3, 1.37, 0)), (drehmatrix("x", 28), (s * 0.357, 1.1, 0.0))
+        if haengt:
+            oben, unten = (drehmatrix("z", s * 5), (s * 0.285, 1.37, 0)), (drehmatrix("z", s * 2), (s * 0.31, 1.09, 0.0))
         r.kasten((-0.085, 0.085), (-0.09, 0.075), (-0.09, 0.09), ANZUG, 0.035, lage=(drehmatrix("z", s * 14), (s * 0.29, 1.38, 0)))
-        r.kasten((-0.062, 0.062), (-0.3, -0.05), (-0.066, 0.066), ANZUG, 0.025, lage=(drehmatrix("z", s * 11), (s * 0.3, 1.37, 0)))
-        r.kasten((-0.07, 0.07), (-0.2, -0.15), (-0.074, 0.074), AKZENT_1, 0.012, lage=(drehmatrix("z", s * 11), (s * 0.3, 1.37, 0)))
-        unten = (drehmatrix("x", 28), (s * 0.357, 1.1, 0.0))
-        r.kasten((-0.068, 0.068), (-0.055, 0.045), (-0.07, 0.07), ANZUG_MATT, 0.03, lage=unten)
+        r.kasten((-0.062, 0.062), (-0.3, -0.05), (-0.066, 0.066), ANZUG, 0.025, lage=oben)
+        r.kasten((-0.07, 0.07), (-0.2, -0.15), (-0.074, 0.074), STREIFEN, 0.012, lage=oben)
+        r.kasten((-0.068, 0.068), (-0.055, 0.045), (-0.074, 0.074), ANZUG_MATT, 0.03, lage=unten)
         r.kasten((-0.058, 0.058), (-0.24, -0.02), (-0.06, 0.06), ANZUG, 0.022, lage=unten)
         r.kasten((-0.066, 0.066), (-0.265, -0.225), (-0.068, 0.068), TINTE_RAND, 0.012, lage=unten)
         r.kasten((-0.048, 0.048), (-0.37, -0.26), (-0.055, 0.05), ANZUG_MATT, 0.025, lage=unten)
@@ -868,40 +886,46 @@ def astronaut():
     r.kasten((-0.225, 0.225), (0.95, 1.01), (-0.135, 0.135), TINTE_RAND, 0.015)
     for x in (-0.13, 0.13):
         r.kasten((x - 0.05, x + 0.05), (0.9, 1.0), (-0.165, -0.12), STOFF, 0.014)
-    r.kasten((-0.04, 0.04), (0.955, 1.005), (-0.148, -0.12), AKZENT_1, 0.01)
+    r.kasten((-0.04, 0.04), (0.955, 1.005), (-0.148, -0.12), STREIFEN, 0.01)
     r.koerper([(x * 0.2, 1.0, z * 0.12) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(x * 0.235, 1.36, z * 0.145) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))], ANZUG, 0.3, False)
     r.koerper([(x * 0.235, 1.36, z * 0.145) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(x * 0.15, 1.47, z * 0.11) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))], ANZUG, 0.3, True)
     # Brusttafel mit Anzeige und Schläuchen
     r.kasten((-0.12, 0.12), (1.14, 1.3), (-0.185, -0.12), TINTE_RAND, 0.02)
-    r.kasten((-0.095, 0.01), (1.2, 1.28), (-0.191, -0.183), AKZENT_2, 0, "z+", leuchten=(0, 1.2))
-    tasten(r, 0.045, 1.26, -0.187, (AKZENT_1, MOOS), abstand=0.04)
-    tasten(r, 0.045, 1.215, -0.187, (ANZUG_MATT, ANZUG_MATT), abstand=0.04)
+    r.kasten((-0.095, 0.01), (1.2, 1.28), (-0.191, -0.183), LUFT, 0, "z+", leuchten=(0, 1.2))
+    tasten(r, 0.045, 1.26, -0.187, (SIGNAL, MOOS), abstand=0.04)
+    tasten(r, 0.045, 1.215, -0.187, (PAPIER_MATT, PAPIER_MATT), abstand=0.04)
     r.kasten((-0.095, 0.095), (1.155, 1.175), (-0.19, -0.18), SIGNAL_DUNKEL, 0.004, "z+")
     for s in (-1, 1):
         r.rohr([(s * 0.11, 1.18, -0.15), (s * 0.19, 1.14, -0.17), (s * 0.23, 1.2, -0.05), (s * 0.2, 1.24, 0.14)], 0.018, TINTE_RAND, 8, None)
         r.kasten(sorted((s * 0.13, s * 0.175)), (1.0, 1.4), (-0.15, -0.115), TINTE_HELL, 0.01)
-    r.einfuegen(helm())
+    if haengt:
+        # Der Halsring, darin der Bügel mit seinem Haken
+        r.drehkoerper([(0.13, 1.45), (0.155, 1.45), (0.155, 1.5), (0.125, 1.5), (0.125, 1.46)], (0, 0, 0), STAHL, 16)
+        r.drehkoerper([(0.125, 1.475), (0, 1.475)], (0, 0, 0), TINTE, 16)
+        r.rohr([(-0.1, 1.49, 0), (0, 1.55, 0), (0.1, 1.49, 0)], 0.012, HOLZ_HELL, 6, None)
+        r.rohr([(0, 1.55, 0), (0, 1.63, 0)], 0.006, STAHL, 6, None)
+        return r
     # Tornister
     r.kasten((-0.17, 0.17), (0.98, 1.46), (0.13, 0.29), ANZUG_MATT, 0.035)
     r.kasten((-0.175, 0.175), (1.12, 1.17), (0.125, 0.298), TINTE_RAND, 0.012)
     r.kasten((-0.175, 0.175), (1.33, 1.38), (0.125, 0.298), TINTE_RAND, 0.012)
-    r.kasten((-0.07, 0.07), (1.19, 1.31), (0.285, 0.302), AKZENT_1, 0.008)
+    r.kasten((-0.07, 0.07), (1.19, 1.31), (0.285, 0.302), STREIFEN, 0.008)
     r.zylinder((-0.12, 1.45, 0.2), 0.012, 0.3, STAHL, 6, 0.002)
-    r.zylinder((-0.12, 1.75, 0.2), 0.02, 0.03, AKZENT_1, 8, 0.004)
+    r.zylinder((-0.12, 1.75, 0.2), 0.02, 0.03, STREIFEN, 8, 0.004)
     return r
 
 
 def begleiter():
     """Der Begleiter: ein kleiner weißer Geist aus wenigen ebenen Flächen. Er schaut nach -z, seine Mitte ist der Nullpunkt."""
     r = Raum()
-    kante = abgewetzt(ANZUG, 0.1)
-    r.drehkoerper([(0.0, -0.62), (0.07, -0.47), (0.15, -0.3), (0.215, -0.13)], (0, 0, 0), [ANZUG_MATT, ANZUG_MATT, ANZUG], 8)
-    r.drehkoerper([(0.215, -0.13), (0.236, -0.12), (0.236, -0.075), (0.225, -0.065)], (0, 0, 0), AKZENT_1, 8)
-    r.drehkoerper([(0.225, -0.065), (0.245, 0.04), (0.2, 0.17), (0.1, 0.245), (0, 0.262)], (0, 0, 0), [ANZUG, ANZUG, kante, kante], 8)
+    kante = abgewetzt(GEIST, 0.1)
+    r.drehkoerper([(0.0, -0.62), (0.07, -0.47), (0.15, -0.3), (0.215, -0.13)], (0, 0, 0), [GEIST_MATT, GEIST_MATT, GEIST], 8)
+    r.drehkoerper([(0.215, -0.13), (0.236, -0.12), (0.236, -0.075), (0.225, -0.065)], (0, 0, 0), GEIST_RING, 8)
+    r.drehkoerper([(0.225, -0.065), (0.245, 0.04), (0.2, 0.17), (0.1, 0.245), (0, 0.262)], (0, 0, 0), [GEIST, GEIST, kante, kante], 8)
     # Das dunkle Gesicht, darauf sitzen im Spiel die Augen
     r.kasten((-0.15, 0.15), (-0.045, 0.125), (-0.236, -0.15), TINTE, 0.03)
     for s in (-1, 1):
-        r.kasten(sorted((s * 0.215, s * 0.262)), (-0.02, 0.09), (-0.045, 0.045), AKZENT_2, 0.014)
+        r.kasten(sorted((s * 0.215, s * 0.262)), (-0.02, 0.09), (-0.045, 0.045), GEIST_LICHT, 0.014)
     return r
 
 
@@ -928,7 +952,7 @@ def linke_hand():
     for z, w in ((0.02, 0.064), (0.12, 0.069), (0.22, 0.074), (0.32, 0.079)):
         r.kasten((-w, w), (-w * 0.86, w * 0.86), (z, z + 0.095), ANZUG, 0.022, lage=schraeg)
     r.kasten((-0.074, 0.074), (-0.062, 0.062), (-0.035, 0.025), TINTE_RAND, 0.016, lage=schraeg)
-    r.kasten((-0.08, 0.08), (-0.068, 0.068), (-0.018, 0.004), AKZENT_1, 0.012, lage=schraeg)
+    r.kasten((-0.08, 0.08), (-0.068, 0.068), (-0.018, 0.004), STREIFEN, 0.012, lage=schraeg)
     r.kasten((-0.03, 0.03), (0.058, 0.075), (0.09, 0.19), TINTE, 0.008, lage=schraeg)
     r.kasten((-0.022, 0.022), (0.074, 0.08), (0.1, 0.18), LUFT_TIEF, 0, "y-", schraeg, (0, 1.0))
     # Handfläche mit Polster
@@ -949,7 +973,7 @@ def rechte_hand():
     for z, w in ((0.03, 0.05), (0.115, 0.054), (0.2, 0.058), (0.285, 0.062)):
         r.kasten((-w, w), (-w * 0.9, w * 0.9), (z, z + 0.08), ANZUG, 0.018, lage=schraeg)
     r.kasten((-0.055, 0.055), (-0.048, 0.048), (-0.02, 0.035), TINTE_RAND, 0.014, lage=schraeg)
-    r.kasten((-0.057, 0.057), (-0.05, 0.05), (-0.004, 0.014), AKZENT_1, 0.01, lage=schraeg)
+    r.kasten((-0.057, 0.057), (-0.05, 0.05), (-0.004, 0.014), STREIFEN, 0.01, lage=schraeg)
     # Handrücken rechts vom Stiel, die Finger greifen vorn herum
     r.kasten((0.014, 0.05), (-0.055, 0.055), (-0.035, 0.075), ANZUG_MATT, 0.014)
     for i in range(4):
@@ -1116,7 +1140,8 @@ MODELLE = {
     "holzaxt": (lambda: axt("holz"), 0, None), "steinaxt": (lambda: axt("stein"), 0, None), "eisenaxt": (lambda: axt("eisen"), 0, None),
     "holzspitzhacke": (lambda: spitzhacke("holz"), 0, None), "steinspitzhacke": (lambda: spitzhacke("stein"), 0, None),
     "eisenspitzhacke": (lambda: spitzhacke("eisen"), 0, None), "lasergeraet": (lasergeraet, 0, None),
-    "linke_hand": (linke_hand, 0, None), "rechte_hand": (rechte_hand, 0, None), "astronaut": (astronaut, 0, 0), "helm": (helm, 0, None), "begleiter": (begleiter, 0, None),
+    "linke_hand": (linke_hand, 0, None), "rechte_hand": (rechte_hand, 0, None), "astronaut": (astronaut, 0, 0), "helm": (helm, 0, None), "helm_panorama": (lambda: helm("panorama"), 0, None), "helm_kamm": (lambda: helm("kamm"), 0, None),
+    "begleiter": (begleiter, 0, None),
     "fundament_boden": (lambda: fundament(1.94, 1.94, 2.18, 0.0), 0, None), "fundament_wand": (lambda: fundament(2.0, 0.08, 0.8), 0, None),
     "fundament_generator": (lambda: fundament(1.72, 1.24, 0.8), 0, None), "fundament_lager": (lambda: fundament(1.7, 1.2, 0.8), 0, None),
     "fundament_kraftfeldgenerator": (lambda: fundament(2.1, 1.9, 0.8), 0, None),
@@ -1133,8 +1158,9 @@ def alles_bauen(namen):
         teil = bauen()
         teil, glas = teil if isinstance(teil, tuple) else (teil, None)
         teil = gedreht(teil, drehung)
-        fertig = backen([teil], lampen=teil.lampen, strahlen=128, runden=2, boden=boden_, schmutz=0.3, nahbereich=0.12 if "hacke" in name or "axt" in name else 0.3, feinheit=1)
-        speichern(name, fertig[0], *([glas] if glas else []))
+        flaechen = teil.nach_slots()
+        fertig = backen(list(flaechen.values()), lampen=teil.lampen, strahlen=128, runden=2, boden=boden_, schmutz=0.3, nahbereich=0.12 if "hacke" in name or "axt" in name else 0.3, feinheit=1)
+        speichern(name, *[(*f, stoff) for f, stoff in zip(fertig, flaechen)], *([glas] if glas else []))
 
 
 if __name__ == "__main__":

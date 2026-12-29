@@ -112,7 +112,7 @@ func auffrischen() -> void:
 	_hotbar.markiert = _tauschplatz
 	_hotbar.auffrischen()
 	var stufen := spieler.verbesserungen.stufen
-	_figur.zeigen("figur %s" % stufen, Aussehen.figur.bind(stufen), Vector3(1.0, 0.25, -0.45))
+	_figur.zeigen("figur %s %s" % [stufen, Kleidung.merkmal()], Aussehen.figur.bind(stufen), Vector3(1.0, 0.25, -0.45))
 	for i in _karten.size():
 		var eintrag := _angebote[i]
 		verbesserung_zeigen(_karten[i], eintrag, spieler.verbesserungen.stufe(eintrag.name),

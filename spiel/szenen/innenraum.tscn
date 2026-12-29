@@ -11,6 +11,8 @@
 [ext_resource type="Script" path="res://skripte/schiebetuer.gd" id="9"]
 [ext_resource type="Script" path="res://skripte/werkbank.gd" id="10"]
 [ext_resource type="Script" path="res://skripte/kleiderschrank.gd" id="11"]
+[ext_resource type="PackedScene" path="res://modelle/schranktuer_rechts.glb" id="12"]
+[ext_resource type="PackedScene" path="res://modelle/schrankanzug.glb" id="13"]
 
 [sub_resource type="BoxShape3D" id="sitz"]
 size = Vector3(0.8, 1.6, 0.8)
@@ -70,8 +72,10 @@ script = ExtResource("11")
 [node name="TuerLinks" parent="Kleiderschrank" instance=ExtResource("7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -0.52)
 
-[node name="TuerRechts" parent="Kleiderschrank" instance=ExtResource("7")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, -0.52)
+[node name="TuerRechts" parent="Kleiderschrank" instance=ExtResource("12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, -0.52)
+
+[node name="Anzug" parent="Kleiderschrank" instance=ExtResource("13")]
 
 [node name="Form" type="CollisionShape3D" parent="Kleiderschrank"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.07, -0.28)

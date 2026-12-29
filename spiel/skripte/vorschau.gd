@@ -14,7 +14,8 @@ var _ding: Node3D
 var _merkmal: String = ""
 
 
-func _init(groesse: Vector2) -> void:
+## Mit neutral ist das Licht weiß statt abendlich. Das braucht man, um Farben zu vergleichen.
+func _init(groesse: Vector2, neutral := false) -> void:
 	custom_minimum_size = groesse
 	size = groesse
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -33,6 +34,9 @@ func _init(groesse: Vector2) -> void:
 		_umgebung.ambient_light_color = Color(0.98, 0.88, 0.87)
 		_umgebung.ambient_light_energy = 0.95
 	_kamera.environment = _umgebung
+	if neutral:
+		_kamera.environment = _umgebung.duplicate()
+		_kamera.environment.ambient_light_color = Color(0.93, 0.95, 1.0)
 	_kamera.fov = 30.0
 	# Sonst gleitet sie von der Lage des vorigen Bildes in die neue.
 	_kamera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -41,12 +45,18 @@ func _init(groesse: Vector2) -> void:
 	sonne.basis = Basis.looking_at(Vector3(0.6, -1.0, -0.8))
 	sonne.light_color = Color(1.0, 0.86, 0.72)
 	sonne.light_energy = 1.2
+	if neutral:
+		# Von vorn, denn die Figur schaut nach -z.
+		sonne.basis = Basis.looking_at(Vector3(0.55, -0.8, 1.0))
+		sonne.light_color = Color(1.0, 0.98, 0.95)
+		sonne.light_energy = 0.9
 	_raum.add_child(sonne)
 	texture = _raum.get_texture()
 
 
 ## Baut das Modell nur, wenn das Merkmal anders ist als beim letzten Mal.
-func zeigen(merkmal: String, bauen: Callable, blick := SCHRAEG) -> void:
+## Ohne rahmen passt das ganze Modell genau ins Bild, sonst dieser Kasten.
+func zeigen(merkmal: String, bauen: Callable, blick := SCHRAEG, rahmen := AABB()) -> void:
 	if merkmal == _merkmal:
 		return
 	_merkmal = merkmal
@@ -57,11 +67,18 @@ func zeigen(merkmal: String, bauen: Callable, blick := SCHRAEG) -> void:
 		_ding = bauen.call()
 		_ding.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		_raum.add_child(_ding)
-		var kasten := _huelle(_ding, Transform3D.IDENTITY)
+		var kasten := rahmen if rahmen.has_volume() else _huelle(_ding, Transform3D.IDENTITY)
 		var weite := kasten.size.length() / 2.0 / tan(deg_to_rad(_kamera.fov / 2.0)) * 0.95
 		_kamera.position = kasten.get_center() + blick.normalized() * weite
 		_kamera.basis = Basis.looking_at(-blick)
 	_raum.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+## Dreht das Modell um die Hochachse. Die Kamera bleibt, wo sie ist.
+func drehen(winkel: float) -> void:
+	if _ding:
+		_ding.rotation.y = winkel
+		_raum.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 ## Der Platz, den alle sichtbaren Teile zusammen brauchen.

@@ -20,7 +20,13 @@ instance uniform float schirme_an : hint_range(0.0, 2.0) = 1.0;
 instance uniform float dunkel : hint_range(0.0, 1.0) = 0.0;
 instance uniform float tageslicht : hint_range(0.0, 1.0) = 1.0;
 /// 0 ist fabrikneu, 1 ist sehr abgenutzt.
-uniform float abnutzung : hint_range(0.0, 1.0) = 0.22;
+uniform float abnutzung : hint_range(0.0, 1.0) = 0.05;
+/// Farbslots (skripte/kleidung.gd): Der Spieler wählt slotfarbe. slotvorgabe ist die Farbe, mit der das Modell gebaut ist.
+/// Ist eine Stelle im Modell heller oder dunkler als die Vorgabe, bleibt sie das auch in der neuen Farbe.
+uniform bool farbslot = false;
+/// Beide kommen als Vector3 so herein, wie der Bildschirm sie zählt. Mit source_color wären sie im einfachen Renderer falsch.
+uniform vec3 slotfarbe = vec3(1.0);
+uniform vec3 slotvorgabe = vec3(1.0);
 
 varying vec3 ort;
 varying vec3 richtung;
@@ -32,10 +38,21 @@ vec3 abgeben(vec3 licht) {
 	return OUTPUT_IS_SRGB ? mix(licht * 12.92, 1.055 * pow(licht, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, licht)) : licht;
 }
 
+vec3 linear(vec3 farbe) {
+	return mix(farbe / 12.92, pow((farbe + 0.055) / 1.055, vec3(2.4)), step(0.04045, farbe));
+}
+
 void vertex() {
 	ort = VERTEX;
 	richtung = NORMAL;
-	lack = mix(COLOR.rgb / 12.92, pow((COLOR.rgb + 0.055) / 1.055, vec3(2.4)), step(0.04045, COLOR.rgb));
+	lack = linear(COLOR.rgb);
+	if (farbslot) {
+		const vec3 HELL = vec3(0.2126, 0.7152, 0.0722);
+		float stufe = dot(lack, HELL) / dot(linear(slotvorgabe), HELL);
+		vec3 neu = linear(slotfarbe);
+		// Abgewetzte Kanten sind heller als die Fläche. Bei dunklen Farben sollen sie nicht grell werden.
+		lack = neu * min(stufe, 1.0) + max(stufe - 1.0, 0.0) * 0.5 * dot(neu, HELL);
+	}
 }
 
 void fragment() {

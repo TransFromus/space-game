@@ -17,7 +17,7 @@ import numpy as np
 
 from formen import (
     BLECH, HOLZ, HOLZ_HELL, LUFT, LUFT_TIEF, MOOS, MOOS_TIEF, PAPIER, PAPIER_MATT, SIGNAL, SIGNAL_DUNKEL, RUMPF, RUMPF_HELL, RUMPF_TIEF, STAHL, STOFF,
-    TINTE, TINTE_HELL, TINTE_RAND, Bau, abgewetzt, backen, drehmatrix, farbwert, lampe, speichern, versetzen, wuerfel,
+    TINTE, TINTE_HELL, TINTE_RAND, Bau, abgewetzt, backen, drehmatrix, farbwert, lampe, normalen, speichern, versetzen, wuerfel,
 )
 
 # Innen: halbe Breite hinten und auf der Brücke. Ab der Höhe KNICK wird die Wand schräg.
@@ -351,44 +351,50 @@ def werkbank():
 
 
 def kleiderschrank():
-    """Innen hängt der Raumanzug, oben liegt der Helm. Die Türen sind ein eigenes Modell, damit sie aufgehen."""
+    """Links hängt der Raumanzug (schrankanzug), der Helm liegt im Spiel oben auf dem Brett (szenen/innenraum.tscn).
+    Die Türen sind eigene Modelle, damit sie aufgehen."""
     r = Raum()
     r.kasten((-0.6, 0.6), (0, 0.1), (-0.52, 0), TINTE_HELL, 0.01, "y-")
     r.kasten((-0.62, 0.62), (2.04, 2.14), (-0.56, 0), TINTE_RAND, 0.015)
     for s in (-1, 1):
         r.kasten((s * 0.6, s * 0.55), (0.1, 2.04), (-0.52, 0), PAPIER_MATT, 0.01, "y- y+")
     r.kasten((-0.55, 0.55), (0.1, 2.04), (-0.05, 0), BLECH, 0, "y- y+ x- x+")
-    r.kasten((-0.55, 0.55), (1.62, 1.66), (-0.5, -0.05), STAHL, 0.01, "x- x+ z+")
-    r.zylinder((-0.55, 1.54, -0.27), 0.014, 1.1, STAHL, 8, 0.002, achse="x")
-    r.kasten((-0.5, 0.1), (2.01, 2.04), (-0.4, -0.3), WARM, 0, "y+", leuchten=(2.2, 0))
-    r.licht((-0.1, 2.0, -0.35), 0.35, 0, (0.5, 0, 0.08))
-    # Der Anzug
-    for a, b, h, z, ton in (((-0.42, 0.02), (0.92, 1.44), 0.05, (-0.37, -0.17), PAPIER), ((-0.53, -0.43), (0.84, 1.42), 0.03, (-0.35, -0.19), PAPIER),
-                            ((0.03, 0.13), (0.84, 1.42), 0.03, (-0.35, -0.19), PAPIER), ((-0.41, -0.215), (0.3, 0.9), 0.03, (-0.36, -0.18), PAPIER),
-                            ((-0.185, 0.01), (0.3, 0.9), 0.03, (-0.36, -0.18), PAPIER), ((-0.36, -0.04), (0.98, 1.38), 0.03, (-0.17, -0.07), SIGNAL),
-                            ((-0.31, -0.09), (1.1, 1.28), 0.012, (-0.39, -0.36), TINTE_RAND), ((-0.43, 0.03), (0.9, 0.96), 0.012, (-0.385, -0.155), SIGNAL),
-                            ((-0.4, -0.22), (0.1, 0.29), 0.03, (-0.43, -0.17), TINTE_RAND), ((-0.18, 0.0), (0.1, 0.29), 0.03, (-0.43, -0.17), TINTE_RAND)):
-        r.kasten(a, b, z, ton, h)
-    r.drehkoerper([(0, 0), (0.12, 0), (0.16, 0.05), (0.17, 0.14), (0.14, 0.23), (0.07, 0.28), (0, 0.29)], (-0.25, 1.665, -0.27), PAPIER, 12)
-    r.kasten((-0.35, -0.15), (1.73, 1.87), (-0.455, -0.4), SIGNAL_DUNKEL, 0.03)
+    # Oben ist die Rückwand dicker, dahinter beginnt die Schräge der Schiffswand.
+    r.kasten((-0.55, 0.55), (1.6, 2.04), (-0.15, -0.05), BLECH, 0, "y- y+ x- x+ z+")
+    r.kasten((-0.55, 0.55), (1.56, 1.6), (-0.5, -0.05), STAHL, 0.01, "x- x+ z+")
+    r.zylinder((-0.55, 1.5, -0.27), 0.014, 0.77, STAHL, 8, 0.002, achse="x")
+    r.kasten((-0.5, 0.5), (2.015, 2.04), (-0.46, -0.38), WARM, 0, "y+", leuchten=(2.2, 0))
+    r.licht((0, 2.0, -0.42), 0.22, 0, (0.9, 0, 0.06))
+    # Eine schmale Leuchte unter dem Brett, damit auch der Anzug Licht bekommt
+    r.kasten((-0.5, 0.18), (1.54, 1.56), (-0.47, -0.43), WARM, 0, "y+", leuchten=(2.2, 0))
+    r.licht((-0.16, 1.52, -0.47), 0.12, 0, (0.6, 0, 0.03))
     # Rechts Fächer mit Wäsche
-    r.kasten((0.16, 0.19), (0.1, 1.62), (-0.5, -0.05), STAHL, 0.008, "y- y+ z+")
+    r.kasten((0.22, 0.25), (0.1, 1.56), (-0.5, -0.05), STAHL, 0.008, "y- y+ z+")
     for h in (0.55, 1.03):
-        r.kasten((0.19, 0.55), (h, h + 0.03), (-0.49, -0.05), STAHL, 0.008, "x- x+ z+")
+        r.kasten((0.25, 0.55), (h, h + 0.03), (-0.49, -0.05), STAHL, 0.008, "x- x+ z+")
     for h, ton in ((0.1, TINTE_RAND), (0.18, STOFF), (0.26, TINTE_RAND), (0.58, PAPIER), (0.66, STOFF), (0.74, PAPIER_MATT), (1.06, LUFT_TIEF), (1.14, SIGNAL_DUNKEL)):
-        r.kasten((0.23, 0.51), (h, h + 0.075), (-0.42, -0.12), ton, 0.02, "y-")
-    r.kasten((0.15, 0.47), (1.66, 1.88), (-0.42, -0.14), MOOS_TIEF, 0.04, "y-")
+        r.kasten((0.275, 0.525), (h, h + 0.075), (-0.42, -0.12), ton, 0.02, "y-")
+    r.kasten((0.15, 0.47), (1.6, 1.82), (-0.42, -0.14), MOOS_TIEF, 0.04, "y-")
     return r
 
 
-def schranktuer():
-    """Die linke Tür. Ihr Scharnier ist der Nullpunkt, sie reicht von dort nach rechts (+x)."""
+def schrankanzug():
+    """Der leere Raumanzug auf dem Bügel. Seine Farben kann man im Spiel ändern."""
+    from geraete import astronaut
+
+    r = astronaut(haengt=True)
+    r.ecken = [e * 0.9 + [-0.165, 0.103, -0.27] for e in r.ecken]
+    return r
+
+
+def schranktuer(s=1):
+    """Die linke Tür, mit s=-1 die rechte. Ihr Scharnier ist der Nullpunkt, die linke reicht von dort nach rechts (+x)."""
     r = Raum()
     r.kasten((0, 0.592), (0.1, 2.03), (-0.03, 0), PAPIER_MATT, 0.01)
     r.tafel([(0.55, 0.16, -0.03), (0.04, 0.16, -0.03), (0.04, 1.97, -0.03), (0.55, 1.97, -0.03)], lambda i, j: LUFT_TIEF if j == 1 else PAPIER,
             1, (0, 0.42, 0.5, 1), dicke=0.012, fuge=None, zu=(0.3, 1, -9))
     r.kasten((0.5, 0.54), (0.95, 1.2), (-0.09, -0.04), SIGNAL, 0.01)
-    return r
+    return Raum().einfuegen(r, spiegeln=s < 0)
 
 
 def generator():
@@ -867,7 +873,8 @@ def einrichtung():
         r.kasten((-0.34, 0.34), (DECKE - 0.17, DECKE), (z - 0.05, z + 0.05), SIGNAL, 0.015, "y+")
     for x, ton in ((-0.42, STAHL), (-0.54, SIGNAL_DUNKEL), (0.42, STAHL), (0.52, TINTE)):
         r.rohr([(x, DECKE - 0.07, HECK - 0.03), (x, DECKE - 0.07, TECHNIK + 0.14)], 0.032, ton, 8, 0.7)
-    rohrbuendel(r, HECK - 0.03, TECHNIK + 0.14, -1, BREIT)
+    # Links enden die Rohre am Kleiderschrank, sonst sähe man sie in ihm.
+    rohrbuendel(r, 0.97, TECHNIK + 0.14, -1, BREIT)
     r.einfuegen(regal(2.6), LINKS, (-BREIT + 0.05, 0, -0.86))
     r.einfuegen(generator(), RECHTS, (BREIT - 0.05, 0, 1.62))
     # Neben der Werkbank ein Fass und Kisten
@@ -1279,6 +1286,30 @@ def heraus(ergebnis, drehung, ort):
 # Möbel mit eigenem Verhalten im Spiel. Dieselben Plätze stehen in szenen/innenraum.tscn.
 PLATZ_WERKBANK, PLATZ_SCHRANK, PLATZ_TUER = (RECHTS, (BREIT - 0.05, 0, -1.42)), (LINKS, (-BREIT + 0.05, 0, 1.55)), (0, (-1.0, 0, -7.4))
 
+# So weit gehen die Schranktüren auf, in Grad. Dieselbe Zahl steht in skripte/kleiderschrank.gd.
+SCHRANK_OFFEN = 109
+
+
+def schrank_backen(innen, moebel, haut, zu, strahlen):
+    """Der Kleiderschrank und sein Inhalt bekommen das Licht bei offenen Türen, denn nur dann sieht man hinein.
+
+    Bei den Türen gilt das für die Innenseite und die Kanten. Ihre Außenseite sieht man vor allem, wenn sie zu sind. zu ist
+    deshalb das Ergebnis der geschlossenen Türen.
+    """
+    schrank, anzug = hinein(kleiderschrank(), *PLATZ_SCHRANK), hinein(schrankanzug(), *PLATZ_SCHRANK)
+    platz = [(s, (-s * 0.6, 0, -0.52)) for s in (1, -1)]
+    offen = [hinein(Raum().einfuegen(schranktuer(s), s * SCHRANK_OFFEN, ort), *PLATZ_SCHRANK) for s, ort in platz]
+    flaechen = anzug.nach_slots()
+    ziele = [schrank, *offen, *flaechen.values(), innen, moebel]
+    fertig = backen(ziele, [haut], [l for z in (schrank, innen, moebel, haut) for l in z.lampen], strahlen, boden=-0.75, feinheit=1 if strahlen < 50 else 2)
+    speichern("kleiderschrank", heraus(fertig[0], *PLATZ_SCHRANK))
+    speichern("schrankanzug", *[(*heraus(f, *PLATZ_SCHRANK), stoff) for f, stoff in zip(fertig[3:], flaechen)])
+    for (s, ort), aussen_, auf in zip(platz, zu, fertig[1:]):
+        aussen_ = heraus(heraus(aussen_, *PLATZ_SCHRANK), 0, ort)
+        auf = heraus(heraus(auf, *PLATZ_SCHRANK), s * SCHRANK_OFFEN, ort)
+        vorn, hinten = normalen(aussen_[0])[0][:, 2] < -0.3, normalen(auf[0])[0][:, 2] >= -0.3
+        speichern("schranktuer" if s > 0 else "schranktuer_rechts", [np.concatenate([a[vorn], b[hinten]]) for a, b in zip(aussen_, auf)])
+
 
 def alles_bauen(strahlen):
     innen, moebel, haut = huelle(), einrichtung(), rumpf()
@@ -1286,18 +1317,15 @@ def alles_bauen(strahlen):
     # Schiebetür und Luke sind im Spiel meistens offen. Deshalb werfen sie keinen Schatten auf ihre Rahmen und
     # bekommen ihr eigenes Licht erst danach.
     klappen = [hinein(tuer(), *PLATZ_TUER), luke()]
-    # Die Schranktüren sind offen und zu. Eingerechnet wird der geschlossene Schrank mit einem Spalt Licht.
-    links = Raum().einfuegen(schranktuer(), 0, (-0.6, 0, -0.52))
-    einzeln.append(hinein(links, *PLATZ_SCHRANK))
+    # Der Raum bekommt sein Licht bei geschlossenem Schrank.
+    einzeln += [hinein(Raum().einfuegen(schranktuer(s), 0, (-s * 0.6, 0, -0.52)), *PLATZ_SCHRANK) for s in (1, -1)]
     ziele = [innen, moebel, *einzeln]
     lampen = [l for z in ziele + klappen + [haut] for l in z.lampen]
     fertig = backen(ziele, [haut], lampen, strahlen, boden=-0.75, feinheit=1 if strahlen < 50 else 3)
     speichern("innen_huelle", fertig[0], fensterglas())
     speichern("innen_einrichtung", fertig[1])
     speichern("werkbank", heraus(fertig[2], *PLATZ_WERKBANK))
-    speichern("kleiderschrank", heraus(fertig[3], *PLATZ_SCHRANK))
-    e, f, l = heraus(fertig[4], *PLATZ_SCHRANK)
-    speichern("schranktuer", (e - [-0.6, 0, -0.52], f, l))
+    schrank_backen(innen, moebel, haut, fertig[4:6], strahlen)
     fertig = backen([*klappen, innen, moebel], [haut], lampen, min(strahlen, 64), boden=-0.75, feinheit=1)
     speichern("innen_tuer", heraus(fertig[0], *PLATZ_TUER))
     speichern("schiff_luke", fertig[1])
@@ -1321,4 +1349,4 @@ def alles_bauen(strahlen):
 
 
 if __name__ == "__main__":
-    alles_bauen(24 if "grob" in sys.argv else 128)
+    alles_bauen(24 if "grob" in sys.argv else 192)

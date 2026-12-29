@@ -42,6 +42,21 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
+"geist": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://szenen/material/geist.tres",
+"use_external/path": "res://szenen/material/geist.tres"
+},
+"geist_licht": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://szenen/material/geist_licht.tres",
+"use_external/path": "res://szenen/material/geist_licht.tres"
+},
+"geist_ring": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://szenen/material/geist_ring.tres",
+"use_external/path": "res://szenen/material/geist_ring.tres"
+},
 "lack": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://szenen/material/lack.tres",
