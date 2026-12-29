@@ -22,6 +22,9 @@ func _input(event: InputEvent) -> void:
 	# Ist das Baumenü offen, schließt Esc zuerst das.
 	if baumenue and baumenue.visible:
 		return
+	# Steht das Spiel, ohne dass dieses Menü offen ist, dann ist ein Fenster offen, und Esc gehört ihm.
+	if get_tree().paused and not visible:
+		return
 	umschalten()
 	get_viewport().set_input_as_handled()
 

@@ -43,8 +43,19 @@ static func drohne(stufen: Dictionary = {}) -> Node3D:
 static func figur(stufen: Dictionary = {}) -> Node3D:
 	var ding := Node3D.new()
 	ding.add_child(modell("astronaut"))
+	ding.add_child(modell(Kleidung.helmmodell()))
 	Anbauten.auffrischen(ding, "Figur", stufen)
 	return ding
+
+
+## Der Begleiter mit seinen Augen, ohne dass er etwas tut.
+static func begleiter() -> Node3D:
+	var szene: Node = load("res://szenen/begleiter.tscn").instantiate()
+	var koerper: Node3D = szene.get_node("Koerper")
+	koerper.owner = null
+	szene.remove_child(koerper)
+	szene.free()
+	return koerper
 
 
 ## So sieht es aus, wenn man diese Verbesserung hat. Alles andere wird weggelassen, damit man den Unterschied sieht.

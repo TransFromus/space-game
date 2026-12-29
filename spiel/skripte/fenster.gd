@@ -10,9 +10,10 @@ var bestand := HBoxContainer.new()
 var info := schild("", "Klein")
 var dunkel := ColorRect.new()
 
-@onready var spieler: Spieler = $"../Spieler"
-@onready var abflug: Abflug = $"../Abflug"
-@onready var ankunft: Ankunft = $"../Ankunft"
+## Diese drei gibt es nur auf einem Planeten. Der Kleiderschrank hat sein Fenster auch in der Lobby.
+@onready var spieler: Spieler = get_node_or_null("../Spieler")
+@onready var abflug: Abflug = get_node_or_null("../Abflug")
+@onready var ankunft: Ankunft = get_node_or_null("../Ankunft")
 
 
 func _ready() -> void:
