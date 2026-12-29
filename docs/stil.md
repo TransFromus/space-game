@@ -16,7 +16,7 @@ Vorlage für den Look ist `docs/referenz/stil-referenz.png`. Das Bild ist nur zu
 | Was | Farben | Wo sie stehen |
 | --- | --- | --- |
 | Himmel am Horizont, darüber, ganz oben | Pfirsich `#F8AD83`, Rosa `#F7BCB0`, helles Creme-Rosa `#FDE4D6` | `spiel/planeten/planet_1.tres` |
-| Sonnenlicht und Sonnenscheibe | `#FFC48C`, `#FF9A52` | `spiel/planeten/planet_1.tres` |
+| Sonnenlicht und Sonnenscheibe | `#FFCD9F`, `#FF9A52` | `spiel/planeten/planet_1.tres` |
 | Dunst | `#F3B596` | `spiel/planeten/planet_1.tres` |
 | Meer flach, Meer tief, Schaum | Türkis `#8FD6C7`, Blaugrün `#338F99`, Creme `#FFF7EB` | `spiel/shader/wasser.gdshader` |
 | Sand | `#E6C499` | `spiel/shader/boden.gdshader` |
@@ -45,6 +45,7 @@ Die Strahlen der Laser behalten ihre eigenen Farben, weil man sie daran erkennt.
 - Helles Umgebungslicht in Rosa, damit Schatten weich und farbig bleiben.
 - Im Schiff und an den Geräten ist das Lampenlicht eingerechnet. Echte Lichter gibt es drinnen nur für das, was sich bewegt: Figur, Hände, Türen.
 - Ein Gerät, das aus ist, hat dunkle Lampen und dunkle Bildschirme.
+- Im Weltraum sind die dunklen Ecken (SSAO) aus. Im Schiff stehen sie schon im Modell.
 - In Höhlen scheinen Sonne und Fülllicht nicht. Das Tageslicht vom Eingang ist in den Fels eingerechnet, echte Lichter sind nur die zwei Helmlampen.
 
 ## Eine Umgebung für alles
@@ -53,7 +54,7 @@ Titelbild, Lobby, Vorspann und alle Planeten benutzen dieselbe Szene `spiel/szen
 | Datei | Himmel | Besonderheit |
 | --- | --- | --- |
 | `planet_1.tres` | Pfirsich bis Creme-Rosa | gilt für den ersten Planeten und das Titelbild |
-| `weltraum.tres` | dunkles Blau mit einem Schimmer Pflaume | Sterne, kein Dunst. Gilt für Lobby und Vorspann |
+| `weltraum.tres` | dunkles Blau mit einem Schimmer Pflaume | Sterne, kein Dunst. Die Planeten sind Kugeln aus ebenen Dreiecken. Gilt für Lobby und Vorspann |
 
 Ein neuer Planet braucht nur eine Kopie von `planet_1.tres` mit anderen Farben und den Pfad dazu bei `stil` in `spiel/skripte/planeten.gd`.
 
@@ -83,6 +84,7 @@ Möbel ohne Aufgabe gibt es nicht. Wer etwas dazustellt, überlegt zuerst, wofü
 
 ## Natur
 - Jede Baumart erkennt man am Umriss: Eiche breit, Birke schmal mit weißem Stamm, Fichte spitz, Kiefer hoch mit flachen Wolken obenauf, Ahorn orange oder rosa.
+- Büsche bestehen aus vielen kleinen Ballen und sind immer grün, damit man sie nicht für Steine hält.
 - Baumkronen sind kantige Ballen, unten dunkler und oben heller. Einzelne Blätter gibt es nicht.
 - Steine sind große ebene Flächen in einer Farbe. Was nach oben zeigt, ist heller.
 - **Erz muss man auf einen Blick finden:** Eisen ist leuchtend rostorange, Kohle dunkelblau mit hellen Kanten. Beides schimmert etwas.
@@ -101,6 +103,7 @@ Möbel ohne Aufgabe gibt es nicht. Wer etwas dazustellt, überlegt zuerst, wofü
 - Alle Knöpfe, Balken, Fenster und Schriften kommen aus `spiel/oberflaeche.tres`. Einzelne Szenen legen keine eigenen Farben oder Schriftgrößen fest.
 - Fenster sind blau-grau, Schrift ist creme. Auf Orange steht dunkle Schrift.
 - Flache Flächen, dünner Rand, Ecken mit 6 Bildpunkten Rundung. Keine Schatten, keine Verläufe.
+- Der Spielname auf dem Titelbild ist dunkel auf hellem Himmel.
 - Schrift ohne Fenster hat einen dunklen Rand, sonst liest man sie auf dem hellen Himmel nicht.
 - Schriftgrößen: Großtitel 56, Titel 26, Überschrift 19, Anzeige 18, normal 16, kleine Anzeige 15, klein 13, winzig 11.
 - Leben und Sauerstoff: rechteckige Leiste mit dunklem Rand und einem Strich bei jedem Viertel. Leben ist die dickere in Orange, Sauerstoff die dünnere in Türkis.
