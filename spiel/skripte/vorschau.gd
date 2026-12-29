@@ -30,8 +30,8 @@ func _init(groesse: Vector2) -> void:
 		_umgebung = Environment.new()
 		_umgebung.background_mode = Environment.BG_CLEAR_COLOR
 		_umgebung.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-		_umgebung.ambient_light_color = Color(0.75, 0.8, 0.9)
-		_umgebung.ambient_light_energy = 0.7
+		_umgebung.ambient_light_color = Color(0.98, 0.88, 0.87)
+		_umgebung.ambient_light_energy = 0.95
 	_kamera.environment = _umgebung
 	_kamera.fov = 30.0
 	# Sonst gleitet sie von der Lage des vorigen Bildes in die neue.
@@ -39,6 +39,7 @@ func _init(groesse: Vector2) -> void:
 	_raum.add_child(_kamera)
 	var sonne := DirectionalLight3D.new()
 	sonne.basis = Basis.looking_at(Vector3(0.6, -1.0, -0.8))
+	sonne.light_color = Color(1.0, 0.86, 0.72)
 	sonne.light_energy = 1.2
 	_raum.add_child(sonne)
 	texture = _raum.get_texture()

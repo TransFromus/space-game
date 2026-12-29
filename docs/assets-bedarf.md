@@ -10,7 +10,7 @@ Was dem Spiel noch fehlt, und wie neue Dateien klingen und aussehen müssen, dam
 | Text: Art der Fehlfunktion | Bordcomputer im Vorspann, bei Sekunde 6 | ein kurzer Satz, danach Aufnahme `audio/voice/computer/intro_2` | sachlich, kurze Wörter |
 | Text: Vorgeschichte | Bordcomputer im Vorspann, bei Sekunde 10 | ein kurzer Satz, danach Aufnahme `audio/voice/computer/intro_3` | sachlich, macht neugierig |
 | Name des Begleiters | Steht vor allem, was er sagt. „Geist“ ist nur ein Platzhalter und heißt in Destiny 2 auch so | ein Wort | kurz, gut auszusprechen |
-| Oberfläche des Begleiters | Aussehen der kleinen Figur auf der Hand | eine Farbskizze oder Beschreibung reicht | Luftblau aus der Palette, matt |
+| Farbslots für Anzug und Begleiter | Eigene Farben für die zwei Akzente (Nachtrag 2 ist nicht angekommen) | welche Slots es gibt und welche Farben man wählen darf | Weiß bleibt, nur die Akzente wechseln. Bis dahin Orange und Türkis |
 | Name des Spiels und Schriftzug | Titelbild, Fenster, Programmsymbol. „Space Game“ ist ein Arbeitstitel | SVG oder PNG, durchsichtig, mindestens 2000 Bildpunkte breit | Papier auf Tinte, keine Verläufe |
 | Name, Inhalt und Preis der Erweiterungen | Tafeln der gesperrten Planeten in der Lobby | Text | – |
 | Himmel und Licht weiterer Planeten | Je Planet eine Datei wie `planeten/planet_1.tres` | sechs Farben und ein paar Zahlen, siehe docs/stil.md | – |
@@ -108,3 +108,14 @@ Die Platzhalter rechnet `werkzeuge/geraeusche.py` aus. Legt man eine bessere Auf
 
 - Die Texte des Bordcomputers stehen in `spiel/skripte/sprueche.gd` unter `COMPUTER`, der Abspann in `spiel/skripte/abspann.gd` unter `ZEILEN`.
 - Im Abspann läuft die Musik vom Abflug weiter. Ein eigenes Stück ist nicht nötig.
+
+## 8. Vor dem Verkauf klären: Rechte an KI-Dateien
+**Stand: offen.** Diese Prüfung muss fertig sein, bevor das Spiel verkauft wird. Sie ersetzt keine Rechtsberatung.
+
+| Was | Woher | Was zu klären ist | Stand |
+| --- | --- | --- | --- |
+| Stilvorlage `docs/referenz/stil-referenz.png` | mit KI erzeugtes Bild | Mit welchem Werkzeug und Tarif wurde es gemacht, und darf man es geschäftlich nutzen? Ähnelt es einem bekannten Spiel oder Kunstwerk zu sehr? | offen. Das Bild selbst liegt noch nicht im Projekt. Es ist nur Vorlage und steckt nirgends im Spiel |
+| Bild für die Werbung | – | Die Vorlage nicht für Shopseite, Trailer oder Titelbild benutzen. Dafür Bilder aus dem Spiel nehmen | als Regel festgelegt |
+| Stimmen, Musik und Geräusche mit KI | Higgsfield, siehe `spiel/assets/LIZENZ.md` | Vor dem Verkauf die Nutzungsbedingungen noch einmal lesen, sie können sich ändern. Musik darf nicht einzeln zum Herunterladen angeboten werden | am 28.12.2026 geprüft, vor dem Verkauf wiederholen |
+| Kennzeichnung im Shop | – | Shops wie Steam fragen, ob ein Spiel KI-Inhalte enthält. Stimmen, Musik und einige Geräusche müssen dort angegeben werden | offen |
+| Modelle, Farben, Himmel, Wolken, Meer, Vorschaubilder | eigene Skripte in `werkzeuge/` und eigene Shader | nichts, hier steckt kein KI-Bild und keine fremde Datei drin | erledigt |

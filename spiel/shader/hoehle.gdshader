@@ -9,9 +9,9 @@ render_mode cull_disabled, ambient_light_disabled;
 #include "res://shader/hoehlenlicht.gdshaderinc"
 
 uniform sampler2D muster : filter_linear_mipmap_anisotropic, repeat_enable;
-uniform vec3 kantenfarbe : source_color = vec3(0.70, 0.71, 0.66);
-uniform vec3 moos : source_color = vec3(0.26, 0.36, 0.17);
-uniform vec3 moos_hell : source_color = vec3(0.42, 0.51, 0.24);
+uniform vec3 kantenfarbe : source_color = vec3(0.86, 0.79, 0.74);
+uniform vec3 moos : source_color = vec3(0.47, 0.56, 0.38);
+uniform vec3 moos_hell : source_color = vec3(0.64, 0.71, 0.45);
 /// Farbe und Dichte des Nebels draußen, setzt umgebung.gd.
 uniform vec3 nebelfarbe : source_color = vec3(0.64, 0.75, 0.82);
 uniform float nebeldichte = 0.0014;
@@ -42,9 +42,9 @@ void fragment() {
 	vec2 stelle = w.y > max(w.x, w.z) ? ort.xz : (w.x > w.z ? ort.zy : ort.xy);
 	float nah = texture(muster, stelle * 0.42).b - 0.5;
 	float weit = texture(muster, stelle.yx * 0.09 + 0.3).b - 0.5;
-	vec3 farbe = fels * (1.0 + nah * 0.75 + weit * 0.5);
+	vec3 farbe = fels * (1.0 + nah * 0.14 + weit * 0.18);
 	float kante = min(UV.y, min(UV2.x, UV2.y));
-	farbe = mix(farbe, kantenfarbe * (0.85 + nah), smoothstep(0.05, 0.015, kante + nah * 0.1 + max(weit, 0.0) * 0.12) * mix(0.26, 0.45, offen));
+	farbe = mix(farbe, kantenfarbe * (0.92 + nah * 0.3), smoothstep(0.05, 0.015, kante + nah * 0.1 + max(weit, 0.0) * 0.12) * mix(0.26, 0.45, offen));
 	// Moos wächst oben auf den Steinen und nur, wo Tageslicht hinkommt.
 	vec4 fleck = texture(muster, ort.xz * 0.31) - 0.5;
 	float gruen = smoothstep(0.62, 0.74, richtung.y + fleck.g * 0.75) * smoothstep(0.14, 0.3, COLOR.a + fleck.b * 0.25) * smoothstep(0.1, 0.35, ort.y);

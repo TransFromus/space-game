@@ -27,9 +27,9 @@ const LISTE: Array[Dictionary] = [
 		"text": "[Platzhalter: Name, Inhalt und Preis der ersten Erweiterung]",
 		"ort": Vector3(1900, 520, -4300), "radius": 420.0,
 		"farben": {
-			"meer_tief": Color(0.23, 0.07, 0.03), "meer_flach": Color(0.42, 0.16, 0.07),
-			"land_tief": Color(0.55, 0.26, 0.11), "land_hoch": Color(0.72, 0.45, 0.24),
-			"rand": Color(1.0, 0.55, 0.3), "wolken": 0.15, "versatz": 31.0,
+			"meer_tief": Color(0.62, 0.36, 0.33), "meer_flach": Color(0.80, 0.51, 0.42),
+			"land_tief": Color(0.88, 0.62, 0.45), "land_hoch": Color(0.95, 0.79, 0.60),
+			"rand": Color(1.0, 0.76, 0.58), "wolken": 0.15, "versatz": 31.0,
 		},
 	},
 	{
@@ -37,9 +37,9 @@ const LISTE: Array[Dictionary] = [
 		"text": "[Platzhalter: Name, Inhalt und Preis der zweiten Erweiterung]",
 		"ort": Vector3(-2700, 260, -4900), "radius": 520.0,
 		"farben": {
-			"meer_tief": Color(0.10, 0.08, 0.28), "meer_flach": Color(0.20, 0.22, 0.50),
-			"land_tief": Color(0.45, 0.55, 0.72), "land_hoch": Color(0.80, 0.86, 0.95),
-			"rand": Color(0.65, 0.5, 1.0), "wolken": 0.5, "versatz": 77.0,
+			"meer_tief": Color(0.42, 0.40, 0.64), "meer_flach": Color(0.58, 0.59, 0.80),
+			"land_tief": Color(0.70, 0.77, 0.88), "land_hoch": Color(0.92, 0.93, 0.97),
+			"rand": Color(0.85, 0.76, 0.96), "wolken": 0.5, "versatz": 77.0,
 		},
 	},
 ]
@@ -56,3 +56,49 @@ static func stil() -> Planetenstil:
 ## Die Rohstoffe, die man auf dem aktuellen Planeten finden kann.
 static func rohstoffe() -> Array:
 	return LISTE[aktuell].rohstoffe
+
+
+## Eine Planetenkugel aus gleich großen, ebenen Dreiecken. Sie entsteht aus einem Zwanzigflächner, dessen Dreiecke
+## mehrmals geviertelt werden.
+static func kugel(radius: float, farbe: Material, stufen: int = 4) -> ArrayMesh:
+	var g := (1.0 + sqrt(5.0)) / 2.0
+	var ecken: Array[Vector3] = [
+		Vector3(-1, g, 0), Vector3(1, g, 0), Vector3(-1, -g, 0), Vector3(1, -g, 0), Vector3(0, -1, g), Vector3(0, 1, g),
+		Vector3(0, -1, -g), Vector3(0, 1, -g), Vector3(g, 0, -1), Vector3(g, 0, 1), Vector3(-g, 0, -1), Vector3(-g, 0, 1),
+	]
+	var punkte := PackedVector3Array()
+	for nummer: int in [
+		0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8,
+		3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1,
+	]:
+		punkte.append(ecken[nummer].normalized())
+	for stufe in stufen:
+		var feiner := PackedVector3Array()
+		for i in range(0, punkte.size(), 3):
+			var a := punkte[i]
+			var b := punkte[i + 1]
+			var c := punkte[i + 2]
+			var ab := (a + b).normalized()
+			var bc := (b + c).normalized()
+			var ca := (c + a).normalized()
+			feiner.append_array([a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca])
+		punkte = feiner
+	var senkrechte := PackedVector3Array()
+	senkrechte.resize(punkte.size())
+	for i in range(0, punkte.size(), 3):
+		# Godot zählt die Ecken einer Vorderseite im Uhrzeigersinn.
+		var b := punkte[i + 1]
+		punkte[i + 1] = punkte[i + 2]
+		punkte[i + 2] = b
+		var mitte := (punkte[i] + punkte[i + 1] + b).normalized()
+		for k in 3:
+			punkte[i + k] *= radius
+			senkrechte[i + k] = mitte
+	var felder := []
+	felder.resize(Mesh.ARRAY_MAX)
+	felder[Mesh.ARRAY_VERTEX] = punkte
+	felder[Mesh.ARRAY_NORMAL] = senkrechte
+	var netz := ArrayMesh.new()
+	netz.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, felder)
+	netz.surface_set_material(0, farbe)
+	return netz

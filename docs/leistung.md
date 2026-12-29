@@ -17,32 +17,51 @@ Die Stufe wählt man in den Einstellungen. Alle Werte stehen in `spiel/skripte/g
 | Modelle werden in der Ferne einfacher | früh | normal | spät |
 
 ## Messwerte bei mittlerer Grafik, 1920 × 1080
-| Ort | Zeichenaufrufe | Dreiecke | Dreiecke für Schatten | Prozessor, Zeichnen vorbereiten |
-| --- | --- | --- | --- | --- |
-| Lobby, Gang | 8 | 411.000 | 99.000 | 0,4 ms |
-| Lobby, Brücke | 6 | 404.000 | 99.000 | 0,4 ms |
-| Schiff auf dem Planeten, Gang | 194 | 772.000 | 1.398.000 | 1,6 ms |
-| Vor dem Schiff | 197 | 813.000 | 1.432.000 | 1,4 ms |
-| Blick über die Insel | 162 | 331.000 | 905.000 | 1,2 ms |
-| Im Wald | 242 | 885.000 | 1.030.000 | 1,5 ms |
-| Vor der ersten Höhle | 174 | 330.000 | 873.000 | 1,9 ms |
-| In der ersten Höhle | 198 | 446.000 | 811.000 | 1,2 ms |
-| In der großen Höhle, Helmlampen an | 205 | 459.000 | 924.000 | 1,3 ms |
-| Vor der Höhle mit See | 194 | 1.137.000 | 912.000 | 1,3 ms |
-| In der Höhle mit See, Helmlampen an | 87 | 280.000 | 756.000 | 0,7 ms |
-| Im Cockpit, am Boden | 202 | 721.000 | 1.467.000 | 1,8 ms |
-| Rundflug, Mitte der Insel | 181 | 715.000 | 1.307.000 | 1,1 ms |
-| Rundflug, von der Küste zur Insel | 231 | 1.076.000 | 1.308.000 | 1,3 ms |
-| Endsequenz, die ganze Insel im Bild | 194 | 1.079.000 | 1.124.000 | 1,1 ms |
+Stand nach Nachtrag 4 (neuer Look), 29.12.2026.
 
-- Die Spiellogik braucht 1,2 ms pro Bild, mit Anzeige und Grafikaufrufen 3 ms. Der Prozessor (Xeon mit 2,1 GHz) ist dabei langsamer als ein üblicher Spielerechner.
-- Grafikspeicher: 206 MB bei Mittel, 459 MB bei Hoch, Höhlen eingerechnet. Eine RTX 2060 hat 6 GB.
+| Ort | Zeichenaufrufe | Aufrufe für Schatten | Dreiecke | Dreiecke für Schatten | Prozessor, Zeichnen vorbereiten |
+| --- | --- | --- | --- | --- | --- |
+| Lobby, Gang | 8 | 2 | 401.000 | 96.000 | 0,3 ms |
+| Lobby, Brücke | 6 | 2 | 394.000 | 96.000 | 0,3 ms |
+| Schiff auf dem Planeten, Gang | 233 | 1.266 | 728.000 | 1.557.000 | 2,3 ms |
+| Vor dem Schiff | 239 | 1.338 | 796.000 | 1.589.000 | 2,8 ms |
+| Blick über die Insel | 212 | 613 | 313.000 | 883.000 | 1,6 ms |
+| Im Wald | 288 | 769 | 804.000 | 1.046.000 | 3,0 ms |
+| Vor der ersten Höhle | 211 | 601 | 333.000 | 870.000 | 2,0 ms |
+| In der ersten Höhle | 259 | 365 | 386.000 | 804.000 | 1,3 ms |
+| In der großen Höhle, Helmlampen an | 246 | 714 | 402.000 | 953.000 | 1,8 ms |
+| Vor der Höhle mit See | 261 | 673 | 979.000 | 909.000 | 1,9 ms |
+| In der Höhle mit See, Helmlampen an | 116 | 147 | 297.000 | 757.000 | 1,2 ms |
+| Im Cockpit, am Boden | 234 | 1.328 | 695.000 | 1.563.000 | 2,9 ms |
+| Rundflug, Mitte der Insel | 214 | 1.062 | 698.000 | 1.474.000 | 2,5 ms |
+| Rundflug, von der Küste zur Insel | 244 | 592 | 900.000 | 1.268.000 | 2,1 ms |
+| Endsequenz, die ganze Insel im Bild | 199 | 288 | 906.000 | 1.106.000 | 1,8 ms |
+
+### Alter und neuer Look im Vergleich
+Beide Fassungen am selben Tag auf demselben Rechner gemessen, ohne Grafikkarte. Nur das Verhältnis zählt.
+
+| Ort | Ein Bild, alter Look | Ein Bild, neuer Look |
+| --- | --- | --- |
+| Lobby, Gang | 306 ms | 307 ms |
+| Lobby, Brücke | 209 ms | 229 ms |
+| Schiff auf dem Planeten, Gang | 783 ms | 788 ms |
+| Vor dem Schiff | 747 ms | 743 ms |
+| Blick über die Insel | 541 ms | 456 ms |
+| Im Wald | 714 ms | 681 ms |
+
+- Die Bäume sind einfacher geworden, das spart Dreiecke. Die tief stehende Sonne wirft dafür längere Schatten: Es gibt bis zu 2,7-mal so viele Aufrufe für Schatten, das kostet den Prozessor höchstens 1,5 ms mehr.
+- Der Profiler zeigte in der Lobby 70 ms für dunkle Ecken (SSAO), die dort schon im Modell stehen. Sie sind im Weltraum jetzt aus, das spart 15 bis 27 % der Zeit.
+
+- Die Spiellogik braucht mit Anzeige und Grafikaufrufen knapp 4 ms pro Bild, genauso viel wie vor Nachtrag 4. Der Prozessor (Xeon mit 2,1 GHz) ist dabei langsamer als ein üblicher Spielerechner.
+- Grafikspeicher: 242 MB bei Mittel, 501 MB bei Hoch, Höhlen eingerechnet. Eine RTX 2060 hat 6 GB.
 - Eine Kachel Pflanzen neu anlegen dauert 3 bis 4 ms, höchstens eine pro Bild. Auch beim schnellsten Rundflug ist die nächste leere Kachel immer mehr als 140 m entfernt.
 - Wer über die ganze Insel fliegt, hat am Ende etwa 4.400 Dinge mit eigenen Werten für die Grafik, zum Beispiel „Lampe an“ oder „verunreinigt“. Von Godot aus sind 4.096 erlaubt, in den Projekteinstellungen steht die Grenze jetzt auf 16.384 (`rendering/limits/global_shader_variables/buffer_size`, geteilt durch 16).
 
 Für eine Karte dieser Klasse sind das kleine Zahlen. Deshalb ist das Ziel zu erwarten, bewiesen ist es erst auf einem echten Rechner.
 
 ## Höhlen und Helmlampen
+Die Zeiten in diesem Abschnitt und im nächsten stammen aus der Zeit vor Nachtrag 4.
+
 - In einer Höhle hat die Grafikkarte nicht mehr zu tun als draußen: Für ein Bild braucht der Testrechner in der großen Höhle 440 ms und davor 476 ms, am See 324 und davor 581 ms.
 - Das Tageslicht ist in den Fels eingerechnet. In Höhlen gibt es deshalb keine echten Lichter und keine Schatten, die mitlaufen.
 - Weiter als etwa 80 m vom Eingang entfernt zeichnet das Spiel nur noch das Felsentor, dahinter eine schwarze Fläche.

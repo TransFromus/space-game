@@ -233,7 +233,7 @@ func _netz_bauen() -> void:
 			var hinten := _hoehen[i + PUNKTE if z < PUNKTE - 1 else i]
 			var normale := Vector3(links - rechts, 2.0 * SCHRITT, vorn - hinten).normalized()
 			normalen[i] = normale
-			var sand := 1.0 - smoothstep(0.35, 1.3, h)
+			var sand := 1.0 - smoothstep(0.9, 2.3, h)
 			var fels := maxf(1.0 - smoothstep(0.72, 0.86, normale.y), smoothstep(22.0, 32.0, h))
 			farben[i] = Color(sand, walddichte(ort.x, ort.y), fels)
 	var index := PackedInt32Array()

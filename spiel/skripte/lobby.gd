@@ -51,7 +51,9 @@ var _kugeln: Array[MeshInstance3D] = []
 @onready var figur: Lobbyfigur = $Figur
 @onready var weltall: Node3D = $Weltall
 @onready var pilotenkamera: Camera3D = $Pilotenkamera
-@onready var umgebung: Environment = $Umgebung.environment
+@onready var umgebung: Umgebung = $Umgebung
+@onready var _sonne: Basis = umgebung.sonne.basis
+@onready var _fuelllicht: Basis = umgebung.fuelllicht.basis
 @onready var anzeige: Lobbyanzeige = $Anzeige
 
 
@@ -84,17 +86,11 @@ func _ready() -> void:
 
 func _planet_bauen(eintrag: Dictionary) -> MeshInstance3D:
 	var kugel := MeshInstance3D.new()
-	var form := SphereMesh.new()
-	form.radius = eintrag.radius
-	form.height = eintrag.radius * 2.0
-	form.radial_segments = 128
-	form.rings = 64
 	var farbe := ShaderMaterial.new()
 	farbe.shader = preload("res://shader/planet.gdshader")
 	for name_: String in eintrag.farben:
 		farbe.set_shader_parameter(name_, eintrag.farben[name_])
-	form.material = farbe
-	kugel.mesh = form
+	kugel.mesh = Planeten.kugel(eintrag.radius, farbe)
 	kugel.position = eintrag.ort
 	kugel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	weltall.add_child(kugel)
@@ -203,7 +199,9 @@ func _lage() -> Transform3D:
 ## Dreht und verschiebt den Weltraum genau andersherum als das Schiff.
 func _weltall_stellen() -> void:
 	weltall.transform = _lage().affine_inverse()
-	umgebung.sky_rotation = weltall.transform.basis.get_euler()
+	umgebung.environment.sky_rotation = weltall.basis.get_euler()
+	umgebung.sonne.basis = weltall.basis * _sonne
+	umgebung.fuelllicht.basis = weltall.basis * _fuelllicht
 
 
 func abstand(nummer: int) -> float:

@@ -140,7 +140,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.106, 0.141, 0.188, 1)
+color = Color(0.227, 0.29, 0.361, 1)
 
 [node name="Text" type="Label" parent="Todesbild"]
 theme_type_variation = &"Titel"

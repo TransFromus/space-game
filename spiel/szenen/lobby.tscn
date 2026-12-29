@@ -3,7 +3,8 @@
 [ext_resource type="Script" path="res://skripte/lobby.gd" id="1"]
 [ext_resource type="PackedScene" path="res://szenen/lobbyfigur.tscn" id="2"]
 [ext_resource type="Script" path="res://skripte/lobbyanzeige.gd" id="3"]
-[ext_resource type="Environment" path="res://szenen/weltraum.tres" id="6"]
+[ext_resource type="PackedScene" path="res://szenen/umgebung.tscn" id="6"]
+[ext_resource type="Resource" path="res://planeten/weltraum.tres" id="stil"]
 [ext_resource type="PackedScene" path="res://szenen/innenraum.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://modelle/schiff_rumpf.glb" id="8"]
 [ext_resource type="PackedScene" path="res://modelle/schiff_luke.glb" id="9"]
@@ -13,18 +14,13 @@
 [node name="Lobby" type="Node3D"]
 script = ExtResource("1")
 
-[node name="Umgebung" type="WorldEnvironment" parent="."]
-environment = ExtResource("6")
+[node name="Umgebung" parent="." instance=ExtResource("6")]
+physics_interpolation_mode = 2
+stil = ExtResource("stil")
+schattenweite = 40.0
 
 [node name="Weltall" type="Node3D" parent="."]
 physics_interpolation_mode = 2
-
-[node name="Sonne" type="DirectionalLight3D" parent="Weltall"]
-transform = Transform3D(0.819, 0.236, -0.523, 0, 0.911, 0.411, 0.574, -0.337, 0.746, 0, 0, 0)
-light_energy = 1.6
-shadow_enabled = true
-directional_shadow_mode = 0
-directional_shadow_max_distance = 40.0
 
 [node name="Innenraum" parent="." instance=ExtResource("7")]
 

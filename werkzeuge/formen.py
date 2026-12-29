@@ -15,10 +15,14 @@ import numpy as np
 ZIEL = pathlib.Path(__file__).parent.parent / "spiel" / "modelle"
 
 # Die Palette aus spiel/skripte/farben.gd und ihre Stufen
-TINTE, TINTE_HELL, TINTE_RAND = "#1b2430", "#2b3746", "#4a586a"
-PAPIER, PAPIER_MATT, STAHL, BLECH = "#efe9dc", "#d3cdc0", "#8d9096", "#6b727c"
-SIGNAL, SIGNAL_DUNKEL, LUFT, LUFT_TIEF, MOOS, MOOS_TIEF = "#d9532c", "#8f3a22", "#5ba7c7", "#2f5f78", "#7a9e4b", "#4f6b35"
-HOLZ, HOLZ_HELL, STOFF = "#8a6442", "#b08a5e", "#5c6656"
+TINTE, TINTE_HELL, TINTE_RAND = "#2c3846", "#3d4c5e", "#5f7489"
+PAPIER, PAPIER_MATT, STAHL, BLECH = "#f3e8d8", "#dccdbb", "#8791a0", "#667284"
+SIGNAL, SIGNAL_DUNKEL, LUFT, LUFT_TIEF, MOOS, MOOS_TIEF = "#e98548", "#b8603c", "#56b5ad", "#347c80", "#93b47c", "#678a62"
+HOLZ, HOLZ_HELL, STOFF = "#a07a5a", "#c9a47c", "#8a8f86"
+# Wrack, Schiff von außen und Schiffsteile: dunkles Metall mit etwas Blau
+RUMPF, RUMPF_HELL, RUMPF_TIEF = "#4b5768", "#5d6a7c", "#3a4452"
+# Raumanzug und Begleiter. Alle farbigen Stellen des Anzugs benutzen nur diese zwei Akzente.
+ANZUG, ANZUG_MATT, AKZENT_1, AKZENT_2 = "#f7f3ec", "#ddd8d2", SIGNAL, LUFT
 
 wuerfel = np.random.default_rng(7)
 
@@ -44,7 +48,7 @@ def farbwert(text):
 def abgewetzt(farbe, wie_sehr=0.45):
     """Die Farbe einer Kante, an der man das blanke Blech ahnt."""
     f = farbwert(farbe)
-    return f * (1 - wie_sehr) + (f * 0.5 + farbwert("#c9c4b8") * 0.5) * wie_sehr
+    return f * (1 - wie_sehr) + (f * 0.5 + farbwert("#d8cdc4") * 0.5) * wie_sehr
 
 
 class Bau:

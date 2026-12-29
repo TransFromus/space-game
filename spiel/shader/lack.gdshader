@@ -10,7 +10,7 @@ render_mode cull_back, specular_disabled;
 
 uniform sampler2D schmutz : filter_linear_mipmap, repeat_enable, hint_default_white;
 uniform vec3 lampenfarbe = vec3(1.0, 0.89, 0.73);
-uniform vec3 schirmfarbe = vec3(0.27, 0.69, 1.0);
+uniform vec3 schirmfarbe = vec3(0.35, 0.86, 0.85);
 uniform float lampen : hint_range(0.0, 2.0) = 1.0;
 uniform float schirme : hint_range(0.0, 2.0) = 1.0;
 /// Damit gehen Feuer und Bildschirm eines einzelnen Geräts an und aus (Modelle.beleuchten).
@@ -20,7 +20,7 @@ instance uniform float schirme_an : hint_range(0.0, 2.0) = 1.0;
 instance uniform float dunkel : hint_range(0.0, 1.0) = 0.0;
 instance uniform float tageslicht : hint_range(0.0, 1.0) = 1.0;
 /// 0 ist fabrikneu, 1 ist sehr abgenutzt.
-uniform float abnutzung : hint_range(0.0, 1.0) = 0.6;
+uniform float abnutzung : hint_range(0.0, 1.0) = 0.22;
 
 varying vec3 ort;
 varying vec3 richtung;
@@ -47,7 +47,7 @@ void fragment() {
 	vec3 farbe = lack * (1.0 + (weit.r - 0.5) * 0.45 * abnutzung + (nah.g - 0.5) * 0.22 * abnutzung);
 	// Wo der Lack ab ist, schaut graues Blech heraus.
 	float ab = nah.b * smoothstep(0.45, 0.75, weit.r) * abnutzung;
-	farbe = mix(farbe, vec3(0.16, 0.165, 0.17), ab * 0.75);
+	farbe = mix(farbe, vec3(0.27, 0.27, 0.29), ab * 0.6);
 	ALBEDO = abgeben(farbe);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;

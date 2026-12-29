@@ -72,8 +72,8 @@ static func auf_ebene_legen(knoten: Node) -> void:
 ## Ein Stück Weltraum, eine Figur und eine geschlossene Luke, mehr braucht es nicht.
 func _allein_starten() -> void:
 	begehbar_machen()
-	var himmel := WorldEnvironment.new()
-	himmel.environment = load("res://szenen/weltraum.tres")
+	var himmel: Umgebung = load("res://szenen/umgebung.tscn").instantiate()
+	himmel.stil = load("res://planeten/weltraum.tres")
 	add_child(himmel)
 	var luke := StaticBody3D.new()
 	luke.add_child(load("res://modelle/schiff_luke.glb").instantiate())

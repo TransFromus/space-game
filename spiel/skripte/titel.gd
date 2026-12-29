@@ -2,13 +2,17 @@ extends Node3D
 ## Titelbild. "Spiel starten" oder eine beliebige Taste führt in die Lobby im Weltraum.
 
 @onready var weiter: Button = $Oberflaeche/Liste/Weiter
-@onready var einstellungsfeld: Control = $Oberflaeche/Liste/Einstellungsfeld
+@onready var einstellungsfeld: Control = $Oberflaeche/Liste/Kasten
 ## Das Schiff dreht sich langsam um seine Mitte.
 @onready var drehpunkt: Node3D = $Drehpunkt
 
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# Hier gibt es keine Insel. Eine winzige Karte heißt: Überall ist tiefes Wasser ohne Schaum.
+	var meer: ShaderMaterial = $Meer.material_override.duplicate()
+	meer.set_shader_parameter("kartenbreite", 0.001)
+	$Meer.material_override = meer
 	Musik.zustand = "titel"
 	Spielstand.unbrauchbares_melden(self, Spielstand.PFAD)
 	# Die Abkürzung zum eigenen Planeten, ohne Umweg über die Lobby. Auch nach dem Ende kann man dort weiterspielen.

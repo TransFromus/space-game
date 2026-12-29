@@ -16,7 +16,7 @@ import sys
 import numpy as np
 
 from formen import (
-    BLECH, HOLZ, HOLZ_HELL, LUFT, LUFT_TIEF, MOOS, MOOS_TIEF, PAPIER, PAPIER_MATT, SIGNAL, SIGNAL_DUNKEL, STAHL, STOFF,
+    BLECH, HOLZ, HOLZ_HELL, LUFT, LUFT_TIEF, MOOS, MOOS_TIEF, PAPIER, PAPIER_MATT, SIGNAL, SIGNAL_DUNKEL, RUMPF, RUMPF_HELL, RUMPF_TIEF, STAHL, STOFF,
     TINTE, TINTE_HELL, TINTE_RAND, Bau, abgewetzt, backen, drehmatrix, farbwert, lampe, speichern, versetzen, wuerfel,
 )
 
@@ -915,9 +915,9 @@ def aussenhaut(r, halb, stellen, zeilen=(-0.12, 0.4, 0.5, 1.0, 1.9, 1.98), recht
     def flicken(ton):
         """Hier und da sitzt eine Platte in anderer Farbe, als wäre sie einmal ersetzt worden."""
         w = wuerfel.random()
-        return STAHL if w < 0.1 else PAPIER_MATT if w < 0.35 else ton
+        return RUMPF_HELL if w < 0.1 else RUMPF_TIEF if w < 0.35 else ton
 
-    toene = [BLECH, SIGNAL] + [PAPIER] * (len(zeilen) - 4) + [TINTE_RAND]
+    toene = [BLECH, SIGNAL] + [RUMPF] * (len(zeilen) - 4) + [TINTE_RAND]
     for i in range(8):
         a, b = p[i], p[(i + 1) % 8]
         weg = np.array([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 1.2, 0])
@@ -931,7 +931,7 @@ def aussenhaut(r, halb, stellen, zeilen=(-0.12, 0.4, 0.5, 1.0, 1.9, 1.98), recht
         elif i in (0, 6, 7):
             r.tafel(q, TINTE_HELL, s, 1 if i != 7 else 3, zu=zu)
         else:
-            r.tafel(q, lambda k, j: flicken(PAPIER), s, 1 if i != 3 else (0, 0.5 - 0.5 / (2 * p[2 + 1][0]) - 0.05, 0.5 + 0.5 / (2 * p[2 + 1][0]) + 0.05, 1), zu=zu)
+            r.tafel(q, lambda k, j: flicken(RUMPF), s, 1 if i != 3 else (0, 0.5 - 0.5 / (2 * p[2 + 1][0]) - 0.05, 0.5 + 0.5 / (2 * p[2 + 1][0]) + 0.05, 1), zu=zu)
 
 
 def nase(r):
@@ -948,18 +948,18 @@ def nase(r):
             j = (i + 1) % 8
             q = [a[i], b[i], b[j], a[j]]
             zu = mitte + ((a[i] + a[j]) / 2 - a.mean(0)) * [9, 9, 0]
-            ton, zeilen = (TINTE_HELL, 1) if i in (0, 6, 7) else (PAPIER, 1)
+            ton, zeilen = (TINTE_HELL, 1) if i in (0, 6, 7) else (RUMPF, 1)
             if i == 3:
                 zeilen = (0, 0.42, 0.58, 1)
             r.tafel(q, lambda k, n, ton=ton, i=i: SIGNAL if i == 3 and n == 1 else ton, 1, zeilen, zu=zu)
     # Die Spitze mit Sensoren
     r.koerper(s[-1], s[-1] * [0.8, 0.8, 1] + [0, 0.01, -0.16], TINTE_RAND)
-    r.zylinder((0.35, 0.08, -17.92), 0.09, 0.2, STAHL, 10, 0.02, achse="z")
+    r.zylinder((0.35, 0.08, -17.92), 0.09, 0.2, RUMPF_HELL, 10, 0.02, achse="z")
     r.zylinder((-0.3, 0.1, -17.88), 0.13, 0.16, TINTE, 12, 0.02, achse="z")
     r.zylinder((-0.3, 0.1, -17.885), 0.09, 0.02, LUFT_TIEF, 12, 0.004, achse="z", leuchten=(0, 0.5))
 
 
-def fluegel(farbe=PAPIER):
+def fluegel(farbe=RUMPF):
     """Der rechte Flügel mit einer hochgestellten Spitze."""
     r = Raum()
 
@@ -972,15 +972,15 @@ def fluegel(farbe=PAPIER):
         ton = lambda i, j, k=k: SIGNAL if k == 2 and i == 0 else TINTE_RAND if i == 2 else farbe
         r.tafel([a[1], a[2], b[2], b[1]], ton, (0, 0.3, 0.76, 1), 1, zu=(5, 9, 1))
         r.tafel([a[5], a[4], b[4], b[5]], lambda i, j: BLECH, (0, 0.3, 0.76, 1), 1, zu=(5, -9, 1))
-        for i, j, s, f in ((0, 1, oben, STAHL), (5, 0, unten, STAHL), (2, 3, oben, TINTE_RAND), (3, 4, unten, TINTE_RAND)):
+        for i, j, s, f in ((0, 1, oben, RUMPF_HELL), (5, 0, unten, RUMPF_HELL), (2, 3, oben, TINTE_RAND), (3, 4, unten, TINTE_RAND)):
             r.viereck([a[i], a[j], b[j], b[i]], f, zu=(5, s[1], -9 if i in (0, 5) else 9))
     r.koerper([(6.72, 0.2, 0.55), (6.72, 0.45, 0.75), (6.72, 0.45, 2.45), (6.72, 0.2, 2.68)], [(6.82, 0.2, 0.55), (6.82, 0.45, 0.75), (6.82, 0.45, 2.45), (6.82, 0.2, 2.68)], TINTE_RAND)
     r.koerper([(6.735, 0.45, 1.0), (6.86, 0.45, 1.0), (6.86, 0.45, 2.5), (6.735, 0.45, 2.5)], [(6.84, 1.25, 1.75), (6.92, 1.25, 1.75), (6.92, 1.25, 2.72), (6.84, 1.25, 2.72)], SIGNAL)
-    r.kasten((6.84, 6.92), (1.25, 1.29), (1.8, 2.7), PAPIER, 0.01, "y-")
+    r.kasten((6.84, 6.92), (1.25, 1.29), (1.8, 2.7), RUMPF, 0.01, "y-")
     r.zylinder((6.83, 0.32, 0.62), 0.045, 0.1, SIGNAL, 8, 0.01, leuchten=(1.8, 0))
     # Zwei Klappengelenke unten
     for x in (4.3, 5.6):
-        r.kasten((x - 0.05, x + 0.05), (0.1, 0.24), (1.75, 2.62), STAHL, 0.02)
+        r.kasten((x - 0.05, x + 0.05), (0.1, 0.24), (1.75, 2.62), RUMPF_HELL, 0.02)
     return r
 
 
@@ -988,7 +988,7 @@ def triebwerk():
     r = Raum()
     l = (drehmatrix("x", 90), (2.1, 1.35, 0))
     profil = [(0.0, 2.92), (0.9, 2.92), (0.98, 3.0), (1.04, 3.3), (1.06, 3.48), (1.1, 3.5), (1.1, 3.78), (1.06, 3.8), (0.98, 4.1), (0.8, 4.56), (0.8, 4.62), (0.86, 4.68), (0.98, 5.24), (0.96, 5.3), (0.9, 5.3), (0.74, 4.9), (0.0, 4.86)]
-    toene = [TINTE_RAND, abgewetzt(PAPIER), PAPIER, PAPIER, abgewetzt(SIGNAL), SIGNAL, abgewetzt(SIGNAL), PAPIER_MATT, STAHL, TINTE_RAND, TINTE_RAND, BLECH, abgewetzt(BLECH), abgewetzt(BLECH), TINTE, TINTE]
+    toene = [TINTE_RAND, abgewetzt(RUMPF), RUMPF, RUMPF, abgewetzt(SIGNAL), SIGNAL, abgewetzt(SIGNAL), RUMPF_TIEF, RUMPF_HELL, TINTE_RAND, TINTE_RAND, BLECH, abgewetzt(BLECH), abgewetzt(BLECH), TINTE, TINTE]
     r.drehkoerper(profil, (0, 0, 0), toene, 16, l)
     r.drehkoerper([(0.5, 4.88), (0.34, 5.02), (0, 5.12)], (0, 0, 0), [LUFT_TIEF, LUFT], 12, l, (0, 0.9))
     for k in range(8):
@@ -997,7 +997,7 @@ def triebwerk():
         r.kasten((0.88, 1.06), (-0.035, 0.035), (3.86, 4.5), TINTE_RAND, 0.015, lage=lage)
         r.kasten((0.86, 1.01), (-0.03, 0.03), (4.72, 5.2), TINTE_RAND, 0.012, lage=lage)
     for s in (-1, 1):
-        r.rohr([(2.1 + s * 0.5, 2.3, 3.05), (2.1 + s * 0.52, 2.42, 3.3), (2.1 + s * 0.52, 2.42, 3.95), (2.1 + s * 0.4, 2.16, 4.4)], 0.045, SIGNAL_DUNKEL if s > 0 else STAHL)
+        r.rohr([(2.1 + s * 0.5, 2.3, 3.05), (2.1 + s * 0.52, 2.42, 3.3), (2.1 + s * 0.52, 2.42, 3.95), (2.1 + s * 0.4, 2.16, 4.4)], 0.045, SIGNAL_DUNKEL if s > 0 else RUMPF_HELL)
     r.kasten((1.75, 2.45), (2.36, 2.52), (3.4, 3.9), BLECH, 0.03)
     return r
 
@@ -1006,7 +1006,7 @@ def tank():
     r = Raum()
     l = (drehmatrix("x", 90), (-2.1, 1.35, 0))
     profil = [(0.0, 2.88), (0.36, 2.9), (0.6, 3.0), (0.72, 3.16), (0.72, 3.4), (0.75, 3.42), (0.75, 3.5), (0.72, 3.52), (0.72, 4.14), (0.75, 4.16), (0.75, 4.24), (0.72, 4.26), (0.72, 4.5), (0.6, 4.66), (0.36, 4.76), (0.0, 4.78)]
-    toene = [PAPIER_MATT, PAPIER_MATT, PAPIER_MATT, PAPIER, abgewetzt(STAHL), STAHL, abgewetzt(STAHL), LUFT_TIEF, abgewetzt(STAHL), STAHL, abgewetzt(STAHL), PAPIER, PAPIER_MATT, PAPIER_MATT, PAPIER_MATT]
+    toene = [RUMPF_TIEF, RUMPF_TIEF, RUMPF_TIEF, RUMPF, abgewetzt(RUMPF_HELL), RUMPF_HELL, abgewetzt(RUMPF_HELL), LUFT_TIEF, abgewetzt(RUMPF_HELL), RUMPF_HELL, abgewetzt(RUMPF_HELL), RUMPF, RUMPF_TIEF, RUMPF_TIEF, RUMPF_TIEF]
     r.drehkoerper(profil, (0, 0, 0), toene, 16, l)
     r.zylinder((-2.1, 1.35, 4.76), 0.14, 0.12, SIGNAL, 10, 0.02, achse="z")
     r.zylinder((-2.1, 2.05, 3.83), 0.1, 0.12, TINTE_RAND, 10, 0.02)
@@ -1020,13 +1020,13 @@ def antenne():
     r = Raum()
     x, y, z = -1.1, 3.34, -3.0
     r.zylinder((x, y, z), 0.3, 0.1, TINTE_RAND, 12, 0.02)
-    r.zylinder((x, y + 0.1, z), 0.1, 0.42, STAHL, 10, 0.015, 0.08)
+    r.zylinder((x, y + 0.1, z), 0.1, 0.42, RUMPF_HELL, 10, 0.015, 0.08)
     r.kasten((x - 0.16, x + 0.16), (y + 0.48, y + 0.66), (z - 0.12, z + 0.12), SIGNAL, 0.03)
     # Die Schüssel schaut schräg nach oben und hinten.
     l = (drehmatrix("y", 24) @ drehmatrix("x", 52), (x, y + 0.72, z))
     schale = [(0.1, 0.02), (0.36, 0.08), (0.62, 0.22), (0.8, 0.42)]
-    r.drehkoerper([(0, 0.0)] + schale, (0, 0, 0), STAHL, 18, l)
-    r.drehkoerper([(a, h + 0.03) for a, h in schale[::-1]] + [(0, 0.05)], (0, 0, 0), PAPIER, 18, l)
+    r.drehkoerper([(0, 0.0)] + schale, (0, 0, 0), RUMPF_HELL, 18, l)
+    r.drehkoerper([(a, h + 0.03) for a, h in schale[::-1]] + [(0, 0.05)], (0, 0, 0), RUMPF, 18, l)
     r.drehkoerper([(0.8, 0.42), (0.835, 0.43), (0.835, 0.46), (0.8, 0.45)], (0, 0, 0), SIGNAL, 18, l)
     for k in range(3):
         w = k * 2 * np.pi / 3
@@ -1041,14 +1041,14 @@ def heckflosse():
     dick = (0.11, 0.06)
     for s in (-1, 1):
         q = [(s * dick[0], unten[0][1], unten[0][0]), (s * dick[0], unten[1][1], unten[1][0]), (s * dick[1], oben[1][1], oben[1][0]), (s * dick[1], oben[0][1], oben[0][0])]
-        r.tafel(q, lambda i, j: PAPIER_MATT if i == 1 else SIGNAL if j < 2 else PAPIER, (0, 0.72, 1), (0, 0.36, 0.7, 1), dicke=0.015, zu=(s * 9, 4, 2))
+        r.tafel(q, lambda i, j: RUMPF_TIEF if i == 1 else SIGNAL if j < 2 else RUMPF, (0, 0.72, 1), (0, 0.36, 0.7, 1), dicke=0.015, zu=(s * 9, 4, 2))
     v = [np.array([(x, unten[k][1], unten[k][0]), (x, oben[k][1], oben[k][0])]) for k in (0, 1) for x in (0,)]
     for k, weg in ((0, -0.12), (1, 0.08)):
         for s in (-1, 1):
-            r.viereck([(s * dick[0], unten[k][1], unten[k][0]), (s * dick[1], oben[k][1], oben[k][0]), v[k][1] + [0, 0, weg], v[k][0] + [0, 0, weg]], STAHL if k == 0 else TINTE_RAND, zu=(s * 9, 4, -9 if k == 0 else 12))
+            r.viereck([(s * dick[0], unten[k][1], unten[k][0]), (s * dick[1], oben[k][1], oben[k][0]), v[k][1] + [0, 0, weg], v[k][0] + [0, 0, weg]], RUMPF_HELL if k == 0 else TINTE_RAND, zu=(s * 9, 4, -9 if k == 0 else 12))
     r.kasten((-0.12, 0.12), (5.03, 5.17), (1.62, 2.9), TINTE_RAND, 0.04)
     r.zylinder((0, 5.1, 2.88), 0.04, 0.09, SIGNAL, 8, 0.01, achse="z", leuchten=(1.8, 0))
-    r.kasten((-0.17, 0.17), (3.36, 3.46), (0.42, 2.6), STAHL, 0.025)
+    r.kasten((-0.17, 0.17), (3.36, 3.46), (0.42, 2.6), RUMPF_HELL, 0.025)
     return r
 
 
@@ -1090,7 +1090,7 @@ def luke():
     r.koerper(drei(p, 2.53), drei(p, 2.66), TINTE_RAND, 0.4)
     for z, s in ((2.53, -1), (2.66, 1)):
         for q in ([p[0], p[1], p[4], p[5]], [p[1], p[2], p[3], p[4]]):
-            r.tafel([(*e, z) for e in q], lambda i, j, q=q: SIGNAL if len(q) and q[0] == p[1] else STAHL, 1, (0, 0.5, 1) if q[0] == p[0] else 1, rand=0.05, fuge=None, zu=(0, 1, z + s * 9))
+            r.tafel([(*e, z) for e in q], lambda i, j, q=q: SIGNAL if len(q) and q[0] == p[1] else RUMPF_HELL, 1, (0, 0.5, 1) if q[0] == p[0] else 1, rand=0.05, fuge=None, zu=(0, 1, z + s * 9))
     r.kasten((0.28, 0.34), (0.85, 1.25), (2.44, 2.5), SIGNAL, 0.012)
     r.kasten((0.26, 0.36), (0.9, 0.95), (2.48, 2.52), TINTE_RAND, 0.006)
     r.kasten((0.26, 0.36), (1.15, 1.2), (2.48, 2.52), TINTE_RAND, 0.006)
@@ -1118,7 +1118,7 @@ def rampe():
     for k in range(10):
         z = 0.16 + k * 0.243
         for s in (-1, 1):
-            r.kasten((s * 0.08, s * 0.6), (-0.002, 0.012), (z, z + 0.035), STAHL, 0.005, "y-")
+            r.kasten((s * 0.08, s * 0.6), (-0.002, 0.012), (z, z + 0.035), RUMPF_HELL, 0.005, "y-")
     r.sperre((-0.8, 0.8), (-0.12, 0), (0, 2.5))
     for b in (r, r.fest):
         for e in b.ecken:
@@ -1139,7 +1139,7 @@ def rumpf():
     for i in range(8):
         j = (i + 1) % 8
         zu = a.mean(0) + ((a[i] + a[j]) / 2 - a.mean(0)) * [9, 9, 0]
-        r.tafel([a[i], b[i], b[j], a[j]], TINTE_HELL if i in (0, 6, 7) else STAHL if i in (1, 5) else PAPIER, 1, 1, zu=zu)
+        r.tafel([a[i], b[i], b[j], a[j]], TINTE_HELL if i in (0, 6, 7) else RUMPF_HELL if i in (1, 5) else RUMPF, 1, 1, zu=zu)
     h, v = FENSTER_BRUECKE[0] - 0.1, FENSTER_BRUECKE[1] + 0.1
     aussenhaut(r, SCHMAL, [-11.35, h, v, BUG - 0.16], rechts=((1, 3),), links=((1, 3),))
     nase(r)
@@ -1147,7 +1147,7 @@ def rumpf():
     z = BUG - 0.16
     w = [(2.8, 0.5), (2.8, 1.98), (1.7, 3.08), (-1.7, 3.08), (-2.8, 1.98), (-2.8, 0.5)]
     for i in range(5):
-        r.tafel([(*SCHEIBE[i], z), (*w[i], z), (*w[i + 1], z), (*SCHEIBE[i + 1], z)], STAHL if i in (0, 4) else PAPIER, 1, 1 if i != 2 else 2, zu=(0, 1.5, -99))
+        r.tafel([(*SCHEIBE[i], z), (*w[i], z), (*w[i + 1], z), (*SCHEIBE[i + 1], z)], RUMPF_HELL if i in (0, 4) else RUMPF, 1, 1 if i != 2 else 2, zu=(0, 1.5, -99))
     r.viereck([(*w[5], z), (*w[0], z), (*SCHEIBE[0], z), (*SCHEIBE[5], z)], TINTE_HELL, zu=(0, 1, -99))
     r.koerper([(-1.75, 3.02, z + 0.5), (1.75, 3.02, z + 0.5), (1.75, 3.14, z + 0.5), (-1.75, 3.14, z + 0.5)], [(-1.62, 2.74, z - 0.42), (1.62, 2.74, z - 0.42), (1.62, 2.82, z - 0.42), (-1.62, 2.82, z - 0.42)], TINTE_RAND)
     for i in range(5):
@@ -1160,9 +1160,9 @@ def rumpf():
     r.tafel([(*p[7], z), (*p[0], z), (*p[1], z), (*p[6], z)], TINTE_HELL, 5, 1, zu=(0, 0, 99))
     for s in (-1, 1):
         f = lambda e: (e[0] * s, e[1], z)
-        r.tafel([f((0.6, -0.12)), f((3.5, -0.12)), f((3.5, 1.98)), f((0.6, 1.8))], lambda i, j: BLECH if j == 0 else STAHL if i else PAPIER, (0, 0.3, 1), (0, 0.28, 1), zu=(s, 1, 99))
-        r.tafel([f((0.6, 1.8)), f((3.5, 1.98)), f((2.4, 3.08)), f((0.3, 2.1))], PAPIER, 1, 1, zu=(s, 1, 99))
-    r.tafel([(0.3, 2.1, z), (2.4, 3.08, z), (-2.4, 3.08, z), (-0.3, 2.1, z)], PAPIER_MATT, 1, 2, zu=(0, 1, 99))
+        r.tafel([f((0.6, -0.12)), f((3.5, -0.12)), f((3.5, 1.98)), f((0.6, 1.8))], lambda i, j: BLECH if j == 0 else RUMPF_HELL if i else RUMPF, (0, 0.3, 1), (0, 0.28, 1), zu=(s, 1, 99))
+        r.tafel([f((0.6, 1.8)), f((3.5, 1.98)), f((2.4, 3.08)), f((0.3, 2.1))], RUMPF, 1, 1, zu=(s, 1, 99))
+    r.tafel([(0.3, 2.1, z), (2.4, 3.08, z), (-2.4, 3.08, z), (-0.3, 2.1, z)], RUMPF_TIEF, 1, 2, zu=(0, 1, 99))
     r.kasten((-0.6, 0.6), (-0.16, 0), (HECK, 2.735), TINTE_RAND, 0.008, "z-")
     for i in range(5):
         p, q = LUKE[i], LUKE[i + 1]
@@ -1178,23 +1178,23 @@ def rumpf():
     # Anschlüsse für Tank und Triebwerk, dahinter Leitungen
     for x, radius in ((-2.1, 0.8), (2.1, 1.0)):
         r.drehkoerper([(radius + 0.06, 2.72), (radius + 0.06, 2.8), (radius, 2.84), (radius - 0.14, 2.84), (radius - 0.2, 2.76), (0, 2.76)], (0, 0, 0),
-                      [STAHL, abgewetzt(STAHL), TINTE_RAND, TINTE_RAND, TINTE], 16, (drehmatrix("x", 90), (x, 1.35, 0)))
+                      [RUMPF_HELL, abgewetzt(RUMPF_HELL), TINTE_RAND, TINTE_RAND, TINTE], 16, (drehmatrix("x", 90), (x, 1.35, 0)))
         for k in range(5):
             w = k * 2 * np.pi / 5 + 0.3
-            r.zylinder((x + np.cos(w) * radius * 0.45, 1.35 + np.sin(w) * radius * 0.45, 2.75), 0.07, 0.1, SIGNAL_DUNKEL if k % 2 else STAHL, 8, 0.012, achse="z")
-    r.kasten((-2.6, -1.6), (0.34, 0.5), (2.72, 4.5), STAHL, 0.03, "z-")
+            r.zylinder((x + np.cos(w) * radius * 0.45, 1.35 + np.sin(w) * radius * 0.45, 2.75), 0.07, 0.1, SIGNAL_DUNKEL if k % 2 else RUMPF_HELL, 8, 0.012, achse="z")
+    r.kasten((-2.6, -1.6), (0.34, 0.5), (2.72, 4.5), RUMPF_HELL, 0.03, "z-")
     for x in (-2.5, -1.76):
         r.koerper([(x, 0.0, 2.72), (x + 0.06, 0.0, 2.72), (x + 0.06, 0.34, 2.72), (x, 0.34, 2.72)], [(x, 0.3, 4.3), (x + 0.06, 0.3, 4.3), (x + 0.06, 0.34, 4.3), (x, 0.34, 4.3)], TINTE_RAND)
     # Rücken: ein Grat mit Lüftern, Sockel für Antenne und Heckflosse
     grat = [(-0.5, 3.07), (0.5, 3.07), (0.4, 3.3), (-0.4, 3.3)]
-    r.koerper(drei(grat, -10.2), drei(grat, 0.35), [TINTE_RAND, STAHL, PAPIER_MATT, STAHL])
-    r.koerper(drei(grat, -10.2), drei([(-0.3, 3.07), (0.3, 3.07), (0.25, 3.12), (-0.25, 3.12)], -10.75), STAHL)
+    r.koerper(drei(grat, -10.2), drei(grat, 0.35), [TINTE_RAND, RUMPF_HELL, RUMPF_TIEF, RUMPF_HELL])
+    r.koerper(drei(grat, -10.2), drei([(-0.3, 3.07), (0.3, 3.07), (0.25, 3.12), (-0.25, 3.12)], -10.75), RUMPF_HELL)
     for z in np.arange(-9.6, 0.2, 1.4):
         r.kasten((-0.52, 0.52), (3.08, 3.32), (z - 0.05, z + 0.05), SIGNAL, 0.02, "y-")
         if z < -0.6:
             for k in range(5):
                 r.kasten((-0.26, 0.26), (3.3, 3.33), (z + 0.3 + k * 0.16, z + 0.38 + k * 0.16), TINTE, 0.01, "y-")
-    r.kasten((-0.22, 0.22), (3.07, 3.37), (0.3, 2.66), STAHL, 0.04, "y-")
+    r.kasten((-0.22, 0.22), (3.07, 3.37), (0.3, 2.66), RUMPF_HELL, 0.04, "y-")
     r.kasten((-1.5, -0.7), (3.08, 3.34), (-3.4, -2.6), TINTE_RAND, 0.05, "y-")
     # Luftschlitze, Griffe und Steuerdüsen an den Seiten
     for s in (-1, 1):
@@ -1205,15 +1205,15 @@ def rumpf():
         for zz in (-10.2, 2.35):
             r.kasten((s * 2.98, s * 3.32), (2.3, 2.62), (zz - 0.18, zz + 0.18), TINTE_RAND, 0.04)
             for dz in (-1, 1):
-                r.zylinder((s * 3.2, 2.46, zz + dz * 0.2 - 0.05), 0.07, 0.1, STAHL, 8, 0.015, achse="z")
+                r.zylinder((s * 3.2, 2.46, zz + dz * 0.2 - 0.05), 0.07, 0.1, RUMPF_HELL, 8, 0.015, achse="z")
         # Tanks an den Flanken. Rechts enden sie unter dem großen Fenster.
         form = [(3.42, -0.1), (3.86, -0.06), (4.08, 0.16), (4.08, 0.5), (3.88, 0.74), (3.42, 0.8)]
         spitz = [(3.42, 0.12), (3.6, 0.14), (3.66, 0.24), (3.66, 0.42), (3.6, 0.5), (3.42, 0.52)]
-        toene = [BLECH, STAHL, PAPIER_MATT, STAHL, STAHL, TINTE]
+        toene = [BLECH, RUMPF_HELL, RUMPF_TIEF, RUMPF_HELL, RUMPF_HELL, TINTE]
         m = lambda punkte: [(s * x, y) for x, y in punkte]
         r.koerper(drei(m(form), -9.3), drei(m(form), -2.2), toene, 0.7)
-        r.koerper(drei(m(spitz), -10.3), drei(m(form), -9.3), STAHL)
-        r.koerper(drei(m(form), -2.2), drei(m(spitz), -1.5), STAHL)
+        r.koerper(drei(m(spitz), -10.3), drei(m(form), -9.3), RUMPF_HELL)
+        r.koerper(drei(m(form), -2.2), drei(m(spitz), -1.5), RUMPF_HELL)
         for zz in (-8.9, -7.1, -4.4, -2.6):
             gurt = [(3.44, -0.14), (3.88, -0.1), (4.12, 0.14), (4.12, 0.52), (3.9, 0.78), (3.44, 0.84)]
             r.koerper(drei(m(gurt), zz - 0.07), drei(m(gurt), zz + 0.07), SIGNAL if zz in (-8.9, -2.6) else TINTE_RAND)
@@ -1227,7 +1227,7 @@ def rumpf():
     # Wurzel des rechten Flügels, sichtbar solange er fehlt
     r.kasten((3.44, 3.56), (0.1, 0.54), (-0.7, 2.3), TINTE_RAND, 0.03, "x-")
     for zz in (-0.4, 0.8, 2.0):
-        r.kasten((3.54, 3.74), (0.24, 0.4), (zz - 0.08, zz + 0.08), STAHL, 0.02, "x-")
+        r.kasten((3.54, 3.74), (0.24, 0.4), (zz - 0.08, zz + 0.08), RUMPF_HELL, 0.02, "x-")
     r.kasten((-3.56, -3.44), (0.1, 0.54), (-0.7, 2.3), TINTE_RAND, 0.03, "x+")
     r.einfuegen(fluegel(), spiegeln=True)
     return r

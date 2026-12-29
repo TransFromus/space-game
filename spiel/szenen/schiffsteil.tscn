@@ -10,7 +10,7 @@ transparency = 1
 blend_mode = 1
 cull_mode = 2
 shading_mode = 0
-albedo_color = Color(0.851, 0.325, 0.173, 0.35)
+albedo_color = Color(0.933, 0.545, 0.306, 0.35)
 
 [sub_resource type="CylinderMesh" id="strahl"]
 material = SubResource("licht")

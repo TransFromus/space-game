@@ -18,7 +18,7 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = COLOR.rgb * mix(0.55, 1.25, UV.y);
+	ALBEDO = COLOR.rgb * mix(0.85, 1.15, UV.y);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
