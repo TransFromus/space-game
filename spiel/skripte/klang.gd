@@ -13,7 +13,7 @@ const TOENE: Dictionary[String, int] = {
 	"bauen": 0, "abreissen": 0, "kaufen": 0, "teil": 0, "knapp": 0, "ersticken": 0, "klick": 0,
 	"scan": 0, "absturz": 0, "stoerung": 0, "alarm": 0,
 	"husten": 3, "schmerz": 2, "kran": 0, "kraftfeld": 0, "tuer_auf": 0, "tuer_zu": 0, "gurt_zu": 0, "gurt_auf": 0, "druck_sinkt": 0, "druck_steigt": 0,
-	"cockpit_an": 0, "cockpit_aus": 0,
+	"cockpit_an": 0, "cockpit_aus": 0, "sitz_rastet": 0,
 }
 
 ## Töne aus assets/audio/effekte/ und daneben ihr Ersatz aus klaenge/. Der Ersatz spielt, solange die Datei

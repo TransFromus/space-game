@@ -5,10 +5,6 @@ extends Node3D
 ## Sie startet auch allein: in Godot innenraum.tscn öffnen und F6 drücken. Dann stellt sie selbst eine Figur hinein.
 
 const EINGANG := Vector3(0, 0.05, 0.6)
-## Wo der Pilotensitz steht, wo die Augen sind, wenn man darin sitzt, und wo man nach dem Aufstehen steht.
-const PILOTENSITZ := Vector3(0, 0, -12.6)
-const AUGEN_IM_SITZ := Vector3(0, 1.5, -12.75)
-const HINTER_DEM_SITZ := Vector3(0, 0.05, -11.5)
 ## Der Platz in allen Räumen zusammen.
 const PLATZ := AABB(Vector3(-3.2, -0.4, -14.6), Vector3(6.4, 3.4, 19.3))
 ## Auf dieser Ebene liegen alle Modelle der Räume. Das Fülllicht des Himmels lässt sie aus (umgebung.gd): Es wirft keinen
@@ -48,6 +44,7 @@ var _wirft_schatten: bool = false
 
 @onready var schleuse: Schleuse = $Schleuse
 @onready var lichter: Raumlicht = $Raumlicht
+@onready var pilotensitz: Pilotensitz = $Pilotensitz
 ## Bewegt sich beim Fliegen mit (cockpit.gd).
 @onready var steuerhorn: Node3D = $Steuerhorn
 @onready var pult: Bedienpult = $Bedienpult
@@ -66,9 +63,8 @@ func _ready() -> void:
 			return bild.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF))
 	add_child(_schatten)
 	_schatten_stellen(false)
-	pilotengurt.position = PILOTENSITZ
-	add_child(pilotengurt)
-	lichter.fest_beleuchten(pilotengurt, PILOTENSITZ + Vector3(0.0, 1.05, -0.15))
+	pilotensitz.add_child(pilotengurt)
+	lichter.fest_beleuchten(pilotengurt, Vector3(0.0, 1.05, Pilotensitz.NORMAL - 0.15))
 	Sitzplatz.alle_aufstellen(self)
 	if get_tree().current_scene == self:
 		_allein_starten()

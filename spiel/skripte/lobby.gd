@@ -65,7 +65,7 @@ var _kugeln: Array[MeshInstance3D] = []
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Musik.zustand = "lobby"
-	pilotenkamera.position = Innenraum.AUGEN_IM_SITZ
+	pilotenkamera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	raum.steuer = self
 	raum.figur = figur
 	raum.begehbar_machen()
@@ -143,7 +143,7 @@ func aufstehen() -> void:
 	anteil_neu = 0.0
 	figur.process_mode = Node.PROCESS_MODE_INHERIT
 	figur.blick.show()
-	figur.position = Innenraum.HINTER_DEM_SITZ
+	figur.position = raum.pilotensitz.dahinter()
 	figur.velocity = Vector3.ZERO
 	figur.reset_physics_interpolation()
 	figur.kamera.current = true
@@ -154,6 +154,8 @@ func aufstehen() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		if sitzt and not startet:
+			raum.pilotensitz.rad(event)
 	elif event is InputEventMouseMotion and sitzt and not startet and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var weg: Vector2 = event.screen_relative * 0.0016 * Einstellungen.maus
 		# Das Ziel darf der Nase nur ein Stück voraus sein, sonst dreht sich das Schiff ewig weiter.
@@ -162,6 +164,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	# Die Kamera sitzt am Pilotensitz fest, und der lässt sich schieben.
+	pilotenkamera.position = raum.pilotensitz.augen()
 	_fliegen(delta)
 	if sitzt and not startet:
 		var vorher := planet

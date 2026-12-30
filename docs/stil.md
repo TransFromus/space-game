@@ -100,6 +100,12 @@ Ein gerader Gang führt vom Heck bis ins Cockpit. Zwei orange Streifen am Boden 
 - Nichts geht durch eine Wand, und nichts schwebt. `werkzeuge/durchdringung.py` sucht Stellen, an denen Möbel in Wand, Boden oder Decke stecken.
 - Ein Brett an der Wand hängt an zwei Winkeln mit Schrauben (`bord` in `werkzeuge/schiff.py`). Was darauf steht, steht auf dem Brett, und eine dünne Reling hält es beim Start fest.
 
+### Pilotensitz
+- Er fährt auf zwei Schienen, 20 cm vor und 45 cm zurück (`spiel/skripte/pilotensitz.gd`). An beiden Enden sitzen orange Anschläge, der orange Griff unter dem Sitz löst ihn. Er fährt immer weich an und bremst weich ab.
+- Wohin man ihn geschoben hat, steht in den Einstellungen. Der Platz gilt für alle Spielstände, in der Lobby und auf jedem Planeten.
+- Sein Licht ist für den normalen Platz ausgerechnet. Der weiche Schatten am Boden ist ein eigenes Modell und fährt mit.
+- Wer am Pult oder am Sitz etwas ändert, prüft danach mit `werkzeuge/durchdringung.py`: Der Sitz darf vorn, in der Mitte und hinten nichts berühren.
+
 ### Tasten und Bildschirme auf der Brücke
 - Tasten liegen flach in einer Platte: im Pult, in der Tafel an der Decke und an den zwei Arbeitsplätzen an den Seiten. Bildschirme stehen nie auf Bildschirmen.
 - Auf den Tasten steht kein Text. Wie die vier großen heißen (Triebwerke, Abheben, Grenze, Orbit), steht auf dem Bildschirm daneben.

@@ -262,6 +262,29 @@ def cockpit_aus():
     speichern("cockpit_aus", ton + schlag(t, 0.66, 130, 0.04) * 0.4, 0.2)
 
 
+def sitz_rollt():
+    """Der Pilotensitz rollt auf seiner Schiene. Eine Schleife, das Spiel macht sie je nach Tempo lauter und leiser."""
+    w = np.random.default_rng(71)
+    laenge = 1.5
+    t = np.arange(int(laenge * RATE)) / RATE
+    ton = rauschen(w, laenge, 90, 260) * 0.8 + rauschen(w, laenge, 500, 1500) * (0.24 + 0.08 * np.sin(2 * np.pi * 4 / laenge * t))
+    # Die Zähne der Leiste zwischen den Schienen: zwölf in der Sekunde, jeder ein bisschen anders laut
+    for i in range(18):
+        weg = (t - i / 12 + laenge / 2) % laenge - laenge / 2
+        ton += w.uniform(0.25, 0.45) * np.exp(-np.abs(weg) / 0.004) * np.sin(2 * np.pi * 640 * weg)
+    speichern("sitz_rollt", ton, 0.3)
+
+
+def sitz_rastet():
+    """Er rastet ein: ein kurzer Klack mit einem dumpfen Nachschlag."""
+    w = np.random.default_rng(72)
+    laenge = 0.32
+    t = np.arange(int(laenge * RATE)) / RATE
+    ton = rauschen(w, laenge, 1500, 4500) * np.exp(-np.abs(t - 0.02) / 0.004) * 0.6
+    ton += 0.6 * schlag(t, 0.02, 310, 0.018) + 0.5 * schlag(t, 0.045, 105, 0.035)
+    speichern("sitz_rastet", ton * np.clip((laenge - t) / 0.08, 0, 1), 0.2)
+
+
 if __name__ == "__main__":
     hoehle()
     presse()
@@ -277,3 +300,5 @@ if __name__ == "__main__":
     druck("druck_steigt", 44, 1.2, 4.4)
     cockpit_an()
     cockpit_aus()
+    sitz_rollt()
+    sitz_rastet()

@@ -110,7 +110,7 @@ func luft_geben(ja: bool) -> void:
 func freier_platz(lage: Transform3D) -> Transform3D:
 	var ort := neigung.global_transform.affine_inverse() * lage.origin
 	if Innenraum.PLATZ.has_point(ort):
-		ort = Vector3(0.0, 0.05, clampf(ort.z, Innenraum.HINTER_DEM_SITZ.z, 2.0))
+		ort = Vector3(0.0, 0.05, clampf(ort.z, Pilotensitz.HINTEN + Pilotensitz.DAHINTER.z, 2.0))
 		return Transform3D(lage.basis, neigung.global_transform * ort)
 	if im_weg(Vector2(lage.origin.x, lage.origin.z), 0.0) and absf(lage.origin.x) < 4.0 and not ALTE_GRUNDFLAECHE.has_point(Vector2(lage.origin.x, lage.origin.z)):
 		return Transform3D(lage.basis, Vector3(8.0, lage.origin.y, lage.origin.z))

@@ -1,5 +1,5 @@
 extends Node
-## Lautstärke, Maus, Tasten, Grafik und Vollbild. Bleibt gespeichert, auch wenn man ein neues Spiel beginnt.
+## Lautstärke, Maus, Tasten, Grafik, Vollbild und wo der Pilotensitz steht. Bleibt gespeichert, auch wenn man ein neues Spiel beginnt.
 
 ## Eine andere Grafikstufe ist gewählt.
 signal grafik_geaendert
@@ -16,6 +16,8 @@ var maus: float = 1.0
 var vollbild: bool = false
 ## Welche Zeile aus grafik.gd gilt.
 var grafik: int = Grafik.MITTEL
+## So viele Meter steht der Pilotensitz weiter hinten als normal (pilotensitz.gd).
+var pilotensitz: float = 0.0
 ## Zeigt Bildrate und Eingabeverzögerung an, siehe entwickleranzeige.gd.
 var entwicklermodus: bool = false
 
@@ -37,6 +39,7 @@ func _ready() -> void:
 		vollbild = datei.get_value("bild", "vollbild", vollbild)
 		grafik = clampi(datei.get_value("bild", "grafik", grafik), 0, Grafik.STUFEN.size() - 1)
 		entwicklermodus = datei.get_value("bild", "entwicklermodus", entwicklermodus)
+		pilotensitz = datei.get_value("schiff", "pilotensitz", pilotensitz)
 		for aktion in Tasten.LISTE:
 			Tasten.aus_text(aktion, datei.get_value("tasten", aktion, ""))
 	_entwickleranzeige.visible = false
@@ -74,6 +77,7 @@ func speichern() -> void:
 	datei.set_value("bild", "vollbild", vollbild)
 	datei.set_value("bild", "grafik", grafik)
 	datei.set_value("bild", "entwicklermodus", entwicklermodus)
+	datei.set_value("schiff", "pilotensitz", pilotensitz)
 	for aktion in Tasten.LISTE:
 		datei.set_value("tasten", aktion, Tasten.als_text(aktion))
 	datei.save(PFAD)

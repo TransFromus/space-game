@@ -56,7 +56,7 @@ func _texte_setzen() -> void:
 		ziel.text = ""
 	var text := "{menue}: Pause"
 	if lobby.sitzt:
-		text = "Maus: lenken\n{vorwaerts}/{zurueck}: vor und zurück\n{rennen}: schneller\n{benutzen}: abschnallen und aufstehen"
+		text = "Maus: lenken\n{vorwaerts}/{zurueck}: vor und zurück\n{rennen}: schneller\nMausrad: Sitz schieben\n{benutzen}: abschnallen und aufstehen"
 	elif lobby.figur.sitz:
 		text = lobby.figur.sitz.tasten_text()
 	tasten.text = Tasten.einsetzen(text)

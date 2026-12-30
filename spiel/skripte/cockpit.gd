@@ -79,6 +79,8 @@ var _horn := Vector2.ZERO
 var _gewarnt: bool = false
 ## So lange ist man schon draußen.
 var _draussen: float = 0.0
+## Schieben die Tasten zum Laufen gerade den Sitz?
+var _darf_schieben: bool = false
 
 @onready var spieler: Spieler = $"../Spieler"
 @onready var raumschiff: Raumschiff = $"../Raumschiff"
@@ -88,6 +90,7 @@ var _draussen: float = 0.0
 @onready var flug: Schiffsflug = $Flug
 @onready var pult: Bedienpult = raumschiff.raum.pult
 @onready var strom: Cockpitstrom = pult.strom
+@onready var pilotensitz: Pilotensitz = raumschiff.raum.pilotensitz
 @onready var _blickfeld_zu_fuss: float = spieler.kamera.fov
 
 
@@ -193,11 +196,11 @@ func zuruecksetzen() -> void:
 ## Hinter dem Sitz im geparkten Schiff. Hier steht man nach dem Aufstehen und nach dem Laden eines Spielstands.
 func standplatz() -> Transform3D:
 	var geparkt := flug.parkplatz * Transform3D(Basis(Vector3.BACK, Raumschiff.NEIGUNG), Vector3.ZERO)
-	return Transform3D(flug.parkplatz.basis, geparkt * Innenraum.HINTER_DEM_SITZ)
+	return Transform3D(flug.parkplatz.basis, geparkt * pilotensitz.dahinter())
 
 
 func platz() -> Vector3:
-	return raumschiff.neigung.global_transform * Vector3(Innenraum.AUGEN_IM_SITZ.x, 0.0, Innenraum.AUGEN_IM_SITZ.z)
+	return raumschiff.neigung.global_transform * (pilotensitz.augen() * Vector3(1.0, 0.0, 1.0))
 
 
 ## Beim Rundflug dreht die Maus links und rechts das Schiff, sonst nur den Kopf.
@@ -222,14 +225,29 @@ func _schiff() -> Node3D:
 
 
 func _augen_im_schiff() -> Transform3D:
-	var im_schiff := _hingleiten(Transform3D(Basis.from_euler(Vector3(_blick.y, _blick.x, 0.0)), Innenraum.AUGEN_IM_SITZ))
+	var im_schiff := _hingleiten(Transform3D(Basis.from_euler(Vector3(_blick.y, _blick.x, 0.0)), pilotensitz.augen()))
 	if _wackeln > 0.0:
 		var t := Time.get_ticks_msec() / 1000.0
 		im_schiff.origin += Vector3(sin(t * 47.0), sin(t * 59.0 + 1.0), sin(t * 41.0 + 2.0)) * 0.006 * _wackeln
 	return im_schiff
 
 
+## Mit den Tasten zum Laufen schiebt man den Sitz auf seiner Schiene.
+## Beim Rundflug fliegen diese Tasten das Schiff. Wer beim Hinsetzen oder danach noch eine davon hält, muss sie erst loslassen.
+func _sitz_bewegen(delta: float) -> void:
+	var weg := Input.get_axis("vorwaerts", "zurueck")
+	_darf_schieben = besetzt() and schritt != Schritt.RUNDFLUG and (_darf_schieben or weg == 0.0)
+	if _darf_schieben and weg != 0.0:
+		pilotensitz.schieben(weg * Pilotensitz.TEMPO * delta)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if besetzt() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		pilotensitz.rad(event)
+
+
 func _process(delta: float) -> void:
+	_sitz_bewegen(delta)
 	if besetzt() and _seit_hinsetzen < HINSETZDAUER:
 		_seit_hinsetzen += delta
 		spieler.kamera.fov = lerpf(_blickfeld_zu_fuss, BLICKFELD, smoothstep(0.0, 1.0, _seit_hinsetzen / HINSETZDAUER))
@@ -458,7 +476,7 @@ func tasten_text() -> String:
 		return "Maus: Schiff drehen\n{vorwaerts}, {zurueck}: vor und zurück\n{links}, {rechts}: zur Seite\n{rennen}: schneller\n{benutzen}: Rundflug beenden"
 	if angesehenes_teil():
 		return "Maus: umsehen\n{abbauen} oder {benutzen}: Taste drücken"
-	return "Maus: umsehen\n{abbauen}: Taste drücken" + ("\n{benutzen}: abschnallen und aufstehen" if darf_aufstehen() else "")
+	return "Maus: umsehen\n{abbauen}: Taste drücken\n{vorwaerts}, {zurueck} oder Mausrad: Sitz schieben" + ("\n{benutzen}: abschnallen und aufstehen" if darf_aufstehen() else "")
 
 
 func ziel_text() -> String:
