@@ -139,3 +139,15 @@ Fehlt eine Aufnahme, bleibt der Begleiter still, und nur sein Text steht da. Er 
 | Geräusch `klaenge/kabel.ogg` | Stecker rastet ein | OGG, mono | kurzes Klicken | das Geräusch vom Schiffsteil, höher abgespielt |
 | Texte für `geist_b` | Alle Zeilen sind ein Vorschlag von Claude | Text | – | der Vorschlag |
 | Muster für Anzug und Hose | Spätere Auswahl am Kleiderschrank. Der Platz dafür ist in `spiel/skripte/kleidung.gd` unter `MUSTER` vorbereitet | PNG, 512 × 512, kachelbar, eine Farbe auf durchsichtig | flächig, keine Verläufe | nur „einfarbig“, im Fenster nicht zu sehen |
+
+## 10. Seit Nachtrag 9 (Schiff innen, Rover, Boden)
+Für Nachtrag 9 fehlt nichts: Alle Modelle, Farben und Geräusche sind mit eigenen Skripten gemacht, ohne kostenpflichtige Werkzeuge. Die neuen Geräusche rechnet `werkzeuge/geraeusche.py` aus. Wer sie später gegen Aufnahmen tauschen will, legt die neue Datei unter demselben Namen nach `spiel/klaenge/`.
+
+| Name | Zweck | Format | Stilhinweis | Bis dahin |
+| --- | --- | --- | --- | --- |
+| Geräusch `klaenge/tuer_auf.ogg` | Eine Tür im Schiff geht auf | OGG, mono, etwa 0,9 Sekunden | leises Pusten, dann ein Gleiten, das höher wird | selbst ausgerechnet, kann so bleiben |
+| Geräusch `klaenge/tuer_zu.ogg` | Eine Tür im Schiff geht zu | OGG, mono, etwa 1 Sekunde | Gleiten, das tiefer wird, am Ende ein dumpfer Klack | selbst ausgerechnet, kann so bleiben |
+| Geräusch `klaenge/gurt_zu.ogg` | Anschnallen | OGG, mono, etwa 0,6 Sekunden | Band läuft aus, Schloss rastet ein | selbst ausgerechnet, kann so bleiben |
+| Geräusch `klaenge/gurt_auf.ogg` | Abschnallen | OGG, mono, etwa 0,6 Sekunden | Knopf klackt, Band läuft zurück | selbst ausgerechnet, kann so bleiben |
+| Geräusch `klaenge/druck_sinkt.ogg` | Die Schleuse lässt Luft ab | OGG, mono, 4 Sekunden | Zischen, das tiefer und leiser wird | selbst ausgerechnet, kann so bleiben |
+| Geräusch `klaenge/druck_steigt.ogg` | Die Schleuse füllt sich mit Luft | OGG, mono, 4 Sekunden | Zischen, das höher wird und ausklingt | selbst ausgerechnet, kann so bleiben |

@@ -86,7 +86,7 @@ Damit werden die Dateien vorbereitet. Sie sind nicht im Spiel enthalten.
 | sherpa-onnx mit Whisper | Apache 2.0, MIT | Prüft, ob die Aufnahmen verständlich sind |
 
 ## Selbst gemacht
-Diese Dateien gehören zum Projekt und brauchen keine fremde Lizenz: alle Icons in `spiel/icons/`, das Programmsymbol `spiel/icon.svg`, die Shader in `spiel/shader/` und die oben genannten eigenen Modelle.
+Diese Dateien gehören zum Projekt und brauchen keine fremde Lizenz: alle Icons in `spiel/icons/`, das Programmsymbol `spiel/icon.svg`, die Shader in `spiel/shader/` und die oben genannten eigenen Modelle. Seit Nachtrag 9 gehören dazu auch die Töne für Türen (`tuer_auf`, `tuer_zu`), Gurte (`gurt_auf`, `gurt_zu`) und Druckausgleich (`druck_sinkt`, `druck_steigt`), ausgerechnet von `werkzeuge/geraeusche.py`, und das Muster für die Bodenübergänge (`spiel/texturen/uebergang.png`) aus `werkzeuge/uebergangstextur.py`.
 
 ## Wie geprüft wurde
 - Die Dateien stammen aus einer [Sammlung auf GitHub](https://github.com/zuujis-cc0), die CC0-Material spiegelt.

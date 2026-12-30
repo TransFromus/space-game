@@ -78,6 +78,26 @@ Aus dem [[space-game-gesamtauftrag|Gesamtauftrag]], 29.12.2026:
 - Am Kleiderschrank wählt man Mann oder Frau, Augenfarbe und die Farben von Anzug, Hose und Schuhen. Keine Kaufoptionen
 - Der Begleiter hat zwei Persönlichkeiten, `geist_a` und `geist_b`. Ihre Namen stehen nur in einer Konfigurationsdatei. Fehlt eine Aufnahme, bleibt er still
 
+## Raumschiff innen: Licht, Ton, Türen, Einrichtung
+Aus Nachtrag 9 ([[space-game-plan]]), 30.12.2026:
+- Licht gibt es nur dort, wo man eine Lichtquelle sieht. Es geht nie durch Wände, Decken oder Böden
+- Die Sonne hat eine feste Richtung und scheint nur durch die Fenster herein, dazu durch die offene Schleuse
+- Jedes Abteil hat einen Lichtschalter. Die Werkbank und jedes Kopfkissen haben eine eigene kleine Lampe
+- Kein Raytracing in Echtzeit (Entscheidung von Claude, die Begründung steht in [[nachtrag-9]])
+- Türen öffnen nie von selbst, immer mit E. Jede hat einen Ton für Öffnen und einen für Schließen
+- Im Schiff hört man fast nichts von draußen
+- Die Schleuse ist ein eigener Bereich mit Druckausgleich. Der Kleiderschrank steht nicht darin
+- Der Kleiderschrank hält das Spiel nicht an
+- Alle Sitze und Betten haben Gurte, anschnallen und lösen mit E
+- Keine Pflanzen im Raumschiff. Lager und Wohnraum sind ein offener Bereich
+- Im Cockpit stehen keine Monitore auf Monitoren. Bedient wird mit flachen Tasten auf dem Pult, an der Decke und an den Seiten
+
+## Draußen
+Aus Nachtrag 9 ([[space-game-plan]]), 30.12.2026:
+- Die Räder des Rovers schlagen beim Lenken ein
+- Fehlende Schiffsteile kann man in einer breiten Zone rund um das ganze Schiff ablegen
+- Übergänge zwischen Wiese, Fels und Sand sind weich, ohne harte Kanten und ohne Parallelogramme. Die Wiese selbst bleibt, wie sie ist
+
 ## Wo die Wünsche aus den Nachträgen stehen
 | Wunsch | Notiz |
 | --- | --- |
@@ -90,8 +110,12 @@ Aus dem [[space-game-gesamtauftrag|Gesamtauftrag]], 29.12.2026:
 | Bildschirm zum Bearbeiten des Charakters am Kleiderschrank | [[space-game-phase-i]] |
 | Look wie die Referenz: Low Poly, Pastell, Sonnenuntergang | [[space-game-nachtrag-4]] |
 | Erz im Fels, Figur am Schrank, Schleuse, Stromkabel, neue Bauteile, Farbroller, Grafikbugs, Kompass und Karte, Rover, Baumwachstum | [[space-game-gesamtauftrag]] |
+| Cockpit mit flachen Tasten, Licht im Schiff, Töne, Druckausgleich, Gurte, lenkende Räder, Ablegezone, Bodenübergänge | [[space-game-plan]], Abschnitt Nachtrag 9 |
 
 ## Nicht mehr gültig
+- Schiebetüren, die von selbst aufgehen (so gebaut im [[gesamtauftrag-nachtraege|Gesamtauftrag]]), seit dem 30.12.2026 gehen alle Türen nur mit E
+- Zwei zusätzliche Monitore und die Taster darauf (so gebaut im [[gesamtauftrag-nachtraege|Gesamtauftrag]]), seit dem 30.12.2026 durch flache Tasten im Pult ersetzt
+- Pflanzen in den Kabinen des Raumschiffs, seit dem 30.12.2026 gibt es dort keine mehr
 - Wegweisung des Begleiters mit E ([[space-game-phase-d|Phase D]]), seit dem 29.12.2026 durch Kompass und Karte ersetzt
 - Atemluft rund um den Generator und Startkraftfeld am Schiff, seit dem 29.12.2026 macht nur der Kraftfeldgenerator Luft
 - „Drohnen haben nur Strom innerhalb der Generator-Kuppel“ ([[space-game-phase-i|Phase I]]), ersetzt durch Stromkabel

@@ -44,10 +44,20 @@ Die Strahlen der Laser behalten ihre eigenen Farben, weil man sie daran erkennt.
 - Eine warme Sonne, 17 Grad über dem Horizont, hinter dem Heck des Raumschiffs. Nur sie wirft Schatten.
 - Ein weiches, leicht lila Fülllicht von der Gegenseite, ohne Schatten.
 - Helles Umgebungslicht in Rosa, damit Schatten weich und farbig bleiben.
-- Im Schiff und an den Geräten ist das Lampenlicht eingerechnet. Der Kleiderschrank ist innen für offene Türen gerechnet, außen für geschlossene. Echte Lichter gibt es drinnen nur für das, was sich bewegt: Figur, Hände, Türen.
+- An den Geräten ist das Lampenlicht eingerechnet. Im Schiff auch, siehe „Licht im Schiff“.
 - Ein Gerät, das aus ist, hat dunkle Lampen und dunkle Bildschirme.
 - Im Weltraum sind die dunklen Ecken (SSAO) aus. Im Schiff stehen sie schon im Modell.
 - In Höhlen scheinen Sonne und Fülllicht nicht. Das Tageslicht vom Eingang ist in den Fels eingerechnet, echte Lichter sind nur die zwei Helmlampen.
+
+### Licht im Schiff
+- **Eine Lampe leuchtet nur, wo man sie sieht.** Licht ohne sichtbare Quelle gibt es nicht.
+- Das Licht jeder Lampe ist vorher ausgerechnet, mit verfolgten Lichtstrahlen (`werkzeuge/formen.py`). Es gibt 16 Stromkreise: neun Räume, die Lampe an der Werkbank, vier Leselampen, die Bildschirme und den Himmel, der durch die offene äußere Tür kommt. Der Schalter ändert im Spiel nur eine Zahl. Deshalb kann kein Licht durch eine Wand gehen.
+- Jeder Raum hat einen Schalter neben der Tür. Kleine Lampen schaltet man an der Lampe selbst.
+- Die Sonne kommt nur durch ein Fenster oder die offene äußere Tür herein, immer aus ihrer festen Richtung.
+- In Schleuse und Bad fällt fremdes Licht nur, wenn ihre Tür offen ist.
+- Was sich bewegt (Figur, Hände, Türen, Tasten), holt sich sein Licht aus einem vorher gerechneten Gitter (`spiel/skripte/lichtgitter.gd`).
+- Wer etwas Neues ins Schiff baut: Eine Lampe bekommt in `werkzeuge/schiff.py` einen Stromkreis. Ein neues Fenster muss auch in `spiel/skripte/raumlicht.gd` unter `FENSTER` und `FENSTERHOEHE` stehen, sonst scheint dort keine Sonne herein.
+- Der Kleiderschrank ist innen für offene Türen gerechnet, außen für geschlossene.
 
 ## Eine Umgebung für alles
 Titelbild, Lobby, Vorspann und alle Planeten benutzen dieselbe Szene `spiel/szenen/umgebung.tscn` mit derselben Umgebung `spiel/szenen/umgebung.tres`. Verschieden sind nur die Werte. Jeder Planet hat dafür eine Datei in `spiel/planeten/`. In Godot kann man sie anklicken und rechts im Inspektor ändern.
@@ -72,16 +82,27 @@ Ein neuer Planet braucht nur eine Kopie von `planet_1.tres` mit anderen Farben u
 | Boden, Gras | der Planet selbst | Wiese und blanker Fels: unregelmäßige Dreiecke, jedes hat eine eigene Farbe, keine Parallelogramme. Übergänge: siehe unten |
 
 ## Raumschiff innen
-Ein gerader Gang führt von der Luke bis ins Cockpit. Zwei orange Streifen am Boden zeigen ihn, er ist überall mindestens 1,2 m breit und frei. Links und rechts liegen Zonen, jede hat eine Aufgabe und eine eigene Leitfarbe:
+Ein gerader Gang führt vom Heck bis ins Cockpit. Zwei orange Streifen am Boden zeigen ihn, er ist überall mindestens 1,2 m breit und frei. Jede Zone hat eine Aufgabe und eine eigene Leitfarbe:
 
 | Zone | Leitfarbe | Was man dort tut |
 | --- | --- | --- |
-| Technik hinten: Generator, Werkbank, Lager, Kleiderschrank | Signal | bauen, Werkzeug und Kleidung wechseln |
-| Gemeinschaft: Küche, Tisch, Bank | Moos | essen, zusammensitzen |
-| Kabinen: Betten, Bad, Pflanzen | Luft | schlafen, waschen |
-| Brücke | dunkles Luftblau, nur Bildschirmlicht | fliegen |
+| Schleuse, ein eigener schmaler Raum am Heck | Signal | hinein- und hinausgehen, Druck ausgleichen |
+| Lager mit Werkbank und Generator | Signal, dunkel | bauen, Werkzeug wechseln |
+| Gemeinschaft: Küche, Tisch, Bank. Zum Lager hin offen | Moos | essen, zusammensitzen |
+| Kabinen: Betten, Bad, Umkleide mit Kleiderschrank | Luft | schlafen, waschen, umziehen |
+| Brücke | dunkles Luftblau | fliegen |
 
-Möbel ohne Aufgabe gibt es nicht. Wer etwas dazustellt, überlegt zuerst, wofür es an Bord da ist.
+- Möbel ohne Aufgabe gibt es nicht. Wer etwas dazustellt, überlegt zuerst, wofür es an Bord da ist.
+- Pflanzen gibt es im Schiff nicht.
+- Jeder Sitz und jedes Bett hat Gurte, sie sehen überall gleich aus.
+- Türen öffnen nie von selbst. Jede geht mit E auf und zu.
+- Nichts geht durch eine Wand, und nichts schwebt. `werkzeuge/durchdringung.py` sucht Stellen, an denen Möbel in Wand, Boden oder Decke stecken.
+
+### Tasten und Bildschirme auf der Brücke
+- Tasten liegen flach in einer Platte: im Pult, in der Tafel an der Decke und an den zwei Arbeitsplätzen an den Seiten. Bildschirme stehen nie auf Bildschirmen.
+- Auf den Tasten steht kein Text. Wie die vier großen heißen (Triebwerke, Abheben, Grenze, Orbit), steht auf dem Bildschirm daneben.
+- Eine Taste zeigt mit ihrem Licht, was sie tut: Dunkel heißt gesperrt oder aus, langsames Blinken heißt „drück mich als Nächstes“, ruhiges Leuchten heißt „ist an“.
+- Jede Taste bewegt sich beim Drücken und klickt, auch wenn sie sonst nichts tut.
 
 ## Farbslots für Anzug und Begleiter
 Sieben Teile haben eine wählbare Farbe: Anzug, Handschuhe und Stiefel, Streifen, Visier, dazu Körper, Ring und Augen des Begleiters. Jedes Teil hat ein eigenes Material in `spiel/szenen/material/` (`anzug.tres`, `streifen.tres` und so weiter). Hände, Figur, Begleiter und der Anzug im Schrank benutzen dieselben Materialien, deshalb ändern sich alle zugleich.
@@ -124,15 +145,16 @@ Die Modelle entstehen aus Python-Skripten in `werkzeuge/`. Sie brauchen Python 3
 
 | Aufruf | Baut |
 | --- | --- |
-| `python3 schiff.py` | Raumschiff innen und außen mit Licht (dauert einige Minuten, `schiff.py grob` geht schnell für einen Entwurf) |
-| `python3 cockpit.py` | Bedienpult mit Knöpfen im Cockpit und den Reparaturpunkt am Triebwerk (etwa 30 Sekunden) |
+| `python3 schiff.py` | Raumschiff innen und außen mit Licht, auch Pult, Schalter und Türen (etwa 10 Minuten). `schiff.py grob` macht in 2 Minuten einen Entwurf, `schiff.py gurte` baut nur die Gurte, `schiff.py schatten` nur die einfachen Formen, mit denen das Schiff Schatten wirft. Wer Wände, Möbel oder den Rumpf ändert, muss auch diese neu bauen (der ganze Lauf macht es von selbst) |
+| `python3 cockpit.py` | die Form der Tasten und den Reparaturpunkt am Triebwerk (etwa 30 Sekunden) |
 | `python3 geraete.py [name …]` | Geräte, Fahrzeug, Drohne, Werkzeuge, Bauteile, Raumanzug |
 | `python3 natur.py [name …]` | Bäume, Steine, Pflanzen |
 | `python3 hoehlen.py [name …]` | Höhlen mit Licht und `spiel/skripte/hoehlenplan.gd` (vier Formen, etwa 30 Sekunden) |
-| `python3 geraeusche.py` | sechs berechnete Geräusche: Höhle, Kohleverdichter, Triebwerke starten und auslaufen, Triebwerksausfall und Warnton |
+| `python3 geraeusche.py` | zwölf berechnete Geräusche: Höhle, Kohleverdichter, Triebwerke starten und auslaufen, Triebwerksausfall, Warnton, Tür auf und zu, Gurt auf und zu, Druck steigt und sinkt |
 | `python3 lacktextur.py` | die Kratzer und Wischspuren |
 | `python3 uebergangstextur.py` | Flecken, Büschel und Kiesel für die Übergänge am Boden (5 Sekunden) |
 | `python3 flaechen_pruefen.py` | sucht Flächen, die genau aufeinander liegen. Die flackern im Spiel. Danach muss überall 0 stehen |
+| `python3 durchdringung.py` | sucht Möbel im Schiff, die durch Wand, Boden oder Decke gehen |
 
 ## Nach einer Änderung
 1. Farbe geändert: `spiel/szenen/werkzeuge/thema.tscn` in Godot öffnen und F6 drücken. Das baut `oberflaeche.tres` neu.
