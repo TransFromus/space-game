@@ -10,6 +10,11 @@ const WEIT := 760.0
 const DREHTEMPO := 0.12
 ## Näher als so viele Bildpunkte an einem Wegpunkt trifft man ihn mit der Maus.
 const TREFFER := 16.0
+## Halbe Breite der Rauten: Was zur Insel gehört, hat eine große mit einem Bild darin, ein Wegpunkt eine kleine, leere.
+const GROSS := 16.0
+const KLEIN := 7.0
+## So hoch steht eine große Raute über ihrem Ort. Darunter bleibt frei, was sie zeigt.
+const STIEL := 27.0
 
 var dreht_sich: bool = true
 ## Drehung und Neigung der Kamera in Radiant, und ihr Abstand zur Mitte der Insel.
@@ -24,6 +29,7 @@ var _kamera := Camera3D.new()
 var _insel: Kartenmodell
 var _bild := TextureRect.new()
 var _zeichen := Control.new()
+var _raute := StyleBoxFlat.new()
 var _anhalten: Button
 var _liste := VBoxContainer.new()
 var _gezogen: float = 0.0
@@ -61,6 +67,9 @@ func _ready() -> void:
 	_zeichen.clip_contents = true
 	_zeichen.draw.connect(_zeichnen)
 	_bild.add_child(_zeichen)
+	_raute.border_color = Farben.TINTE_TIEF
+	_raute.set_border_width_all(2)
+	_raute.set_corner_radius_all(3)
 	var rechts := VBoxContainer.new()
 	rechts.custom_minimum_size.x = 290
 	rechts.add_theme_constant_override("separation", 7)
@@ -278,15 +287,34 @@ func stelle(wo: Vector2) -> Vector3:
 	return Vector3.INF
 
 
-## Zeichnet Schiff, Spieler und Wegpunkte mit Namen über die Karte.
-func _zeichnen() -> void:
-	var schrift := _zeichen.get_theme_default_font()
-	_raute(schrift, _insel.ueber_dem_schiff(),
-			"Raumschiff" if reparatur.fertig() else "Absturzstelle", Farben.SIGNAL_SCHRIFT, true)
+## Alle Zeichen auf der Karte, das wichtigste zuerst: platz (Mitte der Raute im Bild), halb (ihre halbe Breite), fuss (der Ort
+## selbst im Bild), name, farbe, bild (null beim Wegpunkt) und wegpunkt (seine Nummer oder -1).
+func _marken() -> Array[Dictionary]:
+	var heil := reparatur.fertig()
+	var marken: Array[Dictionary] = [_marke(_insel.ueber_dem_schiff(), "Raumschiff" if heil else "Absturzstelle", Farben.SIGNAL_SCHRIFT,
+			preload("res://icons/karte_raumschiff.svg") if heil else preload("res://icons/karte_absturz.svg"))]
 	for nummer in wegpunkte.liste.size():
-		var ist_ziel := nummer == wegpunkte.gewaehlt
-		_raute(schrift, wegpunkte.liste[nummer].ort, wegpunkte.liste[nummer].name,
-				Farben.LUFT.lightened(0.35) if ist_ziel else Farben.PAPIER, ist_ziel)
+		var marke := _marke(wegpunkte.liste[nummer].ort, wegpunkte.liste[nummer].name, Farben.PAPIER, null, nummer)
+		if nummer == wegpunkte.gewaehlt:
+			marke.farbe = Farben.LUFT.lightened(0.35)
+			marke.halb += 2.0
+			marken.insert(1, marke)
+		else:
+			marken.append(marke)
+	return marken
+
+
+func _marke(ort: Vector3, name_: String, farbe: Color, bild: Texture2D, wegpunkt: int = -1) -> Dictionary:
+	var fuss := im_bild(ort)
+	return {"platz": fuss - Vector2(0, STIEL) if bild else fuss, "halb": GROSS if bild else KLEIN, "fuss": fuss,
+			"name": name_, "farbe": farbe, "bild": bild, "wegpunkt": wegpunkt}
+
+
+## Zeichnet Schiff, Spieler und Wegpunkte mit Namen über die Karte. Das Wichtige liegt oben.
+func _zeichnen() -> void:
+	var marken := _marken()
+	for i in range(marken.size() - 1, -1, -1):
+		_raute_zeichnen(marken[i])
 	# Der Spieler ist ein Pfeil in Blickrichtung.
 	var ort := spieler.global_position
 	var spitze := im_bild(ort + (-spieler.kopf.global_basis.z * Vector3(1, 0, 1)).normalized() * 4.0)
@@ -297,8 +325,19 @@ func _zeichnen() -> void:
 	_zeichen.draw_colored_polygon(pfeil, Farben.SIGNAL)
 	pfeil.append(pfeil[0])
 	_zeichen.draw_polyline(pfeil, Farben.TINTE_TIEF, 1.5, true)
-	_text(schrift, platz + Vector2(0, 26), "Du", Farben.PAPIER)
-	# Unten links steht, was man auch am Modell sieht: welche Teile schon eingebaut sind und welche fehlen.
+	# Hier darf kein Name mehr hin: auf die Zeilen unten links, auf eine Raute oder auf einen anderen Namen.
+	var belegt: Array[Rect2] = [Rect2(0, BILD.y - 52.0, 460.0, 52.0)]
+	for marke in marken:
+		belegt.append(Rect2(marke.platz - Vector2.ONE * marke.halb * 0.7, Vector2.ONE * marke.halb * 1.4))
+	_name(marken[0].platz - Vector2(0, marken[0].halb + 6.0), marken[0].name, marken[0].farbe, belegt)
+	_name(platz + Vector2(0, 26), "Du", Farben.PAPIER, belegt)
+	for marke in marken.slice(1):
+		_name(marke.platz - Vector2(0, marke.halb + 6.0), marke.name, marke.farbe, belegt)
+	_teile_aufzaehlen()
+
+
+## Unten links steht, was man auch am Modell sieht: welche Teile schon eingebaut sind und welche fehlen.
+func _teile_aufzaehlen() -> void:
 	var fehlt := PackedStringArray()
 	for i in reparatur.zustand.size():
 		if reparatur.zustand[i] != "eingebaut":
@@ -306,23 +345,36 @@ func _zeichnen() -> void:
 	var ganz := reparatur.zustand.size()
 	if fehlt.is_empty():
 		var defekt := cockpit.ausgefallen
-		_text(schrift, Vector2(14, BILD.y - 14), "Raumschiff: Das Haupttriebwerk ist defekt" if defekt else "Raumschiff: alle %d Teile sind eingebaut" % ganz, Farben.SIGNAL_SCHRIFT if defekt else Farben.MOOS_SCHRIFT, false)
+		_text(Vector2(14, BILD.y - 14), "Raumschiff: Das Haupttriebwerk ist defekt" if defekt else "Raumschiff: alle %d Teile sind eingebaut" % ganz, Farben.SIGNAL_SCHRIFT if defekt else Farben.MOOS_SCHRIFT)
 	else:
-		_text(schrift, Vector2(14, BILD.y - 34), "Raumschiff: %d von %d Teilen eingebaut" % [ganz - fehlt.size(), ganz], Farben.PAPIER, false)
-		_text(schrift, Vector2(14, BILD.y - 14), "Fehlt noch: " + ", ".join(fehlt), Color(Farben.PAPIER, 0.75), false)
+		_text(Vector2(14, BILD.y - 34), "Raumschiff: %d von %d Teilen eingebaut" % [ganz - fehlt.size(), ganz], Farben.PAPIER)
+		_text(Vector2(14, BILD.y - 14), "Fehlt noch: " + ", ".join(fehlt), Color(Farben.PAPIER, 0.75))
 
 
-func _raute(schrift: Font, ort: Vector3, titel_: String, farbe: Color, gross: bool) -> void:
-	var platz := im_bild(ort)
-	var r := 9.0 if gross else 7.0
-	for eins: Array in [[r + 2.0, Farben.TINTE_TIEF], [r, farbe]]:
-		_zeichen.draw_colored_polygon(PackedVector2Array([platz + Vector2(0, -eins[0]), platz + Vector2(eins[0], 0),
-				platz + Vector2(0, eins[0]), platz + Vector2(-eins[0], 0)]), eins[1])
-	_text(schrift, platz - Vector2(0, r + 6.0), titel_, farbe)
+func _raute_zeichnen(marke: Dictionary) -> void:
+	if marke.bild:
+		_zeichen.draw_line(marke.fuss, marke.platz, Farben.TINTE_TIEF, 3.0, true)
+	var seite: float = marke.halb * sqrt(2.0) + 3.0
+	_raute.bg_color = marke.farbe
+	_zeichen.draw_set_transform(marke.platz, PI / 4.0)
+	_zeichen.draw_style_box(_raute, Rect2(-seite / 2.0, -seite / 2.0, seite, seite))
+	_zeichen.draw_set_transform(Vector2.ZERO)
+	if marke.bild:
+		_zeichen.draw_texture_rect(marke.bild, Rect2(marke.platz - Vector2.ONE * 11.0, Vector2.ONE * 22.0), false)
 
 
-func _text(schrift: Font, ort: Vector2, text: String, farbe: Color, mittig: bool = true) -> void:
-	if mittig:
-		ort.x -= schrift.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x / 2.0
+## Schreibt einen Namen mittig über oder unter sein Zeichen. Ist dort schon etwas, bleibt er weg, bis die Karte sich weitergedreht hat.
+func _name(ort: Vector2, text: String, farbe: Color, belegt: Array[Rect2]) -> void:
+	var breite := _zeichen.get_theme_default_font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	ort.x -= breite / 2.0
+	var platz := Rect2(ort - Vector2(2, 13), Vector2(breite + 4.0, 17.0))
+	if belegt.any(func(anderer: Rect2) -> bool: return anderer.intersects(platz)):
+		return
+	belegt.append(platz)
+	_text(ort, text, farbe)
+
+
+func _text(ort: Vector2, text: String, farbe: Color) -> void:
+	var schrift := _zeichen.get_theme_default_font()
 	_zeichen.draw_string_outline(schrift, ort, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Farben.TINTE_TIEF)
 	_zeichen.draw_string(schrift, ort, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, farbe)
