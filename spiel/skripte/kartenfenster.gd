@@ -2,6 +2,7 @@ class_name Kartenfenster
 extends Fenster
 ## Die Karte der Insel als kleines 3D-Modell. Sie dreht sich langsam von selbst, bis man sie anhält.
 ## Linke Maustaste ziehen: drehen und kippen. Mausrad: näher heran. Rechte Maustaste: Wegpunkt setzen.
+## Entdeckte Höhlen haben ein Zeichen auf der Karte. Wer es anklickt, setzt dort einen Wegpunkt.
 ## Rechts stehen alle Wegpunkte. Der angeklickte erscheint auf dem Kompass und in der Welt.
 
 const BILD := Vector2(690, 470)
@@ -34,6 +35,8 @@ var _anhalten: Button
 var _liste := VBoxContainer.new()
 var _gezogen: float = 0.0
 var _haelt: bool = false
+## Der Name des Zeichens unter der Maus.
+var _unter_maus: String = ""
 ## Die Nummer des Wegpunkts, dessen Name gerade geändert wird, sonst -1.
 var _benennt: int = -1
 
@@ -187,8 +190,8 @@ func _benennen(neu: String) -> void:
 	auffrischen()
 
 
-func _setzen(ort: Vector3) -> void:
-	if not wegpunkte.setzen(ort):
+func _setzen(ort: Vector3, name_: String = "") -> void:
+	if not wegpunkte.setzen(ort, name_):
 		info.text = "Mehr als %d Wegpunkte gehen nicht. Entferne zuerst einen." % Wegpunkte.HOECHSTENS
 
 
@@ -231,8 +234,13 @@ func _auf_maus(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
 			zoomen(1.12)
 		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+			var marke := _marke_bei(event.position)
 			var ort := stelle(event.position)
-			if ort != Vector3.INF:
+			if not marke.is_empty():
+				# Mit rechts schaltet man einen Wegpunkt nur ein und nie wieder aus.
+				if marke.wegpunkt < 0 or marke.wegpunkt != wegpunkte.gewaehlt:
+					_anklicken(marke)
+			elif ort != Vector3.INF:
 				_setzen(ort)
 				auffrischen()
 		elif event.button_index == MOUSE_BUTTON_LEFT:
@@ -240,8 +248,9 @@ func _auf_maus(event: InputEvent) -> void:
 			if event.pressed:
 				_gezogen = 0.0
 			elif _gezogen < 5.0:
-				_anklicken(event.position)
+				_anklicken(_marke_bei(event.position))
 	elif event is InputEventMouseMotion:
+		_beschreiben(_marke_bei(event.position))
 		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 			_gezogen += event.relative.length()
 			drehung = fposmod(drehung - event.relative.x * 0.008, TAU)
@@ -257,14 +266,34 @@ func zoomen(faktor: float) -> void:
 	abstand = clampf(abstand * faktor, NAH, WEIT)
 
 
-## Ein kurzer Klick auf einen Wegpunkt wählt ihn aus, genau wie in der Liste.
-func _anklicken(wo: Vector2) -> void:
-	for nummer in wegpunkte.liste.size():
-		if im_bild(wegpunkte.liste[nummer].ort).distance_to(wo) < TREFFER:
-			Klang.spielen("klick")
-			wegpunkte.waehlen(nummer)
-			auffrischen()
-			return
+## Ein Klick auf einen Wegpunkt wählt ihn aus, genau wie in der Liste. Eine Höhle ohne Wegpunkt bekommt dabei einen.
+func _anklicken(marke: Dictionary) -> void:
+	if marke.is_empty():
+		return
+	Klang.spielen("klick")
+	if marke.wegpunkt >= 0:
+		wegpunkte.waehlen(marke.wegpunkt)
+	else:
+		_setzen(marke.ort, marke.name)
+	auffrischen()
+
+
+## Der Wegpunkt oder die Höhle unter der Maus, sonst leer. Am Raumschiff gibt es nichts anzuklicken, es steht immer auf dem Kompass.
+func _marke_bei(wo: Vector2) -> Dictionary:
+	for marke in _marken().slice(1):
+		if marke.platz.distance_to(wo) < TREFFER:
+			return marke
+	return {}
+
+
+## Unter der Karte steht, was ein Klick hier bewirkt.
+func _beschreiben(marke: Dictionary) -> void:
+	_bild.mouse_default_cursor_shape = Control.CURSOR_DRAG if marke.is_empty() else Control.CURSOR_POINTING_HAND
+	var neu: String = marke.get("name", "")
+	if neu == _unter_maus:
+		return
+	_unter_maus = neu
+	info.text = standardinfo() if neu.is_empty() else "%s: Anklicken zeigt den Weg dorthin oder blendet ihn wieder aus" % neu
 
 
 ## Wo ein Ort der Insel im Kartenbild liegt.
@@ -287,26 +316,37 @@ func stelle(wo: Vector2) -> Vector3:
 	return Vector3.INF
 
 
-## Alle Zeichen auf der Karte, das wichtigste zuerst: platz (Mitte der Raute im Bild), halb (ihre halbe Breite), fuss (der Ort
-## selbst im Bild), name, farbe, bild (null beim Wegpunkt) und wegpunkt (seine Nummer oder -1).
+## Alle Zeichen auf der Karte, das wichtigste zuerst: das Raumschiff, der ausgewählte Wegpunkt, die Höhlen, die anderen Wegpunkte.
+## Jedes hat ort (auf der Insel), fuss (die Stelle im Bild, auf die es zeigt), platz (Mitte der Raute im Bild), halb (ihre halbe
+## Breite), name, farbe, bild (null bei einem einfachen Wegpunkt) und wegpunkt (seine Nummer, sonst -1).
 func _marken() -> Array[Dictionary]:
 	var heil := reparatur.fertig()
 	var marken: Array[Dictionary] = [_marke(_insel.ueber_dem_schiff(), "Raumschiff" if heil else "Absturzstelle", Farben.SIGNAL_SCHRIFT,
 			preload("res://icons/karte_raumschiff.svg") if heil else preload("res://icons/karte_absturz.svg"))]
-	for nummer in wegpunkte.liste.size():
-		var marke := _marke(wegpunkte.liste[nummer].ort, wegpunkte.liste[nummer].name, Farben.PAPIER, null, nummer)
-		if nummer == wegpunkte.gewaehlt:
-			marke.farbe = Farben.LUFT.lightened(0.35)
-			marke.halb += 2.0
-			marken.insert(1, marke)
-		else:
-			marken.append(marke)
+	# Steht an einer Höhle ein Wegpunkt, haben beide zusammen nur das Zeichen der Höhle.
+	var einfache := range(wegpunkte.liste.size())
+	for eintrag in Hoehlen.lage:
+		if eintrag.entdeckt > 0:
+			var nummer := wegpunkte.bei(Hoehlen.vorplatz(eintrag))
+			einfache.erase(nummer)
+			# Das Zeichen steht oben auf dem Tor, der Wegpunkt davor.
+			marken.append(_marke(Hoehlen.platz(eintrag) * Vector3(0, 6.0, -2), Hoehlen.name_von(eintrag), Farben.PAPIER, preload("res://icons/karte_hoehle.svg"), nummer))
+			marken[-1].ort = Hoehlen.vorplatz(eintrag)
+	for nummer: int in einfache:
+		marken.append(_marke(wegpunkte.liste[nummer].ort, "", Farben.PAPIER, null, nummer))
+	var ziel := marken.find_custom(func(marke: Dictionary) -> bool: return marke.wegpunkt >= 0 and marke.wegpunkt == wegpunkte.gewaehlt)
+	if ziel > 0:
+		marken.insert(1, marken.pop_at(ziel))
 	return marken
 
 
 func _marke(ort: Vector3, name_: String, farbe: Color, bild: Texture2D, wegpunkt: int = -1) -> Dictionary:
+	if wegpunkt >= 0:
+		name_ = wegpunkte.liste[wegpunkt].name
+		if wegpunkt == wegpunkte.gewaehlt:
+			farbe = Farben.LUFT.lightened(0.35)
 	var fuss := im_bild(ort)
-	return {"platz": fuss - Vector2(0, STIEL) if bild else fuss, "halb": GROSS if bild else KLEIN, "fuss": fuss,
+	return {"ort": ort, "fuss": fuss, "platz": fuss - Vector2(0, STIEL) if bild else fuss, "halb": GROSS if bild else KLEIN,
 			"name": name_, "farbe": farbe, "bild": bild, "wegpunkt": wegpunkt}
 
 

@@ -250,6 +250,7 @@ func laden() -> bool:
 	for eintrag in daten.fahrzeuge:
 		spieler.baumeister.setzen(Rezepte.finden("Fahrzeug"), schiff.freier_platz(_lage(eintrag)) if altes_schiff else _lage(eintrag))
 	_natur_laden(daten.natur)
+	_hoehlen_wiedererkennen(daten.hoehlen)
 	cockpit.daten_laden(daten)
 	schiff.raum.lichter.laden(daten.get("bordlicht", []))
 	var punkte: Dictionary = daten.get("wegpunkte", {})
@@ -290,6 +291,15 @@ func _natur_laden(natur: Array) -> void:
 		var schluessel := _ortsschluessel(eintrag.ort[0], eintrag.ort[1])
 		if nach_ort.has(schluessel):
 			nach_ort[schluessel].daten_laden(eintrag)
+
+
+## Bis Nachtrag 10 stand nicht im Spielstand, welche Höhlen man kennt. Wo schon Erz abgebaut ist, war man drin.
+func _hoehlen_wiedererkennen(gespeichert: Array) -> void:
+	if gespeichert.all(func(eintrag: Dictionary) -> bool: return eintrag.has("entdeckt")):
+		return
+	for rohstoff: Rohstoff in get_tree().get_nodes_in_group("rohstoffe"):
+		if rohstoff.hoehle and rohstoff.uebrig <= 0.0 and rohstoff.hoehle.eintrag.entdeckt == 0:
+			Hoehlen.entdecken(rohstoff.hoehle.eintrag)
 
 
 func _ortsschluessel(x: float, z: float) -> Vector2i:

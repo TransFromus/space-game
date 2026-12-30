@@ -28,6 +28,9 @@ var _baeume := MultiMeshInstance3D.new()
 var _baumstoff := ShaderMaterial.new()
 var _geist := ShaderMaterial.new()
 var _raumschiff: Raumschiff
+## An jeder Höhle entweder glatter Fels oder, sobald man sie entdeckt hat, ihr Tor. In der Reihenfolge von Hoehlen.lage.
+var _deckel: Array[MeshInstance3D] = []
+var _tore: Array[MeshInstance3D] = []
 
 
 func _init() -> void:
@@ -43,9 +46,13 @@ func bauen(gelaende: Gelaende, raumschiff: Raumschiff, startplatz: Startplatz) -
 	boden.shader = preload("res://shader/karte.gdshader")
 	for stueck: MeshInstance3D in gelaende.get_node("Netz").get_children():
 		_stellen(stueck.mesh, boden)
-	# An den Höhlen hat der Boden Löcher, durch die man von oben das Wasser sieht.
+	# An den Höhlen hat der Boden Löcher. Ohne Deckel oder Tor sieht man dort das Wasser darunter.
 	for eintrag in Hoehlen.lage:
-		_stellen(_flaechen(gelaende.deckel(eintrag)), _stoff(FELS))
+		_deckel.append(_stellen(_flaechen(gelaende.deckel(eintrag)), _stoff(FELS)))
+		_tore.append(_bild(Modelle.netz("hoehle_%s_tor" % eintrag.form)))
+		_tore[-1].transform = Hoehlen.platz(eintrag)
+		_tore[-1].add_child(Hoehle.dunkelheit())
+		add_child(_tore[-1])
 	var meer := ShaderMaterial.new()
 	meer.shader = preload("res://shader/kartenwasser.gdshader")
 	for wert: String in ["hoehen", "kartenbreite"]:
@@ -59,7 +66,8 @@ func bauen(gelaende: Gelaende, raumschiff: Raumschiff, startplatz: Startplatz) -
 	_absturzstelle_bauen(startplatz)
 
 
-## Was sich seit dem letzten Öffnen geändert haben kann: gefällte Bäume, die Schiffsteile, und beim Rundflug der Ort des Schiffs.
+## Was sich seit dem letzten Öffnen geändert haben kann: gefällte Bäume, entdeckte Höhlen, die Schiffsteile, und beim Rundflug
+## der Ort des Schiffs.
 func auffrischen(rohstoffe: Array[Node], reparatur: Reparatur, schiffsteile: Array[Node]) -> void:
 	var orte := PackedVector3Array()
 	for rohstoff: Rohstoff in rohstoffe:
@@ -70,6 +78,9 @@ func auffrischen(rohstoffe: Array[Node], reparatur: Reparatur, schiffsteile: Arr
 		_baeume.multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, orte[i]))
 	_schiff.position = _raumschiff.global_transform * KIEL
 	_schiff.rotation.y = _raumschiff.global_rotation.y
+	for i in _tore.size():
+		_tore[i].visible = Hoehlen.lage[i].entdeckt > 0
+		_deckel[i].visible = not _tore[i].visible
 	# Eingebaute Teile sehen aus wie in echt, fehlende sind nur blass zu ahnen.
 	for i in _teile.size():
 		_teile[i].material_override = null if reparatur.zustand[i] == "eingebaut" else _geist
@@ -143,11 +154,12 @@ static func _bild(netz: Mesh) -> MeshInstance3D:
 	return bild
 
 
-func _stellen(netz: Mesh, stoff: Material, hoehe: float = 0.0) -> void:
+func _stellen(netz: Mesh, stoff: Material, hoehe: float = 0.0) -> MeshInstance3D:
 	var bild := _bild(netz)
 	bild.material_override = stoff
 	bild.position.y = hoehe
 	add_child(bild)
+	return bild
 
 
 static func _scheibe(oben: float, unten: float, dicke: float) -> CylinderMesh:
