@@ -40,7 +40,6 @@ func _ready() -> void:
 	# Die Außenhaut hält die Sonne von beiden Seiten ab. So bleibt auch an dünnen Stellen kein Spalt für das Licht.
 	for bild: MeshInstance3D in $Neigung/Rumpf/Huelle.find_children("*", "MeshInstance3D", true, false) + einbau.get_children():
 		bild.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
-	Innenraum.auf_ebene_legen($Neigung/Bedienpult)
 	for licht: Light3D in $Neigung/Scheinwerfer.get_children():
 		Innenraum.aussperren(licht)
 	if immer_heil:

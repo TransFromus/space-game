@@ -13,6 +13,8 @@ const HALTEN_START := 1.2
 const HALTEN_NEU := 2.5
 ## Kürzer gedrückt heißt: aufstehen.
 const KURZ := 0.3
+## So viel vom normalen Tempo stellt der Hebel am Pult ein. Die Taste zum Rennen fliegt immer am schnellsten.
+const TEMPOSTUFEN: Array[float] = [0.5, 1.0, 1.7]
 
 ## Meter pro Sekunde. Mit der Renntaste fliegt man schneller.
 @export var flugtempo: float = 160.0
@@ -65,6 +67,7 @@ func _ready() -> void:
 	raum.figur = figur
 	raum.begehbar_machen()
 	raum.schleuse.verriegelt = true
+	_pult_stellen()
 	for bild: MeshInstance3D in $Aussenhaut.find_children("*", "MeshInstance3D", true, false):
 		bild.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 	for eintrag in Planeten.LISTE:
@@ -177,6 +180,8 @@ func _fliegen(delta: float) -> void:
 			ziel *= 0.4
 		elif Input.is_action_pressed("rennen"):
 			ziel *= schub
+		else:
+			ziel *= TEMPOSTUFEN[raum.pult.schub.stufe]
 		_ziel_gier += Input.get_axis("rechts", "links") * drehtempo * delta
 	# Bremsen geht schneller als Beschleunigen.
 	tempo = move_toward(tempo, ziel, beschleunigung * (2.0 if absf(ziel) < absf(tempo) else 1.0) * delta)
@@ -202,6 +207,44 @@ func _weltall_stellen() -> void:
 	umgebung.environment.sky_rotation = weltall.basis.get_euler()
 	umgebung.sonne.basis = weltall.basis * _sonne
 	umgebung.fuelllicht.basis = weltall.basis * _fuelllicht
+
+
+## Auch im Weltraum leuchtet das Pult. Starten und landen kann man mit seinen großen Tasten aber nur auf einem Planeten.
+func _pult_stellen() -> void:
+	var pult := raum.pult
+	pult.stellen(pult.starten, Bedienpult.Licht.AN, "", "Die Triebwerke laufen")
+	pult.stellen(pult.abheben, Bedienpult.Licht.AUS, "", "Gesperrt: Das geht nur auf einem Planeten")
+	pult.stellen(pult.grenze, Bedienpult.Licht.AUS, "", "Gesperrt: Das geht nur auf einem Planeten")
+	pult.stellen(pult.orbit, Bedienpult.Licht.AN, "", "Das Schiff ist schon im Weltraum")
+	pult.werte_gefragt.connect(_werte_eintragen)
+
+
+func _werte_eintragen() -> void:
+	var pult := raum.pult
+	var werte := pult.werte
+	var naechster := 0
+	werte.planeten.clear()
+	for i in Planeten.LISTE.size():
+		var eintrag := Planeten.LISTE[i]
+		var dort: Vector3 = weltall.transform * eintrag.ort
+		werte.planeten.append([eintrag.name, Vector2(dort.x, dort.z), eintrag.radius, eintrag.farben.get("land_tief", Farben.MOOS)])
+		if abstand(i) < abstand(naechster):
+			naechster = i
+	werte.titel = "Landeanflug" if startet else "In Reichweite" if planet >= 0 else "Im Weltraum"
+	werte.text = "%s, %d km" % [Planeten.LISTE[naechster].name, maxi(roundi(abstand(naechster)), 0)]
+	werte.tempo = absf(tempo)
+	werte.haupt = 0.1 + 0.9 * minf(absf(tempo) / (flugtempo * schub), 1.0)
+	werte.duesen = 0.25 + 0.5 * minf(absf(_ziel_gier - gier) + absf(_ziel_neigung - neigung), 1.0)
+	werte.lage = Vector3(neigung, gier, 0.0)
+	var licht := raum.lichter.ist_an(Raumlicht.Kreis.BRUECKE)
+	werte.systeme = [
+		["Schiffsteile", "alle da", Farben.MOOS],
+		["Triebwerk", "läuft", Farben.MOOS],
+		["Luft", "gut", Farben.MOOS],
+		["Licht", "an" if licht else "aus", Farben.MOOS if licht else Farben.TINTE],
+		["Scheinwerfer", pult.scheinwerfer.stufen[pult.scheinwerfer.stufe], Farben.MOOS if pult.scheinwerfer.stufe else Farben.TINTE],
+		["Tempo", pult.schub.stufen[pult.schub.stufe], Farben.LUFT],
+	]
 
 
 func abstand(nummer: int) -> float:

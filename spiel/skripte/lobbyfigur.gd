@@ -71,6 +71,11 @@ func _process(_delta: float) -> void:
 	hinweis.text = Tasten.einsetzen(ding.hinweis_text(self)) if ding else ""
 
 
+## Von wo aus die Figur gerade schaut.
+func auge() -> Transform3D:
+	return kamera.global_transform
+
+
 ## Was die Figur gerade ansieht, wenn es dazu etwas zu sagen gibt, sonst null.
 func angesehenes() -> Object:
 	var ding := greifstrahl.get_collider()

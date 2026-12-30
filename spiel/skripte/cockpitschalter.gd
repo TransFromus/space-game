@@ -1,6 +1,6 @@
 class_name Cockpitschalter
-extends Cockpitteil
-## Ein Bedienelement, das man nicht braucht, um zu fliegen: Kippschalter, Drehregler oder Hebel.
+extends StaticBody3D
+## Ein Bedienelement auf dem Pult, das man nicht braucht, um zu fliegen: Kippschalter, Drehregler oder Hebel.
 ## Jeder Druck stellt es eine Stufe weiter, nach der letzten kommt wieder die erste. Man sieht ihm an, wo es steht.
 
 signal gestellt(stufe: int)
@@ -23,17 +23,21 @@ func _ready() -> void:
 	teil.basis = Basis(achse, deg_to_rad(winkel[stufe]))
 
 
+## Schaut jemand mit diesem Auge genau darauf?
+func getroffen(auge: Transform3D) -> bool:
+	var von_hier: Transform3D = $Form.global_transform.affine_inverse() * auge
+	var groesse: Vector3 = $Form.shape.size
+	return AABB(-groesse / 2.0, groesse).intersects_ray(von_hier.origin, -von_hier.basis.z) != null
+
+
 func hinweis_text(_figur: Node3D) -> String:
-	if pult.steuer == null or not pult.steuer.besetzt():
-		return "Setz dich erst in den Pilotensitz"
-	return "{abbauen} oder {benutzen}: %s (%s)" % [bezeichnung, stufen[stufe]]
+	return "{benutzen}: %s (%s)" % [bezeichnung, stufen[stufe]]
 
 
 func benutzen(_figur: Node3D) -> void:
-	if pult.steuer and pult.steuer.besetzt():
-		Klang.spielen("klick", 1.2)
-		stellen((stufe + 1) % stufen.size())
-		gestellt.emit(stufe)
+	Klang.spielen("klick", 1.2)
+	stellen((stufe + 1) % stufen.size())
+	gestellt.emit(stufe)
 
 
 func stellen(neu: int) -> void:

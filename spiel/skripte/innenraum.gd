@@ -38,6 +38,8 @@ var figur: Node3D:
 		figur = neu
 		$Tuer.figur = neu
 		schleuse.figur = neu
+## Man kann sie an der Brücke ausschalten (deckentafel.gd). Dann ist es still, atmen kann man trotzdem.
+var lueftung: bool = true
 var _rauschen: AudioStreamPlayer
 var _bilder: Array[MeshInstance3D] = []
 var _wirft_schatten: bool = false
@@ -46,6 +48,7 @@ var _wirft_schatten: bool = false
 @onready var lichter: Raumlicht = $Raumlicht
 ## Bewegt sich beim Fliegen mit (cockpit.gd).
 @onready var steuerhorn: Node3D = $Steuerhorn
+@onready var pult: Bedienpult = $Bedienpult
 
 
 ## Noch bevor raumlicht.gd einzelne Dinge auf ihre eigene Ebene legt.
@@ -54,7 +57,9 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
-	_bilder.assign(find_children("*", "MeshInstance3D", true, false))
+	# Bildschirme, Tasten und Schalter werfen nie einen Schatten.
+	_bilder.assign(find_children("*", "MeshInstance3D", true, false).filter(func(bild: MeshInstance3D) -> bool:
+			return bild.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF))
 	_schatten_stellen(false)
 	if get_tree().current_scene == self:
 		_allein_starten()
@@ -77,7 +82,7 @@ func _process(delta: float) -> void:
 		_schatten_stellen(nah)
 	# Drinnen hört man die Lüftung, draußen nicht.
 	if _rauschen:
-		var ziel := RAUSCHEN if ist_drinnen(figur.global_position) else 0.0
+		var ziel := RAUSCHEN if lueftung and ist_drinnen(figur.global_position) else 0.0
 		_rauschen.volume_linear = move_toward(_rauschen.volume_linear, ziel, delta * 0.6)
 
 
@@ -86,6 +91,11 @@ func _schatten_stellen(ja: bool) -> void:
 	_wirft_schatten = ja
 	for bild in _bilder:
 		bild.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED if ja else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Alles auf der Brücke, was man mit einem Blick und einem Tastendruck bedient, auch vom Pilotensitz aus.
+func bedienteile() -> Array[Node]:
+	return pult.teile()
 
 
 ## Ist dieser Punkt in einem der Räume?

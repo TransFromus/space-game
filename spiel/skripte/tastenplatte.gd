@@ -19,6 +19,8 @@ class Taste:
 	var ort: Vector2
 	var groesse: Vector2
 	var farbe: Color
+	## So heißt sie auf dem Bildschirm daneben. Die meisten haben keinen Namen.
+	var aufschrift: String = ""
 	## Was passiert, wenn man sie drückt. Das steht in der Bildmitte. Leer heißt: Sie ist gesperrt, dann steht der Grund in sperre.
 	var aufgabe: String
 	var sperre: String
@@ -130,6 +132,16 @@ func im_blick(auge: Transform3D, reichweite: float = 3.0) -> Taste:
 	return beste
 
 
+func getroffen(auge: Transform3D) -> bool:
+	return im_blick(auge) != null
+
+
+## Wo diese Taste in der Welt liegt.
+func ort_von(hier: Taste) -> Vector3:
+	return global_transform * Vector3(hier.ort.x, HOCH, hier.ort.y)
+
+
+## Eine gesperrte Taste lässt sich drücken, aber es passiert nichts.
 func druecken(hier: Taste) -> void:
 	hier.druck = 1.0
 	Klang.spielen("klick", 0.7 if hier.aufgabe.is_empty() else 1.0)
@@ -139,13 +151,13 @@ func druecken(hier: Taste) -> void:
 
 
 func hinweis_text(figur: Node3D) -> String:
-	var hier := im_blick(figur.kamera.global_transform)
+	var hier := im_blick(figur.auge())
 	if hier == null:
 		return ""
 	return hier.sperre if hier.aufgabe.is_empty() else "{benutzen}: " + hier.aufgabe
 
 
 func benutzen(figur: Node3D) -> void:
-	var hier := im_blick(figur.kamera.global_transform)
+	var hier := im_blick(figur.auge())
 	if hier:
 		druecken(hier)

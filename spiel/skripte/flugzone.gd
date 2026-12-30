@@ -15,8 +15,9 @@ const AUSLAUF := 0.8
 ## So weit liegen die Punkte am Rand der Insel höchstens auseinander, in Metern.
 const PUNKTABSTAND := 3.0
 
-## Der Rand der Insel als Kette von Punkten, einmal rundherum.
+## Der Rand der Insel als Kette von Punkten, einmal rundherum, und so weit draußen die Grenze.
 var _kueste := PackedVector2Array()
+var _grenze := PackedVector2Array()
 
 
 ## Sucht den Rand der Insel: In jeder Richtung ist es die äußerste Stelle, die aus dem Wasser schaut.
@@ -40,11 +41,17 @@ func vermessen(gelaende: Gelaende) -> void:
 		var teile := ceili(ecken[i].distance_to(naechste) / PUNKTABSTAND)
 		for k in teile:
 			_kueste.append(ecken[i].lerp(naechste, float(k) / teile))
+	_grenze = Geometry2D.offset_polygon(_kueste, WEITE, Geometry2D.JOIN_ROUND)[0]
 
 
 ## Der Rand der Insel für die Karte im Cockpit. Leer, solange noch nicht vermessen ist.
 func kueste() -> PackedVector2Array:
 	return _kueste
+
+
+## Die Grenze der Flugzone für dieselbe Karte.
+func grenze() -> PackedVector2Array:
+	return _grenze
 
 
 ## Der Punkt am Rand der Insel, der am nächsten ist.

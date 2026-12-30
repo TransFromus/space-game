@@ -247,6 +247,11 @@ func sitzt() -> bool:
 	return fahrzeug != null or sitz != null
 
 
+## Von wo aus die Figur gerade schaut. Im Flug hinkt die Kamera hinterher, deshalb rechnet das Cockpit es im Schiff aus.
+func auge() -> Transform3D:
+	return sitz.auge() if sitz else kamera.global_transform
+
+
 ## Gibt zurück, was die Figur gerade aus der Nähe ansieht, oder null.
 func angesehenes() -> Object:
 	if sitz:

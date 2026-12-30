@@ -24,6 +24,7 @@
 [ext_resource type="PackedScene" path="res://modelle/schleuse_aussen_rechts_innen.glb" id="21"]
 [ext_resource type="PackedScene" path="res://modelle/schleuse_aussen_links_innen.glb" id="22"]
 [ext_resource type="Script" path="res://skripte/tuergriff.gd" id="23"]
+[ext_resource type="PackedScene" path="res://szenen/bedienpult.tscn" id="24"]
 
 [sub_resource type="BoxShape3D" id="klappe"]
 size = Vector3(0.59, 2.1, 0.1)
@@ -147,6 +148,9 @@ shape = SubResource("schrankform")
 
 [node name="Steuerhorn" parent="." instance=ExtResource("20")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.853, -13.658)
+
+[node name="Bedienpult" parent="." instance=ExtResource("24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -14.38)
 
 [node name="Raumlicht" type="Node3D" parent="."]
 script = ExtResource("19")
