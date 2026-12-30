@@ -1,8 +1,8 @@
 class_name Begleiter
 extends Node3D
 ## Der Begleiter ist normalerweise nicht zu sehen, man hört ihn nur ab und zu.
-## Mit Tab hebt der Spieler die linke Hand, und der Begleiter erscheint darüber. Er sagt, was als Nächstes hilft,
-## und zeigt auf Wunsch den Weg zum Raumschiff. Noch einmal Tab schickt ihn weg.
+## Mit Tab hebt der Spieler die linke Hand, und der Begleiter erscheint darüber. Er sagt, was als Nächstes hilft.
+## Noch einmal Tab schickt ihn weg.
 ## Nur man selbst sieht und hört ihn: Er liegt mit der Hand auf einer eigenen Bildebene, und die Kamera eines
 ## Mitspielers lässt diese Ebene weg (siehe verbergen_vor). Noch gibt es keinen Mehrspielermodus.
 
@@ -139,9 +139,16 @@ func reagieren(ereignis: String) -> void:
 	if not erlebt.has(ereignis):
 		erlebt.append(ereignis)
 	var auswahl: Array = Sprueche.geist().SITUATIONEN[ereignis].duplicate()
+	if not _kuppel_da():
+		auswahl = auswahl.filter(func(satz: String) -> bool: return not satz.contains("Kuppel"))
 	if auswahl.size() > 1:
 		auswahl.erase(_letzter_spruch)
 	sagen(auswahl.pick_random())
+
+
+## Steht irgendwo ein Kraftfeld mit Strom? Von der blauen Kuppel redet er nur, wenn es eine gibt.
+func _kuppel_da() -> bool:
+	return get_tree().get_nodes_in_group("luftzonen").any(func(zone: Luftzone) -> bool: return zone.visible)
 
 
 ## Zeigt einen Spruch an und spricht ihn, wenn es eine Aufnahme davon gibt.

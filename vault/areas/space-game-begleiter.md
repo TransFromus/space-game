@@ -16,7 +16,7 @@ aliases: [Geist, Begleiter, Companion]
 
 Der Begleiter hat seit Nachtrag 2 zwei Persönlichkeiten, `geist_a` (männlich) und `geist_b` (weiblich). Man wählt sie am Kleiderschrank. Die Namen stehen nur in `spiel/geister.cfg`.
 
-Die Zeilen unten gehören zu `geist_a`. Sie stehen in `spiel/skripte/geist_a.gd`, die von `geist_b` in `geist_b.gd`. Sie sind hier nur abgeschrieben. Eine Aufnahme kommt nach `spiel/assets/audio/voice/geist_a/` und braucht einen Eintrag in `spiel/assets/LIZENZ.md` (siehe [[space-game-phase-j|Phase J]]). Solange eine Aufnahme fehlt, spricht die bisherige Stimme. Fehlt auch die, steht nur der Text da. Das gilt zurzeit für die sechs Zeilen zu Kohle, Höhle und Kohleverdichter aus [[space-game-phase-k|Phase K]] und für den Rat nach dem Triebwerksausfall aus [[space-game-nachtrag-3|Nachtrag 3]].
+Die Zeilen unten gehören zu `geist_a`. Sie stehen in `spiel/skripte/geist_a.gd`, die von `geist_b` in `geist_b.gd`. Sie sind hier nur abgeschrieben. Eine Aufnahme kommt nach `spiel/assets/audio/voice/geist_a/` und braucht einen Eintrag in `spiel/assets/LIZENZ.md` (siehe [[space-game-phase-j|Phase J]]). Fehlt eine Aufnahme, bleibt er still, und nur der Text steht da. Das gilt zurzeit für 18 Zeilen: sechs zu Kohle, Höhle und Kohleverdichter aus [[space-game-phase-k|Phase K]], den Rat nach dem Triebwerksausfall aus [[space-game-nachtrag-3|Nachtrag 3]], zehn zu Strom und Kraftfeld aus dem [[space-game-gesamtauftrag|Gesamtauftrag]] und den Platzhalter `abheben_4`. Welche es sind, steht in `docs/assets-bedarf.md`.
 
 Die Zeile „noch nie geflogen“ wird nicht verwendet, bis ein Ersatz da ist. Der Bordcomputer hat eine eigene Stimme und steht nicht in dieser Liste.
 
@@ -40,10 +40,12 @@ Die Zeile „noch nie geflogen“ wird nicht verwendet, bis ein Ersatz da ist. D
 | `steinspitzhacke_1.mp3` | Stein gegen Stein. Das spitze Ende gehört nach vorn, nur so als Tipp. |
 | `generator_gebaut_1.mp3` | Hübscher Kasten. Mit Holz drin wäre er sogar nützlich. |
 | `generator_gebaut_2.mp3` | Noch ein Generator? Du magst wohl das Brummen. |
-| `generator_an_1.mp3` | Er läuft! Tief durchatmen. Du, meine ich. Ich brauche das nicht. |
-| `generator_an_2.mp3` | Warm, hell, Luft. Fast wie ein Zuhause. |
+| `generator_an_1.mp3` | Er läuft! Jetzt noch ein Kabel, dann hat auch jemand etwas davon. |
+| `generator_an_2.mp3` | Warm, hell, laut. Fast wie ein Zuhause. |
 | `generator_aus_1.mp3` | Hörst du das? Genau, nichts. Dein Generator ist aus. |
 | `generator_aus_2.mp3` | Der Generator hat Hunger. Er mag Holz. |
+| `kabel_1.mp3` | Stecker drin. Sogar auf beiden Seiten. Ich bin beeindruckt. |
+| `kein_strom_1.mp3` | Ohne Strom ist das nur ein teurer Briefbeschwerer. Sieh nach dem Kabel. |
 | `wand_1.mp3` | Eine Wand. Der Wind ist beleidigt. |
 | `wand_2.mp3` | Steht fast gerade. Ich sage nichts. |
 | `dach_1.mp3` | Ein Dach über dem Kopf. Jetzt fehlt nur noch schlechtes Wetter. |
@@ -60,7 +62,7 @@ Die Zeile „noch nie geflogen“ wird nicht verwendet, bis ein Ersatz da ist. D
 | `luft_knapp_3.mp3` | Du wirst ein bisschen blau. Steht dir nicht. |
 | `husten_1.mp3` | Du hustest. Das ist kein gutes Zeichen. |
 | `husten_2.mp3` | Luft! Du brauchst sofort Luft! |
-| `husten_3.mp3` | Lauf zur blauen Kuppel. Jetzt! |
+| `husten_3.mp3` | Ins Schiff oder in ein Kraftfeld. Jetzt! |
 | `gestorben_1.mp3` | Ich habe dich zurückgeschleppt. Deinen Rucksack leider nicht. |
 | `gestorben_2.mp3` | Da bist du ja wieder. Dein Gepäck liegt irgendwo da draußen. |
 | `gestorben_3.mp3` | Atmen, weißt du noch? Ein, aus. Wir üben das. |
@@ -79,12 +81,7 @@ Die Zeile „noch nie geflogen“ wird nicht verwendet, bis ein Ersatz da ist. D
 | `teil_geladen_1.mp3` | Hängt. Fahr vorsichtig, das war teuer. |
 | `teil_geladen_2.mp3` | Aufgeladen! Und jetzt keine scharfen Kurven. |
 | `teil_geladen_3.mp3` | Der Kran kann mehr als du. Nur eine Beobachtung. |
-| `weit_draussen_1.mp3` | Je weiter weg vom Schiff, desto dünner die Luft. Ein Generator hier draußen wäre schlau. |
-| `weg_zum_schiff_1.mp3` | Folge den Lichtern. Sie bringen dich zum Schiff. |
-| `weg_zum_schiff_2.mp3` | Zum Schiff geht es da lang. Ich habe dir den Weg markiert. |
-| `weg_zum_schiff_3.mp3` | Schon wieder verlaufen? Na gut. Immer den Punkten nach. |
-| `weg_schon_da_1.mp3` | Du stehst direkt davor. Das große kaputte Ding, das ist es. |
-| `weg_schon_da_2.mp3` | Das Schiff ist genau hier. Umdrehen hilft. |
+| `weit_draussen_1.mp3` | Je weiter weg vom Schiff, desto weiter der Weg zurück. Ein Kraftfeld hier draußen wäre schlau. |
 | `teil_gefunden_1.mp3` | Das gehört zum Schiff! Und jetzt schön langsam, nicht fallen lassen. |
 | `teil_gefunden_2.mp3` | Noch ein Teil! Das Schiff hat sich wirklich Mühe gegeben beim Kaputtgehen. |
 | `teil_gefunden_3.mp3` | Schwer? Ich würde ja helfen, aber ich habe keine Arme. |
@@ -101,8 +98,10 @@ Die Zeile „noch nie geflogen“ wird nicht verwendet, bis ein Ersatz da ist. D
 | `rat_holzaxt_1.mp3` | Da bin ich. Hol dir etwas Holz von einem Baum. Dann baust du dir eine Axt. |
 | `rat_holzspitzhacke_1.mp3` | Du hast gerufen? Eine Spitzhacke wäre jetzt gut. Mit den Händen dauern Steine ewig. |
 | `rat_steinwerkzeuge_1.mp3` | Hol dir bessere Werkzeuge. Mit Stein geht alles schneller. |
-| `rat_generator_1.mp3` | Bau einen Generator. Er macht Luft, und Luft ist gerade sehr beliebt. |
-| `rat_brennholz_1.mp3` | Dein Generator ist aus. Leg Holz hinein, dann hast du wieder Luft. |
+| `rat_generator_1.mp3` | Bau einen Generator. Er macht Strom, und ohne Strom läuft hier gar nichts. |
+| `rat_brennholz_1.mp3` | Dein Generator ist aus. Leg Holz hinein, dann hast du wieder Strom. |
+| `rat_kraftfeld_1.mp3` | Bau einen Kraftfeldgenerator. Dann kannst du draußen atmen, ohne umzufallen. |
+| `rat_kabel_1.mp3` | Verbinde das Kraftfeld mit dem Generator. Das Kabel findest du im Baumenü. |
 | `rat_drohne_1.mp3` | Bau dir eine Drohnenstation. Dann arbeitet endlich jemand hier. |
 | `rat_suchen_1.mp3` | Uns fehlen noch Schiffsteile. Folge einem der orangen Lichter. |
 | `rat_fahrzeug_1.mp3` | Die anderen Teile sind zu schwer für dich. Bau ein Fahrzeug mit Kran. |
@@ -117,6 +116,7 @@ Die Zeile „noch nie geflogen“ wird nicht verwendet, bis ein Ersatz da ist. D
 | `abheben_1.mp3` | Der Boden kam ganz schön schnell auf uns zu letztes Mal. Vielleicht gucken wir diesmal vorher aufs Display. |
 | `abheben_2.mp3` | Ich hab die Absturzstelle übrigens markiert. Nicht als Erinnerung, sondern als Warnung an dich. |
 | `abheben_3.mp3` | Schön, dass wir wieder zusammen fliegen. Bitte, nur ein bisschen weniger Bodenkontakt als beim letzten Mal. |
+| `abheben_4.mp3` | [Platzhalter: neue Zeile für den Abflug] |
 | `ende_1.mp3` | Es fliegt. Es fliegt wirklich! |
 | `ende_2.mp3` | Danke, dass du mich mitnimmst. |
 | `geschichte_1.mp3` | Weißt du, es ist gut, wieder mit jemandem zu reden. Auch wenn du nie antwortest. |
