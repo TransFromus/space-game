@@ -4,9 +4,12 @@ Ein Modell ist hier ein `Bau`: eine Sammlung von Dreiecken mit Farbe. Kanten sin
 so als wäre dort die Farbe abgewetzt. `backen` rechnet aus, wie viel Licht an jeder Ecke ankommt, und
 `speichern` schreibt alles in eine GLB-Datei. Im Spiel zeigt das der Shader spiel/shader/lack.gdshader.
 
-Braucht numpy und embreex (schnelle Strahlenberechnung): pip install numpy embreex
+Braucht numpy, scipy und embreex (schnelle Strahlenberechnung): pip install numpy scipy embreex
 """
 import json
+import mmap
+import multiprocessing
+import os
 import pathlib
 import struct
 
@@ -86,13 +89,16 @@ class Bau:
     """Sammelt Dreiecke. Jede Ecke hat eine Farbe, eine Leuchtkraft (Lampe, Bildschirm) und eine Feinheit."""
 
     def __init__(self):
-        self.ecken, self.farben, self.leuchten, self.fein, self.slots = [], [], [], [], []
+        self.ecken, self.farben, self.leuchten, self.fein, self.slots, self.kreise = [], [], [], [], [], []
+        # Zu welchem Stromkreis Lampen gehören, die ab jetzt dazukommen. None heißt: zu dem Raum, in dem sie stehen (Stromkreise).
+        self.kreis = None
 
     def dazu(self, ecken, farbe, leuchten=(0.0, 0.0), fein=0.35):
         """fein ist die längste erlaubte Kante. Größere Dreiecke werden geteilt, damit Schatten weich werden."""
         ecken = np.asarray(ecken, float).reshape(-1, 3, 3)
         farbe = farbwert(farbe)
         self.slots.append(getattr(farbe, "slot", None))
+        self.kreise.append(self.kreis)
         self.ecken.append(ecken)
         self.farben.append(np.broadcast_to(np.asarray(farbe), (len(ecken), 3, 3)).copy())
         self.leuchten.append(np.tile(np.asarray(leuchten, float), (len(ecken), 3, 1)))
@@ -105,9 +111,9 @@ class Bau:
     def nach_slots(self):
         """Teilt den Bau nach Farbslots auf: Name des Materials zu Bau. Alles ohne Slot steht unter "lack"."""
         teile = {}
-        for e, f, l, n, slot in zip(self.ecken, self.farben, self.leuchten, self.fein, self.slots):
+        for e, f, l, n, slot, kreis in zip(self.ecken, self.farben, self.leuchten, self.fein, self.slots, self.kreise):
             teil = teile.setdefault(slot or "lack", Bau())
-            for liste, wert in ((teil.ecken, e), (teil.farben, f), (teil.leuchten, l), (teil.fein, n), (teil.slots, slot)):
+            for liste, wert in ((teil.ecken, e), (teil.farben, f), (teil.leuchten, l), (teil.fein, n), (teil.slots, slot), (teil.kreise, kreis)):
                 liste.append(wert)
         return teile
 
@@ -125,6 +131,7 @@ class Bau:
             self.leuchten.append(l.copy())
             self.fein.append(n.copy())
         self.slots += anderer.slots
+        self.kreise += [self.kreis if k is None else k for k in anderer.kreise]
         return self
 
     # --- Formen ---------------------------------------------------------------------------------------------
@@ -358,7 +365,7 @@ def teilen(ecken, farben, leuchten, fein):
     while True:
         lang = np.linalg.norm(werte[:, [1, 2, 0], :3] - werte[:, :, :3], axis=2) > fein[:, None] * 1.001
         if not lang.any():
-            return werte[:, :, :3], werte[:, :, 3:6], werte[:, :, 6:8]
+            return werte[:, :, :3], werte[:, :, 3:6], werte[:, :, 6:]
         werte, eltern = _spalten(werte, _mitten(werte), lang)
         fein = fein[eltern]
 
@@ -371,10 +378,37 @@ def normalen(ecken):
 
 # --- Licht ------------------------------------------------------------------------------------------------------
 
-def lampe(ort, staerke, gruppe=0, groesse=(0.3, 0.0, 0.3), nach=(0, -1, 0), rundum=False):
+def lampe(ort, staerke, gruppe=0, groesse=(0.3, 0.0, 0.3), nach=(0, -1, 0), rundum=False, kreis=None):
     """Eine Lampe für backen(). gruppe 0 ist warmes Lampenlicht, gruppe 1 das blaue Licht von Bildschirmen."""
     return {"ort": np.array(ort, float), "staerke": staerke, "gruppe": gruppe, "groesse": np.array(groesse, float),
-            "nach": np.array(nach, float) / np.linalg.norm(nach), "rundum": rundum}
+            "nach": np.array(nach, float) / np.linalg.norm(nach), "rundum": rundum, "kreis": kreis}
+
+
+class Stromkreise:
+    """Welche Lampen zusammen an- und ausgehen. Damit rechnet backen() das Licht jedes Kreises einzeln aus.
+
+    anzahl ist die Zahl der Kreise, schirme der Kreis für alles blaue Licht. raum(orte) nennt zu Orten im Modell den Kreis,
+    zu dem eine Lampe dort gehört, wenn sie keinen eigenen hat.
+    """
+
+    def __init__(self, anzahl, schirme, raum):
+        self.anzahl, self.schirme, self.raum = anzahl, schirme, raum
+
+    def lampen(self, lampen):
+        """Dieselben Lampen, gruppe ist jetzt die Nummer des Kreises."""
+        return [{**l, "gruppe": self.schirme if l["gruppe"] else l["kreis"] if l["kreis"] is not None else int(self.raum(l["ort"][None])[0])} for l in lampen]
+
+    def leuchten(self, bau):
+        """Die Leuchtkraft jeder Ecke, aufgeteilt auf die Kreise."""
+        teile = []
+        for e, l, kreis in zip(bau.ecken, bau.leuchten, bau.kreise):
+            neu = np.zeros((len(e), 3, self.anzahl))
+            if l.any():
+                nummer = np.full(len(e), kreis) if kreis is not None else self.raum(e.mean(1))
+                np.put_along_axis(neu, np.broadcast_to(nummer[:, None, None], (len(e), 3, 1)), l[..., :1], 2)
+                neu[..., self.schirme] += l[..., 1]
+            teile.append(neu)
+        return np.concatenate(teile)
 
 
 def _halbkugel(n, anzahl):
@@ -395,14 +429,49 @@ def _halbkugel(n, anzahl):
             + n[:, None] * np.broadcast_to(np.sqrt(1 - u), w.shape)[..., None])
 
 
+def _geteilt(form, art):
+    """Ein Feld, in das mehrere Prozesse gleichzeitig schreiben können."""
+    zahl = int(np.prod(form))
+    return np.frombuffer(mmap.mmap(-1, max(zahl * np.dtype(art).itemsize, 1)), art, zahl).reshape(form)
+
+
+def _auf_allen_kernen(aufgabe, stuecke):
+    """Ruft aufgabe für jedes Stück auf und verteilt sie auf alle Kerne. Ergebnisse schreibt sie in Felder aus _geteilt()."""
+    stuecke = list(stuecke)
+    kerne = min(os.cpu_count() or 1, len(stuecke))
+    if kerne < 2 or "fork" not in multiprocessing.get_all_start_methods():
+        for s in stuecke:
+            aufgabe(s)
+        return
+    art = multiprocessing.get_context("fork")
+    naechstes = art.Value("i", 0)
+
+    def arbeiten():
+        while True:
+            with naechstes.get_lock():
+                i = naechstes.value
+                naechstes.value += 1
+            if i >= len(stuecke):
+                return
+            aufgabe(stuecke[i])
+
+    helfer = [art.Process(target=arbeiten) for _ in range(kerne)]
+    for h in helfer:
+        h.start()
+    for h in helfer:
+        h.join()
+        if h.exitcode:
+            raise RuntimeError("Beim Rechnen auf mehreren Kernen ist etwas schiefgegangen.")
+
+
 class Lichtrechner:
     """Rechnet aus, wie viel Licht an einem Punkt ankommt: direkt von den Lampen und zurückgeworfen von den Flächen."""
 
-    def __init__(self, ecken, farben, leuchten, fremde, lampen, strahlen, boden, nahbereich):
+    def __init__(self, ecken, farben, leuchten, fremde, lampen, strahlen, boden, nahbereich, kreise=2):
         from embreex import rtcore_scene
         from embreex.mesh_construction import TriangleMesh
 
-        self.lampen, self.strahlen, self.nahbereich, self.anzahl = lampen, strahlen, nahbereich, len(ecken)
+        self.lampen, self.strahlen, self.nahbereich, self.anzahl, self.kreise = lampen, strahlen, nahbereich, len(ecken), kreise
         alle = np.concatenate([ecken] + fremde)
         # Lampengläser werfen selbst keinen Schatten.
         fest = np.concatenate([leuchten.max((1, 2)) == 0] + [np.ones(len(f), bool) for f in fremde])
@@ -413,47 +482,78 @@ class Lichtrechner:
         self.nummern = np.flatnonzero(fest)
         self.szene = rtcore_scene.EmbreeScene()
         TriangleMesh(self.szene, alle[fest].astype(np.float32))
+        # Der erste Strahl baut den Suchbaum. Das muss fertig sein, bevor mehrere Prozesse damit rechnen.
+        self.szene.run(np.zeros((1, 3), np.float32), np.array([[0, 1, 0]], np.float32), query="OCCLUDED")
         self.richtung, _ = normalen(alle)
         # Das Licht springt etwas heller zurück als in Wirklichkeit. So werden auch dunkle Ecken noch lesbar.
         self.wurf = np.sqrt(farben.mean(2)) * 0.88
-        self.licht = np.zeros((len(ecken), 3, 2))
+        self.licht = np.zeros((len(ecken), 3, kreise))
 
     def direkt(self, start, n):
-        ergebnis = np.zeros((len(start), 2))
-        for l in self.lampen:
+        """Wie viel Licht jede Lampe hierher schickt, nach Kreisen getrennt."""
+        teile = _geteilt((len(self.lampen), len(start)), np.float32)
+
+        def eine(nummer):
+            l = self.lampen[nummer]
             punkte = l["ort"] + np.array([(a, b, c) for a in (-0.4, 0.0, 0.4) for b in (-0.3, 0.3) for c in (-0.4, 0.0, 0.4)]) * l["groesse"]
-            for q in np.unique(punkte.round(4), axis=0):
+            punkte = np.unique(punkte.round(4), axis=0)
+            for q in punkte:
                 weg = q - start
                 d = np.linalg.norm(weg, axis=1)
                 r = weg / d[:, None]
                 ab = 1.0 if l["rundum"] else np.maximum(-(r @ l["nach"]), 0)
-                staerke = l["staerke"] * np.maximum(np.einsum("ij,ij->i", r, n), 0) * ab / np.maximum(d, 0.12) ** 2 / len(np.unique(punkte.round(4), axis=0))
+                staerke = l["staerke"] * (np.maximum(np.einsum("ij,ij->i", r, n), 0) if n is not None else 0.25) * ab / np.maximum(d, 0.12) ** 2 / len(punkte)
                 hell = np.flatnonzero(staerke > 0.0004)
                 if len(hell):
                     treffer = self.szene.run(start[hell].astype(np.float32), r[hell].astype(np.float32), (d[hell] - 0.02).astype(np.float32), query="OCCLUDED")
-                    ergebnis[hell, l["gruppe"]] += np.where(treffer < 0, staerke[hell], 0)
+                    teile[nummer, hell] += np.where(treffer < 0, staerke[hell], 0)
+
+        ergebnis = np.zeros((len(start), self.kreise))
+        if len(self.lampen):
+            _auf_allen_kernen(eine, range(len(self.lampen)))
+            for l, teil in zip(self.lampen, teile):
+                ergebnis[:, l["gruppe"]] += teil
         return ergebnis
 
     def umschauen(self, start, n):
         """Schickt Strahlen in alle Richtungen. Gibt zurück, was sie treffen, wie viel Himmel, Enge und Rückseiten man sieht."""
-        treffer, stellen, masse = [], [], []
-        stueck = max(1, 800000 // self.strahlen)
-        for i in range(0, len(start), stueck):
+        alle = len(start) * self.strahlen
+        treffer, stellen, masse = _geteilt(alle, np.int32), _geteilt((alle, 3), np.float32), _geteilt((len(start), 3), np.float64)
+        stueck = max(1, 400000 // self.strahlen)
+
+        def eines(i):
             r = _halbkugel(n[i:i + stueck], self.strahlen).reshape(-1, 3)
             antwort = self.szene.run(np.repeat(start[i:i + stueck], self.strahlen, 0).astype(np.float32), r.astype(np.float32), query="INTERSECT", output=True)
             frei = antwort["primID"] < 0
             nummer = np.where(frei, 0, self.nummern[np.maximum(antwort["primID"], 0)])
             vorn = np.einsum("ij,ij->i", self.richtung[nummer], r) < 0
             eng = np.where(frei, 0, np.clip(1 - antwort["tfar"] / self.nahbereich, 0, 1))
-            masse.append(np.stack([x.reshape(-1, self.strahlen).mean(1) for x in (frei, eng, ~frei & ~vorn)], 1))
-            treffer.append(np.where(~frei & vorn & (nummer < self.anzahl), nummer, -1).astype(np.int32))
-            stellen.append(np.stack([1 - antwort["u"] - antwort["v"], antwort["u"], antwort["v"]], 1).astype(np.float32))
-        return np.concatenate(treffer), np.concatenate(stellen), np.concatenate(masse)
+            masse[i:i + stueck] = np.stack([x.reshape(-1, self.strahlen).mean(1) for x in (frei, eng, ~frei & ~vorn)], 1)
+            j = slice(i * self.strahlen, i * self.strahlen + len(r))
+            treffer[j] = np.where(~frei & vorn & (nummer < self.anzahl), nummer, -1)
+            stellen[j] = np.stack([1 - antwort["u"] - antwort["v"], antwort["u"], antwort["v"]], 1)
+
+        _auf_allen_kernen(eines, range(0, len(start), stueck))
+        return treffer, stellen, masse
 
     def zurueckgeworfen(self, treffer, stellen):
-        flaeche = self.licht * self.wurf[:, :, None]
-        an = np.einsum("ijk,ij->ik", flaeche[np.maximum(treffer, 0)], stellen) * (treffer >= 0)[:, None]
-        return an.reshape(-1, self.strahlen, 2).mean(1)
+        """Was von den Flächen hierher zurückspringt, wenn auf ihnen self.licht liegt."""
+        from scipy.sparse import csr_matrix
+
+        flaeche = (self.licht * self.wurf[:, :, None]).reshape(-1, self.licht.shape[2]).astype(np.float32)
+        zahl = len(treffer) // self.strahlen
+        an = _geteilt((zahl, flaeche.shape[1]), np.float64)
+        stueck = max(1, 1500000 // self.strahlen)
+
+        def eines(i):
+            j = slice(i * self.strahlen, (i + stueck) * self.strahlen)
+            gut = treffer[j] >= 0
+            spalte = (treffer[j][gut][:, None] * 3 + np.arange(3, dtype=np.int32)).ravel()
+            reihen = np.concatenate([[0], np.cumsum(gut.reshape(-1, self.strahlen).sum(1))]) * 3
+            an[i:i + stueck] = csr_matrix((stellen[j][gut].ravel(), spalte, reihen), shape=(len(reihen) - 1, len(flaeche))) @ flaeche / self.strahlen
+
+        _auf_allen_kernen(eines, range(0, zahl, stueck))
+        return an
 
 
 def _einmalig(orte, n, zur_mitte):
@@ -480,14 +580,17 @@ def _auffuellen(werte, begraben):
     return werte
 
 
-def _glaetten(werte, von, runden=2, weit=0.25):
-    """Mischt das Licht jeder Ecke mit dem ihrer Nachbarn auf derselben ebenen Fläche. Das nimmt Schatten die Zacken."""
+def _glaetten(werte, von, leuchtet, ab, runden=2, weit=0.25):
+    """Mischt das Licht jeder Ecke mit dem ihrer Nachbarn auf derselben ebenen Fläche. Das nimmt Schatten die Zacken.
+
+    leuchtet sind Lampengläser, sie bleiben, wie sie sind. Das Licht steht in werte ab der Spalte ab.
+    """
     n, _ = normalen(werte[..., :3])
     schluessel = np.round(np.concatenate([werte[..., :3].reshape(-1, 3) * 4000, np.repeat(n, 3, 0) * 50, np.repeat(von, 3)[:, None]], 1)).astype(np.int64)
     _, punkt = np.unique(schluessel, axis=0, return_inverse=True)
     punkt = punkt.ravel()
-    anzahl = punkt.max() + 1
-    fest = np.bincount(punkt, werte[..., 6:8].max(2).ravel(), anzahl) > 0
+    anzahl, spalten = punkt.max() + 1, range(ab, werte.shape[2])
+    fest = np.bincount(punkt, leuchtet.ravel(), anzahl) > 0
     a = punkt.reshape(-1, 3)
     b, laenge = a[:, [1, 2, 0]], np.linalg.norm(werte[:, [1, 2, 0], :3] - werte[..., :3], axis=2).ravel()
     # Weit entfernte Nachbarn zählen nicht, nahe umso mehr.
@@ -495,63 +598,117 @@ def _glaetten(werte, von, runden=2, weit=0.25):
     von_, nach = np.concatenate([a.ravel(), b.ravel()]), np.concatenate([b.ravel(), a.ravel()])
     zahl = np.concatenate([zahl, zahl])
     summe = np.bincount(von_, zahl, anzahl)
-    licht = np.stack([np.bincount(punkt, werte[..., k].ravel(), anzahl) for k in range(8, 12)], 1) / np.bincount(punkt)[:, None]
+    licht = np.stack([np.bincount(punkt, werte[..., k].ravel(), anzahl) for k in spalten], 1) / np.bincount(punkt)[:, None]
     for _ in range(runden):
-        rund = np.stack([np.bincount(von_, zahl * licht[nach, k], anzahl) for k in range(4)], 1) / np.maximum(summe, 1e-9)[:, None]
+        rund = np.stack([np.bincount(von_, zahl * licht[nach, k], anzahl) for k in range(len(spalten))], 1) / np.maximum(summe, 1e-9)[:, None]
         licht = np.where(((summe > 0) & ~fest)[:, None], (licht + rund) / 2, licht)
-    werte[..., 8:12] = licht[a]
+    werte[..., ab:] = licht[a]
     return werte
 
 
-def backen(ziele, umgebung=(), lampen=(), strahlen=96, runden=3, boden=None, schmutz=0.4, nahbereich=0.4, feinheit=3):
+class _Licht:
+    """Alles Licht, das an einem Punkt ankommt: von jedem Kreis und vom Himmel. Merkt sich, was die Strahlen von dort aus treffen.
+
+    offen ist (Kreis, Lichtrechner, Bereich): Der Kreis ist das Himmelslicht, das zusätzlich hereinkommt, wenn eine Tür nach
+    draußen offen ist. Der zweite Rechner kennt das Schiff mit offener Tür. Außerhalb des Bereichs zählt es nicht.
+    """
+
+    def __init__(self, rechner, offen, himmelswurf, start, n):
+        self.rechner, self.offen, self.himmelswurf = rechner, offen, himmelswurf
+        self.treffer, self.stellen, self.masse = rechner.umschauen(start, n)
+        self.direkt = np.column_stack([rechner.direkt(start, n), self.masse[:, 0]])
+        if offen:
+            kreis, zweiter, bereich = offen
+            self.hier = np.flatnonzero(bereich(start))
+            if len(self.hier):
+                self.dort = zweiter.umschauen(start[self.hier], n[self.hier])
+                self.direkt[self.hier, kreis] = np.maximum(self.dort[2][:, 0] - self.masse[self.hier, 0], 0)
+
+    def ankommen(self, licht):
+        """licht liegt gerade auf allen Flächen. Gibt zurück, was danach an den Punkten ankommt."""
+        self.rechner.licht = licht
+        an = self.rechner.zurueckgeworfen(self.treffer, self.stellen)
+        an[:, -1] *= self.himmelswurf
+        if self.offen and len(self.hier):
+            kreis, zweiter, _ = self.offen
+            zweiter.licht = licht[..., kreis:kreis + 1]
+            an[:, kreis] = 0
+            an[self.hier, kreis] = zweiter.zurueckgeworfen(*self.dort[:2])[:, 0] * self.himmelswurf
+        return self.direkt + an
+
+
+def backen(ziele, umgebung=(), lampen=(), strahlen=96, runden=3, boden=None, schmutz=0.4, nahbereich=0.4, feinheit=3,
+           kreise=None, himmelswurf=0.0, offen=None, gitter=None):
     """Rechnet für jede Ecke aus, wie viel Himmel sie sieht und wie viel Lampenlicht sie bekommt.
 
     ziele sind Bauten, die das Licht bekommen, umgebung wirft nur Schatten. Gibt pro Ziel zurück:
     Ecken, Farben mit Himmelsanteil als vierten Wert und Licht (Lampen, Bildschirme).
     boden ist die Höhe einer großen Fläche unter allem, zum Beispiel der Erdboden.
     Wo sich das Licht schnell ändert, werden die Dreiecke bis zu feinheit-mal weiter geteilt.
+
+    Mit kreise (Stromkreise) hat das Licht für jeden Kreis einen eigenen Wert. himmelswurf sagt, wie viel vom Himmelslicht die
+    Flächen weitergeben. offen ist (Kreis, Umgebung, Bereich) für eine Tür nach draußen, siehe _Licht.
+    gitter sind Orte in der Luft. Für sie kommt am Ende dazu, wie viel Licht dort von oben, von den Seiten und von unten ankommt
+    (Form: Orte, 3, Kreise und Himmel), und ob der Ort frei ist oder in etwas steckt.
     """
-    teile = [teilen(*z.alles()) for z in ziele]
+    k_ = kreise.anzahl if kreise else 2
+    teile = []
+    for z in ziele:
+        e, f, l, n = z.alles()
+        teile.append(teilen(e, f, kreise.leuchten(z) if kreise else l, n))
+    lampen = kreise.lampen(lampen) if kreise else lampen
     von = np.repeat(np.arange(len(teile)), [len(t[0]) for t in teile])
     werte = np.concatenate([np.concatenate(t, 2) for t in teile])
     n, laenge = normalen(werte[..., :3])
     gut = laenge > 1e-9
     werte, von, n = werte[gut], von[gut], n[gut]
     ecken = werte[..., :3]
-    rechner = Lichtrechner(ecken, werte[..., 3:6], werte[..., 6:8], [teilen(*u.alles())[0] for u in umgebung], lampen, strahlen, boden, nahbereich)
+
+    def rechner_fuer(bauten, licht):
+        return Lichtrechner(ecken, werte[..., 3:6], werte[..., 6:6 + k_], [teilen(*u.alles())[0] for u in bauten], licht, strahlen, boden, nahbereich, k_)
+
+    rechner = rechner_fuer(umgebung, lampen)
+    if offen:
+        offen = (offen[0], rechner_fuer(offen[1], ()), offen[2])
 
     start, p, zurueck = _einmalig(ecken.reshape(-1, 3), np.repeat(n, 3, 0), (ecken.mean(1, keepdims=True) - ecken).reshape(-1, 3))
-    direkt = rechner.direkt(start, p)
-    treffer, stellen, masse = rechner.umschauen(start, p)
-    begraben = (masse[:, 2] > 0.3)[zurueck].reshape(-1, 3)
-    licht = direkt
+    punkte = _Licht(rechner, offen, himmelswurf, start, p)
+    begraben = (punkte.masse[:, 2] > 0.3)[zurueck].reshape(-1, 3)
+
+    def auf_flaechen(licht):
+        return _auffuellen(licht[zurueck].reshape(-1, 3, licht.shape[1]), begraben)
+
+    licht = punkte.direkt
     for _ in range(runden if len(lampen) else 0):
-        rechner.licht = _auffuellen(licht[zurueck].reshape(-1, 3, 2), begraben)
-        licht = direkt + rechner.zurueckgeworfen(treffer, stellen)
-    rechner.licht = _auffuellen(licht[zurueck].reshape(-1, 3, 2), begraben)
-    # An jeder Ecke stehen jetzt: Ort, Farbe, Leuchtkraft, Lampenlicht, Himmel, Enge
-    werte = np.concatenate([werte, rechner.licht, _auffuellen(masse[zurueck, :2].reshape(-1, 3, 2), begraben)], 2)
+        licht = punkte.ankommen(auf_flaechen(licht))
+    fertig = auf_flaechen(licht)
+    # An jeder Ecke stehen jetzt: Ort, Farbe, Leuchtkraft je Kreis, Licht je Kreis, Himmel, Enge
+    LICHT, HIMMEL, ENGE = slice(6 + k_, 6 + 2 * k_), 6 + 2 * k_, 7 + 2 * k_
+    werte = np.concatenate([werte, fertig, _auffuellen(punkte.masse[zurueck, 1:2].reshape(-1, 3, 1), begraben)], 2)
+    del punkte
 
     def helligkeit(w):
-        farbe = w[..., 3:6].mean(-1) * (1 - schmutz * np.clip(w[..., 11] * 1.6 - 0.12, 0, 1))
-        return np.sqrt(farbe * (w[..., 8] + w[..., 9] + w[..., 10] * 0.7) + 1e-4)
+        """Wie hell die Stelle aussieht: mit allem Licht zusammen und mit jedem Kreis allein."""
+        farbe = w[..., 3:6].mean(-1) * (1 - schmutz * np.clip(w[..., ENGE] * 1.6 - 0.12, 0, 1))
+        alles = np.sqrt(farbe * (w[..., LICHT].sum(-1) + w[..., HIMMEL] * 0.7) + 1e-4)
+        return np.concatenate([alles[..., None], np.sqrt(farbe[..., None] * w[..., LICHT] + 1e-3) * 0.6], -1) if kreise else alles[..., None]
 
     for _ in range(feinheit):
         n, _ = normalen(werte[..., :3])
         mitten = _mitten(werte)
         weite = np.linalg.norm(werte[:, [1, 2, 0], :3] - werte[..., :3], axis=2)
-        i, k = np.nonzero((weite > 0.09) & (werte[..., 6:8].max((1, 2)) == 0)[:, None])
+        i, k = np.nonzero((weite > 0.09) & (werte[..., 6:6 + k_].max((1, 2)) == 0)[:, None])
         if not len(i):
             break
-        start, p, zurueck = _einmalig(mitten[i, k, :3], n[i], werte[i, :, :3].mean(1) - mitten[i, k, :3])
-        treffer, stellen, masse = rechner.umschauen(start, p)
-        genau = np.concatenate([rechner.direkt(start, p) + rechner.zurueckgeworfen(treffer, stellen), masse[:, :2]], 1)
-        echt = (masse[:, 2] <= 0.3)[zurueck]
+        start, p, zurueck_ = _einmalig(mitten[i, k, :3], n[i], werte[i, :, :3].mean(1) - mitten[i, k, :3])
+        neue = _Licht(rechner, offen, himmelswurf, start, p)
+        genau = np.concatenate([neue.ankommen(fertig), neue.masse[:, 1:2]], 1)
+        echt = (neue.masse[:, 2] <= 0.3)[zurueck_]
         i, k = i[echt], k[echt]
         geschaetzt = helligkeit(mitten[i, k])
-        mitten[i, k, 8:12] = genau[zurueck[echt]]
+        mitten[i, k, 6 + k_:] = genau[zurueck_[echt]]
         lang = np.zeros(weite.shape, bool)
-        lang[i, k] = np.abs(helligkeit(mitten[i, k]) - geschaetzt) > 0.028
+        lang[i, k] = (np.abs(helligkeit(mitten[i, k]) - geschaetzt) > 0.028).any(-1)
         # Beide Dreiecke an einer Kante müssen gleich entscheiden, sonst entsteht dort ein feiner Riss.
         a, b = np.round(werte[..., :3] * 4000).astype(np.int64), np.round(werte[:, [1, 2, 0], :3] * 4000).astype(np.int64)
         tausch = (a[..., 0] * 7919 + a[..., 1] * 104729 + a[..., 2]) > (b[..., 0] * 7919 + b[..., 1] * 104729 + b[..., 2])
@@ -564,13 +721,20 @@ def backen(ziele, umgebung=(), lampen=(), strahlen=96, runden=3, boden=None, sch
         werte, eltern = _spalten(werte, mitten, lang)
         von = von[eltern]
 
-    werte = _glaetten(werte, von)
-    lampenglas = werte[..., 6:8].max(2, keepdims=True) > 0
-    licht = np.where(lampenglas, werte[..., 6:8], werte[..., 8:10])
+    lampenglas = werte[..., 6:6 + k_].max(2) > 0
+    werte = _glaetten(werte, von, lampenglas, 6 + k_)
+    licht = np.where(lampenglas[..., None], werte[..., 6:6 + k_], werte[..., LICHT])
     # In Ecken sammelt sich Schmutz.
-    dreck = np.where(lampenglas[..., 0], 1.0, 1 - schmutz * np.clip(werte[..., 11] * 1.6 - 0.12, 0, 1))
-    farben = np.dstack([werte[..., 3:6] * dreck[..., None], werte[..., 10]])
-    return [(werte[von == i, :, :3], farben[von == i], licht[von == i]) for i in range(len(ziele))]
+    dreck = np.where(lampenglas, 1.0, 1 - schmutz * np.clip(werte[..., ENGE] * 1.6 - 0.12, 0, 1))
+    farben = np.dstack([werte[..., 3:6] * dreck[..., None], np.clip(werte[..., HIMMEL], 0, 1)])
+    ergebnis = [(werte[von == i, :, :3], farben[von == i], licht[von == i]) for i in range(len(ziele))]
+    if gitter is None:
+        return ergebnis
+    gitter = np.asarray(gitter, float)
+    luft = _Licht(rechner, offen, himmelswurf, np.repeat(gitter, 6, 0), np.tile(np.concatenate([np.eye(3), -np.eye(3)]), (len(gitter), 1)))
+    an = luft.ankommen(fertig).reshape(len(gitter), 6, -1)
+    dreierlei = np.stack([an[:, 1], an[:, [0, 2, 3, 5]].mean(1), an[:, 4]], 1)
+    return ergebnis, dreierlei, luft.masse[:, 2].reshape(-1, 6).max(1) < 0.3
 
 
 # --- Datei ------------------------------------------------------------------------------------------------------
@@ -595,10 +759,16 @@ def speichern(name, *teile, ziel=ZIEL):
     schreiben(name, flaechen, ziel)
 
 
+# Heller wird keine Stelle, wenn das Licht als ganze Zahl in der Datei steht. Dieselbe Zahl steht in spiel/shader/innenlicht.gdshaderinc.
+HELLSTES = 4.0
+
+
 def schreiben(name, flaechen, ziel=ZIEL):
     """Schreibt eine GLB-Datei. Jede Fläche ist (Material, Ecken, Normalen, Farben, UV), alles mit je drei Ecken pro Dreieck.
 
     UV hat zwei Werte pro Ecke. Sind es vier, landen die letzten beiden in UV2 (für die Höhlen, siehe hoehlen.py).
+    Sind es mehr, kommen immer je zwei in ein weiteres UV. Godot macht aus UV3 bis UV8 die Felder CUSTOM0 bis CUSTOM2.
+    Damit die Datei dabei klein bleibt, stehen Farben und Licht dann als ganze Zahlen darin, 65535 bedeutet beim Licht HELLSTES.
     """
     bloecke, teile, zugriff, zahlen, material = [], [], [], [], []
     for stoff, ecken, richtung, farben, licht in flaechen:
@@ -608,11 +778,14 @@ def schreiben(name, flaechen, ziel=ZIEL):
         alles = alles.reshape(-1, alles.shape[2]).astype("<f4")
         _, erste, index = np.unique(np.round(alles * 4096).astype(np.int64), axis=0, return_index=True, return_inverse=True)
         alles, index = alles[erste], index.ravel().astype("<u4")
-        a = len(zugriff)
-        felder = {"POSITION": alles[:, 0:3], "NORMAL": alles[:, 3:6], "COLOR_0": alles[:, 6:10], "TEXCOORD_0": alles[:, 10:12]}
-        if alles.shape[1] == 14:
-            felder["TEXCOORD_1"] = alles[:, 12:14]
-        zugriff += [{"bufferView": a + i, "componentType": 5126, "count": len(alles), "type": f"VEC{f.shape[1]}"} for i, f in enumerate(felder.values())]
+        a, viele = len(zugriff), alles.shape[1] > 14
+        felder = {"POSITION": alles[:, 0:3], "NORMAL": alles[:, 3:6], "COLOR_0": alles[:, 6:10]}
+        for i in range(10, alles.shape[1], 2):
+            felder[f"TEXCOORD_{(i - 10) // 2}"] = alles[:, i:i + 2] / (HELLSTES if viele else 1)
+        if viele:
+            felder = {name_: f if name_ in ("POSITION", "NORMAL") else np.round(np.clip(f, 0, 1) * 65535).astype("<u2") for name_, f in felder.items()}
+        zugriff += [{"bufferView": a + i, "componentType": 5123 if f.dtype == "<u2" else 5126, "count": len(alles), "type": f"VEC{f.shape[1]}",
+                     **({"normalized": True} if f.dtype == "<u2" else {})} for i, f in enumerate(felder.values())]
         zugriff[a]["min"], zugriff[a]["max"] = alles[:, 0:3].min(0).tolist(), alles[:, 0:3].max(0).tolist()
         zugriff.append({"bufferView": a + len(felder), "componentType": 5125, "count": len(index), "type": "SCALAR"})
         bloecke += [np.ascontiguousarray(f).tobytes() for f in felder.values()] + [index.tobytes()]
