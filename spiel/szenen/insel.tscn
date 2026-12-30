@@ -13,7 +13,7 @@
 [ext_resource type="Script" path="res://skripte/schiffsflug.gd" id="schiffsflug"]
 
 [ext_resource type="Script" path="res://skripte/gelaende.gd" id="12"]
-[ext_resource type="Shader" path="res://shader/boden.gdshader" id="13"]
+[ext_resource type="Material" path="res://szenen/material/boden.tres" id="13"]
 [ext_resource type="Material" path="res://szenen/material/wasser.tres" id="15"]
 [ext_resource type="Script" path="res://skripte/himmelsdeko.gd" id="14"]
 [ext_resource type="Script" path="res://skripte/bewuchs.gd" id="16"]
@@ -36,9 +36,6 @@
 [ext_resource type="Script" path="res://skripte/stromnetz.gd" id="stromnetz"]
 [ext_resource type="Script" path="res://skripte/malfenster.gd" id="malfenster"]
 
-[sub_resource type="ShaderMaterial" id="erde"]
-shader = ExtResource("13")
-
 [sub_resource type="PlaneMesh" id="flaeche"]
 size = Vector2(5000, 5000)
 
@@ -55,7 +52,7 @@ script = ExtResource("14")
 script = ExtResource("12")
 
 [node name="Netz" type="MeshInstance3D" parent="Boden"]
-material_override = SubResource("erde")
+material_override = ExtResource("13")
 
 [node name="Kollision" type="CollisionShape3D" parent="Boden"]
 

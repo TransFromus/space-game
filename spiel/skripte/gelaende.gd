@@ -3,6 +3,7 @@ extends StaticBody3D
 ## Berechnet die Landschaft: Hügel, Berge, Flüsse, Strand und Meer.
 ## Die Höhen werden in einem Raster berechnet. Danach rutscht jede Ecke ein Stück zur Seite, und jedes Feld wird so geteilt,
 ## wie es am besten passt. So sieht der Boden aus wie gebrochener Fels und nicht wie ein Gitter. Netz und Kollision sind gleich.
+## Wo Wiese, Sand und Fels aneinander stoßen, verlaufen sie weich ineinander (boden.gdshaderinc).
 
 ## Abstand zwischen zwei Rasterpunkten in Metern.
 const SCHRITT := 2.0
@@ -51,6 +52,12 @@ var _offen: Dictionary[int, bool] = {}
 var _ecken := PackedVector3Array()
 ## Je Feld: 0, wenn die Kante von rechts oben nach links unten läuft, 1 für die andere Richtung.
 var _teilung := PackedByteArray()
+## Wie viel Sand, Fels und Kies an jedem Rasterpunkt liegt, von 0 bis 1. Dazwischen verlaufen sie weich ineinander.
+var _sand := PackedFloat32Array()
+var _fels := PackedFloat32Array()
+var _kies := PackedFloat32Array()
+## Wie sehr die Kanten der Dreiecke hier verschwinden: 0 auf der Wiese und am blanken Fels, 1 mitten in einem Übergang.
+var _weich := PackedFloat32Array()
 ## Ecken, die genau auf dem Raster bleiben.
 var _fest: Dictionary[int, bool] = {}
 var _wald := FastNoiseLite.new()
@@ -87,6 +94,7 @@ func bauen() -> void:
 	for eintrag in Hoehlen.lage:
 		_eingang_formen(eintrag)
 	_ecken_verteilen()
+	_anteile_berechnen()
 	_netz_bauen()
 	_wasser_bauen()
 
@@ -311,6 +319,108 @@ static func _flaeche(a: Vector3, b: Vector3, c: Vector3) -> float:
 	return (b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x)
 
 
+## Legt fest, wo Sand, Fels und Kies liegen und wie sie ineinander übergehen. Die Zahlen gelten für die Ecken und nicht für ganze
+## Dreiecke, deshalb folgt ein Rand der Landschaft und nicht den Kanten des Netzes.
+func _anteile_berechnen() -> void:
+	var anzahl := PUNKTE * PUNKTE
+	_sand.resize(anzahl)
+	_sand.fill(1.0)
+	_fels.resize(anzahl)
+	_kies.resize(anzahl)
+	_kies.fill(0.0)
+	_weich.resize(anzahl)
+	_weich.fill(0.0)
+	var ufer := _ufernaehe()
+	for z in range(2, PUNKTE - 2):
+		for x in range(2, PUNKTE - 2):
+			var i := z * PUNKTE + x
+			var h := _hoehen[i]
+			if h < -3.0:
+				continue
+			# Sand liegt am Wasser. In einer Mulde weiter weg ist die Wiese nur trocken und sandig.
+			_sand[i] = (1.0 - smoothstep(0.9, 2.3, _ecken[i].y)) * lerpf(0.52, 1.0, ufer[i])
+			var steil := Vector2(_hoehen[i + 1] - _hoehen[i - 1], _hoehen[i + PUNKTE] - _hoehen[i - PUNKTE]).length() / (2.0 * SCHRITT)
+			_fels[i] = maxf(smoothstep(0.5, 0.95, steil), smoothstep(22.0, 32.0, h))
+	_fels = _verwischen(_fels)
+	# Kies sammelt sich am Fuß der Felsen, dort ist der Boden hohl gebogen. Oben an der Kante liegen nur einzelne Steine.
+	var umgebung_ := _verwischen(_verwischen(_verwischen(_fels)))
+	for z in range(2, PUNKTE - 2):
+		for x in range(2, PUNKTE - 2):
+			var i := z * PUNKTE + x
+			if umgebung_[i] < 0.01:
+				continue
+			var hohl := (_hoehen[i + 2] + _hoehen[i - 2] + _hoehen[i + 2 * PUNKTE] + _hoehen[i - 2 * PUNKTE]) / 4.0 - _hoehen[i]
+			_kies[i] = clampf(umgebung_[i] * 1.7, 0.0, 1.0) * lerpf(0.22, 0.9, smoothstep(-0.15, 0.5, hohl)) * (1.0 - smoothstep(0.35, 0.8, _fels[i]))
+	for eintrag in Hoehlen.lage:
+		_kies_streuen(Vector2(eintrag.ort) - Vector2(Hoehlen.RICHTUNGEN[eintrag.richtung]) * 3.0)
+	for i in anzahl:
+		if _hoehen[i] > -3.0 and (_sand[i] > 0.0 or _fels[i] > 0.0 or _kies[i] > 0.0):
+			_weich[i] = maxf(smoothstep(0.02, 0.3, _sand[i]) * 0.9, maxf(smoothstep(0.02, 0.3, _fels[i]), smoothstep(0.05, 0.4, _kies[i]))) * (1.0 - smoothstep(0.55, 0.95, _fels[i]))
+
+
+## Vor einer Höhle liegt, was aus dem Berg gefallen ist.
+func _kies_streuen(mitte: Vector2) -> void:
+	for z in range(-7, 8):
+		for x in range(-7, 8):
+			var i := _nummer((mitte / SCHRITT).round() * SCHRITT + Vector2(x, z) * SCHRITT)
+			var weit := mitte.distance_to(Vector2(_ecken[i].x, _ecken[i].z))
+			_kies[i] = maxf(_kies[i], 0.8 * (1.0 - smoothstep(3.0, 13.0, weit)) * (1.0 - smoothstep(0.35, 0.8, _fels[i])))
+
+
+## 1 heißt: Ein paar Schritte weiter ist Wasser. Gerechnet wird mit dem tiefsten Punkt in Feldern von 8 Metern.
+func _ufernaehe() -> PackedFloat32Array:
+	const GROB := 4
+	var breite := (PUNKTE - 1) / GROB
+	var tief := PackedFloat32Array()
+	tief.resize(breite * breite)
+	for z in breite:
+		for x in breite:
+			var i := z * GROB * PUNKTE + x * GROB
+			tief[z * breite + x] = minf(minf(_hoehen[i], _hoehen[i + 2]), minf(_hoehen[i + 2 * PUNKTE], _hoehen[i + 2 * PUNKTE + 2]))
+	var nah := PackedFloat32Array()
+	nah.resize(breite * breite)
+	nah.fill(1.0)
+	for z in range(1, breite - 1):
+		for x in range(1, breite - 1):
+			var i := z * breite + x
+			var t := tief[i]
+			for k: int in [-1, 1, -breite, breite, -breite - 1, 1 - breite, breite - 1, breite + 1]:
+				t = minf(t, tief[i + k])
+			nah[i] = 1.0 - smoothstep(0.3, 1.1, t)
+	var ufer := PackedFloat32Array()
+	ufer.resize(PUNKTE * PUNKTE)
+	ufer.fill(1.0)
+	for z in range(GROB, PUNKTE - GROB - 1):
+		for x in range(GROB, PUNKTE - GROB - 1):
+			var u := float(x) / GROB - 0.5
+			var v := float(z) / GROB - 0.5
+			var i := int(v) * breite + int(u)
+			ufer[z * PUNKTE + x] = lerpf(lerpf(nah[i], nah[i + 1], fmod(u, 1.0)), lerpf(nah[i + breite], nah[i + breite + 1], fmod(u, 1.0)), fmod(v, 1.0))
+	return ufer
+
+
+## Mischt jeden Punkt mit seinen Nachbarn, erst quer, dann längs.
+static func _verwischen(werte: PackedFloat32Array) -> PackedFloat32Array:
+	var quer := werte.duplicate()
+	for i in range(PUNKTE, werte.size() - PUNKTE):
+		quer[i] = werte[i] * 0.5 + (werte[i - 1] + werte[i + 1]) * 0.25
+	var fertig := quer.duplicate()
+	for i in range(PUNKTE, werte.size() - PUNKTE):
+		fertig[i] = quer[i] * 0.5 + (quer[i - PUNKTE] + quer[i + PUNKTE]) * 0.25
+	return fertig
+
+
+## Wie viel Sand (x), Fels (y) und Kies (z) an dieser Stelle liegt, jeweils von 0 bis 1.
+func belag(x: float, z: float) -> Vector3:
+	var spalte := clampf((x + BREITE / 2.0) / SCHRITT, 0.0, PUNKTE - 1.001)
+	var zeile := clampf((z + BREITE / 2.0) / SCHRITT, 0.0, PUNKTE - 1.001)
+	var i := int(zeile) * PUNKTE + int(spalte)
+	var u := fmod(spalte, 1.0)
+	var oben := Vector3(_sand[i], _fels[i], _kies[i]).lerp(Vector3(_sand[i + 1], _fels[i + 1], _kies[i + 1]), u)
+	i += PUNKTE
+	return oben.lerp(Vector3(_sand[i], _fels[i], _kies[i]).lerp(Vector3(_sand[i + 1], _fels[i + 1], _kies[i + 1]), u), fmod(zeile, 1.0))
+
+
 ## Jedes Dreieck hat drei eigene Ecken. So hat es eine eigene Farbe, und nie sehen zwei nebeneinander aus wie ein Viereck.
 ## Der Boden besteht aus quadratischen Stücken. Was nicht im Bild ist, muss die Grafikkarte dann nicht zeichnen.
 func _netz_bauen() -> void:
@@ -334,6 +444,7 @@ func _stueck_bauen(felder: Rect2i, wald: PackedFloat32Array, zufall: RandomNumbe
 	var punkte := PackedVector3Array()
 	var normalen := PackedVector3Array()
 	var farben := PackedColorArray()
+	var raender := PackedVector2Array()
 	var umriss := PackedVector3Array()
 	var reihenfolge := PackedInt32Array()
 	var reihe := felder.size.x + 1
@@ -353,21 +464,24 @@ func _stueck_bauen(felder: Rect2i, wald: PackedFloat32Array, zufall: RandomNumbe
 				var b := _ecken[ecken[ab + 1]]
 				var c := _ecken[ecken[ab + 2]]
 				var normale := (c - a).cross(b - a).normalized()
-				var h := (a.y + b.y + c.y) / 3.0
-				var fels := maxf(1.0 - smoothstep(0.72, 0.86, normale.y), smoothstep(22.0, 32.0, h))
-				var farbe := Color(1.0 - smoothstep(0.9, 2.3, h), (wald[ecken[ab]] + wald[ecken[ab + 1]] + wald[ecken[ab + 2]]) / 3.0, fels, zufall.randf())
+				var schatten := (wald[ecken[ab]] + wald[ecken[ab + 1]] + wald[ecken[ab + 2]]) / 3.0
+				var farbzufall := zufall.randf()
 				punkte.append(a)
 				punkte.append(b)
 				punkte.append(c)
 				for k in 3:
-					normalen.append(normale)
-					farben.append(farbe)
 					var nummer := ecken[ab + k]
+					# Auf der Wiese und am blanken Fels ist jedes Dreieck eine Fläche für sich. In den Übergängen und im Sand
+					# verschwinden die Kanten: Dort zeigt jede Ecke dahin, wohin sich der Boden im Ganzen neigt.
+					var weich := _weich[nummer]
+					normalen.append(normale.lerp(_rundung(nummer), weich).normalized() if weich > 0.0 else normale)
+					farben.append(Color(_sand[nummer], schatten, _fels[nummer], farbzufall))
+					raender.append(Vector2(_kies[nummer], weich))
 					reihenfolge.append((nummer / PUNKTE - felder.position.y) * reihe + nummer % PUNKTE - felder.position.x)
 	if punkte.is_empty():
 		return punkte
 	var netz := ArrayMesh.new()
-	netz.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _felder({Mesh.ARRAY_VERTEX: punkte, Mesh.ARRAY_NORMAL: normalen, Mesh.ARRAY_COLOR: farben}))
+	netz.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _felder({Mesh.ARRAY_VERTEX: punkte, Mesh.ARRAY_NORMAL: normalen, Mesh.ARRAY_COLOR: farben, Mesh.ARRAY_TEX_UV: raender}))
 	# Für Schatten zählt nur die Form. Da dürfen sich die Dreiecke ihre Ecken teilen, das ist viel weniger Arbeit.
 	netz.shadow_mesh = ArrayMesh.new()
 	netz.shadow_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _felder({Mesh.ARRAY_VERTEX: umriss, Mesh.ARRAY_INDEX: reihenfolge}))
@@ -376,6 +490,13 @@ func _stueck_bauen(felder: Rect2i, wald: PackedFloat32Array, zufall: RandomNumbe
 	stueck.material_override = $Netz.material_override
 	$Netz.add_child(stueck)
 	return punkte
+
+
+## Wohin der Boden an diesem Rasterpunkt im Ganzen zeigt, über vier Meter gemessen.
+func _rundung(i: int) -> Vector3:
+	if i < PUNKTE or i >= _hoehen.size() - PUNKTE:
+		return Vector3.UP
+	return Vector3(_hoehen[i - 1] - _hoehen[i + 1], 2.0 * SCHRITT, _hoehen[i - PUNKTE] - _hoehen[i + PUNKTE]).normalized()
 
 
 static func _felder(inhalt: Dictionary) -> Array:

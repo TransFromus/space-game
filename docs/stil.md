@@ -19,8 +19,9 @@ Vorlage für den Look ist `docs/referenz/stil-referenz.png`. Das Bild ist nur zu
 | Sonnenlicht und Sonnenscheibe | `#FFCD9F`, `#FF9A52` | `spiel/planeten/planet_1.tres` |
 | Dunst | `#F3B596` | `spiel/planeten/planet_1.tres` |
 | Meer flach, Meer tief, Schaum | Türkis `#8FD6C7`, Blaugrün `#338F99`, Creme `#FFF7EB` | `spiel/shader/wasser.gdshader` |
-| Sand | `#E6C499` | `spiel/shader/boden.gdshader` |
-| Wiese, trockene Wiese, Waldboden | `#A8B875`, `#CCBF80`, `#80996B` | `spiel/shader/boden.gdshader` |
+| Sand | `#E6C499` | `spiel/shader/boden.gdshaderinc` |
+| Wiese, trockene Wiese, Waldboden | `#A8B875`, `#CCBF80`, `#80996B` | `spiel/shader/boden.gdshaderinc` |
+| Übergänge: Sandwiese, Moos, Erde, Kies | `#D4C187`, `#999C73`, `#B39F86`, `#B8A799` | `spiel/shader/boden.gdshaderinc` |
 | Felsen und Steine | `#B8A8A2`, im Schatten `#93868B`, Kanten `#DCCDC2` | `werkzeuge/natur.py` |
 | Wolken | oben `#FFF4E8`, unten `#EFBFB4` | `werkzeuge/natur.py` |
 | Wrack, Schiff außen, Schiffsteile | Grau mit etwas Blau `#4B5768`, hell `#5D6A7C`, dunkel `#3A4452` | `werkzeuge/formen.py` |
@@ -68,7 +69,7 @@ Ein neuer Planet braucht nur eine Kopie von `planet_1.tres` mit anderen Farben u
 | Fern (`fern`) | Wolken und schwebende Felsen | bekommt nur einen Teil des Dunstes |
 | Wasser (`wasser`) | Meer, Seen, Flüsse, Titelbild | Dreiecke, die sich mit den Wellen neigen, Schaum am Ufer |
 | Höhle (`hoehle`, `hoehlenwasser`) | Fels und See der Höhlen | eingerechnetes Tageslicht |
-| Boden, Gras | der Planet selbst | unregelmäßige Dreiecke, jedes hat eine eigene Farbe, keine Textur, keine Parallelogramme |
+| Boden, Gras | der Planet selbst | Wiese und blanker Fels: unregelmäßige Dreiecke, jedes hat eine eigene Farbe, keine Parallelogramme. Übergänge: siehe unten |
 
 ## Raumschiff innen
 Ein gerader Gang führt von der Luke bis ins Cockpit. Zwei orange Streifen am Boden zeigen ihn, er ist überall mindestens 1,2 m breit und frei. Links und rechts liegen Zonen, jede hat eine Aufgabe und eine eigene Leitfarbe:
@@ -96,6 +97,9 @@ Sieben Teile haben eine wählbare Farbe: Anzug, Handschuhe und Stiefel, Streifen
 - **Erz muss man auf einen Blick finden:** Eisen ist leuchtend rostorange, Kohle dunkelblau mit hellen Kanten. Beides schimmert etwas.
 - Wolken ziehen langsam. Felsen schweben nur weit draußen über dem Meer, dort kommt das Schiff nicht hin.
 - Am Strand liegen kleine helle Steine und Dünengras.
+- **Wiese, Sand und Fels stoßen nie hart aneinander.** Zum Sand hin wird die Wiese erst trocken, dann stehen nur noch einzelne Büschel im Sand. Am Fels kommt zuerst Moos, an seinem Fuß und vor den Höhlen liegen Erde und Kiesel aus ebenen Flächen. In den Übergängen und im Sand verschwinden die Kanten der Dreiecke, auf der Wiese und am blanken Fels bleiben sie.
+- Sand liegt am Wasser. In einer Mulde weiter weg ist die Wiese nur trocken und sandig.
+- Gras wird zum Sand, Kies und Fels hin lichter, kleiner und trockener.
 - Kein Baum hat genau dieselbe Farbe wie der nächste. Das macht der Shader aus dem Standort.
 - In der Ferne werden Pflanzen und Steine von selbst einfacher.
 
@@ -127,6 +131,7 @@ Die Modelle entstehen aus Python-Skripten in `werkzeuge/`. Sie brauchen Python 3
 | `python3 hoehlen.py [name …]` | Höhlen mit Licht und `spiel/skripte/hoehlenplan.gd` (vier Formen, etwa 30 Sekunden) |
 | `python3 geraeusche.py` | sechs berechnete Geräusche: Höhle, Kohleverdichter, Triebwerke starten und auslaufen, Triebwerksausfall und Warnton |
 | `python3 lacktextur.py` | die Kratzer und Wischspuren |
+| `python3 uebergangstextur.py` | Flecken, Büschel und Kiesel für die Übergänge am Boden (5 Sekunden) |
 | `python3 flaechen_pruefen.py` | sucht Flächen, die genau aufeinander liegen. Die flackern im Spiel. Danach muss überall 0 stehen |
 
 ## Nach einer Änderung
