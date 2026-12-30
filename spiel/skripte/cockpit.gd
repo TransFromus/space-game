@@ -97,7 +97,7 @@ func _ready() -> void:
 	reparatur.geaendert.connect(_pult_stellen)
 	zustand_geaendert.connect(_pult_stellen)
 	_pult_stellen()
-	pult.kabinenlicht.gestellt.connect(func(stufe: int) -> void: raumschiff.raum.lichter.schalten(Raumlicht.Raum.BRUECKE, stufe == 1))
+	pult.kabinenlicht.gestellt.connect(func(stufe: int) -> void: raumschiff.raum.lichter.schalten(Raumlicht.Kreis.BRUECKE, stufe == 1))
 	raumschiff.raum.lichter.geschaltet.connect(_licht_geschaltet)
 	pult.scheinwerfer.gestellt.connect(func(stufe: int) -> void: raumschiff.scheinwerfer_stellen(stufe == 1))
 	for schalter: Cockpitschalter in [pult.scheinwerfer, pult.helligkeit, pult.schub]:
@@ -106,7 +106,7 @@ func _ready() -> void:
 
 ## Der Kippschalter am Pult und der Lichtschalter an der Wand schalten dieselbe Lampe.
 func _licht_geschaltet() -> void:
-	pult.kabinenlicht.stellen(1 if raumschiff.raum.lichter.ist_an(Raumlicht.Raum.BRUECKE) else 0)
+	pult.kabinenlicht.stellen(1 if raumschiff.raum.lichter.ist_an(Raumlicht.Kreis.BRUECKE) else 0)
 	_systeme_zeigen()
 
 
@@ -404,7 +404,7 @@ func _systeme_zeigen() -> void:
 	var gut := Farben.MOOS
 	var eingebaut := reparatur.anzahl("eingebaut")
 	var alle := reparatur.zustand.size()
-	var licht := raumschiff.raum.lichter.ist_an(Raumlicht.Raum.BRUECKE)
+	var licht := raumschiff.raum.lichter.ist_an(Raumlicht.Kreis.BRUECKE)
 	pult.systeme.systeme_zeigen([
 		["Schiffsteile", "%d von %d" % [eingebaut, alle], gut if eingebaut == alle else Farben.SIGNAL],
 		["Haupttriebwerk", "defekt" if ausgefallen else "läuft" if schritt != Schritt.AUS else "aus", Farben.SIGNAL if ausgefallen else gut if schritt != Schritt.AUS else Farben.TINTE_RAND],

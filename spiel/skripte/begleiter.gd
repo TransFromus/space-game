@@ -14,7 +14,7 @@ extends Node3D
 @export var geduld: float = 180.0
 ## So klein ist er, wenn er über der Hand schwebt.
 const GROESSE_AUF_DER_HAND := 0.5
-## Bildebene 11: Hier liegt alles, was nur der eigene Spieler sehen darf.
+## Bildebene 11: Hier liegt alles, was nur der eigene Spieler sehen darf. Im Schiff sind es die Ebenen 15 und 17 (innenraum.gd).
 const EIGENE_EBENE := 1 << 10
 
 ## Diese Ereignisse sind so wichtig, dass sie einen anderen Spruch unterbrechen dürfen.
@@ -62,7 +62,8 @@ func _ready() -> void:
 
 ## Für den Mehrspielermodus: Die Kamera eines Mitspielers zeigt weder den Begleiter noch die gehobene Hand.
 static func verbergen_vor(kamera: Camera3D) -> void:
-	kamera.cull_mask &= ~EIGENE_EBENE
+	for ebene: int in [EIGENE_EBENE] + Innenraum.EBENE_DRINNEN[EIGENE_EBENE]:
+		kamera.cull_mask &= ~ebene
 
 
 func _process(delta: float) -> void:

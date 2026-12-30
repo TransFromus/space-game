@@ -211,7 +211,7 @@ func _felsen_verteilen() -> void:
 
 func _ist_platz(ort: Vector2, steil: float, abstand: float) -> bool:
 	# Rund um das Raumschiff und vor seiner Rampe bleibt es frei, genauso vor den Höhlen.
-	if Raumschiff.im_weg(ort, 4.0) or ort.length() < 12.0 or Hoehlen.im_weg(ort, abstand * 0.5):
+	if Raumschiff.ALTE_GRUNDFLAECHE.grow(4.0).has_point(ort) or ort.length() < 12.0 or Hoehlen.im_weg(ort, abstand * 0.5):
 		return false
 	if gelaende.rasterhoehe(ort.x, ort.y) < 1.2 or gelaende.steigung(ort.x, ort.y) > steil:
 		return false

@@ -24,3 +24,4 @@ func _physics_process(delta: float) -> void:
 		Klang.spielen("tuer")
 	_anteil = move_toward(_anteil, 1.0 if _offen else 0.0, delta * 2.5)
 	position = _zu + Vector3(0, 0, weg * smoothstep(0.0, 1.0, _anteil))
+	($"../Raumlicht" as Raumlicht).bad_offen = _anteil

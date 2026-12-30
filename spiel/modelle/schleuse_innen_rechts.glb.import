@@ -42,10 +42,20 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"lack": {
+"glas": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://szenen/material/lack.tres",
-"use_external/path": "res://szenen/material/lack.tres"
+"use_external/fallback_path": "res://szenen/material/glas.tres",
+"use_external/path": "res://szenen/material/glas.tres"
+},
+"innen": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://szenen/material/innen.tres",
+"use_external/path": "res://szenen/material/innen.tres"
+},
+"innen_schleuse": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://szenen/material/innen_schleuse.tres",
+"use_external/path": "res://szenen/material/innen_schleuse.tres"
 }
 }
 }

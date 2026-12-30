@@ -7,8 +7,8 @@ extends Node3D
 ## Jede Tür besteht aus zwei Hälften, die zur Seite in die Wand fahren.
 
 ## Wo die Türen sind, vom Schiff aus gesehen. Dieselben Zahlen stehen in werkzeuge/schiff.py.
-const INNEN := 0.4
-const AUSSEN := 2.61
+const INNEN := 2.5
+const AUSSEN := 4.71
 ## So nah muss man vor einer Tür stehen, zur Seite und von vorn, in Metern.
 const NAH_SEITE := 1.5
 const NAH_VORN := 1.9
@@ -23,6 +23,7 @@ var verriegelt: bool = false
 ## Wie weit die Türen offen sind, von 0 bis 1.
 var innen: float = 0.0
 var aussen: float = 0.0
+@onready var lichter: Raumlicht = $"../Raumlicht"
 var _will_innen: bool = false
 var _will_aussen: bool = false
 
@@ -56,6 +57,7 @@ func stellen() -> void:
 		var name_ := "Rechts" if seite > 0 else "Links"
 		get_node("Innen" + name_).position.x = seite * WEG * smoothstep(0.0, 1.0, innen)
 		get_node("Aussen" + name_).position.x = seite * WEG * smoothstep(0.0, 1.0, aussen)
+	lichter.innen_offen = smoothstep(0.0, 1.0, innen)
 
 
 ## Schließt alles sofort, zum Beispiel bevor das Schiff losfliegt.

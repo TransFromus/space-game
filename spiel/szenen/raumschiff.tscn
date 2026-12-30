@@ -78,10 +78,10 @@ script = ExtResource("10")
 [node name="Einbau" type="Node3D" parent="Neigung"]
 
 [node name="Reparaturpunkt" parent="Neigung" instance=ExtResource("12")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.18, 1, 3.5)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.18, 1, 5.6)
 
 [node name="Strahl" type="Node3D" parent="Neigung"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.35, 5.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.35, 7.15)
 visible = false
 
 [node name="Aussen" type="MeshInstance3D" parent="Neigung/Strahl"]
@@ -116,11 +116,11 @@ spot_attenuation = 0.7
 spot_angle = 24.0
 
 [node name="Luftzone" parent="Neigung" instance=ExtResource("1")]
-raum = AABB(-3.2, -0.4, -14.6, 6.4, 3.4, 17.2)
+raum = AABB(-3.2, -0.4, -14.6, 6.4, 3.4, 19.3)
 mit_kuppel = false
 
 [node name="Rauch" type="CPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.9, 3.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.9, 5.3)
 cast_shadow = 0
 amount = 22
 lifetime = 4.0

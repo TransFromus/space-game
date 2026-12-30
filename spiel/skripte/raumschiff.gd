@@ -5,11 +5,14 @@ extends Node3D
 
 ## So schief liegt das Schiff nach dem Absturz (Drehung um die Längsachse).
 const NEIGUNG := 0.05
-## Die Mitte des Schiffs, vom Heck aus gesehen. Kameras und Drehungen richten sich danach.
-const MITTE := Vector3(0, 1.4, -7.2)
+## Die Mitte des Schiffs, vom Lager aus gesehen. Kameras und Drehungen richten sich danach.
+const MITTE := Vector3(0, 1.4, -6.15)
 ## Wo es auf dem Planeten steht (x und z), und wie viel Platz es dort braucht. Die Rampe zeigt nach Süden (+z).
-const ORT := Vector2(0, -2)
-const GRUNDFLAECHE := Rect2(-7.0, -20.0, 14.0, 23.4)
+const ORT := Vector2(0, -4.1)
+const GRUNDFLAECHE := Rect2(-7.0, -22.1, 14.0, 25.5)
+## Früher war das Schiff kürzer. Bäume, Steine und Felsen halten weiter Abstand zum alten Umriss, sonst stünden sie in älteren
+## Spielständen woanders. Der längere Bug hat dort trotzdem Platz.
+const ALTE_GRUNDFLAECHE := Rect2(-7.0, -20.0, 14.0, 23.4)
 
 ## Im Titelbild ist das Schiff schon heil und fliegt.
 @export var immer_heil: bool = false
@@ -31,7 +34,12 @@ func _ready() -> void:
 		var bild := MeshInstance3D.new()
 		bild.mesh = Modelle.netz(teil.modell)
 		einbau.add_child(bild)
-	Innenraum.auf_ebene_legen(neigung)
+	# Die Außenhaut hält die Sonne von beiden Seiten ab. So bleibt auch an dünnen Stellen kein Spalt für das Licht.
+	for bild: MeshInstance3D in $Neigung/Rumpf/Huelle.find_children("*", "MeshInstance3D", true, false) + einbau.get_children():
+		bild.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	Innenraum.auf_ebene_legen($Neigung/Bedienpult)
+	for licht: Light3D in $Neigung/Scheinwerfer.get_children():
+		Innenraum.aussperren(licht)
 	if immer_heil:
 		luft_geben(false)
 		$Rauch.visible = false
@@ -40,6 +48,10 @@ func _ready() -> void:
 	raum.steuer = self
 	raum.figur = get_node_or_null("../Spieler")
 	raum.begehbar_machen()
+	# Hände, Werkzeug und Begleiter bekommen drinnen das Licht der Lampen im Schiff.
+	for pfad: String in ["../Spieler/Kopf/Kamera", "../Begleiter/Koerper"]:
+		if has_node(pfad):
+			raum.lichter.mitlaufen_lassen(get_node(pfad))
 	Innenraum.fest_machen($Neigung/Rumpf, "schiff_kollision")
 	fliegt(false)
 	if reparatur:
@@ -54,7 +66,6 @@ func fliegt(ja: bool) -> void:
 	if ja:
 		raum.schleuse.zu()
 	$Neigung/Rumpf/Rampe.visible = not ja
-	raum.get_node("Lichter").visible = not immer_heil
 	neigung.rotation.z = 0.0 if ja and immer_heil else NEIGUNG
 
 

@@ -22,6 +22,7 @@ func _ready() -> void:
 	add_to_group("luftzonen")
 	visible = aktiv and mit_kuppel
 	$Kuppel.scale = Vector3.ONE * radius
+	Innenraum.aussperren($Lampe)
 
 
 func enthaelt(punkt: Vector3) -> bool:

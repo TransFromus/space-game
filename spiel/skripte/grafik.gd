@@ -22,13 +22,13 @@ const STUFEN: Array[Dictionary] = [
 	},
 	{
 		"name": "Mittel", "msaa": Viewport.MSAA_2X, "fxaa": false,
-		"schatten": 4096, "weichheit": RenderingServer.SHADOW_QUALITY_SOFT_LOW, "schattenweite": 110.0,
+		"schatten": 4096, "weichheit": RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, "schattenweite": 110.0,
 		"ssao": true, "ssao_guete": RenderingServer.ENV_SSAO_QUALITY_MEDIUM, "ssao_halb": true,
 		"gras": 55.0, "pflanzen": 1.0, "ungenau": 1.0,
 	},
 	{
 		"name": "Hoch", "msaa": Viewport.MSAA_4X, "fxaa": false,
-		"schatten": 8192, "weichheit": RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, "schattenweite": 150.0,
+		"schatten": 8192, "weichheit": RenderingServer.SHADOW_QUALITY_SOFT_HIGH, "schattenweite": 150.0,
 		"ssao": true, "ssao_guete": RenderingServer.ENV_SSAO_QUALITY_HIGH, "ssao_halb": false,
 		"gras": 75.0, "pflanzen": 1.3, "ungenau": 0.7,
 	},

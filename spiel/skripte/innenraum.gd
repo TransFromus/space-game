@@ -4,19 +4,28 @@ extends Node3D
 ##
 ## Sie startet auch allein: in Godot innenraum.tscn öffnen und F6 drücken. Dann stellt sie selbst eine Figur hinein.
 
-const EINGANG := Vector3(0, 0.05, -0.9)
+const EINGANG := Vector3(0, 0.05, 0.6)
 ## Wo die Augen sind, wenn man im Pilotensitz sitzt, und wo man nach dem Aufstehen steht.
 const AUGEN_IM_SITZ := Vector3(0, 1.5, -12.75)
 const HINTER_DEM_SITZ := Vector3(0, 0.05, -11.5)
 ## Mitten in der Schleuse. Hier wacht man auf, wenn man draußen keine Luft mehr hatte.
-const IN_DER_SCHLEUSE := Vector3(0, 0.05, 1.5)
+const IN_DER_SCHLEUSE := Vector3(0, 0.05, 3.55)
 ## Der Platz in allen Räumen zusammen.
-const PLATZ := AABB(Vector3(-3.2, -0.4, -14.6), Vector3(6.4, 3.4, 17.2))
-## Auf dieser Ebene liegen alle Modelle des Schiffs. Das Licht der Lampen ist in ihnen schon eingerechnet
-## (werkzeuge/schiff.py). Die Lichter in dieser Szene lassen die Ebene aus und beleuchten nur, was sich bewegt.
+const PLATZ := AABB(Vector3(-3.2, -0.4, -14.6), Vector3(6.4, 3.4, 19.3))
+## Auf dieser Ebene liegen alle Modelle der Räume. Das Fülllicht des Himmels lässt sie aus (umgebung.gd): Es wirft keinen
+## Schatten und schiene sonst durch jede Wand. Die Lampen sind in den Modellen eingerechnet (raumlicht.gd).
 const EBENE := 1 << 11
+## Was hereinkommt, wechselt aus demselben Grund die Ebene. Vorn steht die von draußen, dahinter die zwei im Schiff: eine für Dinge,
+## zu denen die Sonne durch ein Fenster kommt, und eine für alle anderen. Die lässt auch die Sonne aus.
+const EBENE_DRINNEN: Dictionary[int, Array] = {1: [1 << 13, 1 << 15], 1 << 10: [1 << 14, 1 << 16]}
+const EBENEN_OHNE_SONNE := 1 << 15 | 1 << 16
+## Lampen draußen lassen alle diese Ebenen aus, sonst schienen sie durch die Wände herein (aussperren).
+const ALLE_EBENEN := EBENE | 1 << 13 | 1 << 14 | EBENEN_OHNE_SONNE
 ## So laut ist das Rauschen der Lüftung.
 const RAUSCHEN := 0.45
+## Ist die Figur näher als so viele Meter, werfen auch Wände und Möbel Schatten. Dann scheint die Sonne nur dorthin,
+## wohin sie durch ein Fenster wirklich kommt. Aus der Ferne genügt der Schatten der Außenhaut.
+const SCHATTENNAEHE := 35.0
 
 ## Bestimmt, was der Pilotensitz tut: die Lobby oder das Raumschiff.
 ## Dieser Knoten braucht die Funktionen sitz_hinweis() und hinsetzen().
@@ -28,6 +37,8 @@ var figur: Node3D:
 		$Tuer.figur = neu
 		schleuse.figur = neu
 var _rauschen: AudioStreamPlayer
+var _bilder: Array[MeshInstance3D] = []
+var _wirft_schatten: bool = false
 
 @onready var schleuse: Schleuse = $Schleuse
 @onready var lichter: Raumlicht = $Raumlicht
@@ -35,11 +46,14 @@ var _rauschen: AudioStreamPlayer
 @onready var steuerhorn: Node3D = $Steuerhorn
 
 
-func _ready() -> void:
+## Noch bevor raumlicht.gd einzelne Dinge auf ihre eigene Ebene legt.
+func _enter_tree() -> void:
 	auf_ebene_legen(self)
-	# Die Außenhaut hält die Sonne ab. Was drinnen steht, muss deshalb nicht noch einmal in jeden Schatten.
-	for bild: GeometryInstance3D in find_children("*", "MeshInstance3D", true, false):
-		bild.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _ready() -> void:
+	_bilder.assign(find_children("*", "MeshInstance3D", true, false))
+	_schatten_stellen(false)
 	if get_tree().current_scene == self:
 		_allein_starten()
 
@@ -53,11 +67,23 @@ func begehbar_machen() -> void:
 	_rauschen.play()
 
 
-## Drinnen hört man die Lüftung, draußen nicht.
 func _process(delta: float) -> void:
-	if _rauschen and figur:
+	if figur == null:
+		return
+	var nah := to_local(figur.global_position).distance_to(PLATZ.get_center()) < SCHATTENNAEHE
+	if nah != _wirft_schatten:
+		_schatten_stellen(nah)
+	# Drinnen hört man die Lüftung, draußen nicht.
+	if _rauschen:
 		var ziel := RAUSCHEN if ist_drinnen(figur.global_position) else 0.0
 		_rauschen.volume_linear = move_toward(_rauschen.volume_linear, ziel, delta * 0.6)
+
+
+## Von beiden Seiten, so bleibt auch an dünnen Wänden kein Spalt, durch den die Sonne käme.
+func _schatten_stellen(ja: bool) -> void:
+	_wirft_schatten = ja
+	for bild in _bilder:
+		bild.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED if ja else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## Ist dieser Punkt in einem der Räume?
@@ -73,8 +99,22 @@ static func fest_machen(koerper: CollisionObject3D, modell: String) -> void:
 
 
 static func auf_ebene_legen(knoten: Node) -> void:
-	for bild: VisualInstance3D in knoten.find_children("*", "MeshInstance3D", true, false):
+	for bild: VisualInstance3D in knoten.find_children("*", "GeometryInstance3D", true, false):
 		bild.layers = EBENE
+
+
+## Legt etwas Bewegliches auf eine Ebene für drinnen oder wieder auf die für draußen, zum Beispiel die Hände.
+static func ebene_wechseln(knoten: Node, drinnen: bool, in_der_sonne := false) -> void:
+	for bild: GeometryInstance3D in knoten.find_children("*", "GeometryInstance3D", true, false):
+		for draussen in EBENE_DRINNEN:
+			var hier := EBENE_DRINNEN[draussen]
+			if bild.layers == draussen or bild.layers in hier:
+				bild.layers = draussen if not drinnen else hier[0] if in_der_sonne else hier[1]
+
+
+## Diese Lampe steht draußen und scheint nicht ins Schiff.
+static func aussperren(licht: Light3D) -> void:
+	licht.light_cull_mask &= ~ALLE_EBENEN
 
 
 ## Ein Stück Weltraum, eine Figur und eine verriegelte Schleuse, mehr braucht es nicht.

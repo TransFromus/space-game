@@ -46,8 +46,8 @@ func starten() -> void:
 	begleiter.auftreten(true)
 	weiter.text = Tasten.einsetzen("{springen}: weiter")
 	var schiff := raumschiff.global_position
-	kamera.global_position = schiff + Vector3(9.5, 1.9, 10.0)
-	kamera.look_at(schiff + Vector3(0, 1.8, -2.5))
+	kamera.global_position = schiff + Vector3(9.5, 1.9, 12.1)
+	kamera.look_at(schiff + Vector3(0, 1.8, -0.4))
 	kamera.current = true
 	dunkel.color.a = 1.0
 
@@ -123,7 +123,7 @@ func _scan_beginnen() -> void:
 ## Schiebt den Lichtring vom Bug zum Heck und wieder zurück. anteil läuft von 0 bis 1.
 func _scannen(anteil: float) -> void:
 	var hin_und_her := 1.0 - absf(1.0 - 2.0 * anteil)
-	scanner.global_position = raumschiff.global_position + Vector3(0, 1.6, lerpf(-18.5, 5.0, hin_und_her))
+	scanner.global_position = raumschiff.global_position + Vector3(0, 1.6, lerpf(-18.5, 7.1, hin_und_her))
 
 
 func _tafel_zeigen() -> void:
