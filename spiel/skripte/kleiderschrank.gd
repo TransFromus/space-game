@@ -65,7 +65,7 @@ func _helm_zeigen() -> void:
 
 func _tueren(auf: bool) -> void:
 	offen = auf
-	Klang.spielen("tuer", 1.1 if auf else 0.9)
+	Klang.spielen("tuer_auf" if auf else "tuer_zu", 1.2)
 	var ablauf := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
 	ablauf.tween_property($TuerLinks, "rotation:y", OEFFNUNG if auf else 0.0, 0.5)
 	ablauf.tween_property($TuerRechts, "rotation:y", -OEFFNUNG if auf else 0.0, 0.5)

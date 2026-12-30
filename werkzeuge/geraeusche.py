@@ -151,6 +151,52 @@ def warnton():
     speichern("warnton", ton, 0.3)
 
 
+def glocke(t, von, bis):
+    """Steigt weich an und fällt weich ab."""
+    return np.sin(np.pi * np.clip((t - von) / (bis - von), 0, 1)) ** 1.5
+
+
+def tuer_auf():
+    """Eine Tür im Schiff geht auf: Die Dichtung löst sich mit einem kurzen Pusten, dann gleitet das Blatt zur Seite und wird dabei höher."""
+    w = np.random.default_rng(41)
+    laenge = 0.85
+    t = np.arange(int(laenge * RATE)) / RATE
+    ton = rauschen(w, laenge, 1500, 5200) * np.minimum(t / 0.006, 1) * np.exp(-t / 0.05) * 0.55
+    ton += rauschen(w, laenge, 260, 900) * glocke(t, 0.05, 0.62) * 0.4
+    ton += surren(150 + 130 * np.clip(t / 0.6, 0, 1), 0.16 * glocke(t, 0.04, 0.62))
+    ton += 0.22 * schlag(t, 0.55, 88, 0.05)
+    speichern("tuer_auf", ton * np.clip((laenge - t) / 0.1, 0, 1), 0.2)
+
+
+def tuer_zu():
+    """Eine Tür im Schiff geht zu: Das Gleiten wird tiefer, dann rastet sie mit einem dumpfen Klack ein und dichtet leise ab."""
+    w = np.random.default_rng(42)
+    laenge = 0.95
+    t = np.arange(int(laenge * RATE)) / RATE
+    ton = rauschen(w, laenge, 200, 700) * glocke(t, 0.0, 0.56) * 0.36
+    ton += surren(270 - 140 * np.clip(t / 0.55, 0, 1), 0.15 * glocke(t, 0.0, 0.56))
+    ton += 0.75 * schlag(t, 0.5, 64, 0.07) + 0.3 * schlag(t, 0.535, 150, 0.02)
+    ton += rauschen(w, laenge, 1100, 3200) * (t > 0.56) * np.exp(-np.clip(t - 0.56, 0, None) / 0.07) * 0.2
+    speichern("tuer_zu", ton * np.clip((laenge - t) / 0.12, 0, 1), 0.2)
+
+
+def druck(name, startzahl, von, bis):
+    """Der Druckausgleich in der Schleuse, vier Sekunden Zischen. Fällt der Druck, wird es tiefer und leiser, steigt er, umgekehrt."""
+    w = np.random.default_rng(startzahl)
+    laenge = 4.0
+    n = int(laenge * RATE)
+    t = np.arange(n) / RATE
+    weg = t / laenge
+    ton = np.zeros(n)
+    # Sechs Streifen Rauschen nebeneinander. Der lauteste wandert von einer Tonhöhe zur anderen.
+    for k in range(6):
+        hoch = 350 * 2 ** (k * 0.8)
+        jetzt = von + (bis - von) * weg
+        ton += rauschen(w, laenge, hoch * 0.7, hoch * 1.4) * np.exp(-0.5 * ((k - jetzt) / 0.9) ** 2)
+    laut = (0.35 + 0.65 * (weg if bis > von else 1 - weg)) * np.minimum(t / 0.15, 1) * np.clip((laenge - t) / 0.25, 0, 1)
+    speichern(name, ton * laut * (1 + 0.08 * np.sin(2 * np.pi * 7 * t)), 0.3)
+
+
 if __name__ == "__main__":
     hoehle()
     presse()
@@ -158,3 +204,7 @@ if __name__ == "__main__":
     triebwerk_aus()
     ausfall()
     warnton()
+    tuer_auf()
+    tuer_zu()
+    druck("druck_sinkt", 43, 4.4, 1.2)
+    druck("druck_steigt", 44, 1.2, 4.4)
