@@ -207,7 +207,8 @@ func _welt_bauen() -> void:
 	_raum.add_child(sonne)
 
 
-## Bäume, Gebautes und das Schiff ändern sich, deshalb kommen sie bei jedem Öffnen neu auf die Karte.
+## Bäume und das Schiff ändern sich, deshalb kommen sie bei jedem Öffnen neu auf die Karte.
+## Keine Platzhalter aufstellen: Bis Nachtrag 10 stand hier für alles Gebaute ein weißer Würfel. Was kein eigenes Modell hat, fehlt lieber.
 func _dinge_aufstellen() -> void:
 	for kind in _insel.get_children():
 		if kind is MultiMeshInstance3D:
@@ -223,12 +224,6 @@ func _dinge_aufstellen() -> void:
 		if rohstoff.art == "Holz" and rohstoff.uebrig > 0.0:
 			baeume.append(rohstoff.global_position + Vector3.UP * 2.0)
 	_viele(krone, baeume, Color(0.42, 0.55, 0.4))
-	var klotz := BoxMesh.new()
-	klotz.size = Vector3(3.2, 2.2, 3.2)
-	var bauten := PackedVector3Array()
-	for bauteil: Bauteil in get_tree().get_nodes_in_group("bauteile"):
-		bauten.append(bauteil.global_position + Vector3.UP)
-	_viele(klotz, bauten, Farben.PAPIER)
 	var rumpf := CapsuleMesh.new()
 	rumpf.radius = 5.0
 	rumpf.height = 24.0
