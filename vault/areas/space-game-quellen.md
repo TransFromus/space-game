@@ -39,7 +39,7 @@ Alle CC0. `werkzeuge/toene.py` schneidet sie zurecht.
 | [Fast Hammer SFX](https://opengameart.org/content/fast-hammer-sfx) | themightyglider | Bauen |
 | [Crash Collision](https://opengameart.org/content/crash-collision) | qubodup | Abreißen, Aufprall |
 | [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) | Kenney | Schritte auf Bauteilen, Holz hacken und nachlegen |
-| [Sci-Fi Sounds](https://opengameart.org/content/sci-fi-sounds) | Kenney | Generator, Triebwerk, Metall, Scanner, Explosion, Schiebetür |
+| [Sci-Fi Sounds](https://opengameart.org/content/sci-fi-sounds) | Kenney | Generator, Triebwerk, Metall, Scanner, Explosion |
 | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) | rubberduck | Husten, Schmerzlaute |
 | [Interface Sounds](https://kenney.nl/assets/interface-sounds) | Kenney | Klicks, Kaufen, Warnungen |
 

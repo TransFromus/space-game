@@ -14,6 +14,8 @@ extends Node3D
 		visible = wert and mit_kuppel
 ## Ohne Kuppel ist die Zone unsichtbar, zum Beispiel im Inneren des Raumschiffs.
 @export var mit_kuppel: bool = true
+## Wie viel Luft hier ist, von 0 bis 1. In der Schleuse ändert sie sich beim Druckausgleich (raumschiff.gd).
+var dichte: float = 1.0
 ## Ist hier ein Kasten eingetragen, zählt er statt der Kugel.
 @export var raum := AABB()
 

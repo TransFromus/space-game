@@ -418,6 +418,8 @@ func _sterben() -> void:
 ## Setzt die Figur in die Schleuse des Raumschiffs, mit vollem Sauerstoff und vollem Leben.
 func zurueck_zum_start() -> void:
 	versetzen(raumschiff.schleusenplatz() if raumschiff else startpunkt)
+	if raumschiff:
+		raumschiff.raum.schleuse.herrichten()
 	sauerstoff.auffuellen()
 	gesundheit.leben = gesundheit.maximum
 

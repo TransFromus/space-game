@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" path="res://modelle/schleuse_aussen_links.glb" id="18"]
 [ext_resource type="PackedScene" path="res://modelle/schleuse_aussen_rechts_innen.glb" id="21"]
 [ext_resource type="PackedScene" path="res://modelle/schleuse_aussen_links_innen.glb" id="22"]
+[ext_resource type="Script" path="res://skripte/tuergriff.gd" id="23"]
 
 [sub_resource type="BoxShape3D" id="klappe"]
 size = Vector3(0.59, 2.1, 0.1)
@@ -73,6 +74,7 @@ shape = SubResource("tuer")
 script = ExtResource("14")
 
 [node name="InnenRechts" type="AnimatableBody3D" parent="Schleuse"]
+script = ExtResource("23")
 
 [node name="Bild" parent="Schleuse/InnenRechts" instance=ExtResource("15")]
 
@@ -81,6 +83,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.05, 2.5)
 shape = SubResource("klappe")
 
 [node name="InnenLinks" type="AnimatableBody3D" parent="Schleuse"]
+script = ExtResource("23")
 
 [node name="Bild" parent="Schleuse/InnenLinks" instance=ExtResource("16")]
 
@@ -89,6 +92,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.05, 2.5)
 shape = SubResource("klappe")
 
 [node name="AussenRechts" type="AnimatableBody3D" parent="Schleuse"]
+script = ExtResource("23")
 
 [node name="Bild" parent="Schleuse/AussenRechts" instance=ExtResource("17")]
 
@@ -99,6 +103,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.05, 4.71)
 shape = SubResource("klappe")
 
 [node name="AussenLinks" type="AnimatableBody3D" parent="Schleuse"]
+script = ExtResource("23")
 
 [node name="Bild" parent="Schleuse/AussenLinks" instance=ExtResource("18")]
 

@@ -36,8 +36,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	atmet = in_luftzone()
-	if atmet:
+	var luft_ := luft()
+	atmet = luft_ >= 0.5
+	if luft_ == 1.0:
 		vorrat = minf(vorrat + auffuellung * delta, maximum)
 		return
 	var war_knapp := ist_knapp()
@@ -50,7 +51,8 @@ func _physics_process(delta: float) -> void:
 		faktor *= renn_verbrauch
 	elif spieler.traegt_teil:
 		faktor *= trage_verbrauch
-	vorrat = maxf(vorrat - verbrauch * faktor * delta, 0.0)
+	# In der Schleuse geht beides ineinander über: Je weniger Druck, desto mehr kommt die Luft aus dem Anzug.
+	vorrat = clampf(vorrat + (auffuellung * luft_ - verbrauch * faktor * (1.0 - luft_)) * delta, 0.0, maximum)
 	if ist_knapp() and not war_knapp:
 		Klang.spielen("knapp")
 		wird_knapp.emit()
@@ -65,11 +67,13 @@ func entfernung() -> float:
 	return spieler.global_position.distance_to(spieler.startpunkt.origin)
 
 
-func in_luftzone() -> bool:
+## Wie viel Luft zum Atmen hier ist, von 0 bis 1.
+func luft() -> float:
+	var beste := 0.0
 	for zone: Luftzone in get_tree().get_nodes_in_group("luftzonen"):
 		if zone.enthaelt(spieler.global_position):
-			return true
-	return false
+			beste = maxf(beste, zone.dichte)
+	return beste
 
 
 func auffuellen() -> void:

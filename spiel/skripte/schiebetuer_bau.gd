@@ -1,29 +1,53 @@
 class_name SchiebetuerBau
 extends Bauteil
-## Eine Schiebetür zum Selberbauen. Steht jemand davor, fahren ihre beiden Hälften in die Wand.
+## Eine Schiebetür zum Selberbauen. Man öffnet und schließt sie mit E, ihre beiden Hälften fahren dann in die Wand.
 
-## So nah muss man sein, in Metern, und so weit fährt jede Hälfte.
-const NAH := 1.8
+## So weit fährt jede Hälfte, und so viele Sekunden dauert das.
 const WEG := 0.47
-const DAUER := 0.35
+const DAUER := 0.4
 
+var offen: bool = false
 var anteil: float = 0.0
-var _offen: bool = false
 
 @onready var _spieler: Spieler = get_tree().get_first_node_in_group("spieler")
 
 
-func _physics_process(delta: float) -> void:
+func hinweis_text(_wer: Spieler) -> String:
+	return "{benutzen}: Tür %s, {abreissen}: abreißen" % ("schließen" if offen else "öffnen")
+
+
+func benutzen(_wer: Spieler) -> void:
+	offen = not offen
+	Klang.spielen("tuer_auf" if offen else "tuer_zu", 1.05)
+
+
+## Wer in der Tür steht, wird nicht eingeklemmt: Dann wartet sie.
+func _frei() -> bool:
 	if _spieler == null:
-		return
+		return true
 	var ort := to_local(_spieler.global_position)
-	var nah := absf(ort.y) < 2.0 and Vector2(ort.x, ort.z).length() < NAH
-	if nah != _offen:
-		_offen = nah
-		Klang.spielen("tuer", 1.0 if nah else 0.85)
-	if anteil == (1.0 if _offen else 0.0):
+	return absf(ort.z) > 0.42 or absf(ort.x) > 0.9 or absf(ort.y) > 2.0
+
+
+func _physics_process(delta: float) -> void:
+	var ziel := 1.0 if offen else 0.0
+	if anteil == ziel or not (offen or _frei()):
 		return
-	anteil = move_toward(anteil, 1.0 if _offen else 0.0, delta / DAUER)
+	anteil = move_toward(anteil, ziel, delta / DAUER)
+	_stellen()
+
+
+func _stellen() -> void:
 	var weg := WEG * smoothstep(0.0, 1.0, anteil)
 	$Rechts.position.x = weg
 	$Links.position.x = -weg
+
+
+func daten() -> Dictionary:
+	return {"offen": offen}
+
+
+func daten_laden(neu: Dictionary) -> void:
+	offen = neu.get("offen", false)
+	anteil = 1.0 if offen else 0.0
+	_stellen()

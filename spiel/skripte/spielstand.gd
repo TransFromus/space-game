@@ -192,6 +192,7 @@ func speichern() -> void:
 	daten.merge(cockpit.daten())
 	daten["wegpunkte"] = wegpunkte.daten()
 	daten["bordlicht"] = cockpit.raumschiff.raum.lichter.daten()
+	daten["bauform"] = Raumschiff.BAUFORM
 	# Erst in eine zweite Datei schreiben und dann tauschen. So geht der alte Stand nicht verloren,
 	# falls mitten im Speichern der Strom ausfällt.
 	var datei := FileAccess.open(pfad + ".neu", FileAccess.WRITE)
@@ -240,16 +241,19 @@ func laden() -> bool:
 	else:
 		stromnetz.selbst_verbinden()
 	spieler.maler.wahl.merge(daten.get("maler", {}), true)
+	var schiff := cockpit.raumschiff
+	var altes_schiff: bool = not daten.has("bauform")
 	for eintrag in daten.fahrzeuge:
-		spieler.baumeister.setzen(Rezepte.finden("Fahrzeug"), _lage(eintrag))
+		spieler.baumeister.setzen(Rezepte.finden("Fahrzeug"), schiff.freier_platz(_lage(eintrag)) if altes_schiff else _lage(eintrag))
 	_natur_laden(daten.natur)
 	cockpit.daten_laden(daten)
-	cockpit.raumschiff.raum.lichter.laden(daten.get("bordlicht", []))
+	schiff.raum.lichter.laden(daten.get("bordlicht", []))
 	wegpunkte.laden(daten.get("wegpunkte", {}))
 	abflug.geschafft = daten.get("geschafft", false)
 	spieler.sauerstoff.vorrat = daten.sauerstoff
 	spieler.gesundheit.leben = daten.leben
-	spieler.versetzen(_lage(daten))
+	spieler.versetzen(schiff.freier_platz(_lage(daten)) if altes_schiff else _lage(daten))
+	schiff.raum.schleuse.herrichten()
 	begleiter.gemeinsame_zeit = daten.begleiter.zeit
 	begleiter.erzaehlt = int(daten.begleiter.erzaehlt)
 	begleiter.erlebt.assign(daten.begleiter.erlebt)

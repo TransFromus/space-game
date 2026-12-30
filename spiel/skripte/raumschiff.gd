@@ -14,6 +14,9 @@ const GRUNDFLAECHE := Rect2(-7.0, -22.1, 14.0, 25.5)
 ## Spielständen woanders. Der längere Bug hat dort trotzdem Platz.
 const ALTE_GRUNDFLAECHE := Rect2(-7.0, -20.0, 14.0, 23.4)
 
+## Diese Zahl steht im Spielstand. Fehlt sie dort, stammt er aus der Zeit, als das Schiff noch kürzer war.
+const BAUFORM := 2
+
 ## Im Titelbild ist das Schiff schon heil und fliegt.
 @export var immer_heil: bool = false
 
@@ -48,6 +51,7 @@ func _ready() -> void:
 	raum.steuer = self
 	raum.figur = get_node_or_null("../Spieler")
 	raum.begehbar_machen()
+	raum.schleuse.druck_geaendert.connect(func() -> void: $Neigung/Schleusenluft.dichte = raum.schleuse.druck)
 	# Hände, Werkzeug und Begleiter bekommen drinnen das Licht der Lampen im Schiff.
 	for pfad: String in ["../Spieler/Kopf/Kamera", "../Begleiter/Koerper"]:
 		if has_node(pfad):
@@ -81,14 +85,27 @@ func scheinwerfer_stellen(an: bool) -> void:
 	$Neigung/Scheinwerfer.visible = an
 
 
-## In allen Räumen und in der Schleuse kann man atmen, draußen am Schiff nicht. Im Titelbild braucht das niemand.
+## In allen Räumen kann man atmen, in der Schleuse je nach Druck, draußen am Schiff nicht. Im Titelbild braucht das niemand.
 func luft_geben(ja: bool) -> void:
 	$Neigung/Luftzone.aktiv = ja
+	$Neigung/Schleusenluft.aktiv = ja
 
 
 ## Ein Platz in der Schleuse, mit dem Blick zur äußeren Tür.
 func schleusenplatz() -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, global_rotation.y + PI), neigung.global_transform * Innenraum.IN_DER_SCHLEUSE)
+
+
+## Wer in einem älteren Spielstand im Schiff oder vor dem Bug stand, steckte jetzt vielleicht in einer Wand. Drinnen kommt er
+## auf den Weg in der Mitte, draußen neben das Schiff.
+func freier_platz(lage: Transform3D) -> Transform3D:
+	var ort := neigung.global_transform.affine_inverse() * lage.origin
+	if Innenraum.PLATZ.has_point(ort):
+		ort = Vector3(0.0, 0.05, clampf(ort.z, Innenraum.HINTER_DEM_SITZ.z, 2.0))
+		return Transform3D(lage.basis, neigung.global_transform * ort)
+	if im_weg(Vector2(lage.origin.x, lage.origin.z), 0.0) and absf(lage.origin.x) < 4.0 and not ALTE_GRUNDFLAECHE.has_point(Vector2(lage.origin.x, lage.origin.z)):
+		return Transform3D(lage.basis, Vector3(8.0, lage.origin.y, lage.origin.z))
+	return lage
 
 
 ## Ist dieser Punkt in einem der Räume?

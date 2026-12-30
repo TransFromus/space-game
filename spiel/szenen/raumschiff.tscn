@@ -116,7 +116,11 @@ spot_attenuation = 0.7
 spot_angle = 24.0
 
 [node name="Luftzone" parent="Neigung" instance=ExtResource("1")]
-raum = AABB(-3.2, -0.4, -14.6, 6.4, 3.4, 19.3)
+raum = AABB(-3.2, -0.4, -14.6, 6.4, 3.4, 17.1)
+mit_kuppel = false
+
+[node name="Schleusenluft" parent="Neigung" instance=ExtResource("1")]
+raum = AABB(-1.7, -0.4, 2.5, 3.4, 3.4, 2.21)
 mit_kuppel = false
 
 [node name="Rauch" type="CPUParticles3D" parent="."]
