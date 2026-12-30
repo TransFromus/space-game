@@ -12,6 +12,8 @@ const PFAD := "user://spielstand.json"
 
 ## Ist der Spielstand schon geladen?
 var _bereit: bool = false
+## Stammt der Spielstand aus der Zeit, bevor die Berge am Meer ihre Rückseite bekamen?
+var _alter_boden: bool = false
 
 @onready var spieler: Spieler = $"../Spieler"
 @onready var begleiter: Begleiter = $"../Begleiter"
@@ -193,6 +195,7 @@ func speichern() -> void:
 	daten["wegpunkte"] = wegpunkte.daten()
 	daten["bordlicht"] = cockpit.raumschiff.raum.lichter.daten()
 	daten["bauform"] = Raumschiff.BAUFORM
+	daten["landform"] = Gelaende.LANDFORM
 	# Erst in eine zweite Datei schreiben und dann tauschen. So geht der alte Stand nicht verloren,
 	# falls mitten im Speichern der Strom ausfällt.
 	var datei := FileAccess.open(pfad + ".neu", FileAccess.WRITE)
@@ -216,6 +219,7 @@ func laden() -> bool:
 	if daten.is_empty():
 		return false
 	var inventar := spieler.inventar
+	_alter_boden = not daten.has("landform")
 	Planeten.aktuell = int(daten.planet)
 	for titel in daten.stufen:
 		spieler.verbesserungen.stufen[titel] = int(daten.stufen[titel])
@@ -248,7 +252,10 @@ func laden() -> bool:
 	_natur_laden(daten.natur)
 	cockpit.daten_laden(daten)
 	schiff.raum.lichter.laden(daten.get("bordlicht", []))
-	wegpunkte.laden(daten.get("wegpunkte", {}))
+	var punkte: Dictionary = daten.get("wegpunkte", {})
+	for punkt: Dictionary in punkte.get("liste", []):
+		punkt.ort[1] = _am_boden(Vector3(punkt.ort[0], punkt.ort[1], punkt.ort[2])).y
+	wegpunkte.laden(punkte)
 	abflug.geschafft = daten.get("geschafft", false)
 	spieler.sauerstoff.vorrat = daten.sauerstoff
 	spieler.gesundheit.leben = daten.leben
@@ -263,7 +270,15 @@ func laden() -> bool:
 
 ## Wo etwas stand und wohin es gedreht war.
 func _lage(eintrag: Dictionary) -> Transform3D:
-	return Transform3D(Basis(Vector3.UP, eintrag.drehung), Vector3(eintrag.ort[0], eintrag.ort[1], eintrag.ort[2]))
+	return Transform3D(Basis(Vector3.UP, eintrag.drehung), _am_boden(Vector3(eintrag.ort[0], eintrag.ort[1], eintrag.ort[2])))
+
+
+## Hinter den Bergen am Meer liegt der Boden seit Nachtrag 10 höher. Was dort in einem älteren Spielstand steht, kommt mit nach oben.
+func _am_boden(ort: Vector3) -> Vector3:
+	var gehoben := spieler.gelaende.gehoben(ort.x, ort.z)
+	if _alter_boden and gehoben > 0.05 and spieler.hoehlen.bei(ort) == null:
+		ort.y = maxf(ort.y + gehoben, spieler.gelaende.hoehe(ort.x, ort.z))
+	return ort
 
 
 ## Gefällte Bäume, abgebaute Steine und Baumstümpfe. Jeder Eintrag gehört zu dem Rohstoff an seinem Ort.

@@ -25,6 +25,9 @@ const LANDEPLATZ := 3.0
 ## Die Mittellinie des Raumschiffs von der Nase bis zum Heck (x und z).
 const SCHIFF: Array[Vector2] = [Vector2(0, -16), Vector2(0, 0)]
 
+## Steht im Spielstand. Fehlt sie dort, stammt er aus der Zeit, bevor die Berge am Meer ihre Rückseite bekamen.
+const LANDFORM := 2
+
 ## Gleiche Zahl, gleiche Landschaft.
 @export var startzahl: int = 7
 
@@ -33,6 +36,11 @@ const BERGE: Array[Vector4] = [
 	Vector4(165, -150, 100, 58), Vector4(-190, -70, 75, 34), Vector4(105, 165, 60, 20), Vector4(-70, 205, 50, 15),
 	Vector4(-2, 110, 40, 13),
 ]
+## Diese Berge (Platz in BERGE) stehen so nah am Meer, dass die Küste sie mitten durchschneidet. Ihre Rückseite formt
+## _rueckseiten_formen(), sonst wären sie nur von vorn ein Berg und fielen hinten senkrecht ab wie ein Vorhang.
+const AM_MEER: Array[int] = [0, 3]
+## So viele Meter vom Raumschiff endet dieser hintere Hang spätestens, damit davor noch ein Strand Platz hat.
+const HANGFUSS := 284.0
 ## Seen: Mitte (x und z) und Radius.
 const SEEN: Array[Vector3] = [Vector3(-92, 62, 20), Vector3(74, -66, 13)]
 ## Die Flüsse als Linien von der Quelle bis ins Meer (x und z in Metern).
@@ -46,6 +54,9 @@ const FLUESSE: Array[Dictionary] = [
 const KLIPPE: Array[float] = [5.4, 5.0, 3.6, 1.8, 0.6, 0.0]
 
 var _hoehen := PackedFloat32Array()
+## Die Höhen, bevor die Berge am Meer ihre Rückseite bekamen. Danach richtet sich nur noch, wo Bäume, Steine und Felsen stehen.
+## So bleiben sie in alten Spielständen an ihrem Platz.
+var _platzhoehen := PackedFloat32Array()
 ## Felder des Rasters, in denen ein Höhleneingang offen ist (Nummer der Ecke links oben).
 var _offen: Dictionary[int, bool] = {}
 ## Die Ecken des Netzes. Leer, solange bauen() noch nicht lief.
@@ -93,6 +104,7 @@ func bauen() -> void:
 		hoehen_berechnen()
 	for eintrag in Hoehlen.lage:
 		_eingang_formen(eintrag)
+	_rueckseiten_formen()
 	_ecken_verteilen()
 	_anteile_berechnen()
 	_netz_bauen()
@@ -156,9 +168,17 @@ static func _hoehe_im_dreieck(a: Vector3, b: Vector3, c: Vector3, x: float, z: f
 	return u * a.y + v * b.y + (1.0 - u - v) * c.y
 
 
-## Die Höhe im geraden Raster. Sie weicht nur wenig von hoehe() ab und ist schneller. Wo Bäume und Steine stehen,
-## richtet sich danach, deshalb bleiben sie in alten Spielständen an ihrem Platz.
+## Die Höhe im geraden Raster. Sie weicht nur wenig von hoehe() ab und ist schneller.
 func rasterhoehe(x: float, z: float) -> float:
+	return _aus_raster(_hoehen, x, z)
+
+
+## Die Höhe, nach der Bäume, Steine und Felsen ihren Platz suchen (siehe _platzhoehen).
+func platzhoehe(x: float, z: float) -> float:
+	return _aus_raster(_platzhoehen, x, z)
+
+
+static func _aus_raster(hoehen: PackedFloat32Array, x: float, z: float) -> float:
 	var spalte := clampf((x + BREITE / 2.0) / SCHRITT, 0.0, PUNKTE - 1.001)
 	var zeile := clampf((z + BREITE / 2.0) / SCHRITT, 0.0, PUNKTE - 1.001)
 	var i := int(zeile) * PUNKTE + int(spalte)
@@ -166,9 +186,9 @@ func rasterhoehe(x: float, z: float) -> float:
 	var v := fmod(zeile, 1.0)
 	# Jedes Feld besteht aus zwei Dreiecken, die Kante läuft von rechts oben nach links unten.
 	if u + v < 1.0:
-		return _hoehen[i] + (_hoehen[i + 1] - _hoehen[i]) * u + (_hoehen[i + PUNKTE] - _hoehen[i]) * v
-	var ecke := _hoehen[i + PUNKTE + 1]
-	return ecke + (_hoehen[i + PUNKTE] - ecke) * (1.0 - u) + (_hoehen[i + 1] - ecke) * (1.0 - v)
+		return hoehen[i] + (hoehen[i + 1] - hoehen[i]) * u + (hoehen[i + PUNKTE] - hoehen[i]) * v
+	var ecke := hoehen[i + PUNKTE + 1]
+	return ecke + (hoehen[i + PUNKTE] - ecke) * (1.0 - u) + (hoehen[i + 1] - ecke) * (1.0 - v)
 
 
 ## Der Punkt auf dem Boden unter oder über dieser Stelle.
@@ -184,6 +204,16 @@ func normale(x: float, z: float) -> Vector3:
 ## Wie steil es hier ist: 0 ist eben, 1 sind 45 Grad.
 func steigung(x: float, z: float) -> float:
 	return Vector2(rasterhoehe(x + 1.0, z) - rasterhoehe(x - 1.0, z), rasterhoehe(x, z + 1.0) - rasterhoehe(x, z - 1.0)).length() / 2.0
+
+
+## Dasselbe für die Suche nach einem Platz (siehe platzhoehe).
+func platzsteigung(x: float, z: float) -> float:
+	return Vector2(platzhoehe(x + 1.0, z) - platzhoehe(x - 1.0, z), platzhoehe(x, z + 1.0) - platzhoehe(x, z - 1.0)).length() / 2.0
+
+
+## Um so viele Meter liegt der Boden an dieser Stelle höher als vor Nachtrag 10. Fast überall ist das 0.
+func gehoben(x: float, z: float) -> float:
+	return maxf(rasterhoehe(x, z) - maxf(platzhoehe(x, z), WASSER), 0.0)
 
 
 ## Wie dicht der Wald hier ist, von 0 (Wiese) bis 1 (tiefer Wald).
@@ -206,11 +236,20 @@ func abstand_zum_fluss(ort: Vector2) -> float:
 
 
 func _hoehe_berechnen(ort: Vector2) -> float:
-	var abstand := ort.length()
+	return _ins_meer(_landhoehe(ort), ort.length(), _kueste(ort))
+
+
+## Wie hoch das Land wäre, wenn es kein Meer gäbe. Der Berg am_meer (Platz in BERGE) fällt zum Meer hin steiler-mal so schnell ab.
+func _landhoehe(ort: Vector2, am_meer: int = -1, steiler: float = 1.0) -> float:
 	var rauh := _fein.get_noise_2dv(ort)
 	var land := 4.2 + _huegel.get_noise_2dv(ort) * 7.0 + rauh * 1.2
-	for berg in BERGE:
-		var naehe := 1.0 - smoothstep(0.0, berg.z, ort.distance_to(Vector2(berg.x, berg.y)))
+	for nummer in BERGE.size():
+		var berg := BERGE[nummer]
+		var weg := ort - Vector2(berg.x, berg.y)
+		if nummer == am_meer:
+			var hinaus := Vector2(berg.x, berg.y).normalized()
+			weg += hinaus * maxf(weg.dot(hinaus), 0.0) * (steiler - 1.0)
+		var naehe := 1.0 - smoothstep(0.0, berg.z, weg.length())
 		land += berg.w * naehe * naehe * (1.0 + 0.7 * _huegel.get_noise_2dv(ort * 2.2) + 0.35 * rauh)
 	land = maxf(land, 1.6 + rauh * 0.5)
 	# Rund um das Raumschiff ist es flach. Es ist lang, deshalb zählt der Abstand zu seiner Mittellinie.
@@ -219,11 +258,46 @@ func _hoehe_berechnen(ort: Vector2) -> float:
 	# Die Flüsse schlängeln sich etwas: Das Rauschen verschiebt den Punkt, an dem gemessen wird.
 	var versatz := Vector2(_huegel.get_noise_2d(ort.x * 2.0, ort.y * 2.0 + 500.0), _huegel.get_noise_2d(ort.x * 2.0 + 900.0, ort.y * 2.0)) * 9.0
 	var fluss := abstand_zum_fluss(ort + versatz)
-	land = lerpf(-1.1 + rauh * 0.3, land, smoothstep(-2.0, 11.0 + maxf(land, 0.0) * 0.6, fluss))
-	# Zum Rand hin fällt das Land über einen Strand ins Meer ab.
-	var kueste := 250.0 + _huegel.get_noise_2dv(ort * 0.6) * 60.0
+	return lerpf(-1.1 + rauh * 0.3, land, smoothstep(-2.0, 11.0 + maxf(land, 0.0) * 0.6, fluss))
+
+
+## So weit vom Raumschiff liegt in dieser Richtung ungefähr das Ufer.
+func _kueste(ort: Vector2) -> float:
+	return 250.0 + _huegel.get_noise_2dv(ort * 0.6) * 60.0
+
+
+## Zum Rand hin fällt das Land über einen Strand ins Meer ab.
+static func _ins_meer(land: float, abstand: float, kueste: float) -> float:
 	land = lerpf(land, minf(land, 0.9), smoothstep(kueste - 34.0, kueste - 14.0, abstand))
 	return lerpf(land, -8.0, smoothstep(kueste - 16.0, kueste + 22.0, abstand))
+
+
+## Gibt den Bergen am Meer ihre andere Hälfte: hinten derselbe zerklüftete Hang wie vorn, darunter ein Strand. Dafür rückt das
+## Ufer hinter ihnen ein Stück hinaus. Der Boden wird nur höher, nirgends tiefer, und von vorn bleibt alles, wie es war.
+func _rueckseiten_formen() -> void:
+	_platzhoehen = _hoehen.duplicate()
+	for nummer in AM_MEER:
+		var berg := BERGE[nummer]
+		var mitte := Vector2(berg.x, berg.y)
+		var hinaus := mitte.normalized()
+		var steiler := maxf(1.0, berg.z / (HANGFUSS - mitte.length()))
+		var fuss := minf(mitte.length() + berg.z, HANGFUSS)
+		for z in PUNKTE:
+			for x in PUNKTE:
+				var ort := Vector2(x, z) * SCHRITT - Vector2.ONE * BREITE / 2.0
+				var weg := (ort - mitte) / berg.z
+				var dahinter := weg.dot(hinaus)
+				var seitlich := absf(weg.cross(hinaus))
+				if dahinter < -0.6 or seitlich > 1.05:
+					continue
+				var kueste := _kueste(ort)
+				var neues_ufer := maxf(kueste, fuss + 6.0 + (kueste - 250.0) * 0.3)
+				kueste = lerpf(kueste, neues_ufer, (1.0 - smoothstep(0.45, 1.05, seitlich)) * smoothstep(-0.6, -0.1, dahinter))
+				var neu := _ins_meer(_landhoehe(ort, nummer, steiler), ort.length(), kueste)
+				# An einem Höhleneingang bleibt der Hang, wie er ist.
+				for eintrag in Hoehlen.lage:
+					neu = lerpf(_hoehen[z * PUNKTE + x], neu, smoothstep(22.0, 44.0, ort.distance_to(Vector2(eintrag.ort))))
+				_hoehen[z * PUNKTE + x] = maxf(_hoehen[z * PUNKTE + x], neu)
 
 
 ## Wie hoch das Gelände an einem Höhleneingang wird. natur ist die Höhe ohne Höhle, eben die Höhe der Schwelle,
