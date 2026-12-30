@@ -37,6 +37,7 @@ var tasten: Array[Taste] = []
 var _netz := MultiMeshInstance3D.new()
 var _form := CollisionShape3D.new()
 var _zeit: float = 0.0
+var _alle_neu: bool = false
 
 
 func _init() -> void:
@@ -69,46 +70,50 @@ func aufbauen() -> void:
 	viele.use_custom_data = true
 	viele.mesh = Modelle.netz("taste")
 	viele.instance_count = tasten.size()
-	_netz.multimesh = viele
 	var flaeche := Rect2(tasten[0].ort, Vector2.ZERO)
 	for hier in tasten:
 		flaeche = flaeche.merge(Rect2(hier.ort - hier.groesse / 2.0, hier.groesse))
 	(_form.shape as BoxShape3D).size = Vector3(flaeche.size.x + 2.0 * RAND, HOCH * 2.0, flaeche.size.y + 2.0 * RAND)
 	_form.position = Vector3(flaeche.get_center().x, 0.0, flaeche.get_center().y)
+	for i in tasten.size():
+		_zeichnen(viele, i)
+	_netz.multimesh = viele
 	auffrischen()
 
 
-## Zeigt, welche Tasten leuchten. Aufrufen, wenn sich bei einer etwas geändert hat.
+## Zeigt gleich, welche Tasten leuchten. Aufrufen, wenn sich bei einer etwas geändert hat.
 func auffrischen() -> void:
-	set_process(true)
-	for i in tasten.size():
-		_zeichnen(i)
+	_alle_neu = true
+	set_physics_process(true)
 
 
-func _zeichnen(i: int) -> void:
+func _zeichnen(viele: MultiMesh, i: int) -> void:
 	var hier := tasten[i]
 	var hell := 1.0 if hier.an else 0.0
 	if hier.blinkt:
 		hell = 0.5 + 0.5 * sin(_zeit * 4.0)
 	var tief := HUB * hier.druck
-	_netz.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(hier.groesse.x, HOCH, hier.groesse.y)), Vector3(hier.ort.x, -tief, hier.ort.y)))
-	_netz.multimesh.set_instance_color(i, hier.farbe.lerp(Farben.TINTE, (1.0 - hell) * DUNKEL))
-	_netz.multimesh.set_instance_custom_data(i, Color(hell * GLUT, 0, 0, 0))
+	viele.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(hier.groesse.x, HOCH, hier.groesse.y)), Vector3(hier.ort.x, -tief, hier.ort.y)))
+	viele.set_instance_color(i, hier.farbe.lerp(Farben.TINTE, (1.0 - hell) * DUNKEL))
+	viele.set_instance_custom_data(i, Color(hell * GLUT, 0, 0, 0))
 
 
-## Bewegt nur, was sich gerade bewegt. Ruht alles, macht die Platte Pause.
-func _process(delta: float) -> void:
+## Bewegt nur, was sich gerade bewegt. Ruht alles, macht die Platte Pause. Gemalt wird im Takt der Physik, weil auch das Schiff
+## sich in diesem Takt bewegt.
+func _physics_process(delta: float) -> void:
 	_zeit += delta
 	var ruhig := true
 	for i in tasten.size():
 		var hier := tasten[i]
-		if hier.druck == 0.0 and not hier.blinkt:
+		if hier.druck > 0.0 or hier.blinkt:
+			ruhig = false
+			hier.druck = move_toward(hier.druck, 0.0, delta * 6.0)
+		elif not _alle_neu:
 			continue
-		ruhig = false
-		hier.druck = move_toward(hier.druck, 0.0, delta * 6.0)
-		_zeichnen(i)
+		_zeichnen(_netz.multimesh, i)
+	_alle_neu = false
 	if ruhig:
-		set_process(false)
+		set_physics_process(false)
 
 
 ## Die Taste, auf die jemand mit diesem Auge schaut, oder null. Vorn ist -z, wie bei jeder Kamera.
