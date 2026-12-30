@@ -21,7 +21,7 @@ Die beiden Sätze im Vorspann stehen in `spiel/skripte/sprueche.gd` unter `INTRO
 | Name | Stand | Was sich ändern kann |
 | --- | --- | --- |
 | Texte des Bordcomputers (`INTRO` und `COMPUTER` in `sprueche.gd`, 36 Sätze) | Entwurf von Claude, 32 aufgenommen, 4 fehlen (Abschnitt 7) | Ändert sich ein Satz, braucht er eine neue Aufnahme mit demselben Dateinamen |
-| Stimme des Begleiters `geist_a` (95 Aufnahmen) | fertig, mit KI erzeugt und danach verfremdet | andere Stimme: alle 95 neu, die Namen stehen in `spiel/assets/audio/voice/geist_a/` |
+| Stimme des Begleiters `geist_a` (89 Aufnahmen) | fertig, mit KI erzeugt und danach verfremdet | andere Stimme: alle 89 neu, die Namen stehen in `spiel/assets/audio/voice/geist_a/` |
 | Stimme des Bordcomputers (32 Aufnahmen) | fertig, mit KI erzeugt und danach verfremdet | wie oben, Ordner `computer` |
 | Musik (12 Stücke für 7 Zustände) | fertig. 11 davon dürfen nicht als einzelne Datei angeboten werden und fehlen deshalb im öffentlichen Repository | weitere Stücke heißen `ruhe_3`, `bau_3` und so weiter |
 | Geräusche mit KI (8) | fertig | – |
@@ -125,5 +125,17 @@ Fehlt eine Aufnahme, bleibt der Begleiter still, und nur sein Text steht da. Er 
 | Name | Zweck | Format | Stilhinweis | Bis dahin |
 | --- | --- | --- | --- | --- |
 | Alle Aufnahmen für `audio/voice/geist_b/` | Die zweite, weibliche Persönlichkeit. Die Zeilen stehen in `spiel/skripte/geist_b.gd`, die Dateinamen erklärt `geist_b/LIESMICH.md` | MP3 oder OGG, mono, 44,1 kHz, 3 bis 6 Sekunden | ruhig, warm und aufmerksam, eigene Stimme, klar anders als `geist_a` und als der Bordcomputer | nur der Text |
+| `audio/voice/geist_a/generator_an_1` | „Er läuft! Jetzt noch ein Kabel, dann hat auch jemand etwas davon.“ (neuer Text, weil der Generator keine Luft mehr macht) | MP3 oder OGG, mono, 44,1 kHz | wie die anderen Zeilen | nur der Text |
+| `audio/voice/geist_a/generator_an_2` | „Warm, hell, laut. Fast wie ein Zuhause.“ (neuer Text, weil der Generator keine Luft mehr macht) | MP3 oder OGG, mono, 44,1 kHz | wie die anderen Zeilen | nur der Text |
+| `audio/voice/geist_a/husten_3` | „Ins Schiff oder in ein Kraftfeld. Jetzt!“ (neuer Text, weil der Generator keine Luft mehr macht) | MP3 oder OGG, mono, 44,1 kHz | wie die anderen Zeilen | nur der Text |
+| `audio/voice/geist_a/weit_draussen_1` | „Je weiter weg vom Schiff, desto weiter der Weg zurück. Ein Kraftfeld hier draußen wäre schlau.“ (neuer Text, weil der Generator keine Luft mehr macht) | MP3 oder OGG, mono, 44,1 kHz | wie die anderen Zeilen | nur der Text |
+| `audio/voice/geist_a/rat_generator_1` | „Bau einen Generator. Er macht Strom, und ohne Strom läuft hier gar nichts.“ (neuer Text, weil der Generator keine Luft mehr macht) | MP3 oder OGG, mono, 44,1 kHz | wie die anderen Zeilen | nur der Text |
+| `audio/voice/geist_a/rat_brennholz_1` | „Dein Generator ist aus. Leg Holz hinein, dann hast du wieder Strom.“ (neuer Text, weil der Generator keine Luft mehr macht) | MP3 oder OGG, mono, 44,1 kHz | wie die anderen Zeilen | nur der Text |
+| `audio/voice/geist_a/kabel_1` | „Stecker drin. Sogar auf beiden Seiten. Ich bin beeindruckt.“ | wie oben | wie die anderen Zeilen | nur der Text |
+| `audio/voice/geist_a/kein_strom_1` | „Ohne Strom ist das nur ein teurer Briefbeschwerer. Sieh nach dem Kabel.“ | wie oben | wie die anderen Zeilen | nur der Text |
+| `audio/voice/geist_a/rat_kraftfeld_1` | „Bau einen Kraftfeldgenerator. Dann kannst du draußen atmen, ohne umzufallen.“ | wie oben | wie die anderen Zeilen | nur der Text |
+| `audio/voice/geist_a/rat_kabel_1` | „Verbinde das Kraftfeld mit dem Generator. Das Kabel findest du im Baumenü.“ | wie oben | wie die anderen Zeilen | nur der Text |
+| Geräusch `klaenge/farbroller.ogg` | Streichen mit dem Farbroller, etwa 0,4 Sekunden | OGG, mono | weiches Rollen | ein Schritt im Gras, höher abgespielt |
+| Geräusch `klaenge/kabel.ogg` | Stecker rastet ein | OGG, mono | kurzes Klicken | das Geräusch vom Schiffsteil, höher abgespielt |
 | Texte für `geist_b` | Alle Zeilen sind ein Vorschlag von Claude | Text | – | der Vorschlag |
 | Muster für Anzug und Hose | Spätere Auswahl am Kleiderschrank. Der Platz dafür ist in `spiel/skripte/kleidung.gd` unter `MUSTER` vorbereitet | PNG, 512 × 512, kachelbar, eine Farbe auf durchsichtig | flächig, keine Verläufe | nur „einfarbig“, im Fenster nicht zu sehen |

@@ -17,7 +17,7 @@ const LAGERFAECHER := 9
 const LAGER_REICHWEITE := 14.0
 ## So viel gilt als da, wenn etwas unendlich ist.
 const GENUG := 1000000
-## Welche Werkzeuge es gibt, das beste zuerst.
+## Werkzeuge, von denen es bessere gibt, das beste zuerst.
 const WERKZEUGE: Dictionary[String, Array] = {
 	"Axt": ["Eisenaxt", "Steinaxt", "Holzaxt"],
 	"Spitzhacke": ["Eisenspitzhacke", "Steinspitzhacke", "Holzspitzhacke"],

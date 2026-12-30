@@ -18,6 +18,7 @@ var _bereit: bool = false
 @onready var reparatur: Reparatur = $"../Reparatur"
 @onready var cockpit: Cockpit = $"../Cockpit"
 @onready var abflug: Abflug = $"../Abflug"
+@onready var stromnetz: Stromnetz = $"../Stromnetz"
 
 
 ## Wie weit man ist, für Titelbild und Lobby.
@@ -138,13 +139,15 @@ func speichern() -> void:
 	if spieler.tot:
 		return
 	var bauteile: Array[Dictionary] = []
-	for bauteil: Bauteil in get_tree().get_nodes_in_group("bauteile"):
+	var gebaut := get_tree().get_nodes_in_group("bauteile")
+	for bauteil: Bauteil in gebaut:
 		var ort := bauteil.global_position
 		bauteile.append({
 			"name": bauteil.rezept.name,
 			"ort": [ort.x, ort.y, ort.z],
 			"drehung": bauteil.global_rotation.y,
 			"daten": bauteil.daten(),
+			"anstrich": bauteil.anstrich,
 		})
 	var fahrzeuge: Array[Dictionary] = []
 	for fahrzeug: Fahrzeug in get_tree().get_nodes_in_group("fahrzeuge"):
@@ -171,6 +174,8 @@ func speichern() -> void:
 		"ort": [ort.x, ort.y, ort.z],
 		"drehung": spieler.rotation.y,
 		"bauteile": bauteile,
+		"kabel": stromnetz.daten(gebaut),
+		"maler": spieler.maler.wahl,
 		"fahrzeuge": fahrzeuge,
 		"natur": natur,
 		"fundorte": Schiffsteile.lage_als_daten(),
@@ -217,12 +222,21 @@ func laden() -> bool:
 	spieler.hotbar.laden(daten.hotbar.plaetze, int(daten.hotbar.gewaehlt))
 	spieler.laser.laden(daten.laser)
 	reparatur.laden(daten.schiffsteile)
+	# Auch was es nicht mehr gibt, belegt einen Platz in der Liste, denn die Kabel zählen danach.
+	var gebaut := []
 	for eintrag in daten.bauteile:
 		var rezept := Rezepte.finden(eintrag.name)
 		if rezept.is_empty():
+			gebaut.append(null)
 			continue
-		var bauteil: Bauteil = spieler.baumeister.setzen(rezept, _lage(eintrag))
+		var bauteil: Bauteil = spieler.baumeister.setzen(rezept, _lage(eintrag), eintrag.get("anstrich", {}))
+		gebaut.append(bauteil)
 		bauteil.daten_laden(eintrag.daten)
+	if daten.get("kabel") is Array:
+		stromnetz.laden(daten.kabel, gebaut)
+	else:
+		stromnetz.selbst_verbinden()
+	spieler.maler.wahl.merge(daten.get("maler", {}), true)
 	for eintrag in daten.fahrzeuge:
 		spieler.baumeister.setzen(Rezepte.finden("Fahrzeug"), _lage(eintrag))
 	_natur_laden(daten.natur)

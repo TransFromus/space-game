@@ -51,8 +51,8 @@ const SITUATIONEN: Dictionary[String, Array] = {
 		"Noch ein Generator? Du magst wohl das Brummen.",
 	],
 	"generator_an": [
-		"Er läuft! Tief durchatmen. Du, meine ich. Ich brauche das nicht.",
-		"Warm, hell, Luft. Fast wie ein Zuhause.",
+		"Er läuft! Jetzt noch ein Kabel, dann hat auch jemand etwas davon.",
+		"Warm, hell, laut. Fast wie ein Zuhause.",
 	],
 	"generator_aus": [
 		"Hörst du das? Genau, nichts. Dein Generator ist aus.",
@@ -93,7 +93,7 @@ const SITUATIONEN: Dictionary[String, Array] = {
 	"husten": [
 		"Du hustest. Das ist kein gutes Zeichen.",
 		"Luft! Du brauchst sofort Luft!",
-		"Lauf zur blauen Kuppel. Jetzt!",
+		"Ins Schiff oder in ein Kraftfeld. Jetzt!",
 	],
 	"gestorben": [
 		"Ich habe dich zurückgeschleppt. Deinen Rucksack leider nicht.",
@@ -132,7 +132,7 @@ const SITUATIONEN: Dictionary[String, Array] = {
 		"Der Kran kann mehr als du. Nur eine Beobachtung.",
 	],
 	"weit_draussen": [
-		"Je weiter weg vom Schiff, desto dünner die Luft. Ein Generator hier draußen wäre schlau.",
+		"Je weiter weg vom Schiff, desto weiter der Weg zurück. Ein Kraftfeld hier draußen wäre schlau.",
 	],
 	"weg_zum_schiff": [
 		"Folge den Lichtern. Sie bringen dich zum Schiff.",
@@ -175,8 +175,8 @@ const RAT: Dictionary[String, String] = {
 	"holzaxt": "Da bin ich. Hol dir etwas Holz von einem Baum. Dann baust du dir eine Axt.",
 	"holzspitzhacke": "Du hast gerufen? Eine Spitzhacke wäre jetzt gut. Mit den Händen dauern Steine ewig.",
 	"steinwerkzeuge": "Hol dir bessere Werkzeuge. Mit Stein geht alles schneller.",
-	"generator": "Bau einen Generator. Er macht Luft, und Luft ist gerade sehr beliebt.",
-	"brennholz": "Dein Generator ist aus. Leg Holz hinein, dann hast du wieder Luft.",
+	"generator": "Bau einen Generator. Er macht Strom, und ohne Strom läuft hier gar nichts.",
+	"brennholz": "Dein Generator ist aus. Leg Holz hinein, dann hast du wieder Strom.",
 	"kraftfeld": "Bau einen Kraftfeldgenerator. Dann kannst du draußen atmen, ohne umzufallen.",
 	"kabel": "Verbinde das Kraftfeld mit dem Generator. Das Kabel findest du im Baumenü.",
 	"drohne": "Bau dir eine Drohnenstation. Dann arbeitet endlich jemand hier.",

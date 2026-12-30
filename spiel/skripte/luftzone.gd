@@ -1,6 +1,6 @@
 class_name Luftzone
 extends Node3D
-## Kugelförmiger Bereich, in dem sich der Sauerstoff auffüllt. Die blaue Kuppel zeigt ihn an.
+## Bereich, in dem man atmen kann: eine Kugel um den Kraftfeldgenerator, die blaue Kuppel zeigt sie, oder ein Raum im Schiff.
 
 @export var radius: float = 6.0:
 	set(wert):
@@ -14,6 +14,8 @@ extends Node3D
 		visible = wert and mit_kuppel
 ## Ohne Kuppel ist die Zone unsichtbar, zum Beispiel im Inneren des Raumschiffs.
 @export var mit_kuppel: bool = true
+## Ist hier ein Kasten eingetragen, zählt er statt der Kugel.
+@export var raum := AABB()
 
 
 func _ready() -> void:
@@ -23,4 +25,6 @@ func _ready() -> void:
 
 
 func enthaelt(punkt: Vector3) -> bool:
+	if raum.has_volume():
+		return aktiv and raum.has_point(to_local(punkt))
 	return aktiv and global_position.distance_to(punkt) <= radius

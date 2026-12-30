@@ -1,6 +1,6 @@
 class_name Generator
 extends Bauteil
-## Verbrennt Holz oder Kohle und erzeugt dabei eine Luftzone. Rechtsklick öffnet ihn, dort legt man den Brennstoff ein.
+## Verbrennt Holz oder Kohle und macht daraus Strom, sonst nichts. Die Geräte hängen an Kabeln (stromnetz.gd). Rechtsklick öffnet ihn, dort legt man den Brennstoff ein.
 ## Solange etwas darin liegt, läuft er. Zuerst verbrennt immer, was in BRENNSTOFFE weiter vorn steht.
 
 ## Wird gesendet, wenn der ganze Brennstoff verbraucht ist.
@@ -19,7 +19,6 @@ var brennrest: float = 0.0
 var _auslaufen: Tween
 var _glut: float = -1.0
 
-@onready var luftzone: Luftzone = $Luftzone
 @onready var brummen: AudioStreamPlayer3D = $Brummen
 @onready var spieler: Spieler = get_tree().get_first_node_in_group("spieler")
 
@@ -36,9 +35,8 @@ func _process(delta: float) -> void:
 		if brennrest <= 0.0 and not _nachlegen():
 			brennrest = 0.0
 			ausgegangen.emit()
-	luftzone.aktiv = laeuft()
 	_glut_zeigen()
-	if luftzone.aktiv:
+	if laeuft():
 		if _auslaufen:
 			_auslaufen.kill()
 			_auslaufen = null
@@ -63,10 +61,10 @@ func _nachlegen() -> bool:
 ## Brennt er, flackert das Feuer hinter dem Gitter, und die Anzeige leuchtet.
 func _glut_zeigen() -> void:
 	var zeit := Time.get_ticks_msec() / 1000.0
-	var glut := 1.0 + 0.16 * sin(zeit * 11.0) * sin(zeit * 4.3) if luftzone.aktiv else 0.0
+	var glut := 1.0 + 0.16 * sin(zeit * 11.0) * sin(zeit * 4.3) if laeuft() else 0.0
 	if glut != _glut:
 		_glut = glut
-		Modelle.beleuchten($Modell, glut, 1.0 if luftzone.aktiv else 0.12)
+		Modelle.beleuchten($Modell, glut, 1.0 if laeuft() else 0.12)
 
 
 ## Ohne Brennstoff dreht er langsam aus, statt plötzlich zu schweigen.

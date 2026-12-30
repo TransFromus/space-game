@@ -17,6 +17,8 @@ static func werkzeug(titel: String, stufen: Dictionary = {}) -> Node3D:
 static func bauteil(rezept: Dictionary, stufen: Dictionary = {}) -> Node3D:
 	if rezept.art == "werkzeug":
 		return werkzeug(rezept.name, stufen)
+	if rezept.art == "kabel":
+		return modell("kabeltrommel")
 	var ding: Node3D = load(rezept.szene).instantiate()
 	# Ohne Skript ist es kein echtes Bauteil. Kuppel, Töne, Kameras und der Sockel im Boden stören im Bild nur.
 	ding.set_script(null)

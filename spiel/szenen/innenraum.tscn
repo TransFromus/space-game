@@ -14,6 +14,15 @@
 [ext_resource type="PackedScene" path="res://modelle/schranktuer_rechts.glb" id="12"]
 [ext_resource type="PackedScene" path="res://modelle/schrankanzug.glb" id="13"]
 
+[ext_resource type="Script" path="res://skripte/schleuse.gd" id="14"]
+[ext_resource type="PackedScene" path="res://modelle/schleuse_innen_rechts.glb" id="15"]
+[ext_resource type="PackedScene" path="res://modelle/schleuse_innen_links.glb" id="16"]
+[ext_resource type="PackedScene" path="res://modelle/schleuse_aussen_rechts.glb" id="17"]
+[ext_resource type="PackedScene" path="res://modelle/schleuse_aussen_links.glb" id="18"]
+
+[sub_resource type="BoxShape3D" id="klappe"]
+size = Vector3(0.59, 2.1, 0.1)
+
 [sub_resource type="BoxShape3D" id="sitz"]
 size = Vector3(0.8, 1.6, 0.8)
 
@@ -53,6 +62,41 @@ weg = -0.93
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.025, 0)
 shape = SubResource("tuer")
 
+[node name="Schleuse" type="Node3D" parent="."]
+script = ExtResource("14")
+
+[node name="InnenRechts" type="AnimatableBody3D" parent="Schleuse"]
+
+[node name="Bild" parent="Schleuse/InnenRechts" instance=ExtResource("15")]
+
+[node name="Form" type="CollisionShape3D" parent="Schleuse/InnenRechts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.05, 0.4)
+shape = SubResource("klappe")
+
+[node name="InnenLinks" type="AnimatableBody3D" parent="Schleuse"]
+
+[node name="Bild" parent="Schleuse/InnenLinks" instance=ExtResource("16")]
+
+[node name="Form" type="CollisionShape3D" parent="Schleuse/InnenLinks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.05, 0.4)
+shape = SubResource("klappe")
+
+[node name="AussenRechts" type="AnimatableBody3D" parent="Schleuse"]
+
+[node name="Bild" parent="Schleuse/AussenRechts" instance=ExtResource("17")]
+
+[node name="Form" type="CollisionShape3D" parent="Schleuse/AussenRechts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.05, 2.61)
+shape = SubResource("klappe")
+
+[node name="AussenLinks" type="AnimatableBody3D" parent="Schleuse"]
+
+[node name="Bild" parent="Schleuse/AussenLinks" instance=ExtResource("18")]
+
+[node name="Form" type="CollisionShape3D" parent="Schleuse/AussenLinks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.05, 2.61)
+shape = SubResource("klappe")
+
 [node name="Werkbank" type="StaticBody3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.15, 0, -1.42)
 script = ExtResource("10")
@@ -84,7 +128,7 @@ shape = SubResource("schrankform")
 [node name="Lichter" type="Node3D" parent="."]
 
 [node name="Technik1" type="OmniLight3D" parent="Lichter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 1.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 1.45)
 light_color = Color(1, 0.95, 0.87, 1)
 light_energy = 1.6
 light_specular = 0.0
@@ -92,7 +136,7 @@ light_cull_mask = 4294965247
 omni_range = 4.5
 
 [node name="Technik2" type="OmniLight3D" parent="Lichter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -1.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -1.0)
 light_color = Color(1, 0.95, 0.87, 1)
 light_energy = 1.6
 light_specular = 0.0

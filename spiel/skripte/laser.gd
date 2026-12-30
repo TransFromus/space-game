@@ -98,7 +98,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("laserrad") and not spieler.traegt_teil and not spieler.tot \
+	# Ohne Lasergerät in der Hand gehört die Taste dem Baumeister: Sie kopiert ein Gebäude.
+	if event.is_action_pressed("laserrad") and spieler.hotbar.aktuelles() == GERAET and not spieler.traegt_teil and not spieler.tot \
 			and not spieler.sitzt() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rad_offen = true
 		zeiger = Vector2.ZERO

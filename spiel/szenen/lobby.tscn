@@ -7,7 +7,6 @@
 [ext_resource type="Resource" path="res://planeten/weltraum.tres" id="stil"]
 [ext_resource type="PackedScene" path="res://szenen/innenraum.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://modelle/schiff_rumpf.glb" id="8"]
-[ext_resource type="PackedScene" path="res://modelle/schiff_luke.glb" id="9"]
 [ext_resource type="PackedScene" path="res://szenen/menue.tscn" id="10"]
 [ext_resource type="Script" path="res://skripte/computerzeile.gd" id="cz"]
 
@@ -25,10 +24,6 @@ physics_interpolation_mode = 2
 [node name="Innenraum" parent="." instance=ExtResource("7")]
 
 [node name="Aussenhaut" parent="." instance=ExtResource("8")]
-
-[node name="Luke" type="StaticBody3D" parent="."]
-
-[node name="Bild" parent="Luke" instance=ExtResource("9")]
 
 [node name="Figur" parent="." instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.6)

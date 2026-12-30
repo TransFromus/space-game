@@ -6,7 +6,8 @@ mit derselben Außenhaut.
 Aufruf: python3 schiff.py [grob]      Mit "grob" geht es schneller, dafür ist das Licht fleckig.
 
 Vorne ist -z, der Boden liegt bei y = 0, alle Maße in Metern. Ein gerader Gang führt von der Luke bis zur Brücke:
-  Technikdeck          z  2.5 bis  -2.4   links Lager und Kleiderschrank, rechts Generator und Werkbank
+  Schleuse             z  2.5 bis   0.4   links der Kleiderschrank, rechts der Generator
+  Technikdeck          z  0.4 bis  -2.4   links Lager, rechts die Werkbank
   Gemeinschaftsbereich z -2.4 bis  -6.6   links Küche, rechts der Tisch am großen Fenster
   Kabinen              z -6.6 bis -10.6   links Bad und Kabine, rechts Pflanzen und Kabine
   Brücke               z -10.6 bis -14.4  Pilotensitz und zwei Stationen
@@ -30,6 +31,8 @@ GANG = 0.95
 FENSTER_WOHNEN, FENSTER_BRUECKE, FENSTER_KABINE = (-3.05, -5.95, 1.0, KNICK), (-11.5, -14.0, 1.0, KNICK), (-9.0, -9.85, 0.76, 1.2)
 # Die Frontscheibe der Brücke, von vorn gesehen im Kreis
 SCHEIBE = np.array([(2.1, 0.95), (2.1, 1.85), (1.5, 2.4), (-1.5, 2.4), (-2.1, 1.85), (-2.1, 0.95)])
+# Die Wand zwischen Schleuse und Technikdeck. In der Schleuse legt man den Anzug an, bevor man hinausgeht.
+SCHLEUSE = 0.4
 LUKE = [(0.6, 0), (0.6, 1.8), (0.3, 2.1), (-0.3, 2.1), (-0.6, 1.8), (-0.6, 0)]
 WARM = "#fff1d8"
 
@@ -136,6 +139,15 @@ def ring(r, innen, mitte, wand, z, breite, farbe, fase=0.02):
 def spant(r, halb, z, breite=0.2, tiefe=0.12, farbe=TINTE_RAND):
     """Eine Rippe des Rumpfes, die innen aus der Wand schaut."""
     ring(r, umriss(halb, tiefe), umriss(halb, tiefe - 0.02), umriss(halb), z, breite, farbe)
+
+
+def schleusenlampen(r):
+    """Über jeder Tür der Schleuse und an den Seiten Warnstreifen, damit man sieht, wo man steht."""
+    for z, s in ((SCHLEUSE + 0.07, 1), (HECK - 0.02, -1)):
+        for i in range(8):
+            for seite in (-1, 1):
+                y = 0.12 + i * 0.2
+                r.kasten(sorted((seite * 0.76, seite * 0.86)), (y, y + 0.1), (z - 0.004, z + 0.036) if s > 0 else (z - 0.036, z + 0.004), SIGNAL if i % 2 else TINTE, 0, "z-" if s > 0 else "z+")
 
 
 def schott(r, z, hinten, vorn, loch, farbe=STAHL, dicke=0.24, rahmen=SIGNAL):
@@ -798,10 +810,12 @@ def huelle():
     """Boden, Wände, Decke, Schotten und Trennwände."""
     r = Raum()
     # Technikdeck
-    for a, b in ((HECK, 0.05), (0.05, TECHNIK)):
-        raumhaut(r, BREIT, a, b, SIGNAL)
-    bodenplatten(r, BREIT, HECK, TECHNIK, TINTE_RAND)
-    spant(r, BREIT, 0.05)
+    raumhaut(r, BREIT, HECK, SCHLEUSE, SIGNAL)
+    raumhaut(r, BREIT, SCHLEUSE, TECHNIK, SIGNAL_DUNKEL)
+    bodenplatten(r, BREIT, HECK, SCHLEUSE, STAHL, TINTE_RAND)
+    bodenplatten(r, BREIT, SCHLEUSE, TECHNIK, TINTE_RAND)
+    schott(r, SCHLEUSE, BREIT, BREIT, LUKE, dicke=0.14)
+    schleusenlampen(r)
     # Gemeinschaftsbereich mit dem großen Fenster rechts
     h, v, u, o = FENSTER_WOHNEN
     raumhaut(r, BREIT, TECHNIK, h, MOOS)
@@ -874,9 +888,9 @@ def einrichtung():
     for x, ton in ((-0.42, STAHL), (-0.54, SIGNAL_DUNKEL), (0.42, STAHL), (0.52, TINTE)):
         r.rohr([(x, DECKE - 0.07, HECK - 0.03), (x, DECKE - 0.07, TECHNIK + 0.14)], 0.032, ton, 8, 0.7)
     # Links enden die Rohre am Kleiderschrank, sonst sähe man sie in ihm.
-    rohrbuendel(r, 0.97, TECHNIK + 0.14, -1, BREIT)
-    r.einfuegen(regal(2.6), LINKS, (-BREIT + 0.05, 0, -0.86))
-    r.einfuegen(generator(), RECHTS, (BREIT - 0.05, 0, 1.62))
+    rohrbuendel(r, SCHLEUSE - 0.07, TECHNIK + 0.14, -1, BREIT)
+    r.einfuegen(regal(2.54), LINKS, (-BREIT + 0.05, 0, -0.975))
+    r.einfuegen(generator(), RECHTS, (BREIT - 0.05, 0, 1.775))
     # Neben der Werkbank ein Fass und Kisten
     r.einfuegen(kiste(0.6, 0.46, 0.5, MOOS_TIEF), RECHTS + 4, (BREIT - 0.08, 0, -0.28))
     r.einfuegen(kiste(0.42, 0.32, 0.4, PAPIER_MATT, SIGNAL), RECHTS - 7, (BREIT - 0.12, 0.47, -0.26))
@@ -1090,18 +1104,20 @@ def fensterglas():
     return glas
 
 
-def luke():
-    """Die geschlossene Luke am Heck. Auf dem Planeten ist sie offen, dort ist hier der Eingang."""
+def klappe(seite, z, dicke, farbe, band):
+    """Eine Hälfte einer Schleusentür. Beide zusammen füllen den Durchgang LUKE, jede fährt zur Seite in die Wand."""
     r = Raum()
-    p = [(x * 0.99, max(y - 0.012, 0.012)) for x, y in LUKE]
-    r.koerper(drei(p, 2.53), drei(p, 2.66), TINTE_RAND, 0.4)
-    for z, s in ((2.53, -1), (2.66, 1)):
-        for q in ([p[0], p[1], p[4], p[5]], [p[1], p[2], p[3], p[4]]):
-            r.tafel([(*e, z) for e in q], lambda i, j, q=q: SIGNAL if len(q) and q[0] == p[1] else RUMPF_HELL, 1, (0, 0.5, 1) if q[0] == p[0] else 1, rand=0.05, fuge=None, zu=(0, 1, z + s * 9))
-    r.kasten((0.28, 0.34), (0.85, 1.25), (2.44, 2.5), SIGNAL, 0.012)
-    r.kasten((0.26, 0.36), (0.9, 0.95), (2.48, 2.52), TINTE_RAND, 0.006)
-    r.kasten((0.26, 0.36), (1.15, 1.2), (2.48, 2.52), TINTE_RAND, 0.006)
-    r.sperre((-0.6, 0.6), (0, 2.1), (2.5, 2.7))
+    s = seite
+    p = [(s * 0.004, 0.014), (s * 0.592, 0.014), (s * 0.592, 1.796), (s * 0.296, 2.088), (s * 0.004, 2.088)]
+    v, h = z - dicke / 2, z + dicke / 2
+    r.koerper(drei(p, v), drei(p, h), TINTE_RAND, 0.4)
+    for zz, n in ((v, -1), (h, 1)):
+        zu = (s * 0.3, 1, zz + n * 9)
+        for u, o, ton in ((0.05, 0.62, farbe), (0.62, 0.8, band), (0.8, 1.76, farbe)):
+            r.tafel([(p[0][0], u, zz), (p[1][0], u, zz), (p[1][0], o, zz), (p[0][0], o, zz)], ton, 1, 1, rand=0.02, dicke=0.012, fuge=None, zu=zu)
+        # Ein schmales Leuchtfeld, darunter der Griff
+        r.kasten(sorted((s * 0.3, s * 0.44)), (1.1, 1.6), sorted((zz + n * 0.01, zz + n * 0.024)), LUFT_TIEF, 0.004, "z+" if n < 0 else "z-", leuchten=(0, 0.7))
+        r.kasten(sorted((s * 0.05, s * 0.09)), (0.95, 1.3), sorted((zz + n * 0.01, zz + n * 0.04)), SIGNAL if farbe != SIGNAL else TINTE_RAND, 0.008, "z+" if n < 0 else "z-")
     return r
 
 
@@ -1316,7 +1332,8 @@ def alles_bauen(strahlen):
     einzeln = [hinein(werkbank(), *PLATZ_WERKBANK), hinein(kleiderschrank(), *PLATZ_SCHRANK)]
     # Schiebetür und Luke sind im Spiel meistens offen. Deshalb werfen sie keinen Schatten auf ihre Rahmen und
     # bekommen ihr eigenes Licht erst danach.
-    klappen = [hinein(tuer(), *PLATZ_TUER), luke()]
+    klappen = [hinein(tuer(), *PLATZ_TUER)]
+    klappen += [klappe(s, SCHLEUSE, 0.07, PAPIER, SIGNAL) for s in (1, -1)] + [klappe(s, 2.61, 0.09, RUMPF_HELL, SIGNAL) for s in (1, -1)]
     # Der Raum bekommt sein Licht bei geschlossenem Schrank.
     einzeln += [hinein(Raum().einfuegen(schranktuer(s), 0, (-s * 0.6, 0, -0.52)), *PLATZ_SCHRANK) for s in (1, -1)]
     ziele = [innen, moebel, *einzeln]
@@ -1328,7 +1345,8 @@ def alles_bauen(strahlen):
     schrank_backen(innen, moebel, haut, fertig[4:6], strahlen)
     fertig = backen([*klappen, innen, moebel], [haut], lampen, min(strahlen, 64), boden=-0.75, feinheit=1)
     speichern("innen_tuer", heraus(fertig[0], *PLATZ_TUER))
-    speichern("schiff_luke", fertig[1])
+    for name, e in zip(("schleuse_innen_rechts", "schleuse_innen_links", "schleuse_aussen_rechts", "schleuse_aussen_links"), fertig[1:]):
+        speichern(name, e)
 
     fest = Raum()
     for z in (innen, moebel):

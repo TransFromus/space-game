@@ -46,6 +46,11 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://szenen/material/lack.tres",
 "use_external/path": "res://szenen/material/lack.tres"
+},
+"wandfarbe": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://szenen/material/wandfarbe.tres",
+"use_external/path": "res://szenen/material/wandfarbe.tres"
 }
 }
 }

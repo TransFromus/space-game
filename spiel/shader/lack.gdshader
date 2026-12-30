@@ -28,6 +28,12 @@ uniform bool farbslot = false;
 uniform vec3 slotfarbe = vec3(1.0);
 uniform vec3 slotvorgabe = vec3(1.0);
 
+/// Bemalbar sind nur Wände, Türrahmen und Fensterwände (skripte/anstrich.gd). a ist 0, solange niemand gestrichen hat.
+uniform bool bemalbar = false;
+instance uniform vec4 anstrich = vec4(0.0);
+/// Welches Muster darauf ist. Die Zahl ist die Reihenfolge in anstrich.gd.
+instance uniform int muster = 0;
+
 varying vec3 ort;
 varying vec3 richtung;
 varying vec3 lack;
@@ -42,14 +48,41 @@ vec3 linear(vec3 farbe) {
 	return mix(farbe / 12.92, pow((farbe + 0.055) / 1.055, vec3(2.4)), step(0.04045, farbe));
 }
 
+/// Wo das Muster den zweiten Ton hat (1) und wo den ersten (0). stelle ist in Metern: entlang der Wand und nach oben.
+float zweiter_ton(vec2 stelle) {
+	if (muster == 1) {
+		return step(0.5, fract(stelle.x * 2.0));
+	}
+	if (muster == 2) {
+		return step(fract(stelle.y * 4.0), 0.09);
+	}
+	if (muster == 3) {
+		vec2 ziegel = stelle * vec2(3.0, 7.5);
+		ziegel.x += 0.5 * mod(floor(ziegel.y), 2.0);
+		vec2 fuge = fract(ziegel);
+		return max(step(fuge.x, 0.05), step(fuge.y, 0.12));
+	}
+	if (muster == 4) {
+		vec2 feld = floor(stelle * 3.0);
+		return mod(feld.x + feld.y, 2.0);
+	}
+	if (muster == 5) {
+		vec2 reihe = stelle * 4.0;
+		reihe.x += 0.5 * mod(floor(reihe.y), 2.0);
+		return 1.0 - step(0.24, length(fract(reihe) - 0.5));
+	}
+	return 0.0;
+}
+
 void vertex() {
 	ort = VERTEX;
 	richtung = NORMAL;
 	lack = linear(COLOR.rgb);
-	if (farbslot) {
+	bool gestrichen = bemalbar && anstrich.a > 0.5;
+	if (farbslot || gestrichen) {
 		const vec3 HELL = vec3(0.2126, 0.7152, 0.0722);
 		float stufe = dot(lack, HELL) / dot(linear(slotvorgabe), HELL);
-		vec3 neu = linear(slotfarbe);
+		vec3 neu = linear(gestrichen ? anstrich.rgb : slotfarbe);
 		// Abgewetzte Kanten sind heller als die Fläche. Bei dunklen Farben sollen sie nicht grell werden.
 		lack = neu * min(stufe, 1.0) + max(stufe - 1.0, 0.0) * 0.5 * dot(neu, HELL);
 	}
@@ -61,7 +94,13 @@ void fragment() {
 	vec2 stelle = w.y > max(w.x, w.z) ? ort.xz : (w.x > w.z ? ort.zy : ort.xy);
 	vec3 weit = texture(schmutz, stelle * 0.23).rgb;
 	vec3 nah = texture(schmutz, stelle * 0.9 + 0.37).rgb;
-	vec3 farbe = lack * (1.0 + (weit.r - 0.5) * 0.45 * abnutzung + (nah.g - 0.5) * 0.22 * abnutzung);
+	vec3 grund = lack;
+	if (bemalbar && muster > 0) {
+		// Auf hellen Farben ist der zweite Ton dunkler, auf dunklen heller.
+		vec3 zweite = dot(grund, vec3(0.2126, 0.7152, 0.0722)) > 0.12 ? grund * 0.62 : grund * 1.5 + 0.05;
+		grund = mix(grund, zweite, zweiter_ton(stelle));
+	}
+	vec3 farbe = grund * (1.0 + (weit.r - 0.5) * 0.45 * abnutzung + (nah.g - 0.5) * 0.22 * abnutzung);
 	// Wo der Lack ab ist, schaut graues Blech heraus.
 	float ab = nah.b * smoothstep(0.45, 0.75, weit.r) * abnutzung;
 	farbe = mix(farbe, vec3(0.27, 0.27, 0.29), ab * 0.6);

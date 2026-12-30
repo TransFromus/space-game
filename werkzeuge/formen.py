@@ -40,6 +40,8 @@ class Slotfarbe(str):
 ANZUG, ANZUG_MATT, STREIFEN = Slotfarbe("#f7f3ec", "anzug"), Slotfarbe("#ddd8d2", "anzug"), Slotfarbe(SIGNAL, "streifen")
 HOSE, HOSE_MATT, HANDSCHUH, SCHUH = Slotfarbe("#f7f3ec", "hose"), Slotfarbe("#ddd8d2", "hose"), Slotfarbe("#ddd8d2", "handschuhe"), Slotfarbe("#ddd8d2", "schuhe")
 AUGE = Slotfarbe("#7a4f35", "augen")
+# Was man an Wänden streichen kann. Jede Wand hat ihre eigene Farbe (spiel/skripte/anstrich.gd).
+WANDFARBE, WANDFARBE_TIEF = Slotfarbe(PAPIER, "wandfarbe"), Slotfarbe(STAHL, "wandfarbe")
 VISIER, VISIER_TIEF = Slotfarbe(LUFT_TIEF, "visier"), Slotfarbe(TINTE, "visier")
 # Begleiter: Körper, Ring und alles, was leuchtet
 GEIST, GEIST_MATT, GEIST_RING, GEIST_LICHT = Slotfarbe("#f7f3ec", "geist"), Slotfarbe("#ddd8d2", "geist"), Slotfarbe(SIGNAL, "geist_ring"), Slotfarbe(LUFT, "geist_licht")

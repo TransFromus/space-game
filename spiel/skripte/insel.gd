@@ -112,17 +112,28 @@ func _erze_verteilen(art: String, anzahl: int) -> void:
 			gesetzt += 1
 
 
-## Ein großer Fels, in dem Erz sitzt. Das Loch zeigt den Hang hinunter, dort kommt man am besten hin.
+## Ein großer Fels, in dem Erz sitzt. Das Loch zeigt den Hang hinunter oder zur Seite, je nachdem, wo man davor stehen kann.
 func _erzfels_setzen(art: String, ort: Vector2) -> void:
 	var modell: String = ERZFELSEN.keys()[_zufall.randi() % ERZFELSEN.size()]
 	var gross := _zufall.randf_range(0.95, 1.25)
 	var hinunter := gelaende.normale(ort.x, ort.y)
-	var drehung := atan2(hinunter.x, hinunter.z) + _zufall.randf_range(-0.3, 0.3)
+	var drehung := _standseite(ort, atan2(hinunter.x, hinunter.z) + _zufall.randf_range(-0.3, 0.3), gross)
 	var platz := Transform3D(Basis(Vector3.UP, drehung).scaled(Vector3.ONE * gross), gelaende.auf_boden(Vector3(ort.x, 0, ort.y)) + Vector3.DOWN * 0.12)
 	var fels := _fester_fels(Modelle.netz(modell), Modelle.netz(modell).create_trimesh_shape(), platz)
 	fels.add_to_group("erzfelsen")
 	_freihalten.append(ort)
 	_erz_setzen(art, platz * ERZFELSEN[modell], drehung, gross, null)
+
+
+## Die Richtung, in der man vor dem Fels gut steht: möglichst den Hang hinunter, aber nicht an einer Kante.
+func _standseite(ort: Vector2, wunsch: float, gross: float) -> float:
+	var mitte := gelaende.hoehe(ort.x, ort.y)
+	for versatz: float in [0.0, 0.8, -0.8, 1.4, -1.4, 2.2, -2.2, PI]:
+		var vorn := ort + Vector2(sin(wunsch + versatz), cos(wunsch + versatz)) * 2.2 * gross
+		var stufe := gelaende.hoehe(vorn.x, vorn.y) - mitte
+		if stufe > -0.9 and stufe < 0.4:
+			return wunsch + versatz
+	return wunsch
 
 
 ## Setzt Erz in ein Loch: ort ist die Mitte der Öffnung, drehung sagt, wohin sie zeigt.

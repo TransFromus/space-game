@@ -1,7 +1,7 @@
 class_name Werkzeuge
 ## Alles, was in die Hotbar passt, und wie viele Schläge man damit braucht.
 ##
-##   sorte:    Axt für Bäume, Spitzhacke für Steine und Erz, Laser für das Lasergerät
+##   sorte:    Axt für Bäume, Spitzhacke für Steine und Erz, Laser für das Lasergerät, Farbe für den Farbroller
 ##   schlaege: so oft muss man zuschlagen, bis ein Baum oder Stein weg ist
 ##   ertrag:   so viel Material gibt ein ganzer Baum oder Stein
 
@@ -13,6 +13,7 @@ const LISTE: Dictionary[String, Dictionary] = {
 	"Eisenaxt": {"sorte": "Axt", "schlaege": 2, "ertrag": 12, "modell": "eisenaxt"},
 	"Eisenspitzhacke": {"sorte": "Spitzhacke", "schlaege": 2, "ertrag": 12, "modell": "eisenspitzhacke"},
 	"Lasergerät": {"sorte": "Laser", "modell": "lasergeraet"},
+	"Farbroller": {"sorte": "Farbe", "modell": "farbroller"},
 }
 
 ## Mit der Hand oder dem falschen Werkzeug.

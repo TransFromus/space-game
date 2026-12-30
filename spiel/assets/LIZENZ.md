@@ -28,8 +28,6 @@ Ohne Eintrag bleibt sie still, das Spiel läuft trotzdem weiter. Ausgenommen sin
 | audio/voice/geist_a/erstes_eisen_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/erstes_holz_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/fahrzeug_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
-| audio/voice/geist_a/generator_an_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
-| audio/voice/geist_a/generator_an_2.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/generator_aus_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/generator_aus_2.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/generator_gebaut_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
@@ -50,7 +48,6 @@ Ohne Eintrag bleibt sie still, das Spiel läuft trotzdem weiter. Ausgenommen sin
 | audio/voice/geist_a/holzspitzhacke_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/husten_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/husten_2.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
-| audio/voice/geist_a/husten_3.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/kraftfeldgenerator_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/laser_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/luft_knapp_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
@@ -58,12 +55,10 @@ Ohne Eintrag bleibt sie still, das Spiel läuft trotzdem weiter. Ausgenommen sin
 | audio/voice/geist_a/luft_knapp_3.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/rat_abflug_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/rat_ausprobieren_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
-| audio/voice/geist_a/rat_brennholz_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/rat_drohne_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/rat_einbauen_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/rat_fahren_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/rat_fahrzeug_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
-| audio/voice/geist_a/rat_generator_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/rat_holzaxt_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/rat_holzspitzhacke_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/rat_steinwerkzeuge_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
@@ -102,7 +97,6 @@ Ohne Eintrag bleibt sie still, das Spiel läuft trotzdem weiter. Ausgenommen sin
 | audio/voice/geist_a/weg_zum_schiff_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/weg_zum_schiff_2.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/weg_zum_schiff_3.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
-| audio/voice/geist_a/weit_draussen_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/zurueck_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/zurueck_2.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/computer/intro_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |

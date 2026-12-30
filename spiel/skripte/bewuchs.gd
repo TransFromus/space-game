@@ -27,6 +27,10 @@ const PFLANZEN: Array[Dictionary] = [
 	{"modell": "strandgras", "anzahl": 7, "sicht": 90.0, "wo": "strand"},
 ]
 
+## Unter diesen Flächen wächst nichts, zum Beispiel unter Bodenplatten. Schlüssel ist die Nummer des Bauteils,
+## lage und halb sagen, wo es steht und wie groß es ist, weg merkt sich, welche Pflanzen fehlen.
+var _flaechen: Dictionary[int, Dictionary] = {}
+
 var _zufall := RandomNumberGenerator.new()
 var _gelaende: Gelaende
 var _spieler: Node3D
@@ -152,11 +156,54 @@ func _multimesh(mitte: Vector3, netz: Mesh, lagen: Array[Transform3D], farben: A
 	knoten.multimesh = viele
 	knoten.position = mitte
 	knoten.set_meta("sicht", sicht)
+	knoten.set_meta("lagen", lagen)
+	# Halme ragen ein Stück zur Seite, Büsche mehr.
+	knoten.set_meta("breite", 0.12 if netz == _gras else minf(netz.get_aabb().size.x * 0.4, 0.6))
+	for flaeche: Dictionary in _flaechen.values():
+		_ausblenden(knoten, flaeche)
 	_sichtweite_setzen(knoten)
 	if netz == _gras:
 		knoten.material_override = _gras_material
 		knoten.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(knoten)
+
+
+## Blendet alles aus, was in diesem Kasten wächst. ding steht mitten auf dem Boden des Kastens.
+func verdecken(ding: Node3D, groesse: Vector3) -> void:
+	var flaeche := {"lage": ding.global_transform.affine_inverse(), "halb": groesse / 2.0, "ort": ding.global_position, "weg": []}
+	_flaechen[ding.get_instance_id()] = flaeche
+	for knoten: MultiMeshInstance3D in get_children():
+		_ausblenden(knoten, flaeche)
+
+
+## Das Bauteil ist weg, die Pflanzen kommen zurück. Liegt dort noch ein anderes, bleiben sie verborgen.
+func aufdecken(nummer: int) -> void:
+	if not _flaechen.has(nummer) or not is_inside_tree():
+		return
+	var weg: Array = _flaechen[nummer].weg
+	_flaechen.erase(nummer)
+	for eintrag: Array in weg:
+		var knoten: MultiMeshInstance3D = eintrag[0]
+		var lage: Transform3D = knoten.get_meta("lagen")[eintrag[1]]
+		if not _flaechen.values().any(func(flaeche: Dictionary) -> bool: return _liegt_darin(knoten, lage, flaeche)):
+			knoten.multimesh.set_instance_transform(eintrag[1], lage)
+
+
+func _ausblenden(knoten: MultiMeshInstance3D, flaeche: Dictionary) -> void:
+	var weit: float = KACHEL * 0.71 + flaeche.halb.length() + 1.0
+	if Vector2(knoten.position.x - flaeche.ort.x, knoten.position.z - flaeche.ort.z).length() > weit:
+		return
+	var lagen: Array = knoten.get_meta("lagen")
+	for i in lagen.size():
+		if _liegt_darin(knoten, lagen[i], flaeche):
+			knoten.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), lagen[i].origin))
+			flaeche.weg.append([knoten, i])
+
+
+func _liegt_darin(knoten: MultiMeshInstance3D, lage: Transform3D, flaeche: Dictionary) -> bool:
+	var ort: Vector3 = flaeche.lage * (knoten.position + lage.origin)
+	var rand: float = knoten.get_meta("breite") * lage.basis.x.length()
+	return absf(ort.x) < flaeche.halb.x + rand and absf(ort.z) < flaeche.halb.z + rand and ort.y > -3.0 and ort.y < flaeche.halb.y * 2.0
 
 
 ## Wie weit man Gras und Pflanzen sieht, hängt von der Grafikstufe ab.

@@ -68,7 +68,8 @@ var _wasser: float = Gelaende.WASSER
 @onready var dachstrahl: RayCast3D = $Dachstrahl
 @onready var hand: Hand = $Kopf/Kamera/Hand
 @onready var linke_hand: LinkeHand = $Kopf/Kamera/LinkeHand
-## Diese drei fehlen im Testraum.
+## Diese vier fehlen im Testraum.
+@onready var raumschiff: Raumschiff = get_node_or_null("../Raumschiff")
 @onready var begleiter: Begleiter = get_node_or_null("../Begleiter")
 @onready var reparatur: Reparatur = get_node_or_null("../Reparatur")
 @onready var hoehlen: Hoehlen = get_node_or_null("../Hoehlen")
@@ -79,6 +80,7 @@ var _wasser: float = Gelaende.WASSER
 @onready var baumeister: Baumeister = $Baumeister
 @onready var hotbar: Hotbar = $Hotbar
 @onready var laser: Laser = $Laser
+@onready var maler: Maler = $Maler
 @onready var helmlampen: Helmlampen = $Kopf/Kamera/Helmlampen
 
 
@@ -245,15 +247,22 @@ func sitzt() -> bool:
 
 ## Gibt zurück, was die Figur gerade aus der Nähe ansieht, oder null.
 func angesehenes() -> Object:
-	return sitz.angesehener_knopf() if sitz else greifstrahl.get_collider()
+	if sitz:
+		return sitz.angesehener_knopf()
+	return ganzes(greifstrahl.get_collider())
+
+
+## Ein Türblatt ist ein eigener Körper, gehört aber zur Tür. Gemeint ist immer das ganze Bauteil.
+static func ganzes(ding: Object) -> Object:
+	return ding.owner if ding is AnimatableBody3D and ding.owner is Bauteil else ding
 
 
 ## Beim Bauen setzt dieselbe Taste Bauteile. Nach dem letzten Bauteil muss man sie erst loslassen.
 func _darf_abbauen() -> bool:
 	if not Input.is_action_pressed("abbauen") or not baumeister.auswahl.is_empty() or laser.rad_offen:
 		return false
-	# Wer ein Schiffsteil trägt, hat die Hände voll. Mit dem Lasergerät schlägt man nicht zu.
-	if traegt_teil or hotbar.aktuelles() == Laser.GERAET:
+	# Wer ein Schiffsteil trägt, hat die Hände voll. Mit Lasergerät und Farbroller schlägt man nicht zu.
+	if traegt_teil or hotbar.aktuelles() in [Laser.GERAET, Maler.GERAET]:
 		return false
 	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
@@ -320,6 +329,8 @@ func geraet_oeffnen() -> bool:
 	var ding := angesehenes()
 	if ding == null or not ding.has_method("oeffnen") or traegt_teil:
 		return false
+	if ding is Bauteil and ding.braucht_strom() and not ding.hat_strom():
+		erlebnis.emit("kein_strom")
 	ding.oeffnen(self)
 	return true
 
@@ -408,9 +419,9 @@ func _sterben() -> void:
 	zurueck_zum_start()
 
 
-## Setzt die Figur an den Startpunkt, mit vollem Sauerstoff und vollem Leben.
+## Setzt die Figur in die Schleuse des Raumschiffs, mit vollem Sauerstoff und vollem Leben.
 func zurueck_zum_start() -> void:
-	versetzen(startpunkt)
+	versetzen(raumschiff.schleusenplatz() if raumschiff else startpunkt)
 	sauerstoff.auffuellen()
 	gesundheit.leben = gesundheit.maximum
 

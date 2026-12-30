@@ -13,9 +13,9 @@ import numpy as np
 
 from formen import (
     ANZUG, ANZUG_MATT, BLECH, HOLZ, HOLZ_HELL, LUFT, LUFT_TIEF, MOOS, MOOS_TIEF, PAPIER, PAPIER_MATT, SIGNAL, SIGNAL_DUNKEL, STAHL, STOFF, STREIFEN,
-    AUGE, HANDSCHUH, HOSE, HOSE_MATT, SCHUH, GEIST, GEIST_LICHT, GEIST_MATT, GEIST_RING, VISIER, VISIER_TIEF, TINTE, TINTE_HELL, TINTE_RAND, Bau, abgewetzt, backen, drehmatrix, farbwert, nach_aussen, speichern, wuerfel,
+    AUGE, HANDSCHUH, HOSE, HOSE_MATT, SCHUH, GEIST, GEIST_LICHT, GEIST_MATT, GEIST_RING, VISIER, VISIER_TIEF, WANDFARBE, WANDFARBE_TIEF, TINTE, TINTE_HELL, TINTE_RAND, Bau, abgewetzt, backen, drehmatrix, farbwert, nach_aussen, speichern, wuerfel,
 )
-from schiff import WARM, Raum, bildschirm, kiste
+from schiff import WARM, Raum, bildschirm, fass, kiste, scheibe as glasscheibe
 
 STEIN, EISEN, SEIL = "#a39794", "#8d98a9", "#c4aa80"
 GLUT, GUMMI = "#ff8b3d", "#262a2f"
@@ -81,7 +81,7 @@ def schraube(r, ort, achse="z", groesse=0.018, farbe=STAHL):
 # Wände liegen hier quer (x). In der Datei stehen sie längs (z), so wie die Szenen sie erwarten.
 
 REIHEN = (0.1, 0.62, 0.68, 1.55, 2.4)
-REIHENFARBEN = (STAHL, SIGNAL, PAPIER, PAPIER)
+REIHENFARBEN = (WANDFARBE_TIEF, SIGNAL, WANDFARBE, WANDFARBE)
 
 
 def wandtafeln(r, von, bis, spalten=1):
@@ -120,6 +120,255 @@ def tuerrahmen():
         ecke = [(s * 0.551, 2.02), (s * 0.4, 2.201), (s * 0.551, 2.201)]
         r.koerper([(x, y, -0.083) for x, y in ecke], [(x, y, 0.083) for x, y in ecke], SIGNAL)
     r.kasten((-0.65, 0.65), (2.2, 2.31), (-0.085, 0.085), SIGNAL, 0.018, fein=0.8)
+    return r
+
+
+def wandfeld(r, x, y, spalten=1, reihen=1, ton=None):
+    """Ein Stück Verkleidung an einer beliebigen Stelle der Wand, von beiden Seiten."""
+    for s in (-1, 1):
+        z = s * 0.026
+        r.tafel([(x[0], y[0], z), (x[1], y[0], z), (x[1], y[1], z), (x[0], y[1], z)], ton or WANDFARBE, spalten, reihen, 0.007, 0.016, 0.009, zu=(0, 1, s * 9), fein=0.8)
+
+
+def wand_streben():
+    """Eine Wand mit sichtbaren Trägern: zwei Streben über Kreuz auf jeder Seite."""
+    r = Raum()
+    wandrahmen(r)
+    r.kasten((-0.92, 0.92), (0, 0.1), (-0.047, 0.047), TINTE_RAND, 0.012, "x- x+ y-", fein=0.8)
+    wandfeld(r, (-0.92, 0.92), (0.1, 2.4), 2, 3)
+    w = np.degrees(np.arctan2(2.3, 1.84))
+    for s in (-1, 1):
+        for k, richtung in enumerate((1, -1)):
+            tief = 0.05 + k * 0.012
+            r.kasten((-1.43, 1.43), (-0.045, 0.045), sorted((s * tief, s * (tief + 0.022))), SIGNAL_DUNKEL, 0.008, "z-" if s > 0 else "z+", (drehmatrix("z", w * richtung), (0, 1.25, 0)))
+        r.kasten((-0.14, 0.14), (1.11, 1.39), sorted((s * 0.07, s * 0.095)), TINTE_RAND, 0.01, "z-" if s > 0 else "z+")
+    return r
+
+
+def wand_niedrig():
+    """Eine Brüstung, 1,1 m hoch, zum Beispiel für eine Terrasse."""
+    r = Raum()
+    for s in (-1, 1):
+        r.kasten(sorted((s * 1.0, s * 0.92)), (0, 1.04), (-0.05, 0.05), TINTE_RAND, 0.012, "y- y+", fein=0.8)
+    r.kasten((-0.92, 0.92), (0, 0.1), (-0.047, 0.047), TINTE_RAND, 0.012, "x- x+ y-", fein=0.8)
+    r.kasten((-1.0, 1.0), (1.04, 1.12), (-0.075, 0.075), HOLZ_HELL, 0.018, "x- x+", fein=0.8)
+    wandfeld(r, (-0.92, 0.92), (0.1, 0.62), 2, 1, WANDFARBE_TIEF)
+    wandfeld(r, (-0.92, 0.92), (0.62, 1.04), 2, 1)
+    return r
+
+
+def durchgang():
+    """Ein breiter, offener Bogen ohne Wand an den Seiten."""
+    r = Raum()
+    wandrahmen(r, 2.3)
+    for s in (-1, 1):
+        r.kasten(sorted((s * 0.93, s * 0.8)), (0, 2.22), (-0.085, 0.085), SIGNAL, 0.018, "y- y+", fein=0.8)
+        ecke = [(s * 0.801, 1.86), (s * 0.45, 2.201), (s * 0.801, 2.201)]
+        r.koerper([(x, y, -0.083) for x, y in ecke], [(x, y, 0.083) for x, y in ecke], SIGNAL)
+    r.kasten((-0.93, 0.93), (2.2, 2.31), (-0.085, 0.085), SIGNAL, 0.018, fein=0.8)
+    return r
+
+
+def fensterrahmen(r, x, y, farbe=SIGNAL):
+    """Ein Rahmen um ein Fensterloch, außen und innen gleich."""
+    for s in (0, 1):
+        r.kasten(sorted((x[s], x[s] + (0.06 if s else -0.06))), (y[0] - 0.06, y[1] + 0.06), (-0.075, 0.075), farbe, 0.014, fein=0.8)
+        r.kasten(x, sorted((y[s], y[s] + (0.06 if s else -0.06))), (-0.075, 0.075), farbe, 0.014, "x- x+", fein=0.8)
+
+
+def fensterwand():
+    r, glas = Raum(), Bau()
+    wandrahmen(r)
+    r.kasten((-0.92, 0.92), (0, 0.1), (-0.047, 0.047), TINTE_RAND, 0.012, "x- x+ y-", fein=0.8)
+    x, y = (-0.52, 0.52), (0.98, 1.98)
+    wandfeld(r, (-0.92, 0.92), (0.1, 0.62), 2, 1, WANDFARBE_TIEF)
+    wandfeld(r, (-0.92, 0.92), (0.62, y[0]), 1, 1)
+    wandfeld(r, (-0.92, 0.92), (y[1], 2.4), 1, 1)
+    for s in (-1, 1):
+        wandfeld(r, sorted((s * 0.92, s * 0.52)), y)
+    fensterrahmen(r, x, y)
+    r.kasten((-0.02, 0.02), y, (-0.03, 0.03), TINTE_RAND, 0.006, "y- y+")
+    r.kasten((-0.6, 0.6), (y[0] - 0.085, y[0] - 0.055), (-0.13, 0.13), HOLZ_HELL, 0.01)
+    glasscheibe(glas, [(x[0], y[0], 0), (x[1], y[0], 0), (x[1], y[1], 0), (x[0], y[1], 0)])
+    return r, glas
+
+
+def panoramafenster():
+    """Fast die ganze Wand ist Glas. Streichen kann man den Streifen unten."""
+    r, glas = Raum(), Bau()
+    wandrahmen(r)
+    r.kasten((-0.92, 0.92), (0, 0.1), (-0.047, 0.047), TINTE_RAND, 0.012, "x- x+ y-", fein=0.8)
+    wandfeld(r, (-0.92, 0.92), (0.1, 0.4), 2, 1)
+    x, y = (-0.84, 0.84), (0.48, 2.32)
+    fensterrahmen(r, x, y, TINTE_HELL)
+    for h in (1.6,):
+        r.kasten(x, (h - 0.02, h + 0.02), (-0.03, 0.03), TINTE_RAND, 0.006, "x- x+")
+    glasscheibe(glas, [(x[0], y[0], 0), (x[1], y[0], 0), (x[1], y[1], 0), (x[0], y[1], 0)])
+    return r, glas
+
+
+def tuerblatt():
+    """Eine Drehtür. Das Scharnier ist der Nullpunkt, das Blatt reicht nach +x."""
+    r, glas = Raum(), Bau()
+    x, y = (0.02, 1.08), (0.02, 2.0)
+    f = ((0.3, 0.8), (1.2, 1.75))
+    for a, b, c, d in ((x[0], f[0][0], y[0], y[1]), (f[0][1], x[1], y[0], y[1]), (f[0][0], f[0][1], y[0], f[1][0]), (f[0][0], f[0][1], f[1][1], y[1])):
+        r.kasten((a, b), (c, d), (-0.03, 0.03), WANDFARBE, 0, fein=0.8)
+    for s in (-1, 1):
+        r.kasten((0.12, 0.98), (0.2, 0.9), sorted((s * 0.03, s * 0.042)), WANDFARBE_TIEF, 0.008, "z-" if s > 0 else "z+")
+        r.rohr([(0.96, 0.98, s * 0.03), (0.96, 0.98, s * 0.08), (0.84, 0.98, s * 0.08)], 0.014, SIGNAL)
+    for a, b, c, d in ((0.27, 0.306, 1.17, 1.78), (0.794, 0.83, 1.17, 1.78), (0.2, 0.9, 1.176, 1.206), (0.2, 0.9, 1.744, 1.774)):
+        t = 0.045 if b - a < 0.1 else 0.038  # die Querleisten stecken in den Pfosten
+        r.kasten((max(a, 0.29), min(b, 0.81)) if t < 0.04 else (a, b), (c, d), (-t, t), TINTE_RAND, 0.006)
+    glasscheibe(glas, [(0.3, 1.2, 0), (0.8, 1.2, 0), (0.8, 1.75, 0), (0.3, 1.75, 0)])
+    return r, glas
+
+
+def schiebetuerblatt():
+    """Eine Hälfte der Schiebetür, von x = 0 bis 0,55. Die andere ist dieselbe, umgedreht."""
+    r = Raum()
+    r.kasten((0.003, 0.552), (0.02, 2.19), (-0.02, 0.02), TINTE_RAND, 0.006, fein=0.8)
+    for s in (-1, 1):
+        z = s * 0.02
+        for a, b, ton in ((0.06, 0.62, WANDFARBE_TIEF), (0.62, 0.72, SIGNAL), (0.72, 2.0, WANDFARBE)):
+            r.tafel([(0.02, a, z), (0.54, a, z), (0.54, b, z), (0.02, b, z)], ton, 1, 1, 0.006, 0.008, 0.006, fuge=None, zu=(0.3, 1, s * 9), fein=0.8)
+        r.kasten((0.22, 0.34), (1.1, 1.7), sorted((s * 0.026, s * 0.034)), LUFT_TIEF, 0.004, "z-" if s > 0 else "z+", leuchten=(0, 0.6))
+    return r
+
+
+def dach_schraeg():
+    """Eine Schräge, vorn (-z) 1 m höher als hinten. Zwei davon ergeben einen First."""
+    r = Raum()
+    w = np.degrees(np.arctan2(1.0, 2.0))
+    lang = np.hypot(1.0, 2.0) / 2
+    l = (drehmatrix("x", w), (0, 0.5, 0))
+    for s in (-1, 1):
+        r.kasten(sorted((s * 1.0, s * 0.9)), (0, 0.17), (-lang, lang), TINTE_RAND, 0.014, "y+", l, fein=0.8)
+        r.kasten((-0.9, 0.9), (0, 0.17), sorted((s * lang, s * (lang - 0.1))), TINTE_RAND, 0.014, "x- x+ y+", l, fein=0.8)
+    f = lambda x, y, z: versetzen_(l, x, y, z)
+    r.tafel([f(-0.9, 0.07, -lang + 0.1), f(0.9, 0.07, -lang + 0.1), f(0.9, 0.07, lang - 0.1), f(-0.9, 0.07, lang - 0.1)], PAPIER_MATT, 2, 2, 0.012, 0.018, 0.01, zu=(0, -9, 0), fein=0.8)
+    r.tafel([f(-1, 0.168, lang), f(1, 0.168, lang), f(1, 0.168, -lang), f(-1, 0.168, -lang)], lambda i, j: SIGNAL_DUNKEL if (i + j) % 2 else "#cf7350", 4, 4, 0.008, 0.022, 0.01, zu=(0, 9, 0), fein=0.8)
+    return r
+
+
+def versetzen_(lage, x, y, z):
+    return lage[0] @ np.array([x, y, z]) + np.array(lage[1])
+
+
+def dach_glas():
+    """Ein Dach aus Glas mit schmalen Trägern. Darunter bleibt es hell."""
+    r, glas = Raum(), Bau()
+    for s in (-1, 1):
+        r.kasten(sorted((s * 1.0, s * 0.92)), (0, 0.17), (-1.0, 1.0), TINTE_RAND, 0.014, fein=0.8)
+        r.kasten((-0.92, 0.92), (0, 0.17), sorted((s * 1.0, s * 0.92)), TINTE_RAND, 0.014, "x- x+", fein=0.8)
+    r.kasten((-0.03, 0.03), (0.03, 0.15), (-0.92, 0.92), TINTE_RAND, 0.01, "z- z+", fein=0.8)
+    r.kasten((-0.92, 0.92), (0.04, 0.14), (-0.03, 0.03), TINTE_RAND, 0.01, "x- x+", fein=0.8)
+    glasscheibe(glas, [(-0.92, 0.1, -0.92), (0.92, 0.1, -0.92), (0.92, 0.1, 0.92), (-0.92, 0.1, 0.92)])
+    return r, glas
+
+
+def farbroller():
+    """Damit streicht man Wände. Griff im Nullpunkt, die Walze zeigt nach oben und vorn (-z)."""
+    r = Raum()
+    r.zylinder((0, -0.16, 0), 0.021, 0.24, HOLZ, 8, 0.006)
+    r.zylinder((0, -0.17, 0), 0.024, 0.04, SIGNAL, 8, 0.006)
+    r.rohr([(0, 0.07, 0), (0, 0.2, 0), (0.14, 0.24, -0.02), (0.14, 0.33, -0.05), (0.1, 0.33, -0.05)], 0.008, STAHL, 6)
+    r.zylinder((-0.11, 0.33, -0.05), 0.042, 0.21, WANDFARBE, 12, 0.008, achse="x")
+    r.zylinder((-0.118, 0.33, -0.05), 0.02, 0.23, TINTE_RAND, 8, 0.004, achse="x")
+    return r
+
+
+def kabeltrommel():
+    """Zeigt im Baumenü das Stromkabel: eine Trommel, von der ein Ende mit Stecker hängt."""
+    r = Raum()
+    for s in (-1, 1):
+        r.zylinder((s * 0.2 - 0.02, 0.36, 0), 0.36, 0.04, TINTE_RAND, 16, 0.01, achse="x")
+        r.zylinder((s * 0.228 - 0.01, 0.36, 0), 0.1, 0.02, SIGNAL, 12, 0.005, achse="x")
+    r.zylinder((-0.18, 0.36, 0), 0.13, 0.36, STAHL, 12, 0.002, achse="x")
+    for k in range(6):
+        r.zylinder((-0.17 + k * 0.057, 0.36, 0), 0.26 + (k % 2) * 0.008, 0.05, SIGNAL_DUNKEL, 14, 0.014, achse="x")
+    r.rohr([(0.05, 0.36, -0.26), (0.05, 0.12, -0.3), (0.05, 0.03, -0.42), (0.16, 0.03, -0.55)], 0.02, SIGNAL_DUNKEL)
+    r.kasten((0.13, 0.25), (0.0, 0.08), (-0.66, -0.52), TINTE_RAND, 0.014)
+    for s in (-1, 1):
+        r.zylinder((0.19 + s * 0.03, 0.04, -0.72), 0.008, 0.07, STAHL, 6, 0.001, achse="z")
+    return r
+
+
+# --- Der Platz vor dem Schiff -----------------------------------------------------------------------------------
+
+def wegleuchte():
+    """Eine Notleuchte am Weg zur Schleuse: ein Pfosten auf drei Beinen, oben ein warmer Ring."""
+    r = Raum()
+    for k in range(3):
+        w = k * 2 * np.pi / 3 + 0.4
+        r.rohr([(np.cos(w) * 0.03, 0.34, np.sin(w) * 0.03), (np.cos(w) * 0.2, 0.0, np.sin(w) * 0.2)], 0.016, TINTE_RAND, 6)
+    r.zylinder((0, 0.28, 0), 0.036, 0.52, STAHL, 8, 0.006)
+    r.zylinder((0, 0.8, 0), 0.075, 0.05, SIGNAL, 10, 0.012)
+    r.zylinder((0, 0.85, 0), 0.055, 0.12, WARM, 10, 0.004, leuchten=(2.6, 0))
+    r.drehkoerper([(0.09, 0), (0.085, 0.025), (0.02, 0.06), (0, 0.06)], (0, 0.97, 0), SIGNAL, 10)
+    return r
+
+
+def frachtstapel():
+    """Was die Mannschaft nach dem Absturz ausgeladen hat."""
+    r = Raum()
+    r.kasten((-0.95, 0.95), (0.0, 0.1), (-0.65, 0.65), HOLZ, 0.015)
+    for x in (-0.62, 0.0, 0.62):
+        r.kasten((x - 0.27, x + 0.27), (0.1, 0.13), (-0.68, 0.68), HOLZ_HELL, 0.01, "y-")
+    r.einfuegen(kiste(0.86, 0.6, 0.7, SIGNAL_DUNKEL), 2, (-0.42, 0.13, 0.36))
+    r.einfuegen(kiste(0.7, 0.5, 0.6, PAPIER_MATT, LUFT_TIEF), -5, (0.47, 0.13, 0.3))
+    r.einfuegen(kiste(0.6, 0.4, 0.5, MOOS_TIEF), 9, (-0.38, 0.74, 0.27))
+    r.einfuegen(fass(LUFT_TIEF, 0.74, 0.24), 0, (1.32, 0.0, 0.45))
+    r.einfuegen(fass(SIGNAL, 0.74, 0.24), 30, (1.6, 0.0, 0.0))
+    return r
+
+
+def notlager():
+    """Ein Sonnensegel an vier Stangen, darunter ein Tisch aus Kisten mit Funkgerät und zwei Hocker."""
+    r = Raum()
+    ecken = {(-1, -1): 2.05, (1, -1): 2.3, (1, 1): 2.0, (-1, 1): 2.2}
+    p = {k: np.array([k[0] * 1.6, h, k[1] * 1.3]) for k, h in ecken.items()}
+    for k, q in p.items():
+        r.rohr([(q[0] * 1.03, -0.4, q[2] * 1.03), tuple(q + [0, 0.12, 0])], 0.026, STAHL, 6)
+        r.zylinder((q[0], q[1] + 0.02, q[2]), 0.045, 0.08, SIGNAL, 8, 0.008)
+    n = 6
+    def segel(u, v):
+        q = (p[(-1, -1)] * (1 - u) + p[(1, -1)] * u) * (1 - v) + (p[(-1, 1)] * (1 - u) + p[(1, 1)] * u) * v
+        return q - [0, 0.5 * np.sin(np.pi * u) * np.sin(np.pi * v) * 0.55, 0]
+    for i in range(n):
+        for j in range(n):
+            q = np.array([segel(i / n, j / n), segel((i + 1) / n, j / n), segel((i + 1) / n, (j + 1) / n), segel(i / n, (j + 1) / n)])
+            ton = SIGNAL if i in (1, 4) else PAPIER
+            for d in ([q[0], q[2], q[1]], [q[0], q[3], q[2]]):
+                r.dazu(np.array([d]), ton, fein=None)
+                # Der Stoff lässt etwas Sonne durch, deshalb ist er auch von unten hell.
+                r.dazu(np.array([d[::-1]]) - [0, 0.012, 0], ton, (0.6, 0), fein=None)
+    r.einfuegen(kiste(1.1, 0.62, 0.62, TINTE_HELL, SIGNAL), 0, (0, 0, 0.3))
+    r.kasten((-0.3, 0.12), (0.63, 0.86), (-0.12, 0.12), MOOS_TIEF, 0.02, "y-")
+    r.kasten((-0.26, -0.02), (0.68, 0.82), (-0.135, -0.12), LUFT_TIEF, 0.004, "z+", leuchten=(0, 1.0))
+    r.zylinder((0.05, 0.745, -0.14), 0.028, 0.02, SIGNAL, 8, 0.004, achse="z")
+    r.zylinder((0.08, 0.86, 0.06), 0.007, 0.55, STAHL, 6, 0.001)
+    r.zylinder((0.38, 0.63, 0.02), 0.04, 0.1, PAPIER, 10, 0.006)
+    for x, z in ((-0.95, -0.35), (0.9, -0.5)):
+        r.zylinder((x, 0, z), 0.2, 0.36, SIGNAL_DUNKEL, 10, 0.02)
+        r.zylinder((x, 0.36, z), 0.19, 0.06, STOFF, 10, 0.02)
+    return r
+
+
+def truemmer(art):
+    """Ein abgerissenes Stück Außenhaut, das im Boden steckt."""
+    r = Raum()
+    if art == 0:
+        l = (drehmatrix("z", 24) @ drehmatrix("x", -38), (0, 0.42, 0))
+        r.kasten((-0.9, 0.9), (-0.05, 0.05), (-0.75, 0.75), "#5b5a6e", 0.02, lage=l)
+        for x in (-0.6, 0.0, 0.6):
+            r.kasten((x - 0.04, x + 0.04), (0.05, 0.11), (-0.72, 0.72), TINTE_RAND, 0.012, "y-", l)
+        r.kasten((-0.86, 0.86), (0.05, 0.062), (0.4, 0.6), SIGNAL, 0.004, "y-", l)
+    else:
+        l = (drehmatrix("y", 30) @ drehmatrix("z", -62), (0, 0.5, 0))
+        r.kasten((-1.1, 0.9), (-0.06, 0.06), (-0.35, 0.35), STAHL, 0.02, lage=l)
+        r.kasten((-1.0, 0.8), (0.06, 0.1), (-0.05, 0.05), TINTE_RAND, 0.01, "y-", l)
+        r.rohr([versetzen_(l, 0.5, 0.05, -0.2), versetzen_(l, 1.1, 0.12, -0.25), versetzen_(l, 1.3, 0.3, -0.1)], 0.03, SIGNAL_DUNKEL, 6)
     return r
 
 
@@ -1219,6 +1468,12 @@ def gedreht(teil, grad):
 # Name: Funktion, Drehung beim Speichern, Höhe des Bodens darunter (None: schwebt)
 MODELLE = {
     "wand": (wand, 90, 0), "tuerrahmen": (tuerrahmen, 90, 0), "boden": (boden, 0, None), "dach": (dach, 0, None),
+    "wand_streben": (wand_streben, 90, 0), "wand_niedrig": (wand_niedrig, 90, 0), "durchgang": (durchgang, 90, 0),
+    "fensterwand": (fensterwand, 90, 0), "panoramafenster": (panoramafenster, 90, 0), "tuerblatt": (tuerblatt, 0, 0),
+    "schiebetuerblatt": (schiebetuerblatt, 0, 0), "dach_schraeg": (dach_schraeg, 0, None), "dach_glas": (dach_glas, 0, None),
+    "farbroller": (farbroller, 0, None), "kabeltrommel": (kabeltrommel, 0, 0),
+    "wegleuchte": (wegleuchte, 0, 0), "frachtstapel": (frachtstapel, 0, 0), "notlager": (notlager, 0, 0),
+    "truemmer_a": (lambda: truemmer(0), 0, 0), "truemmer_b": (lambda: truemmer(1), 0, 0),
     "generator": (generator, 180, 0), "lager": (lager, 180, 0), "kraftfeldgenerator": (kraftfeldgenerator, 180, 0),
     "reinigungsmaschine": (reinigungsmaschine, 180, 0), "drohnenstation": (drohnenstation, 180, 0), "drohne": (drohne, 0, None),
     "kohleverdichter": (kohleverdichter, 180, 0), "kohleverdichter_stempel": (kohleverdichter_stempel, 180, None),

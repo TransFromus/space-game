@@ -156,9 +156,7 @@ func _hinweis_text() -> String:
 	if _meldezeit > 0.0:
 		return _meldung
 	if not baumeister.auswahl.is_empty():
-		if baumeister.hindernis.is_empty():
-			return "{abbauen}: %s setzen, {abbrechen}: abbrechen" % baumeister.auswahl.name
-		return baumeister.hindernis + " ({abbrechen}: abbrechen)"
+		return baumeister.hinweis()
 	if spieler.traegt_teil:
 		return _tragehinweis()
 	var ding := spieler.angesehenes()
@@ -168,6 +166,8 @@ func _hinweis_text() -> String:
 		return "Dein Rucksack ist voll"
 	if spieler.hotbar.aktuelles() == Laser.GERAET and (ding is Rohstoff or spieler.laser.schiesst()):
 		return "Im Gerät steckt noch kein Laser. Baue einen an der Werkbank" if spieler.laser.aktiv.is_empty() else ""
+	if spieler.maler.in_der_hand() and (ding == null or Maler.passt(ding) or not ding.has_method("hinweis_text")):
+		return spieler.maler.hinweis(ding)
 	if ding and ding.has_method("hinweis_text"):
 		return ding.hinweis_text(spieler)
 	return ""
@@ -194,6 +194,10 @@ func naechstes_ziel() -> String:
 		return "brennholz"
 	if inventar.bestes("Axt").begins_with("Holz") or inventar.bestes("Spitzhacke").begins_with("Holz"):
 		return "steinwerkzeuge"
+	if not baumeister.gebaut("Kraftfeldgenerator"):
+		return "kraftfeld"
+	if not _kraftfeld_laeuft():
+		return "kabel"
 	if not baumeister.gebaut("Drohnenstation"):
 		return "drohne"
 	return _reparatur_ziel()
@@ -202,6 +206,11 @@ func naechstes_ziel() -> String:
 func _ein_generator_laeuft() -> bool:
 	return get_tree().get_nodes_in_group("bauteile").any(
 			func(bauteil: Bauteil) -> bool: return bauteil is Generator and bauteil.laeuft())
+
+
+func _kraftfeld_laeuft() -> bool:
+	return get_tree().get_nodes_in_group("bauteile").any(
+			func(bauteil: Bauteil) -> bool: return bauteil is Kraftfeldgenerator and bauteil.hat_strom())
 
 
 func _reparatur_ziel() -> String:
