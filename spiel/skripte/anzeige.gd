@@ -83,7 +83,8 @@ func _process(delta: float) -> void:
 		var bildmitte := hinweis.get_viewport_rect().size.y / 2.0
 		hinweis.offset_top = minf(hinweis.offset_top, spieler.begleiter.sprechblase.position.y - bildmitte - 32.0)
 	hinweis.text = Tasten.einsetzen(_hinweis_text())
-	ziel.text = "Ziel: " + Tasten.einsetzen(spieler.sitz.ziel_text() if spieler.sitz else Sprueche.ZIELE[naechstes_ziel()])
+	var im_sitz := spieler.sitz.ziel_text() if spieler.sitz else ""
+	ziel.text = "Ziel: " + Tasten.einsetzen(im_sitz if im_sitz else Sprueche.ZIELE[naechstes_ziel()])
 	# Mit vollen Händen lässt sich nichts auswählen. Im Cockpit ist dort das Pult.
 	hotbarleiste.modulate.a = 0.35 if spieler.traegt_teil or spieler.fahrzeug else 1.0
 	hotbarleiste.visible = spieler.sitz == null

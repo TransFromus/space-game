@@ -111,7 +111,7 @@ func _vom_planeten_wegfliegen(eintrag: Dictionary) -> void:
 
 
 func sitz_hinweis() -> String:
-	return "{benutzen}: hinsetzen und fliegen"
+	return "{benutzen}: anschnallen und fliegen"
 
 
 func hinsetzen() -> void:
@@ -124,6 +124,7 @@ func hinsetzen() -> void:
 	figur.blick.hide()
 	pilotenkamera.current = true
 	Klang.spielen("holz_nachlegen", 0.8)
+	raum.pilotengurt.anlegen()
 
 
 func aufstehen() -> void:
@@ -137,7 +138,7 @@ func aufstehen() -> void:
 	figur.velocity = Vector3.ZERO
 	figur.reset_physics_interpolation()
 	figur.kamera.current = true
-	Klang.spielen("holz_nachlegen", 0.8)
+	raum.pilotengurt.loesen()
 
 
 func _unhandled_input(event: InputEvent) -> void:

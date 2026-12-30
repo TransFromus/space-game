@@ -180,6 +180,28 @@ def tuer_zu():
     speichern("tuer_zu", ton * np.clip((laenge - t) / 0.12, 0, 1), 0.2)
 
 
+def gurt_zu():
+    """Einen Gurt anlegen: Das Band läuft mit leisem Rattern heraus, dann rastet die Zunge im Schloss ein."""
+    w = np.random.default_rng(45)
+    laenge = 0.62
+    t = np.arange(int(laenge * RATE)) / RATE
+    rattern = 0.55 + 0.45 * np.sign(np.sin(2 * np.pi * (34 * t + 14 * t * t)))
+    ton = rauschen(w, laenge, 900, 3800) * glocke(t, 0.0, 0.36) * rattern * 0.4
+    ton += rauschen(w, laenge, 2600, 7000) * np.exp(-np.abs(t - 0.4) / 0.004) * 0.9
+    ton += 0.5 * schlag(t, 0.402, 420, 0.014) + 0.32 * schlag(t, 0.425, 240, 0.02)
+    speichern("gurt_zu", ton * np.clip((laenge - t) / 0.08, 0, 1), 0.2)
+
+
+def gurt_auf():
+    """Einen Gurt lösen: Der Knopf klackt, und das Band zieht sich zurück."""
+    w = np.random.default_rng(46)
+    laenge = 0.6
+    t = np.arange(int(laenge * RATE)) / RATE
+    ton = rauschen(w, laenge, 2200, 6000) * np.exp(-np.abs(t - 0.03) / 0.005) * 0.8 + 0.45 * schlag(t, 0.032, 330, 0.016)
+    ton += rauschen(w, laenge, 700, 3000) * glocke(t, 0.08, 0.5) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * (52 * t - 26 * t * t)))) * 0.34
+    speichern("gurt_auf", ton * np.clip((laenge - t) / 0.08, 0, 1), 0.2)
+
+
 def druck(name, startzahl, von, bis):
     """Der Druckausgleich in der Schleuse, vier Sekunden Zischen. Fällt der Druck, wird es tiefer und leiser, steigt er, umgekehrt."""
     w = np.random.default_rng(startzahl)
@@ -206,5 +228,7 @@ if __name__ == "__main__":
     warnton()
     tuer_auf()
     tuer_zu()
+    gurt_zu()
+    gurt_auf()
     druck("druck_sinkt", 43, 4.4, 1.2)
     druck("druck_steigt", 44, 1.2, 4.4)

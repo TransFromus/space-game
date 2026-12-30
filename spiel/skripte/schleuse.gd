@@ -65,8 +65,8 @@ var _zeit: float = 0.0
 func _ready() -> void:
 	for seite: Seite in [Seite.INNEN, Seite.AUSSEN]:
 		var links := AABB(Vector3(-RAHMEN[seite].end.x, RAHMEN[seite].position.y, RAHMEN[seite].position.z), RAHMEN[seite].size)
-		add_child(Tuergriff.rahmen([RAHMEN[seite], links], hinweis.bind(seite), benutzen.bind(seite)))
-	for blatt: Tuergriff in [$InnenRechts, $InnenLinks, $AussenRechts, $AussenLinks]:
+		add_child(Griff.aus_kaesten([RAHMEN[seite], links], hinweis.bind(seite), benutzen.bind(seite)))
+	for blatt: Griff in [$InnenRechts, $InnenLinks, $AussenRechts, $AussenLinks]:
 		var seite := Seite.INNEN if blatt.name.begins_with("Innen") else Seite.AUSSEN
 		blatt.hinweis = hinweis.bind(seite)
 		blatt.aktion = benutzen.bind(seite)

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b13p477skrsum"
-path="res://.godot/imported/gurt_bett_zu.glb-6afd37c03a2a2305bb49b5167d03c90f.scn"
+uid="uid://d051essgcj66u"
+path="res://.godot/imported/gurt_bett_zu_3.glb-ae99ac9a7dfb789ab58cbd3a5e844c98.scn"
 
 [deps]
 
-source_file="res://modelle/gurt_bett_zu.glb"
-dest_files=["res://.godot/imported/gurt_bett_zu.glb-6afd37c03a2a2305bb49b5167d03c90f.scn"]
+source_file="res://modelle/gurt_bett_zu_3.glb"
+dest_files=["res://.godot/imported/gurt_bett_zu_3.glb-ae99ac9a7dfb789ab58cbd3a5e844c98.scn"]
 
 [params]
 

@@ -829,29 +829,49 @@ def gurt_hocker(zu):
     return r
 
 
-# Wo die zwei Gurte über das Bett laufen, von der Mitte der Decke zum Kopf gemessen
-BETTGURTE = (-0.42, 0.12)
+# Die Decken der vier Betten: linke Kabine unten und oben, rechte Kabine unten und oben
+BETTDECKEN = (LUFT_TIEF, SIGNAL_DUNKEL, MOOS_TIEF, STOFF)
+# Wo die zwei Gurte über das Bett laufen, von der Mitte der Decke zum Kopf gemessen, und wie hoch sie über den Beinen und dem Bauch liegen
+BETTGURTE = ((-0.42, 0.125), (0.12, 0.145))
+# Wer im Bett liegt, wölbt die Decke. Der Reihe nach: Stelle, halbe Breite und Höhe, von der Brust bis zu den Füßen
+WOELBUNG = ((0.3, 0.2, 0.0), (0.2, 0.22, 0.1), (0.05, 0.215, 0.125), (-0.1, 0.21, 0.12), (-0.42, 0.18, 0.1), (-0.66, 0.16, 0.08), (-0.78, 0.155, 0.14), (-0.88, 0.15, 0.13), (-0.94, 0.14, 0.0))
 
 
-def gurt_bett(zu):
-    """Zwei Gurte quer über das Bett. Offen liegen ihre Hälften links und rechts auf der Decke. Nullpunkt ist die Mitte der Decke unten."""
+def gurt_bett(zu, decke=None):
+    """Zwei Gurte quer über das Bett. Offen liegen ihre Hälften links und rechts auf der Decke. Nullpunkt ist die Mitte der Decke unten.
+
+    Zum geschlossenen Gurt gehört die gewölbte Decke in der Farbe dieses Betts, denn dann liegt jemand darunter."""
     r = Raum()
     oben, halb = 0.19, 0.4275
-    for x in BETTGURTE:
+    if zu:
+        schnitte = [[(x, oben - 0.01 + max(h, 0.004) * hoch, s * w * breit) for s, breit, hoch in ((-1, 1.25, 0), (-1, 0.85, 0.72), (-1, 0.4, 1), (1, 0.4, 1), (1, 0.85, 0.72), (1, 1.25, 0))]
+                    for x, w, h in WOELBUNG]
+        for a, e in zip(schnitte[:-1], schnitte[1:]):
+            r.koerper(a, e, decke, 0.12, deckel=False)
+    for x, hoch in BETTGURTE:
         for s in (-1, 1):
             fuss = [(x, oben - 0.06, s * (halb + 0.006)), (x, oben - 0.015, s * (halb + 0.006)), (x, oben + 0.006, s * (halb - 0.03))]
             if zu:
-                band(r, [*fuss, (x, oben + 0.1, s * 0.27), (x, oben + 0.19, s * 0.15), (x, oben + 0.215, s * 0.035)])
+                band(r, [*fuss, (x, oben + hoch * 0.5, s * 0.27), (x, oben + hoch * 0.95, s * 0.15), (x, oben + hoch * 1.07, s * 0.035)])
             else:
                 band(r, [*fuss, (x, oben + 0.006, s * 0.17)])
                 # Am Ende sitzt je eine Hälfte des Schlosses.
                 r.kasten((x - 0.035, x + 0.035), (oben, oben + 0.02), sorted((s * 0.17, s * 0.1)), STAHL, 0.005, "y-")
         if zu:
-            schloss(r, (x, oben + 0.21, 0), drehmatrix("x", 90) @ drehmatrix("z", 90))
+            schloss(r, (x, oben + hoch * 1.05, 0), drehmatrix("x", 90) @ drehmatrix("z", 90))
     return r
 
 
-GURTE = {"gurt_sitz": gurt_sitz, "gurt_bank": lambda zu: gurt_sitz(zu, True), "gurt_hocker": gurt_hocker, "gurt_bett": gurt_bett}
+def gurte_bauen(strahlen):
+    """Alle Gurte, jeder offen und geschlossen. Zu jedem Bett gibt es einen geschlossenen mit seiner Decke."""
+    alle = {}
+    for name, gurt in (("gurt_sitz", gurt_sitz), ("gurt_bank", lambda zu: gurt_sitz(zu, True)), ("gurt_hocker", gurt_hocker)):
+        alle[name + "_offen"], alle[name + "_zu"] = gurt(False), gurt(True)
+    alle["gurt_bett_offen"] = gurt_bett(False)
+    for i, decke in enumerate(BETTDECKEN):
+        alle[f"gurt_bett_zu_{i + 1}"] = gurt_bett(True, decke)
+    for name, bau in alle.items():
+        speichern(name, backen([bau], strahlen=strahlen, feinheit=0, nahbereich=0.15)[0])
 
 
 # Die schräge Platte des Pults. Alles, was darauf sitzt, ist von ihrer Mitte aus gemessen: x nach rechts, z zum Pilotensitz hin.
@@ -1185,7 +1205,7 @@ def einrichtung():
     for z in (-5.86, -3.14):
         r.kasten((-0.6, 0.6), (0.014, 0.019), (z - 0.03, z + 0.03), PAPIER_MATT, 0, "y-")
     # Kabinen
-    for s, drehung, farben, kreis in ((-1, LINKS, (LUFT_TIEF, SIGNAL_DUNKEL), K_KISSEN), (1, RECHTS, (MOOS_TIEF, STOFF), K_KISSEN + 2)):
+    for s, drehung, farben, kreis in ((-1, LINKS, BETTDECKEN[:2], K_KISSEN), (1, RECHTS, BETTDECKEN[2:], K_KISSEN + 2)):
         r.einfuegen(kojen(*farben, kreis), drehung, (s * (BREIT - 0.028), 0, -9.39), spiegeln=s < 0)
     r.einfuegen(spind(LUFT_TIEF), 180, (-1.62, 0, KABINEN + 0.15))
     r.einfuegen(spind(MOOS_TIEF), 180, (1.62, 0, KABINEN + 0.15))
@@ -1768,9 +1788,7 @@ def alles_bauen(strahlen):
         speichern(f"schleuse_aussen_{seite}_innen", (*von_innen, "innen_schleuse"))
         speichern(f"schleuse_aussen_{seite}", von_aussen)
 
-    for name, gurt in GURTE.items():
-        for zu in (False, True):
-            speichern(f"{name}_{'zu' if zu else 'offen'}", backen([gurt(zu)], strahlen=min(strahlen, 64), feinheit=0, nahbereich=0.15)[0])
+    gurte_bauen(min(strahlen, 64))
     fest = Raum()
     for z in (innen, moebel):
         fest.einfuegen(z.fest)
@@ -1791,6 +1809,9 @@ def alles_bauen(strahlen):
 
 if __name__ == "__main__":
     # cockpit.py benutzt dieses Skript als Modul. Beide sollen dieselben Klassen kennen.
-    from schiff import alles_bauen
+    from schiff import alles_bauen, gurte_bauen
 
-    alles_bauen(24 if "grob" in sys.argv else 192)
+    if "gurte" in sys.argv:
+        gurte_bauen(64)
+    else:
+        alles_bauen(24 if "grob" in sys.argv else 192)

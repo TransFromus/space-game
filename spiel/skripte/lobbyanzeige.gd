@@ -54,8 +54,12 @@ func _texte_setzen() -> void:
 	ziel.text = "Flieg zu einem Planeten" if lobby.sitzt else "Geh ins Cockpit und setz dich auf den Pilotensitz"
 	if lobby.planet >= 0:
 		ziel.text = ""
-	tasten.text = Tasten.einsetzen("Maus: lenken\n{vorwaerts}/{zurueck}: vor und zurück\n{rennen}: schneller\n{benutzen}: aufstehen"
-			if lobby.sitzt else "{menue}: Pause")
+	var text := "{menue}: Pause"
+	if lobby.sitzt:
+		text = "Maus: lenken\n{vorwaerts}/{zurueck}: vor und zurück\n{rennen}: schneller\n{benutzen}: abschnallen und aufstehen"
+	elif lobby.figur.sitz:
+		text = lobby.figur.sitz.tasten_text()
+	tasten.text = Tasten.einsetzen(text)
 
 
 ## Setzt Name und Entfernung über jeden Planeten. Liegt er außerhalb des Bildes, bleibt das Schild am Rand.

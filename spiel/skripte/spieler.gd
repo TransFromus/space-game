@@ -50,8 +50,8 @@ var tot: bool = false
 var beschaeftigt: bool = false
 ## Das Fahrzeug, in dem man gerade sitzt, oder null.
 var fahrzeug: Fahrzeug
-## Das Cockpit, wenn man im Pilotensitz sitzt, oder null.
-var sitz: Cockpit
+## Der Platz im Schiff, auf dem man gerade sitzt oder liegt, oder null. Im Pilotensitz ist das das Cockpit.
+var sitz: Sitz
 var _pause: float = 0.0
 var _schrittweg: float = 0.0
 var _seit_boden: float = 0.0
@@ -195,7 +195,7 @@ func _physics_process(delta: float) -> void:
 
 ## Die Kamera folgt der Figur in jedem Bild, nicht nur 60-mal pro Sekunde wie die Physik.
 ## Auf Stufen gleitet sie weich hoch, statt zu springen.
-## Im Pilotensitz ist sie am Schiff fest, und das Cockpit bestimmt, wohin sie schaut.
+## Im Sitz ist sie am Schiff fest, und der Platz bestimmt, wohin sie schaut.
 func _process(delta: float) -> void:
 	if sitz:
 		kopf.global_transform = sitz.augen()
@@ -242,12 +242,12 @@ func im_wasser() -> bool:
 	return global_position.y < _wasser - 0.3
 
 
-## Sitzt man im Fahrzeug oder im Pilotensitz? Dann sind Hände und Beine beschäftigt.
+## Sitzt man im Fahrzeug oder auf einem Platz im Schiff? Dann sind Hände und Beine beschäftigt.
 func sitzt() -> bool:
 	return fahrzeug != null or sitz != null
 
 
-## Von wo aus die Figur gerade schaut. Im Flug hinkt die Kamera hinterher, deshalb rechnet das Cockpit es im Schiff aus.
+## Von wo aus die Figur gerade schaut. Im Flug hinkt die Kamera hinterher, deshalb rechnet der Sitz es im Schiff aus.
 func auge() -> Transform3D:
 	return sitz.auge() if sitz else kamera.global_transform
 
@@ -364,9 +364,9 @@ func einsteigen(wohin: Fahrzeug) -> void:
 	_platz_nehmen()
 
 
-## Setzt die Figur in den Pilotensitz.
-func hinsetzen(cockpit: Cockpit) -> void:
-	sitz = cockpit
+## Setzt die Figur auf einen Platz im Schiff.
+func hinsetzen(platz: Sitz) -> void:
+	sitz = platz
 	_platz_nehmen()
 
 
@@ -389,7 +389,7 @@ func aussteigen(ort: Vector3) -> void:
 	versetzen(Transform3D(Basis(Vector3.UP, blick), ort))
 
 
-## Stellt die Figur neben den Pilotensitz. Der Blick bleibt dort, wo er im Sitz war, nur gerade.
+## Stellt die Figur neben ihren Platz. Der Blick bleibt dort, wo er im Sitz war, nur gerade.
 func aufstehen(lage: Transform3D) -> void:
 	var blick := kopf.global_rotation
 	sitz = null

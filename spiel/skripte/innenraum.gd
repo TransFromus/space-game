@@ -5,7 +5,8 @@ extends Node3D
 ## Sie startet auch allein: in Godot innenraum.tscn öffnen und F6 drücken. Dann stellt sie selbst eine Figur hinein.
 
 const EINGANG := Vector3(0, 0.05, 0.6)
-## Wo die Augen sind, wenn man im Pilotensitz sitzt, und wo man nach dem Aufstehen steht.
+## Wo der Pilotensitz steht, wo die Augen sind, wenn man darin sitzt, und wo man nach dem Aufstehen steht.
+const PILOTENSITZ := Vector3(0, 0, -12.6)
 const AUGEN_IM_SITZ := Vector3(0, 1.5, -12.75)
 const HINTER_DEM_SITZ := Vector3(0, 0.05, -11.5)
 ## Mitten in der Schleuse. Hier wacht man auf, wenn man draußen keine Luft mehr hatte.
@@ -40,6 +41,8 @@ var figur: Node3D:
 		schleuse.figur = neu
 ## Man kann sie an der Brücke ausschalten (deckentafel.gd). Dann ist es still, atmen kann man trotzdem.
 var lueftung: bool = true
+## Der Gurt am Pilotensitz. Anlegen und lösen ihn cockpit.gd und lobby.gd.
+var pilotengurt := Gurt.new("gurt_sitz_offen", "gurt_sitz_zu")
 var _rauschen: AudioStreamPlayer
 var _bilder: Array[MeshInstance3D] = []
 var _wirft_schatten: bool = false
@@ -61,6 +64,10 @@ func _ready() -> void:
 	_bilder.assign(find_children("*", "MeshInstance3D", true, false).filter(func(bild: MeshInstance3D) -> bool:
 			return bild.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF))
 	_schatten_stellen(false)
+	pilotengurt.position = PILOTENSITZ
+	add_child(pilotengurt)
+	lichter.fest_beleuchten(pilotengurt, PILOTENSITZ + Vector3(0.0, 1.05, -0.15))
+	Sitzplatz.alle_aufstellen(self)
 	if get_tree().current_scene == self:
 		_allein_starten()
 

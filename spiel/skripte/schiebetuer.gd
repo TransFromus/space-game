@@ -1,4 +1,4 @@
-extends Tuergriff
+extends Griff
 ## Die Tür der Toilette. Man öffnet und schließt sie mit E, am Blatt, am Rahmen oder am Taster daneben.
 ##
 ## Früher ging sie von selbst auf, sobald jemand näher als 1,70 Meter war. Der Gang davor ist nur zwei Meter breit, deshalb war
@@ -26,7 +26,7 @@ func _ready() -> void:
 	hinweis = func() -> String: return "{benutzen}: Tür %s" % ("schließen" if offen else "öffnen")
 	aktion = umschalten
 	# Rahmen und Taster bleiben stehen, wenn das Blatt zur Seite fährt.
-	var rahmen_ := Tuergriff.rahmen(RAHMEN, hinweis, aktion)
+	var rahmen_ := Griff.aus_kaesten(RAHMEN, hinweis, aktion)
 	rahmen_.position = _zu
 	get_parent().add_child.call_deferred(rahmen_)
 	for eintrag in TASTER:

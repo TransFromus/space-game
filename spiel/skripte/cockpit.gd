@@ -1,5 +1,5 @@
 class_name Cockpit
-extends Node
+extends Sitz
 ## Das Cockpit auf dem Planeten: Man setzt sich in den Pilotensitz, sieht sich um und bedient das Pult.
 ## In der Lobby gibt es das nicht, dort fliegt lobby.gd das Schiff.
 ##
@@ -25,8 +25,6 @@ const ANFANGSBLICK := deg_to_rad(-13.0)
 const RUNDFLUGBLICK := deg_to_rad(-9.0)
 ## Im Sitz ist das Blickfeld etwas enger als beim Laufen. So kann man das Pult besser lesen.
 const BLICKFELD := 70.0
-## So viele Sekunden braucht die Kamera vom Stehen in den Sitz.
-const HINSETZDAUER := 0.7
 ## So lange laufen die Triebwerke hoch, in Sekunden.
 const STARTDAUER := 5.0
 ## Vor dem Ausfall läuft das Haupttriebwerk unrund: so viele Sekunden, und so viele Meter hebt das Schiff dabei ab.
@@ -60,11 +58,6 @@ var ausgefallen: bool = false
 var _seit: float = 0.0
 ## So lange zählt der Bordcomputer vor dem Abheben herunter.
 var _countdown: float = 0.0
-## Wohin der Kopf zeigt: nach links und nach oben.
-var _blick := Vector2.ZERO
-## Die Kamera beim Hinsetzen, vom Schiff aus gesehen, und wie viele Sekunden das her ist.
-var _davor := Transform3D.IDENTITY
-var _seit_hinsetzen: float = 0.0
 ## Wie stark das Bild gerade wackelt, von 0 bis 1.
 var _wackeln: float = 0.0
 ## Leistung der Triebwerke, von 0 bis 1.
@@ -149,11 +142,10 @@ func daten_laden(gespeichert: Dictionary) -> void:
 func hinsetzen() -> void:
 	if spieler.sitzt() or spieler.traegt_teil:
 		return
-	_davor = _schiffslage().affine_inverse() * spieler.kopf.global_transform
-	_seit_hinsetzen = 0.0
-	_blick = Vector2(0.0, ANFANGSBLICK)
+	_hinsetzen_beginnen(spieler.kopf, Vector2(0.0, ANFANGSBLICK))
 	spieler.hinsetzen(self)
 	Klang.spielen("holz_nachlegen", 0.8)
+	raumschiff.raum.pilotengurt.anlegen()
 	_pult_stellen()
 
 
@@ -168,8 +160,8 @@ func aufstehen() -> void:
 		_wechseln(Schritt.AUS)
 		_geraeusch_spielen("triebwerk_aus")
 	spieler.kamera.fov = _blickfeld_zu_fuss
+	raumschiff.raum.pilotengurt.loesen()
 	spieler.aufstehen(standplatz())
-	Klang.spielen("holz_nachlegen", 0.8)
 	_pult_stellen()
 
 
@@ -195,7 +187,6 @@ func standplatz() -> Transform3D:
 	return Transform3D(flug.parkplatz.basis, geparkt * Innenraum.HINTER_DEM_SITZ)
 
 
-## Die Stelle am Boden unter dem Sitz.
 func platz() -> Vector3:
 	return raumschiff.neigung.global_transform * Vector3(Innenraum.AUGEN_IM_SITZ.x, 0.0, Innenraum.AUGEN_IM_SITZ.z)
 
@@ -209,17 +200,6 @@ func umsehen(maus: Vector2) -> void:
 	_blick.y = clampf(_blick.y - maus.y, NACH_UNTEN, NACH_OBEN)
 
 
-## Wo die Kamera gerade ist. Sie sitzt am Schiff fest und macht jede Bewegung mit.
-func augen() -> Transform3D:
-	return _schiffslage() * _augen_im_schiff()
-
-
-## Von wo aus man auf die Tasten schaut. Das wird im Schiff ausgerechnet, denn im Flug hinkt die Kamera etwas hinterher.
-func auge() -> Transform3D:
-	return raumschiff.neigung.global_transform * _augen_im_schiff()
-
-
-## Der Schalter oder die Platte mit der Taste, die man gerade ansieht, oder null.
 func angesehenes_teil() -> Node:
 	var hier := auge()
 	for teil in raumschiff.raum.bedienteile():
@@ -228,18 +208,16 @@ func angesehenes_teil() -> Node:
 	return null
 
 
+func _schiff() -> Node3D:
+	return raumschiff.neigung
+
+
 func _augen_im_schiff() -> Transform3D:
-	var im_schiff := Transform3D(Basis.from_euler(Vector3(_blick.y, _blick.x, 0.0)), Innenraum.AUGEN_IM_SITZ)
-	if _seit_hinsetzen < HINSETZDAUER:
-		im_schiff = _davor.interpolate_with(im_schiff, smoothstep(0.0, 1.0, _seit_hinsetzen / HINSETZDAUER))
+	var im_schiff := _hingleiten(Transform3D(Basis.from_euler(Vector3(_blick.y, _blick.x, 0.0)), Innenraum.AUGEN_IM_SITZ))
 	if _wackeln > 0.0:
 		var t := Time.get_ticks_msec() / 1000.0
 		im_schiff.origin += Vector3(sin(t * 47.0), sin(t * 59.0 + 1.0), sin(t * 41.0 + 2.0)) * 0.006 * _wackeln
 	return im_schiff
-
-
-func _schiffslage() -> Transform3D:
-	return raumschiff.neigung.get_global_transform_interpolated()
 
 
 func _process(delta: float) -> void:
@@ -441,10 +419,9 @@ func _triebwerke_regeln(delta: float) -> void:
 # Was man sieht und liest
 
 func sitz_hinweis() -> String:
-	return "{benutzen}: in den Pilotensitz setzen"
+	return "{benutzen}: in den Pilotensitz setzen und anschnallen"
 
 
-## Text in der Bildmitte, solange man sitzt.
 func hinweis() -> String:
 	var teil := angesehenes_teil()
 	return teil.hinweis_text(spieler) if teil and schritt != Schritt.RUNDFLUG else ""
@@ -456,7 +433,7 @@ func tasten_text() -> String:
 		return "Maus: Schiff drehen\n{vorwaerts}, {zurueck}: vor und zurück\n{links}, {rechts}: zur Seite\n{rennen}: schneller\n{benutzen}: Rundflug beenden"
 	if angesehenes_teil():
 		return "Maus: umsehen\n{abbauen} oder {benutzen}: Taste drücken"
-	return "Maus: umsehen\n{abbauen}: Taste drücken" + ("\n{benutzen}: aufstehen" if darf_aufstehen() else "")
+	return "Maus: umsehen\n{abbauen}: Taste drücken" + ("\n{benutzen}: abschnallen und aufstehen" if darf_aufstehen() else "")
 
 
 func ziel_text() -> String:

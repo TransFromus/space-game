@@ -160,7 +160,7 @@ func speichern() -> void:
 		if not eintrag.is_empty():
 			natur.append(eintrag)
 	# Wer im Pilotensitz sitzt, vielleicht sogar in der Luft, steht nach dem Laden wieder im geparkten Schiff.
-	var ort := cockpit.standplatz().origin if spieler.sitz else spieler.global_position
+	var ort := spieler.sitz.standplatz().origin if spieler.sitz else spieler.global_position
 	var daten := {
 		"version": VERSION,
 		"planet": Planeten.aktuell,
