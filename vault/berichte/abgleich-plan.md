@@ -5,9 +5,9 @@ description: Abgleich vom 30.12.2026, jeder Punkt aus Plan, Phasen und Nachträg
 
 # Abgleich: Plan, Phasen und Nachträge
 
-Stand 30.12.2026, nach Nachtrag 10. Auftrag von Timon: alle offenen Aufträge, Szenarien, Phasen und Nachträge abarbeiten.
+Stand 30.12.2026, nach Nachtrag 11. Auftrag von Timon: alle offenen Aufträge, Szenarien, Phasen und Nachträge abarbeiten.
 
-Ich habe jeden Punkt aus dem [[space-game-plan]], den Phasen A bis K und den Nachträgen 2 bis 10 mit dem Spiel verglichen. **Alles, was ohne dich geht, ist gebaut.** Was noch offen ist, sind Entscheidungen, Texte und Bilder von dir. Sie stehen in Abschnitt 1, das Wichtigste zuerst.
+Ich habe jeden Punkt aus dem [[space-game-plan]], den Phasen A bis K und den Nachträgen 2 bis 11 mit dem Spiel verglichen. **Alles, was ohne dich geht, ist gebaut.** Was noch offen ist, sind Entscheidungen, Texte und Bilder von dir. Sie stehen in Abschnitt 1, das Wichtigste zuerst.
 
 ## 1. Das brauche ich von dir
 
@@ -56,8 +56,9 @@ Kleinere Fragen ohne Eile stehen in [[space-game-offene-punkte]].
 | 8: Boden, Fahrzeug, Baum | Boden ohne Parallelogramme, Rover, Bäume wachsen aus einer Knospe, Zeitrückkehr nur für Steine | gebaut |
 | 9: Cockpit, Licht, Schleuse, Gurte, Rover, Boden | 30 Punkte | gebaut, siehe [[nachtrag-9]] |
 | 10: Karte, Anzeigen, Insel | 8 Punkte | gebaut, siehe [[nachtrag-10]] |
+| 11: Aufwachen im Bett, Cockpit, Pilotensitz, Regale, Laser | 8 Punkte | gebaut, siehe [[nachtrag-11]] |
 
-Fast jeder Punkt wird von einem der 55 automatischen Tests geprüft, das Aussehen von Bildern aus dem Spiel. Vorspann, Ankunft und Abflug habe ich mit dem längeren Schiff noch einmal angesehen.
+Fast jeder Punkt wird von einem der 61 automatischen Tests geprüft, das Aussehen von Bildern aus dem Spiel. Vorspann, Ankunft und Abflug habe ich mit dem längeren Schiff noch einmal angesehen.
 
 ## 4. Was beim Abgleich aufgefallen ist
 Vier kleine Reste aus früheren Nachträgen, alle behoben:
@@ -74,4 +75,4 @@ Außerdem stimmt die Liste der Sätze in [[space-game-begleiter]] wieder mit dem
 ## 5. Bewusst nicht gebaut
 So steht es im Plan unter „Offen, nicht bauen“: Belohnungen, Shop, Schwerkraft pro Planet, Planetenluft und Regen, Texturen des Begleiters, zweiter Planet, Multiplayer. Dazu ruht Steam. Sag Bescheid, wenn eines davon drankommen soll.
 
-Verknüpft mit [[space-game-plan]], [[space-game-offene-punkte]] und [[nachtrag-9]].
+Verknüpft mit [[space-game-plan]], [[space-game-offene-punkte]], [[nachtrag-9]], [[nachtrag-10]] und [[nachtrag-11]].

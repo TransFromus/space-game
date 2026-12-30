@@ -36,7 +36,7 @@ aliases: [Entwicklungsplan Weltraumspiel, Space Game Plan]
 - [[space-game-gesamtauftrag|Gesamtauftrag vom 29.12.2026]] (Nachträge 2 bis 8): fertig, [[gesamtauftrag-nachtraege|Bericht]]
 - Nachtrag 9 vom 30.12.2026 (Cockpit, Licht, Ton, Schleuse, Einrichtung, Rover, Ablegezone, Boden): fertig, siehe unten und [[nachtrag-9|Bericht]]
 - Nachtrag 10 vom 30.12.2026 (Karte, Anzeigen, Insel-Darstellung): fertig, siehe unten und [[nachtrag-10|Bericht]]
-- Nachtrag 11 vom 30.12.2026 (Respawn, lebendiges Cockpit, Regale, Laser): in Arbeit, siehe unten
+- Nachtrag 11 vom 30.12.2026 (Respawn, lebendiges Cockpit, Regale, Laser): fertig, siehe unten und [[nachtrag-11|Bericht]]
 - Abgleich aller Punkte mit dem Spiel vom 30.12.2026: [[abgleich-plan]]
 
 ## Nachtrag 9
