@@ -24,7 +24,7 @@ const LISTE: Dictionary[String, Dictionary] = {
 		"orte": [Vector3(-0.36, 0.44, -0.94), Vector3(-0.08, 0.44, -0.94), Vector3(0.2, 0.44, -0.94), Vector3(0.48, 0.44, -0.94), Vector3(0.76, 0.44, -0.94)],
 	},
 	"Stärkerer Motor": {
-		"an": "Fahrzeug", "modell": "anbau_auspuff", "paar": true,
+		"an": "Fahrzeug", "modell": "anbau_energiezelle", "paar": true,
 		"orte": [Vector3(0.84, 1.5, -0.85), Vector3(0.84, 1.5, -0.7), Vector3(0.84, 1.5, -0.55), Vector3(0.69, 1.5, -0.85)],
 	},
 	"Größeres Kraftfeld": {

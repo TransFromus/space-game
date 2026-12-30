@@ -681,6 +681,57 @@ def fernland_c():
     fernland("fernland_c", 183, 0.9, [(0.0, 0.3, 0.07), (-0.55, 0.12, 0.05)])
 
 
+# --- Junge Bäume ------------------------------------------------------------------------------------------------
+# So wächst ein Baum auf seinem Stumpf nach (rohstoff.gd): erst die Knospe, dann der Sprössling, dann der kleine Baum.
+
+def blatt(netz, fuss, wink, lang, breit, auf, farben):
+    """Ein gefaltetes Blatt aus vier Dreiecken. auf ist, wie steil es nach oben steht (0 bis 1)."""
+    r, q = np.array([np.cos(wink), 0, np.sin(wink)]), np.array([-np.sin(wink), 0, np.cos(wink)])
+    achse = norm(r * (1 - auf) + OBEN * auf)
+    kiel, spitze = fuss + achse * lang * 0.5 - OBEN * lang * 0.05, fuss + achse * lang
+    for s, ton in ((-1, farben[1]), (1, farben[0])):
+        rand = fuss + achse * lang * 0.5 + q * s * breit / 2 + OBEN * lang * 0.06
+        for d in ([fuss, kiel, rand], [kiel, spitze, rand]):
+            netz.dazu([d, d[::-1]], ton, wind=0.3, durch=0.5)
+
+
+def knospe():
+    netz, w = Netz(), np.random.default_rng(171)
+    rohr(netz, [[0, -0.03, 0], [0.005, 0.06, 0], [0, 0.13, 0]], [0.035, 0.022, 0.026], 5, mischen(RINDE[1], MOOS, 0.5), w, 0.08)
+    e = kugel(1)
+    schlank = 1 - 0.75 * np.clip(e[..., 1:2], 0, 1) ** 1.3
+    e = np.concatenate([e[..., :1] * schlank * 0.07, e[..., 1:2] * np.where(e[..., 1:2] > 0, 0.17, 0.07) + 0.19, e[..., 2:] * schlank * 0.07], 2)
+    ton = [mischen("#93bd7c", "#f0f0b0", np.clip((m - 0.13) / 0.2 + w.uniform(-0.12, 0.12), 0, 1)) for m in e[..., 1].mean(1)]
+    netz.dazu(e, np.array(ton)[:, None], wind=0.1, durch=0.4)
+    for k in range(3):
+        blatt(netz, np.array([0, 0.12, 0]), k * 2.1 + 0.4, 0.17, 0.09, 0.42, ("#8fb478", "#b9cf8c"))
+    fertig("knospe", [netz], None, -0.2, 0.8)
+
+
+def sproessling_laub():
+    netz, w = Netz(), np.random.default_rng(172)
+    linie = [[0, -0.05, 0], [0.03, 0.3, 0.01], [-0.01, 0.62, 0.02], [0.02, 0.9, 0]]
+    rohr(netz, linie, [0.032, 0.024, 0.017, 0.01], 5, mischen(RINDE[1], MOOS, 0.35), w, 0.08, (0, 0.3))
+    for k in range(9):
+        h = 0.28 + k * 0.075
+        fuss = np.array([np.interp(h, [q[1] for q in linie], [q[a] for q in linie]) for a in range(3)])
+        blatt(netz, fuss, k * 2.4, 0.3 - k * 0.012, 0.15, 0.35 + k * 0.05, LINDE if k % 2 else ("#83ad78", "#bccf8d"))
+    fertig("sproessling_laub", [netz], None, -0.2, 0.8)
+
+
+def sproessling_nadel():
+    netz, w = Netz(), np.random.default_rng(173)
+    rohr(netz, [[0, -0.05, 0], [0, 0.3, 0]], [0.035, 0.025], 5, RINDE[1], w, 0.08)
+    for y, r, h in ((0.2, 0.27, 0.36), (0.4, 0.21, 0.32), (0.6, 0.14, 0.34)):
+        wink = np.arange(10) * np.pi / 5 + y * 3
+        rand = np.stack([np.cos(wink) * np.where(np.arange(10) % 2, 0.72, 1) * r, np.where(np.arange(10) % 2, 0.03, -0.02) + y, np.sin(wink) * np.where(np.arange(10) % 2, 0.72, 1) * r], 1)
+        for j in range(10):
+            a, b = rand[j], rand[(j + 1) % 10]
+            netz.dazu([[[0, y + h, 0], b, a]], mischen(FICHTE[0], "#a9c9a0", w.uniform(0.3, 0.9)), wind=0.25, durch=0.25)
+            netz.dazu([[[0, y + 0.05, 0], a, b]], farbwert(FICHTE[0]) * 0.85, wind=0.25, durch=0.25)
+    fertig("sproessling_nadel", [netz], None, -0.2, 0.8)
+
+
 # --- Baumstümpfe und Totholz ------------------------------------------------------------------------------------
 
 def stumpf(name, hoehe, dick, ecken, samen, schnitt="glatt", wurzeln=4, moos=0.3):
@@ -990,7 +1041,7 @@ def pilz_braun():
 
 
 BAEUME = (eiche, eiche_2, buche, buche_2, linde, linde_2, ahorn, ahorn_2, birke, birke_2, fichte, fichte_2, tanne, tanne_2, kiefer, kiefer_2)
-REST = (stein_a, stein_b, stein_c, stein_d, strandstein_a, strandstein_b, eisenerz_a, eisenerz_b, kohle_a, kohle_b, erzfels_a, erzfels_b, fels_a, fels_b, fels_c, stumpf_1, stumpf_2, stumpf_3, stumpf_4, stumpf_5, stamm,
+REST = (stein_a, stein_b, stein_c, stein_d, strandstein_a, strandstein_b, eisenerz_a, eisenerz_b, kohle_a, kohle_b, erzfels_a, erzfels_b, fels_a, fels_b, fels_c, stumpf_1, stumpf_2, stumpf_3, stumpf_4, stumpf_5, stamm, knospe, sproessling_laub, sproessling_nadel,
         wolke_a, wolke_b, wolke_c, schwebefels_a, schwebefels_b, fernland_a, fernland_b, fernland_c, busch_a, busch_b, farn, schilf, strandgras, blume_rot, blume_gelb, blume_lila, pilz_rot, pilz_braun)
 MODELLE = {"baum_" + f.__name__: f for f in BAEUME} | {f.__name__: f for f in REST}
 

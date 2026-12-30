@@ -3,7 +3,8 @@ extends StaticBody3D
 ## Etwas zum Sammeln, zum Beispiel ein Baum oder ein Stein. Wächst nach einer Weile von selbst nach.
 ##
 ## Beim Abbauen läuft eine Bewegung ab: Der Baum fällt um, der Stein zerspringt. Wie weit sie ist, steht in
-## zerfall (0 = ganz, 1 = weg). Beim Nachwachsen läuft genau dieselbe Bewegung rückwärts.
+## zerfall (0 = ganz, 1 = weg). Beim Stein läuft sie zum Nachwachsen rückwärts. Ein Baum wächst stattdessen neu:
+## Aus dem Stumpf kommt eine Knospe, daraus ein Sprössling und dann in Stufen der ganze Baum. Wie weit er ist, steht in wuchs.
 
 ## Name im Inventar. Muss in rohstoffe.gd stehen.
 @export var art: String = "Holz"
@@ -18,6 +19,9 @@ const LASERDAUER := 2.5
 ## So lange dauern Umfallen und Zerspringen, und rückwärts das Nachwachsen von selbst.
 const FALLDAUER := 1.3
 const RUECKDAUER := 5.0
+## So lange wächst ein Baum, mit dem Baumstrahl und von selbst.
+const BAUMDAUER := 4.0
+const BAUMDAUER_ALLEIN := 9.0
 const SPLITTER := 9
 
 ## Welche Baumstümpfe zu welcher Baumart gehören (stumpf_1 bis stumpf_5).
@@ -25,6 +29,12 @@ const STUEMPFE: Dictionary[String, Array] = {
 	"baum_eiche": [2, 5, 3], "baum_buche": [1, 2], "baum_linde": [2, 3, 5], "baum_ahorn": [1, 5],
 	"baum_birke": [1, 4], "baum_fichte": [4, 5], "baum_tanne": [4, 5, 1], "baum_kiefer": [4, 3],
 }
+## Die Stufen beim Wachsen: Modell (leer heißt: der Baum selbst) und Größe am Anfang und am Ende der Stufe.
+const WUCHS: Array[Dictionary] = [
+	{"modell": "knospe", "von": 0.1, "bis": 1.5}, {"modell": "sproessling", "von": 0.4, "bis": 1.35},
+	{"modell": "", "von": 0.15, "bis": 0.32}, {"modell": "", "von": 0.32, "bis": 0.62}, {"modell": "", "von": 0.62, "bis": 1.0},
+]
+const NADELN: Array[String] = ["baum_fichte", "baum_tanne", "baum_kiefer"]
 
 ## Name des Modells und seine Größe. Beides sucht insel.gd aus.
 var modell: String
@@ -38,10 +48,14 @@ var vergeben: bool = false
 ## Wie viel noch da ist, von 1 (ganz) bis 0 (abgebaut).
 var uebrig: float = 1.0
 var zerfall: float = 0.0
+## Wie weit ein gefällter Baum schon nachgewachsen ist, von 0 (nur der Stumpf) bis 1.
+var wuchs: float = 0.0
 ## Der Stumpf bleibt für immer, auch wenn der Baum nachgewachsen ist.
 var stumpf: MeshInstance3D
 var _abdruck: MeshInstance3D
 var _splitter: MultiMeshInstance3D
+## Zeigt Knospe und Sprössling.
+var _spross: MeshInstance3D
 var _wartezeit: float = 0.0
 ## Bruchteile von Material, die beim letzten Schlag übrig blieben.
 var _rest: float = 0.0
@@ -122,6 +136,7 @@ func abbauen(anteil: float, ertrag: float) -> int:
 func _abgebaut() -> void:
 	kollision.set_deferred("disabled", true)
 	_wartezeit = nachwachsen
+	wuchs = 0.0
 	if faellt_um():
 		_stumpf_setzen()
 	elif not im_fels():
@@ -203,10 +218,45 @@ func _physics_process(delta: float) -> void:
 		# Dort steht jetzt ein Bauteil oder der Spieler. In fünf Sekunden noch einmal schauen.
 		_wartezeit = 5.0
 		return
+	if faellt_um():
+		_neue_bewegung()
+		_bewegung.tween_method(_wachsen, wuchs, 1.0, BAUMDAUER_ALLEIN * (1.0 - wuchs))
+		_bewegung.tween_callback(_wieder_da)
+		return
 	_ablaufen(0.0, RUECKDAUER)
 
 
-## Der Laser dreht die Zeit zurück. Läuft in jedem Bild, solange er auf die Stelle zeigt.
+## So sieht der Baum aus, wenn er so weit gewachsen ist. Jede Stufe schiebt sich schnell nach oben und ruht dann kurz.
+func _wachsen(neu: float) -> void:
+	wuchs = neu
+	var stufe := mini(int(wuchs * WUCHS.size()), WUCHS.size() - 1)
+	var schub := clampf((wuchs * WUCHS.size() - stufe) / 0.65, 0.0, 1.0)
+	var plan := WUCHS[stufe]
+	var gross := lerpf(plan.von, plan.bis, ease(schub, 0.4)) * (1.0 + 0.07 * sin(schub * PI))
+	var jung: bool = not plan.modell.is_empty()
+	# Es wächst oben aus dem Stumpf. Je dicker der Stamm wird, desto tiefer rutscht er hinein.
+	var oben := Modelle.hoehe_mitte(stumpf.mesh) * stumpf.scale.y - 0.02
+	if _spross == null:
+		_spross = MeshInstance3D.new()
+		_einfaerben(_spross)
+		add_child(_spross)
+	_spross.visible = jung and wuchs > 0.0
+	netz.visible = not jung
+	netz.rotation.z = 0.0
+	if jung:
+		var name_: String = plan.modell
+		if name_ == "sproessling":
+			name_ += "_nadel" if NADELN.has(baumart()) else "_laub"
+		_spross.mesh = Modelle.netz(name_)
+		_spross.scale = Vector3.ONE * gross
+		_spross.position.y = oben
+	else:
+		netz.scale = Vector3.ONE * groesse * gross
+		netz.position.y = oben * (1.0 - smoothstep(0.15, 0.8, gross))
+
+
+## Der Chronostrahl dreht bei Steinen die Zeit zurück, unter dem Baumstrahl wächst ein Baum. Läuft in jedem Bild, solange
+## der Laser auf die Stelle zeigt.
 func zurueckdrehen(delta: float) -> void:
 	if ist_ganz():
 		return
@@ -215,10 +265,18 @@ func zurueckdrehen(delta: float) -> void:
 		uebrig = minf(uebrig + delta / LASERDAUER, 1.0)
 		_stellen(0.0)
 		return
+	# Ein Baum muss erst ganz umgefallen sein.
+	if faellt_um() and zerfall < 1.0:
+		return
 	if _bewegung:
 		_bewegung.kill()
 	# Hört man mittendrin auf, bleibt es kurz so stehen und läuft dann von selbst weiter.
 	_wartezeit = maxf(_wartezeit, 10.0)
+	if faellt_um():
+		_wachsen(minf(wuchs + delta / BAUMDAUER, 1.0))
+		if wuchs == 1.0:
+			_wieder_da()
+		return
 	_stellen(maxf(zerfall - delta / LASERDAUER, 0.0))
 	if zerfall == 0.0:
 		_wieder_da()
@@ -230,7 +288,7 @@ func ist_ganz() -> bool:
 
 ## Der Baumstrahl darf ein anderes Modell derselben Baumart wachsen lassen.
 func modell_wechseln() -> void:
-	if zerfall == 1.0 and randf() < 0.5:
+	if zerfall == 1.0 and wuchs == 0.0 and randf() < 0.5:
 		modell_setzen(baumart() if modell.ends_with("_2") else modell + "_2")
 
 
@@ -250,6 +308,11 @@ func _wieder_da() -> void:
 		return
 	uebrig = 1.0
 	_wartezeit = 0.0
+	wuchs = 0.0
+	netz.position.y = 0.0
+	if _spross:
+		_spross.queue_free()
+		_spross = null
 	_stellen(0.0)
 	kollision.set_deferred("disabled", false)
 	if _abdruck:

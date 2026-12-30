@@ -8,6 +8,7 @@ const STUFENWEITEN: Array[float] = [0.026, 0.09]
 static var _netze: Dictionary[String, Mesh] = {}
 static var _formen: Dictionary[Mesh, Shape3D] = {}
 static var _dicken: Dictionary[Mesh, float] = {}
+static var _hoehen: Dictionary[Mesh, float] = {}
 
 
 static func netz(name: String) -> Mesh:
@@ -63,6 +64,18 @@ static func dicke_unten(netz_: Mesh) -> float:
 				weite = maxf(weite, Vector2(punkte[i].x, punkte[i].z).length())
 		_dicken[netz_] = weite * 2.0
 	return _dicken[netz_]
+
+
+## Wie hoch ein Baumstumpf in seiner Mitte ist. Dort wächst die Knospe.
+static func hoehe_mitte(netz_: Mesh) -> float:
+	if not _hoehen.has(netz_):
+		var punkte: PackedVector3Array = netz_.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var naechste := punkte[0]
+		for punkt in punkte:
+			if punkt.y > 0.1 and Vector2(punkt.x, punkt.z).length() < Vector2(naechste.x, naechste.z).length():
+				naechste = punkt
+		_hoehen[netz_] = naechste.y
+	return _hoehen[netz_]
 
 
 ## Macht Feuer (lampen) und Bildschirme eines Geräts heller oder dunkler. 0 ist aus, 1 ist normal.

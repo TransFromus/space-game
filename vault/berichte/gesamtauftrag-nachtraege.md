@@ -17,8 +17,8 @@ Auftrag vom 29.12.2026. Vorheriger Bericht: [[kleiderschrank-editor]]
 | 4: Stilumstellung | fertig, nur der Vergleich mit der Stilvorlage fehlt | [cb3f96f](https://github.com/TransFromus/space-game/commit/cb3f96f), [58ecff8](https://github.com/TransFromus/space-game/commit/58ecff8), [6457157](https://github.com/TransFromus/space-game/commit/6457157), [5b79808](https://github.com/TransFromus/space-game/commit/5b79808), [dc3d8ae](https://github.com/TransFromus/space-game/commit/dc3d8ae), [5b538cb](https://github.com/TransFromus/space-game/commit/5b538cb), [a956df0](https://github.com/TransFromus/space-game/commit/a956df0), [a58b8a1](https://github.com/TransFromus/space-game/commit/a58b8a1) |
 | 5: Schiff, Strom, Schleuse, Bauen | fertig | [ab54e73](https://github.com/TransFromus/space-game/commit/ab54e73) |
 | 6: Grafikbugs und Cockpit-Bedienung | fertig, nur der Vergleich mit den Testbildern fehlt | [3385ae1](https://github.com/TransFromus/space-game/commit/3385ae1) |
-| 7: Navigation | fertig | dieser Commit |
-| 8: Boden, Fahrzeug, Baum | offen | |
+| 7: Navigation | fertig | [9e87289](https://github.com/TransFromus/space-game/commit/9e87289) |
+| 8: Boden, Fahrzeug, Baum | fertig | dieser Commit |
 
 ## 2. Was gebaut ist und was ich entschieden habe
 
@@ -69,6 +69,13 @@ Auftrag vom 29.12.2026. Vorheriger Bericht: [[kleiderschrank-editor]]
 - **Wegpunkte:** Rechtsklick auf die Karte setzt einen, ein Knopf setzt einen dort, wo man steht. In der Liste kann man sie umbenennen und entfernen. Höchstens zwölf. Der angeklickte steht auf dem Kompass und als Lichtsäule mit Namen in der Welt, immer nur einer zugleich. Noch ein Klick schaltet ihn aus. Alles wird gespeichert.
 - **Höhlen** sind auf der Karte nicht eingezeichnet, damit man sie selbst entdeckt.
 
+
+### Nachtrag 8: Boden, Fahrzeug, Baum
+- **Boden:** Statt gleichmäßiger Vierecke besteht das Gelände jetzt aus unregelmäßigen Dreiecken, wie bei den Felsen. Jedes Dreieck hat eine eigene Farbe aus derselben Palette. Der Spieler läuft auf genau den Flächen, die man sieht. Bäume und Steine stehen in alten Spielständen an derselben Stelle wie vorher.
+- **Fahrzeug:** Aus dem Kran-Laster ist ein Rover geworden: sechs Räder ohne Luft wie bei einem Mondauto, vorn eine Glaskanzel, in der Mitte ein drehbarer Kranarm mit Magnetgreifer, hinten eine Plattform mit Klammern, am Heck ein Reaktor. Der stärkere Motor zeigt sich als leuchtende Energiezellen statt als Auspuff.
+- **Baum:** Mit dem Anreicherungsstrahl erscheint auf dem Stumpf eine Knospe, daraus wird ein Sprössling, dann ein junger Baum, der von unten in Stufen größer wird. Das dauert mit dem Laser 4 Sekunden. Wächst ein Baum von allein nach, sind es 9 Sekunden.
+- **Zeitrückkehr:** Die rückwärts laufende Animation gibt es nur noch bei Steinen und Erz. Erz habe ich dazugezählt, weil es Gestein ist.
+
 ## 3. Bugs mit Ursache und Lösung
 
 | Bug | Ursache | Lösung |
@@ -87,6 +94,7 @@ Auftrag vom 29.12.2026. Vorheriger Bericht: [[kleiderschrank-editor]]
 | Küche: Lücken an den Fliesen, Unterschränke im Boden | Die Küche ging über zwei Spanten hinweg und stand zu tief | Küche passt genau zwischen die Spanten, steht auf dem Boden, Fliesen schließen an |
 | Toilette: Abstand zu Wand und Boden | Wandpaneele sind 2,5 cm dick, das war nicht eingerechnet | Becken und Spülkasten sitzen an Paneel und Boden |
 | Raumübergänge: Deckenbalken gingen durch Trennwände | Ein Balken über die ganze Länge | Ein Balken je Raum |
+| Boden: Parallelogramme an Strand und Klippen | Das Gelände war ein gleichmäßiges Raster aus 2-Meter-Feldern, alle in dieselbe Richtung geteilt. Zwei Dreiecke teilten sich eine Farbe und sahen zusammen wie ein Parallelogramm aus | Eckpunkte sind verschoben, die Teilung wechselt, jedes Dreieck hat eigene Farbe und eigenes Licht |
 
 ## 4. Offene Punkte
 - Namen der zwei Persönlichkeiten und die Sätze von `geist_b` (Vorschlag von mir)

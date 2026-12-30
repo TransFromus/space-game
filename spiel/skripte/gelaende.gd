@@ -1,7 +1,8 @@
 class_name Gelaende
 extends StaticBody3D
 ## Berechnet die Landschaft: Hügel, Berge, Flüsse, Strand und Meer.
-## Die Höhen stehen in einem Raster, alles andere (Netz, Kollision, Wasser) entsteht daraus.
+## Die Höhen werden in einem Raster berechnet. Danach rutscht jede Ecke ein Stück zur Seite, und jedes Feld wird so geteilt,
+## wie es am besten passt. So sieht der Boden aus wie gebrochener Fels und nicht wie ein Gitter. Netz und Kollision sind gleich.
 
 ## Abstand zwischen zwei Rasterpunkten in Metern.
 const SCHRITT := 2.0
@@ -10,6 +11,10 @@ const PUNKTE := 301
 const BREITE := (PUNKTE - 1) * SCHRITT
 ## Weiter als so viele Meter vom Raumschiff kommt man nicht, dort ist nur noch Meer.
 const WELTRAND := 292.0
+## So weit rutscht eine Ecke höchstens in jede Richtung, als Anteil von SCHRITT.
+const UNRUHE := 0.36
+## Rund um einen Höhleneingang bleiben so viele Felder gerade, damit die Felsen genau passen.
+const RUHIG := 7
 ## Höhe des Wasserspiegels.
 const WASSER := 0.0
 ## So hoch liegt die flache Wiese in der Mitte, auf der das Raumschiff steht.
@@ -40,8 +45,12 @@ const KLIPPE: Array[float] = [5.4, 5.0, 3.6, 1.8, 0.6, 0.0]
 var _hoehen := PackedFloat32Array()
 ## Felder des Rasters, in denen ein Höhleneingang offen ist (Nummer der Ecke links oben).
 var _offen: Dictionary[int, bool] = {}
-## Die Rasterpunkte in der Mitte dieser Eingänge. Dort hat die Höhenform für die Kollision ein Loch.
-var _loecher: Dictionary[int, bool] = {}
+## Die Ecken des Netzes. Leer, solange bauen() noch nicht lief.
+var _ecken := PackedVector3Array()
+## Je Feld: 0, wenn die Kante von rechts oben nach links unten läuft, 1 für die andere Richtung.
+var _teilung := PackedByteArray()
+## Ecken, die genau auf dem Raster bleiben.
+var _fest: Dictionary[int, bool] = {}
 var _wald := FastNoiseLite.new()
 var _huegel := FastNoiseLite.new()
 var _fein := FastNoiseLite.new()
@@ -75,8 +84,8 @@ func bauen() -> void:
 		hoehen_berechnen()
 	for eintrag in Hoehlen.lage:
 		_eingang_formen(eintrag)
+	_ecken_verteilen()
 	_netz_bauen()
-	_kollision_bauen()
 	_wasser_bauen()
 
 
@@ -93,6 +102,53 @@ func punkthoehe(ort: Vector2) -> float:
 
 ## Höhe des Bodens an einer Stelle, genau so wie das Netz dort verläuft.
 func hoehe(x: float, z: float) -> float:
+	if _ecken.is_empty():
+		return rasterhoehe(x, z)
+	var spalte := (x + BREITE / 2.0) / SCHRITT
+	var zeile := (z + BREITE / 2.0) / SCHRITT
+	if spalte < 1.0 or zeile < 1.0 or spalte >= PUNKTE - 2.0 or zeile >= PUNKTE - 2.0:
+		return rasterhoehe(x, z)
+	# Meistens liegt die Stelle im eigenen Feld, sonst in einem daneben, weil die Ecken verrutscht sind.
+	var feld := int(zeile) * PUNKTE + int(spalte)
+	var h := _hoehe_im_feld(feld, x, z)
+	if not is_nan(h):
+		return h
+	var quer := 1 if fmod(spalte, 1.0) > 0.5 else -1
+	var laengs := PUNKTE if fmod(zeile, 1.0) > 0.5 else -PUNKTE
+	for neben: int in [quer, laengs, quer + laengs, -quer, -laengs, laengs - quer, quer - laengs, -quer - laengs]:
+		h = _hoehe_im_feld(feld + neben, x, z)
+		if not is_nan(h):
+			return h
+	return rasterhoehe(x, z)
+
+
+## NAN, wenn die Stelle nicht in diesem Feld liegt.
+func _hoehe_im_feld(feld: int, x: float, z: float) -> float:
+	var a := _ecken[feld]
+	var b := _ecken[feld + 1]
+	var c := _ecken[feld + PUNKTE]
+	var d := _ecken[feld + PUNKTE + 1]
+	if _teilung[feld] == 0:
+		var h := _hoehe_im_dreieck(a, b, c, x, z)
+		return h if not is_nan(h) else _hoehe_im_dreieck(b, d, c, x, z)
+	var h := _hoehe_im_dreieck(a, b, d, x, z)
+	return h if not is_nan(h) else _hoehe_im_dreieck(a, d, c, x, z)
+
+
+static func _hoehe_im_dreieck(a: Vector3, b: Vector3, c: Vector3, x: float, z: float) -> float:
+	var ganz := (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z)
+	var u := ((b.z - c.z) * (x - c.x) + (c.x - b.x) * (z - c.z)) / ganz
+	if u < -0.0001:
+		return NAN
+	var v := ((c.z - a.z) * (x - c.x) + (a.x - c.x) * (z - c.z)) / ganz
+	if v < -0.0001 or u + v > 1.0001:
+		return NAN
+	return u * a.y + v * b.y + (1.0 - u - v) * c.y
+
+
+## Die Höhe im geraden Raster. Sie weicht nur wenig von hoehe() ab und ist schneller. Wo Bäume und Steine stehen,
+## richtet sich danach, deshalb bleiben sie in alten Spielständen an ihrem Platz.
+func rasterhoehe(x: float, z: float) -> float:
 	var spalte := clampf((x + BREITE / 2.0) / SCHRITT, 0.0, PUNKTE - 1.001)
 	var zeile := clampf((z + BREITE / 2.0) / SCHRITT, 0.0, PUNKTE - 1.001)
 	var i := int(zeile) * PUNKTE + int(spalte)
@@ -117,7 +173,7 @@ func normale(x: float, z: float) -> Vector3:
 
 ## Wie steil es hier ist: 0 ist eben, 1 sind 45 Grad.
 func steigung(x: float, z: float) -> float:
-	return Vector2(hoehe(x + 1.0, z) - hoehe(x - 1.0, z), hoehe(x, z + 1.0) - hoehe(x, z - 1.0)).length() / 2.0
+	return Vector2(rasterhoehe(x + 1.0, z) - rasterhoehe(x - 1.0, z), rasterhoehe(x, z + 1.0) - rasterhoehe(x, z - 1.0)).length() / 2.0
 
 
 ## Wie dicht der Wald hier ist, von 0 (Wiese) bis 1 (tiefer Wald).
@@ -192,8 +248,9 @@ func _eingang_formen(eintrag: Dictionary) -> void:
 		_hoehen[i] = maxf(_hoehen[i], eintrag.hoehe + punkt.z)
 	for seite: float in [-1.0, 1.0]:
 		_offen[_nummer(mitte + tief + quer * seite - Vector2.ONE)] = true
-	_loecher[_nummer(mitte)] = true
-	_loecher[_nummer(mitte + tief * SCHRITT)] = true
+	for spalte in range(-RUHIG, RUHIG + 1):
+		for zeile in range(-RUHIG, RUHIG + 1):
+			_fest[_nummer(mitte + Vector2(spalte, zeile) * SCHRITT)] = true
 
 
 ## Wohin man vom Raumschiff aus zu Fuß kommt, ohne zu klettern. Ein Eintrag je Feld von 4 mal 4 Metern.
@@ -214,90 +271,94 @@ func erreichbar() -> Dictionary[Vector2i, bool]:
 	return da
 
 
-func _netz_bauen() -> void:
-	var punkte := PackedVector3Array()
-	var normalen := PackedVector3Array()
-	var farben := PackedColorArray()
-	punkte.resize(PUNKTE * PUNKTE)
-	normalen.resize(PUNKTE * PUNKTE)
-	farben.resize(PUNKTE * PUNKTE)
+## Verschiebt die Ecken und teilt jedes Feld in zwei Dreiecke.
+func _ecken_verteilen() -> void:
+	var zufall := RandomNumberGenerator.new()
+	zufall.seed = startzahl + 3
+	var ecken := PackedVector3Array()
+	ecken.resize(PUNKTE * PUNKTE)
 	for z in PUNKTE:
 		for x in PUNKTE:
 			var i := z * PUNKTE + x
-			var h := _hoehen[i]
+			var versatz := Vector2(zufall.randf_range(-UNRUHE, UNRUHE), zufall.randf_range(-UNRUHE, UNRUHE)) * SCHRITT
 			var ort := Vector2(x, z) * SCHRITT - Vector2.ONE * BREITE / 2.0
-			punkte[i] = Vector3(ort.x, h, ort.y)
-			var links := _hoehen[i - 1 if x > 0 else i]
-			var rechts := _hoehen[i + 1 if x < PUNKTE - 1 else i]
-			var vorn := _hoehen[i - PUNKTE if z > 0 else i]
-			var hinten := _hoehen[i + PUNKTE if z < PUNKTE - 1 else i]
-			var normale := Vector3(links - rechts, 2.0 * SCHRITT, vorn - hinten).normalized()
-			normalen[i] = normale
-			var sand := 1.0 - smoothstep(0.9, 2.3, h)
-			var fels := maxf(1.0 - smoothstep(0.72, 0.86, normale.y), smoothstep(22.0, 32.0, h))
-			farben[i] = Color(sand, walddichte(ort.x, ort.y), fels)
-	var index := PackedInt32Array()
-	index.resize(((PUNKTE - 1) * (PUNKTE - 1) - _offen.size()) * 6)
+			if x < 2 or z < 2 or x > PUNKTE - 3 or z > PUNKTE - 3 or _fest.has(i):
+				ecken[i] = Vector3(ort.x, _hoehen[i], ort.y)
+			else:
+				ort += versatz
+				ecken[i] = Vector3(ort.x, rasterhoehe(ort.x, ort.y), ort.y)
+	_teilung.resize(PUNKTE * PUNKTE)
+	for z in PUNKTE - 1:
+		for x in PUNKTE - 1:
+			var i := z * PUNKTE + x
+			_teilung[i] = 0 if _fest.has(i) else _teilen(ecken[i], ecken[i + 1], ecken[i + PUNKTE], ecken[i + PUNKTE + 1])
+	_ecken = ecken
+
+
+## Die kürzere Kante gibt die schöneren Dreiecke. Ist das Viereck eingedellt, geht nur eine der beiden.
+static func _teilen(a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> int:
+	if minf(_flaeche(a, b, c), _flaeche(b, d, c)) < 0.15:
+		return 1
+	if minf(_flaeche(a, b, d), _flaeche(a, d, c)) < 0.15:
+		return 0
+	return 0 if b.distance_squared_to(c) < a.distance_squared_to(d) else 1
+
+
+## Doppelte Fläche von oben gesehen. Negativ heißt: falsch herum.
+static func _flaeche(a: Vector3, b: Vector3, c: Vector3) -> float:
+	return (b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x)
+
+
+## Jedes Dreieck hat drei eigene Ecken. So hat es eine eigene Farbe, und nie sehen zwei nebeneinander aus wie ein Viereck.
+func _netz_bauen() -> void:
+	var anzahl := ((PUNKTE - 1) * (PUNKTE - 1) - _offen.size()) * 6
+	var punkte := PackedVector3Array()
+	var normalen := PackedVector3Array()
+	var farben := PackedColorArray()
+	punkte.resize(anzahl)
+	normalen.resize(anzahl)
+	farben.resize(anzahl)
+	var wald := PackedFloat32Array()
+	wald.resize(PUNKTE * PUNKTE)
+	for i in _ecken.size():
+		wald[i] = walddichte(_ecken[i].x, _ecken[i].z)
+	var zufall := RandomNumberGenerator.new()
+	zufall.seed = startzahl + 4
 	var n := 0
 	for z in PUNKTE - 1:
 		for x in PUNKTE - 1:
 			var i := z * PUNKTE + x
 			if _offen.has(i):
 				continue
-			for ecke: int in [i, i + 1, i + PUNKTE, i + 1, i + PUNKTE + 1, i + PUNKTE]:
-				index[n] = ecke
-				n += 1
+			var ecken: PackedInt32Array = [i, i + 1, i + PUNKTE, i + 1, i + PUNKTE + 1, i + PUNKTE]
+			if _teilung[i] == 1:
+				ecken = [i, i + 1, i + PUNKTE + 1, i, i + PUNKTE + 1, i + PUNKTE]
+			for ab: int in [0, 3]:
+				var a := _ecken[ecken[ab]]
+				var b := _ecken[ecken[ab + 1]]
+				var c := _ecken[ecken[ab + 2]]
+				var normale := (c - a).cross(b - a).normalized()
+				var h := (a.y + b.y + c.y) / 3.0
+				var fels := maxf(1.0 - smoothstep(0.72, 0.86, normale.y), smoothstep(22.0, 32.0, h))
+				var farbe := Color(1.0 - smoothstep(0.9, 2.3, h), (wald[ecken[ab]] + wald[ecken[ab + 1]] + wald[ecken[ab + 2]]) / 3.0, fels, zufall.randf())
+				punkte[n] = a
+				punkte[n + 1] = b
+				punkte[n + 2] = c
+				for k in 3:
+					normalen[n + k] = normale
+					farben[n + k] = farbe
+				n += 3
 	var felder := []
 	felder.resize(Mesh.ARRAY_MAX)
 	felder[Mesh.ARRAY_VERTEX] = punkte
 	felder[Mesh.ARRAY_NORMAL] = normalen
 	felder[Mesh.ARRAY_COLOR] = farben
-	felder[Mesh.ARRAY_INDEX] = index
 	var netz := ArrayMesh.new()
 	netz.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, felder)
 	$Netz.mesh = netz
-
-
-func _kollision_bauen() -> void:
-	# Die Höhenform hat immer einen Meter Abstand zwischen den Punkten. Deshalb wird sie
-	# auf das Doppelte vergrößert, und die Höhen werden vorher halbiert.
-	var form := HeightMapShape3D.new()
-	form.map_width = PUNKTE
-	form.map_depth = PUNKTE
-	var halbe := PackedFloat32Array()
-	halbe.resize(_hoehen.size())
-	for i in _hoehen.size():
-		halbe[i] = _hoehen[i] / SCHRITT
-	# NAN heißt: Hier ist ein Loch. Das betrifft immer alle Dreiecke rund um den Punkt.
-	for i in _loecher:
-		halbe[i] = NAN
-	form.map_data = halbe
-	$Kollision.shape = form
-	$Kollision.scale = Vector3.ONE * SCHRITT
-	_rand_schliessen()
-
-
-## Das Loch in der Höhenform ist größer als das im Netz. Was dazwischen liegt, kommt hier als eigene Kollision dazu.
-func _rand_schliessen() -> void:
-	var flaechen := PackedVector3Array()
-	var fertig: Dictionary[int, bool] = _offen.duplicate()
-	for loch in _loecher:
-		for feld: int in [loch, loch - 1, loch - PUNKTE, loch - PUNKTE - 1]:
-			if fertig.has(feld):
-				continue
-			fertig[feld] = true
-			for dreieck: Array in [[feld, feld + 1, feld + PUNKTE], [feld + 1, feld + PUNKTE + 1, feld + PUNKTE]]:
-				if not dreieck.any(func(ecke: int) -> bool: return _loecher.has(ecke)):
-					continue
-				for ecke: int in dreieck:
-					flaechen.append(Vector3(ecke % PUNKTE * SCHRITT - BREITE / 2.0, _hoehen[ecke], ecke / PUNKTE * SCHRITT - BREITE / 2.0))
-	if flaechen.is_empty():
-		return
 	var form := ConcavePolygonShape3D.new()
-	form.set_faces(flaechen)
-	var rand := CollisionShape3D.new()
-	rand.shape = form
-	add_child(rand)
+	form.set_faces(punkte)
+	$Kollision.shape = form
 
 
 func _wasser_bauen() -> void:

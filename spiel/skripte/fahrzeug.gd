@@ -67,7 +67,7 @@ func _ready() -> void:
 	_anbauten_zeigen()
 
 
-## Jede Stufe vom stärkeren Motor sieht man am Auspuff.
+## Jede Stufe vom stärkeren Motor sieht man an einer Energiezelle hinter der Kanzel.
 func _anbauten_zeigen() -> void:
 	Anbauten.auffrischen(self, "Fahrzeug", spieler.verbesserungen.stufen)
 
