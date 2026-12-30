@@ -98,6 +98,7 @@ Ein gerader Gang führt vom Heck bis ins Cockpit. Zwei orange Streifen am Boden 
 - Jeder Sitz und jedes Bett hat Gurte, sie sehen überall gleich aus.
 - Türen öffnen nie von selbst. Jede geht mit E auf und zu.
 - Nichts geht durch eine Wand, und nichts schwebt. `werkzeuge/durchdringung.py` sucht Stellen, an denen Möbel in Wand, Boden oder Decke stecken.
+- Ein Brett an der Wand hängt an zwei Winkeln mit Schrauben (`bord` in `werkzeuge/schiff.py`). Was darauf steht, steht auf dem Brett, und eine dünne Reling hält es beim Start fest.
 
 ### Tasten und Bildschirme auf der Brücke
 - Tasten liegen flach in einer Platte: im Pult, in der Tafel an der Decke und an den zwei Arbeitsplätzen an den Seiten. Bildschirme stehen nie auf Bildschirmen.

@@ -14,10 +14,10 @@ import sys
 import numpy as np
 
 from formen import drehmatrix
-from schiff import PLATZ_SCHRANK, PLATZ_TUER, PLATZ_WERKBANK
+from schiff import PLATZ_SCHRANK, PLATZ_SITZ, PLATZ_TUER, PLATZ_WERKBANK
 
 # Diese Möbel sind eigene Modelle und stehen im Schiff an diesen Plätzen (Drehung und Ort).
-EINZELN = {"werkbank": PLATZ_WERKBANK, "kleiderschrank": PLATZ_SCHRANK, "schrankanzug": PLATZ_SCHRANK, "innen_tuer": PLATZ_TUER, **{f"schleuse_{o}_{s}": (0, (0, 0, 0)) for o in ("innen", "aussen") for s in ("rechts", "links", "rechts_innen", "links_innen")}}
+EINZELN = {"werkbank": PLATZ_WERKBANK, "pilotensitz": PLATZ_SITZ, "kleiderschrank": PLATZ_SCHRANK, "schrankanzug": PLATZ_SCHRANK, "innen_tuer": PLATZ_TUER, **{f"schleuse_{o}_{s}": (0, (0, 0, 0)) for o in ("innen", "aussen") for s in ("rechts", "links", "rechts_innen", "links_innen")}}
 # Näher als so viele Meter dürfen sich zwei gleich gerichtete Flächen nicht kommen.
 ABSTAND = 0.004
 # Kleinere Überdeckungen in Quadratmetern sieht man nicht.

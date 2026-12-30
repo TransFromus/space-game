@@ -626,6 +626,38 @@ def vorhang(r, x, y, z, farbe, falten=7):
         r.viereck(q, ton, zu=(stellen[i], 1, z + 9))
 
 
+def bord(r, x, y, buecher):
+    """Ein Brett an der Wand mit Büchern darauf. Zwei Winkel tragen es, mit je zwei Schrauben an der Wand fest.
+
+    buecher sind Farbe, Dicke und Höhe. Sie lehnen links an der Seitenwand, eine Stütze hält sie. Bei z = 0,003 beginnt die Wand."""
+    links, rechts = x
+    oben, wand = y + 0.025, 0.003
+    r.kasten(x, (y, oben), (-0.2, wand), HOLZ, 0.006, "x- z+")
+    for mitte in (links + 0.1, rechts - 0.07):
+        breit = (mitte - 0.015, mitte + 0.015)
+        r.kasten(breit, (y - 0.135, y), (-0.011, wand), STAHL, 0.003, "y+ z+")
+        r.kasten(breit, (y - 0.011, y), (-0.17, -0.011), STAHL, 0.003, "y+ z+")
+        r.rohr([(mitte, y - 0.105, -0.009), (mitte, y - 0.009, -0.13)], 0.0065, STAHL, 6)
+        for hoch in (0.122, 0.035):
+            r.zylinder((mitte, y - hoch, -0.016), 0.007, 0.006, TINTE_RAND, 6, 0.002, achse="z")
+    # Eine dünne Reling, damit beim Start nichts herunterfällt
+    r.rohr([(links, oben + 0.034, -0.192), (rechts - 0.012, oben + 0.034, -0.192)], 0.005, STAHL, 6)
+    r.zylinder((rechts - 0.012, oben, -0.192), 0.006, 0.042, STAHL, 6, 0.001)
+    hier = links + 0.004
+    for farbe, dicke, hoehe in buecher:
+        # Der Rücken zeigt ins Zimmer. Oben läuft ein heller Streifen darum.
+        streifen = PAPIER if farbe != PAPIER else SIGNAL
+        for u, o, ton, ohne in ((0, 0.7, farbe, "y- y+"), (0.7, 0.8, streifen, "y- y+"), (0.8, 1, farbe, "y-")):
+            r.kasten((hier, hier + dicke), (oben + u * hoehe, oben + o * hoehe), (-0.18, -0.07), ton, 0.004, ohne)
+        hier += dicke + 0.002
+    r.kasten((hier, hier + 0.005), (oben, oben + 0.1), (-0.17, -0.08), STAHL, 0.001, "y-")
+    r.kasten((hier + 0.005, hier + 0.06), (oben, oben + 0.005), (-0.17, -0.08), STAHL, 0.001, "y- x-")
+    # Daneben liegen zwei übereinander.
+    quer = (rechts - 0.215, rechts - 0.045)
+    r.kasten(quer, (oben, oben + 0.032), (-0.178, -0.058), buecher[-1][0], 0.004, "y-")
+    r.kasten((-0.075, 0.075), (0, 0.026), (-0.052, 0.052), buecher[0][0], 0.004, "y-", (drehmatrix("y", 9), np.array([sum(quer) / 2, oben + 0.032, -0.118])))
+
+
 def kojen(decke=LUFT_TIEF, stoff=SIGNAL_DUNKEL, kreis=K_KISSEN):
     """Zwei Betten übereinander in einer Nische, 2,1 m lang, mit Vorhang, Leiter und einer Lampe über jedem Kopfkissen.
 
@@ -656,14 +688,9 @@ def kojen(decke=LUFT_TIEF, stoff=SIGNAL_DUNKEL, kreis=K_KISSEN):
         r.kasten((0.94, 1.0), (oben - 0.012, oben), (-0.6, -0.3), WARM, 0, "y+", leuchten=(2.6, 0))
         r.licht((0.95, oben - 0.03, -0.45), 0.42, 0, (0.03, 0, 0.25), (-0.4, -1, 0))
         r.kreis = None
-        # Kleines Bord mit Büchern. Es reicht bis an die Wand, oben ist sie schräg.
-        r.kasten((-0.95, -0.35), (y + 0.55, y + 0.575), (-0.2, 0) if k == 0 else (-0.32, -0.015), HOLZ, 0.006, "z+")
-        x = -0.92
-        for ton in (SIGNAL, PAPIER, LUFT_TIEF, MOOS, TINTE_RAND)[k:]:
-            b = wuerfel.uniform(0.025, 0.045)
-            h = wuerfel.uniform(0.13, 0.19 if k == 0 else 0.16)
-            r.kasten((x, x + b), (y + 0.575, y + 0.575 + h), (-0.18, -0.07) if k == 0 else (-0.31, -0.2), ton, 0.004, "y-")
-            x += b + 0.004
+        # Das Bord hängt am Fußende in der Ecke. Unten hört es vor dem Fensterrahmen auf, oben sitzt es unter der schrägen Wand.
+        toene = (SIGNAL, PAPIER, LUFT_TIEF, MOOS, TINTE_RAND)[k:]
+        bord(r, (-1.01, -0.5 if k == 0 else -0.42), y + (0.55 if k == 0 else 0.38), [(ton, wuerfel.uniform(0.025, 0.045), wuerfel.uniform(0.13, 0.19 if k == 0 else 0.16)) for ton in toene])
     r.zylinder((-1.01, 1.24, t + 0.01), 0.012, 2.02, STAHL, 6, 0.001, achse="x")
     vorhang(r, (-0.98, -0.5), (0.505, 1.235), t + 0.01, stoff)
     # Leiter am Fußende
@@ -733,10 +760,15 @@ def toilette():
     return r
 
 
-def sitz(farbe=SIGNAL_DUNKEL):
-    """Ein Pilotensitz. Nullpunkt ist die Mitte des Fußes. Die Gurte sind eigene Modelle (gurt_sitz)."""
+def sitz(farbe=SIGNAL_DUNKEL, auf_schiene=False):
+    """Ein Sitz auf der Brücke. Nullpunkt ist der Boden unter seiner Mitte. Die Gurte sind eigene Modelle (gurt_sitz).
+
+    An den Seiten steht er auf einem runden Fuß, der Pilotensitz auf einem Schlitten (sitzschiene)."""
     r = Raum()
-    r.drehkoerper([(0, 0), (0.26, 0), (0.26, 0.03), (0.09, 0.06), (0.09, 0.36), (0.18, 0.4), (0, 0.4)], (0, 0, 0), [TINTE_RAND] * 3 + [STAHL] + [TINTE_RAND] * 2, 10)
+    if auf_schiene:
+        schlitten(r)
+    else:
+        r.drehkoerper([(0, 0), (0.26, 0), (0.26, 0.03), (0.09, 0.06), (0.09, 0.36), (0.18, 0.4), (0, 0.4)], (0, 0, 0), [TINTE_RAND] * 3 + [STAHL] + [TINTE_RAND] * 2, 10)
     r.kasten((-0.29, 0.29), (0.38, 0.45), (-0.3, 0.28), TINTE_RAND, 0.02)
     r.kasten((-0.27, 0.27), (0.45, 0.55), (-0.32, 0.22), STOFF, 0.035, "y-")
     lehne = SITZLEHNE
@@ -756,6 +788,50 @@ def sitz(farbe=SIGNAL_DUNKEL):
 
 # Wie schräg die Lehne des Pilotensitzes steht
 SITZLEHNE = (drehmatrix("x", 10), np.array([0, 0.5, 0.24]))
+
+# Der Pilotensitz fährt auf zwei Schienen vor und zurück. Dieselben drei Stellen stehen in spiel/skripte/pilotensitz.gd.
+SITZ_VORN, SITZ_NORMAL, SITZ_HINTEN = -12.8, -12.6, -12.15
+PLATZ_SITZ = (0, (0, 0, SITZ_NORMAL))
+# Wie weit die Schienen neben der Mitte liegen, und von wo bis wo der Schlitten unter dem Sitz reicht
+SPUR, SCHLITTEN = 0.17, (-0.22, 0.24)
+
+
+def schlitten(r):
+    """Worauf der Pilotensitz fährt: vier Schuhe, die um die Schienen greifen, darauf eine Platte mit der Säule."""
+    for s in (-1, 1):
+        for z in (SCHLITTEN[0] + 0.07, SCHLITTEN[1] - 0.07):
+            r.kasten((s * SPUR - 0.042, s * SPUR + 0.042), (0.038, 0.058), (z - 0.055, z + 0.055), STAHL, 0.004, "y+")
+            for k in (-1, 1):
+                r.kasten(sorted((s * SPUR + k * 0.028, s * SPUR + k * 0.042)), (0.014, 0.038), (z - 0.055, z + 0.055), STAHL, 0.003, "y+")
+    r.kasten((-0.25, 0.25), (0.058, 0.082), SCHLITTEN, TINTE_RAND, 0.01)
+    r.drehkoerper([(0.13, 0.082), (0.09, 0.11), (0.09, 0.36), (0.18, 0.4), (0, 0.4)], (0, 0, 0), [TINTE_RAND, STAHL, TINTE_RAND, TINTE_RAND], 10)
+    # Vorn unter dem Polster der Griff, mit dem man ihn löst
+    r.rohr([(-0.15, 0.36, -0.2), (-0.15, 0.355, -0.35), (0.15, 0.355, -0.35), (0.15, 0.36, -0.2)], 0.009, STAHL, 6)
+    r.zylinder((-0.08, 0.355, -0.35), 0.018, 0.16, SIGNAL, 8, 0.005, achse="x")
+
+
+def sitzschiene():
+    """Die zwei Schienen am Boden, an jedem Ende mit einem Anschlag. Dazwischen liegt eine Leiste mit Zähnen, in die der Sitz einrastet.
+
+    Nullpunkt ist der Boden, wo der Sitz normalerweise steht."""
+    r = Raum()
+    # Bis hierher kommt der Schlitten, dahinter ist ein Zentimeter Luft.
+    vorn, hinten = SITZ_VORN - SITZ_NORMAL + SCHLITTEN[0] - 0.01, SITZ_HINTEN - SITZ_NORMAL + SCHLITTEN[1] + 0.01
+    lang = (vorn - 0.04, hinten + 0.04)
+    for s in (-1, 1):
+        x = s * SPUR
+        r.kasten((x - 0.05, x + 0.05), (0, 0.008), lang, TINTE_RAND, 0.003, "y-")
+        r.kasten((x - 0.01, x + 0.01), (0.008, 0.024), lang, TINTE_RAND, 0, "y- y+")
+        r.kasten((x - 0.022, x + 0.022), (0.024, 0.034), lang, STAHL, 0.003)
+        for z in ((vorn - 0.05, vorn), (hinten, hinten + 0.05)):
+            r.kasten((x - 0.034, x + 0.034), (0, 0.066), z, SIGNAL, 0.01, "y-")
+    r.kasten((-0.02, 0.02), (0, 0.012), (vorn + 0.02, hinten - 0.02), TINTE, 0.002, "y-")
+    for z in np.arange(vorn + 0.05, hinten - 0.03, 0.05):
+        r.kasten((-0.014, 0.014), (0.012, 0.02), (z - 0.009, z + 0.009), STAHL, 0.002, "y-")
+    for z in (vorn + 0.05, (vorn + hinten) / 2, hinten - 0.05):
+        for s in (-1, 1):
+            r.kasten(sorted((s * 0.02, s * (SPUR - 0.05))), (0, 0.007), (z - 0.03, z + 0.03), TINTE_RAND, 0.002, "y- x- x+")
+    return r
 
 
 # --- Gurte ------------------------------------------------------------------------------------------------------
@@ -921,7 +997,8 @@ def pult():
     r.licht(versetzen(np.array([0, 0.08, 0]), l), 0.3, 1, (0.3, 0, 0.3), ABLAGE[0] @ [0, 1.0, 0])
     for x, z, b, h in TASTENPLATTEN:
         r.kasten((-b, b), (0, 0.006), (-h, h), TINTE, 0.004, "y-", ablage(x, 0, z))
-    # Links zwei Kippschalter und der Hebel fürs Tempo, rechts der Drehregler: die festen Platten mit Schlitz und Skala
+    # Links zwei Kippschalter und der Hebel fürs Tempo, rechts der Drehregler: die festen Platten mit Schlitz und Skala.
+    # Die kleinen Lampen daneben macht das Spiel (spiel/skripte/bedienpult.gd).
     for x in KIPPSCHALTER:
         l = ablage(x, 0, REIHE)
         r.kasten((-0.045, 0.045), (0, 0.012), (-0.06, 0.06), STAHL, 0.005, "y-", l)
@@ -931,13 +1008,10 @@ def pult():
     for k in range(3):
         w = np.radians(-50 + k * 50)
         x, z = np.sin(w) * 0.064, -np.cos(w) * 0.064
-        r.kasten((x - 0.006, x + 0.006), (0.012, 0.018), (z - 0.006, z + 0.006), PAPIER, 0, "y-", l, (0.5 + k * 0.4, 0))
+        r.kasten((x - 0.006, x + 0.006), (0.012, 0.018), (z - 0.006, z + 0.006), PAPIER, 0, "y-", l)
     l = ablage(SCHUBHEBEL, 0, REIHE)
     r.kasten((-0.06, 0.06), (0, 0.02), (-0.11, 0.11), STAHL, 0.006, "y-", l)
     r.kasten((-0.012, 0.012), (0.02, 0.026), (-0.09, 0.09), TINTE, 0, "y-", l)
-    for k in range(3):
-        for s in (-1, 1):
-            r.kasten(sorted((s * 0.026, s * 0.048)), (0.02, 0.026), (0.06 - k * 0.06 - 0.005, 0.06 - k * 0.06 + 0.005), (LUFT, PAPIER, SIGNAL)[k], 0, "y-", l)
     # Die Säule des Steuerhorns. Das Horn selbst ist ein eigenes Modell, damit es sich beim Fliegen bewegt.
     r.rohr([(0, 0.5, 0.42), (0, 0.62, 0.62), (0, 0.84, 0.72)], 0.03, TINTE_RAND)
     # Die Kollision folgt der schrägen Platte, sonst käme der Blick eines Stehenden nicht bis zu den Tasten.
@@ -1255,7 +1329,7 @@ def einrichtung():
     r.einfuegen(haken(), 180, (1.6, 0, -8.175))
     # Brücke
     r.einfuegen(pult(), 0, (0, 0, BUG + 0.02))
-    r.einfuegen(sitz(SIGNAL), 0, (0, 0, -12.6))
+    r.einfuegen(sitzschiene(), *PLATZ_SITZ)
     for s, drehung in ((-1, LINKS), (1, RECHTS)):
         r.einfuegen(station(), drehung, (s * (SCHMAL - 0.028), 0, -12.62))
         r.einfuegen(sitz(), drehung - s * 14, (s * 1.28, 0, -12.45))
@@ -1755,6 +1829,43 @@ schrank = PackedByteArray("{zahlen(schrank)}")
     print(f"innenlicht: {len(licht)} Orte, {int(frei.sum())} davon frei")
 
 
+# Der Pilotensitz fährt im Spiel, deshalb liegt sein weicher Schatten nicht im Boden, sondern auf einem eigenen Blatt darüber.
+# Alle SCHATTENSCHRITT Meter wird gemessen, wie viel Licht dort mit und ohne Sitz ankommt. Höher als das Blatt sind nur die Anschläge.
+SCHATTENSCHRITT, SCHATTENZAHL, SCHATTENHOEHE = 0.05, (17, 20), 0.038
+
+
+def sitzschatten_orte():
+    """Die Punkte des Blatts, von der Mitte des Sitzes aus gemessen."""
+    x, z = (np.arange(-n, n + 1) * SCHATTENSCHRITT for n in SCHATTENZAHL)
+    return np.stack([np.repeat(x, len(z)), np.full(len(x) * len(z), SCHATTENHOEHE), np.tile(z, len(x))], 1)
+
+
+def sitzschatten_speichern(ohne, mit):
+    """ohne und mit sind das Licht an diesen Punkten, ohne den Sitz und mit ihm, und ob der Punkt dabei frei ist."""
+    form = [2 * n + 1 for n in SCHATTENZAHL]
+    # Der letzte Wert ist der Himmel, davor stehen die Lampen aller Stromkreise.
+    hell = [(licht[:, 0, :-1].sum(1) + licht[:, 0, -1] * 0.7).reshape(form) for licht, _ in (ohne, mit)]
+    rest = np.where(mit[1].reshape(form), hell[1] / np.maximum(hell[0], 1e-6), 0.0)
+    # Wo ein Anschlag der Schiene steht, zählt der Punkt daneben, der von der Mitte weiter weg ist.
+    for i, k in np.argwhere(~ohne[1].reshape(form)):
+        rest[i, k] = rest[i, k - 2 if k < form[1] // 2 else k + 2]
+    am_rand = np.ones(form, bool)
+    am_rand[2:-2, 2:-2] = False
+    rest = np.clip(rest / np.median(rest[am_rand]), 0, 1)
+    for achse in (0, 1):
+        breit = np.pad(rest, [(1, 1) if a == achse else (0, 0) for a in (0, 1)], mode="edge")
+        rest = (np.take(breit, range(form[achse]), achse) + 2 * rest + np.take(breit, range(2, form[achse] + 2), achse)) / 4
+    # Zum Rand hin läuft er ganz aus, sonst sähe man das Ende des Blatts.
+    weit = np.maximum(*np.meshgrid(*(np.abs(np.linspace(-1, 1, n)) for n in form), indexing="ij"))
+    rest = 1 - (1 - rest) * np.clip((1 - weit) / 0.25, 0, 1)
+    ort = sitzschatten_orte().reshape(*form, 3)
+    a, b, c, d = (tuple(np.s_[i:n - 1 + i] for i, n in zip(ecke, form)) for ecke in ((0, 0), (0, 1), (1, 1), (1, 0)))
+    ecken, werte = (np.concatenate([np.stack([x[a], x[b], x[c]], 2).reshape(-1, 3, x.shape[2]), np.stack([x[a], x[c], x[d]], 2).reshape(-1, 3, x.shape[2])]) for x in (ort, rest[..., None]))
+    sichtbar = werte.min((1, 2)) < 0.995
+    ecken, werte = ecken[sichtbar], werte[sichtbar]
+    speichern("sitzschatten", (ecken, np.concatenate([np.ones(ecken.shape), werte], 2), np.zeros((len(ecken), 3, 2)), "bodenschatten"))
+
+
 def schrank_backen(innen, moebel, draussen, zu, backen_innen):
     """Der Kleiderschrank bekommt sein Licht bei offenen Türen, denn nur dann sieht man hinein.
 
@@ -1810,22 +1921,26 @@ def alles_bauen(strahlen):
     # das Licht von der anderen Seite weg (BEREICHE).
     einzeln = [hinein(werkbank(), *PLATZ_WERKBANK), hinein(kleiderschrank(), *PLATZ_SCHRANK)]
     einzeln += [hinein(Raum().einfuegen(schranktuer(s), 0, (-s * 0.6, 0, -0.52)), *PLATZ_SCHRANK) for s in (1, -1)]
-    fertig, licht, frei = backen_innen([innen, moebel, *einzeln], [draussen], 3, gitterorte())
+    gitter, unterm_sitz = gitterorte(), sitzschatten_orte() + PLATZ_SITZ[1]
+    fertig, licht, frei = backen_innen([innen, moebel, *einzeln], [draussen], 3, np.concatenate([gitter, unterm_sitz]))
     speichern("innen_huelle", *nach_bereichen(fertig[0]), fensterglas())
     fest_moebel, fest_werkbank = fertig[1], heraus(fertig[2], *PLATZ_WERKBANK)
+    licht, frei, ohne_sitz = licht[:len(gitter)], frei[:len(gitter)], (licht[len(gitter):], frei[len(gitter):])
     gitter_speichern(licht, frei, schrank_backen(innen, moebel, draussen, fertig[4:6], backen_innen))
 
     # Alles, was sich bewegt oder keinen Schatten auf die Wand dahinter werfen soll, bekommt sein Licht erst danach.
     klappen = [hinein(tuer(), *PLATZ_TUER), hinein(steuerhorn(), *PLATZ_HORN), rohre(), hinein(werkzeugwand(), *PLATZ_WERKBANK), *innentueren]
-    fuers_cockpit = cockpitteile()
-    fertig = backen_innen([*klappen, *fuers_cockpit, innen, moebel], [draussen], 1, strahlen=min(strahlen, 64))
+    fuers_cockpit = [hinein(sitz(SIGNAL, True), *PLATZ_SITZ), *cockpitteile()]
+    fertig, *mit_sitz = backen_innen([*klappen, *fuers_cockpit, innen, moebel], [draussen], 1, unterm_sitz, min(strahlen, 64))
     speichern("innen_tuer", *[heraus(x, *PLATZ_TUER) for x in nach_bereichen(fertig[0])])
     speichern("steuerhorn", (*heraus(fertig[1], *PLATZ_HORN), "innen_bruecke"))
     speichern("innen_einrichtung", *nach_bereichen(zusammen(fest_moebel, fertig[2])))
     speichern("werkbank", (*zusammen(fest_werkbank, heraus(fertig[3], *PLATZ_WERKBANK)), "innen"))
     for seite, ergebnis, glas in zip(("rechts", "links"), fertig[4:], glaeser):
         speichern(f"schleuse_innen_{seite}", *nach_bereichen(ergebnis), glas)
-    cockpitteile_speichern(fertig[6:6 + len(fuers_cockpit)])
+    speichern("pilotensitz", (*heraus(fertig[6], *PLATZ_SITZ), "innen_bruecke"))
+    sitzschatten_speichern(ohne_sitz, mit_sitz)
+    cockpitteile_speichern(fertig[7:6 + len(fuers_cockpit)])
     # Die äußere Tür gehört von innen zur Schleuse und von außen zum Rumpf. Beide Seiten sind eigene Modelle.
     drinnen = backen_innen([*tueren_drinnen, innen], [haut, *tueren_draussen], 1, strahlen=min(strahlen, 64))
     draussen_ = backen([*tueren_draussen, haut], [innen, *tueren_drinnen], haut.lampen, min(strahlen, 64), runden=1, boden=-0.75, feinheit=1)
