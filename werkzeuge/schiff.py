@@ -4,6 +4,8 @@ Alles ist selbst gemacht. In der Lobby und auf dem Planeten stehen dieselben Rä
 mit derselben Außenhaut.
 
 Aufruf: python3 schiff.py [grob]      Mit "grob" geht es schneller, dafür ist das Licht fleckig.
+        python3 schiff.py gurte       nur die Gurte
+        python3 schiff.py schatten    nur die einfachen Formen, mit denen das Schiff Schatten wirft
 
 Vorne ist -z, der Boden liegt bei y = 0, alle Maße in Metern. Ein gerader Gang führt von der Luke bis zur Brücke:
   Schleuse             z  4.6 bis   2.5   eine schmale, leere Kammer nur für den Druckausgleich
@@ -22,7 +24,7 @@ import numpy as np
 
 from formen import (
     BLECH, HOLZ, HOLZ_HELL, LUFT, LUFT_TIEF, MOOS, MOOS_TIEF, PAPIER, PAPIER_MATT, SIGNAL, SIGNAL_DUNKEL, RUMPF, RUMPF_HELL, RUMPF_TIEF, STAHL, STOFF,
-    HELLSTES, TINTE, TINTE_HELL, TINTE_RAND, ZIEL, Bau, Stromkreise, abgewetzt, backen, drehmatrix, farbwert, lampe, normalen, speichern, versetzen, wuerfel,
+    HELLSTES, TINTE, TINTE_HELL, TINTE_RAND, ZIEL, Bau, Stromkreise, abgewetzt, backen, drehmatrix, farbwert, lampe, normalen, nur_schatten, speichern, versetzen, wuerfel,
 )
 
 # Innen: halbe Breite hinten und auf der Brücke. Ab der Höhe KNICK wird die Wand schräg.
@@ -1778,6 +1780,12 @@ def schrank_backen(innen, moebel, draussen, zu, backen_innen):
     return np.stack([licht[:6].mean(0), licht[6:].mean(0)])
 
 
+def schatten_bauen():
+    """Was am Schiff feststeht, noch einmal in einfacher Form. Nur damit wirft es im Spiel Schatten."""
+    nur_schatten("schatten_innen", huelle(), einrichtung(), rohre(), hinein(werkbank(), *PLATZ_WERKBANK), hinein(werkzeugwand(), *PLATZ_WERKBANK))
+    nur_schatten("schatten_rumpf", rumpf())
+
+
 def alles_bauen(strahlen):
     from cockpit import cockpitteile, cockpitteile_speichern
 
@@ -1826,6 +1834,7 @@ def alles_bauen(strahlen):
         speichern(f"schleuse_aussen_{seite}", von_aussen)
 
     gurte_bauen(min(strahlen, 64))
+    schatten_bauen()
     fest = Raum()
     for z in (innen, moebel):
         fest.einfuegen(z.fest)
@@ -1846,9 +1855,11 @@ def alles_bauen(strahlen):
 
 if __name__ == "__main__":
     # cockpit.py benutzt dieses Skript als Modul. Beide sollen dieselben Klassen kennen.
-    from schiff import alles_bauen, gurte_bauen
+    from schiff import alles_bauen, gurte_bauen, schatten_bauen
 
     if "gurte" in sys.argv:
         gurte_bauen(64)
+    elif "schatten" in sys.argv:
+        schatten_bauen()
     else:
         alles_bauen(24 if "grob" in sys.argv else 192)

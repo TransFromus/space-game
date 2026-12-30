@@ -45,6 +45,7 @@ var lueftung: bool = true
 var pilotengurt := Gurt.new("gurt_sitz_offen", "gurt_sitz_zu")
 var _rauschen: AudioStreamPlayer
 var _bilder: Array[MeshInstance3D] = []
+var _schatten: MeshInstance3D
 var _wirft_schatten: bool = false
 
 @onready var schleuse: Schleuse = $Schleuse
@@ -60,9 +61,11 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	_schatten = einfacher_schatten("schatten_innen", [$Raum/Huelle, $Raum/Einrichtung, $Werkbank/Bild])
 	# Bildschirme, Tasten und Schalter werfen nie einen Schatten.
 	_bilder.assign(find_children("*", "MeshInstance3D", true, false).filter(func(bild: MeshInstance3D) -> bool:
 			return bild.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF))
+	add_child(_schatten)
 	_schatten_stellen(false)
 	pilotengurt.position = PILOTENSITZ
 	add_child(pilotengurt)
@@ -96,6 +99,7 @@ func _process(delta: float) -> void:
 ## Von beiden Seiten, so bleibt auch an dünnen Wänden kein Spalt, durch den die Sonne käme.
 func _schatten_stellen(ja: bool) -> void:
 	_wirft_schatten = ja
+	_schatten.visible = ja
 	for bild in _bilder:
 		bild.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED if ja else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -122,6 +126,22 @@ static func fest_machen(koerper: CollisionObject3D, modell: String) -> void:
 	var form := CollisionShape3D.new()
 	form.shape = Modelle.netz(modell).create_trimesh_shape()
 	koerper.add_child(form)
+
+
+## Gibt eine Form zurück, die man nicht sieht und die statt dieser Modelle Schatten wirft. Sie hat dieselben Flächen, aber nicht
+## die vielen kleinen Dreiecke, in denen bei den Modellen das Licht steht (werkzeuge/schiff.py). Das spart der Grafikkarte viel Arbeit.
+static func einfacher_schatten(form: String, statt: Array[Node]) -> MeshInstance3D:
+	for knoten in statt:
+		for bild in Raumlicht.bilder(knoten):
+			bild.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var schatten := MeshInstance3D.new()
+	schatten.mesh = Modelle.netz(form)
+	schatten.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	# Von beiden Seiten, so bleibt auch an dünnen Stellen kein Spalt, durch den die Sonne käme.
+	var stoff := StandardMaterial3D.new()
+	stoff.cull_mode = BaseMaterial3D.CULL_DISABLED
+	schatten.material_override = stoff
+	return schatten
 
 
 static func auf_ebene_legen(knoten: Node) -> void:

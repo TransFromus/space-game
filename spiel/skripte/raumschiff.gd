@@ -48,9 +48,9 @@ func _ready() -> void:
 		var bild := MeshInstance3D.new()
 		bild.mesh = Modelle.netz(teil.modell)
 		einbau.add_child(bild)
-	# Die Außenhaut hält die Sonne von beiden Seiten ab. So bleibt auch an dünnen Stellen kein Spalt für das Licht.
-	for bild: MeshInstance3D in $Neigung/Rumpf/Huelle.find_children("*", "MeshInstance3D", true, false) + einbau.get_children():
+		# Auch die Teile halten die Sonne von beiden Seiten ab, wie die Außenhaut.
 		bild.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	$Neigung/Rumpf.add_child(Innenraum.einfacher_schatten("schatten_rumpf", [$Neigung/Rumpf/Huelle]))
 	for licht: Light3D in $Neigung/Scheinwerfer.get_children():
 		Innenraum.aussperren(licht)
 	if immer_heil:

@@ -68,8 +68,7 @@ func _ready() -> void:
 	raum.begehbar_machen()
 	raum.schleuse.verriegelt = true
 	_pult_stellen()
-	for bild: MeshInstance3D in $Aussenhaut.find_children("*", "MeshInstance3D", true, false):
-		bild.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	add_child(Innenraum.einfacher_schatten("schatten_rumpf", [$Aussenhaut]))
 	for eintrag in Planeten.LISTE:
 		_kugeln.append(_planet_bauen(eintrag))
 	_triebwerk = Klang.dauerton("triebwerk")

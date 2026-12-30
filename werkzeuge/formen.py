@@ -796,6 +796,13 @@ def speichern(name, *teile, ziel=ZIEL):
     schreiben(name, flaechen, ziel)
 
 
+def nur_schatten(name, *bauten, ziel=ZIEL):
+    """Eine Form, die nur Schatten wirft. Sie hat dieselben Flächen wie das sichtbare Modell, aber ohne die vielen kleinen Dreiecke,
+    die dort das eingerechnete Licht brauchen (feinheit in backen)."""
+    ecken = np.concatenate([b.alles()[0] for b in bauten])
+    schreiben(name, [("lack", ecken[normalen(ecken)[1] > 1e-10])], ziel)
+
+
 # Heller wird keine Stelle, wenn das Licht als ganze Zahl in der Datei steht. Dieselbe Zahl steht in spiel/shader/innenlicht.gdshaderinc.
 HELLSTES = 4.0
 
@@ -806,17 +813,23 @@ def schreiben(name, flaechen, ziel=ZIEL):
     UV hat zwei Werte pro Ecke. Sind es vier, landen die letzten beiden in UV2 (für die Höhlen, siehe hoehlen.py).
     Sind es mehr, kommen immer je zwei in ein weiteres UV. Godot macht aus UV3 bis UV8 die Felder CUSTOM0 bis CUSTOM2.
     Damit die Datei dabei klein bleibt, stehen Farben und Licht dann als ganze Zahlen darin, 65535 bedeutet beim Licht HELLSTES.
+    Kommen nach dem Material nur Ecken, stehen auch nur Ecken in der Datei (siehe nur_schatten).
     """
     bloecke, teile, zugriff, zahlen, material = [], [], [], [], []
-    for stoff, ecken, richtung, farben, licht in flaechen:
-        # Dunkle Farben brauchen feine Stufen. Deshalb stehen die Farben so in der Datei, wie der Bildschirm sie zählt.
-        farben = np.dstack([schirmwert(np.clip(farben[..., :3], 0, 1)), farben[..., 3]])
-        alles = np.concatenate([ecken, richtung, farben, licht], 2)
+    for stoff, ecken, *aussehen in flaechen:
+        alles = ecken
+        if aussehen:
+            # Dunkle Farben brauchen feine Stufen. Deshalb stehen die Farben so in der Datei, wie der Bildschirm sie zählt.
+            richtung, farben, licht = aussehen
+            farben = np.dstack([schirmwert(np.clip(farben[..., :3], 0, 1)), farben[..., 3]])
+            alles = np.concatenate([ecken, richtung, farben, licht], 2)
         alles = alles.reshape(-1, alles.shape[2]).astype("<f4")
         _, erste, index = np.unique(np.round(alles * 4096).astype(np.int64), axis=0, return_index=True, return_inverse=True)
         alles, index = alles[erste], index.ravel().astype("<u4")
         a, viele = len(zugriff), alles.shape[1] > 14
-        felder = {"POSITION": alles[:, 0:3], "NORMAL": alles[:, 3:6], "COLOR_0": alles[:, 6:10]}
+        felder = {"POSITION": alles[:, 0:3]}
+        if aussehen:
+            felder |= {"NORMAL": alles[:, 3:6], "COLOR_0": alles[:, 6:10]}
         for i in range(10, alles.shape[1], 2):
             felder[f"TEXCOORD_{(i - 10) // 2}"] = alles[:, i:i + 2] / (HELLSTES if viele else 1)
         if viele:
