@@ -80,6 +80,7 @@ func _ready() -> void:
 		lichter.fest_beleuchten(_taster[i], _taster[i].position + _taster[i].basis.y * 0.15)
 	for bild in Raumlicht.bilder(_taster[3]):
 		bild.layers = 1
+	lichter.verteilt.connect(_scheiben_beleuchten)
 	Druckanzeige.aufhaengen(self)
 	for ort in DUESEN:
 		_dampf.append(_duese_bauen(ort))
@@ -87,6 +88,17 @@ func _ready() -> void:
 	_zischen.volume_db = -9.0
 	add_child(_zischen)
 	stellen()
+
+
+## Die Fenster in der inneren Tür schimmern nur so hell, wie es im Lager und in der Schleuse gerade ist. Im Dunkeln sieht man sie nicht.
+func _scheiben_beleuchten() -> void:
+	var licht := Vector3.ZERO
+	for z: float in [INNEN - 0.3, INNEN + 0.3]:
+		licht += lichter.gitter.licht(Vector3(0, 1.6, z), lichter)[1] / 2.0
+	for blatt: Node3D in [$InnenRechts, $InnenLinks]:
+		for bild in Raumlicht.bilder(blatt):
+			bild.set_instance_shader_parameter("drinnen", 1.0)
+			bild.set_instance_shader_parameter("raumlicht", licht)
 
 
 func _duese_bauen(ort: Vector3) -> CPUParticles3D:
