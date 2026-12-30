@@ -8,10 +8,10 @@ signal gestellt(stufe: int)
 ## So heißt es in der Bildmitte, zum Beispiel "Scheinwerfer".
 @export var bezeichnung: String = ""
 ## Die Namen der Stufen, zum Beispiel "aus" und "an".
-@export var stufen: PackedStringArray = []
+@export var stufen: PackedStringArray
 ## Um diese Achse dreht sich das bewegliche Teil, und so steht es bei jeder Stufe, in Grad.
 @export var achse := Vector3.RIGHT
-@export var winkel: PackedFloat32Array = []
+@export var winkel: PackedFloat32Array
 @export var stufe: int = 0
 
 var _bewegung: Tween

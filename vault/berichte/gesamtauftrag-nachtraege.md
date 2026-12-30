@@ -81,6 +81,10 @@ Auftrag vom 29.12.2026. Vorheriger Bericht: [[kleiderschrank-editor]]
 - Draußen dauert ein Bild auf dem Testrechner ohne Grafikkarte 13 bis 22 % länger als vor dem Auftrag, im Weltraum ungefähr gleich lang. Das meiste davon ist der neue Boden. Er ist deshalb in Stücke geteilt, und nur was im Bild ist, wird gezeichnet. Alle Werte stehen in `docs/leistung.md`.
 - **60 Bilder pro Sekunde auf der RTX 2060 sind nicht nachgemessen**, denn hier gibt es keine Grafikkarte. Prüfen kann man es mit Einstellungen, „Bildrate anzeigen“.
 
+
+### Prüfung
+Alle Tests liefen am 30.12.2026 gegen die fertige Windows-Datei, gestartet mit Godot unter Linux. Unter Windows selbst ist sie nicht ausprobiert.
+
 ## 3. Bugs mit Ursache und Lösung
 
 | Bug | Ursache | Lösung |
@@ -100,6 +104,7 @@ Auftrag vom 29.12.2026. Vorheriger Bericht: [[kleiderschrank-editor]]
 | Toilette: Abstand zu Wand und Boden | Wandpaneele sind 2,5 cm dick, das war nicht eingerechnet | Becken und Spülkasten sitzen an Paneel und Boden |
 | Raumübergänge: Deckenbalken gingen durch Trennwände | Ein Balken über die ganze Länge | Ein Balken je Raum |
 | Boden: Parallelogramme an Strand und Klippen | Das Gelände war ein gleichmäßiges Raster aus 2-Meter-Feldern, alle in dieselbe Richtung geteilt. Zwei Dreiecke teilten sich eine Farbe und sahen zusammen wie ein Parallelogramm aus | Eckpunkte sind verschoben, die Teilung wechselt, jedes Dreieck hat eigene Farbe und eigenes Licht |
+| Nur in der Windows-Version: Schalter, Regler und Schubhebel im Cockpit reagierten nicht | Eine leere Liste als Vorgabe im Skript. Beim Bauen der Windows-Datei gingen dadurch die eingestellten Stufen verloren | Keine leere Vorgabe mehr. Die fertige Datei wird jetzt mit denselben Tests geprüft wie das Projekt |
 
 ## 4. Offene Punkte
 - Namen der zwei Persönlichkeiten und die Sätze von `geist_b` (Vorschlag von mir)
