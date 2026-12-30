@@ -17,11 +17,13 @@ void vertex() {
 }
 
 void fragment() {
+	vec2 waagrecht = dFdx(ort.xz);
+	vec2 senkrecht = dFdy(ort.xz);
 	if (length(ort.xz) > 329.0) {
 		discard;
 	}
 	// Von so weit oben sieht man keine Kiesel, nur Farbtöne.
-	vec3 farbe = bodenfarbe(je_ecke, je_dreieck, ecke, ort.xz, 1000.0);
+	vec3 farbe = bodenfarbe(je_ecke, je_dreieck, ecke, ort.xz, 1000.0, waagrecht, senkrecht);
 	ALBEDO = mix(meeresgrund, farbe, smoothstep(-1.6, 0.1, ort.y));
 	ROUGHNESS = 1.0;
 }

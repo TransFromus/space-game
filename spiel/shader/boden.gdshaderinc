@@ -29,18 +29,24 @@ float decken(float menge, float platz, float weichheit, float fern) {
 }
 
 /// je_ecke sind die weichen Anteile (Sand, Fels, Kies und wie weich), je_dreieck Wald und Zufall, ecke die erste Ecke des Dreiecks.
-vec3 bodenfarbe(vec4 je_ecke, vec2 je_dreieck, vec2 ecke, vec2 ort, float entfernung) {
+/// waagrecht und senkrecht sagen, wie weit es bis zum nächsten Bildpunkt ist (dFdx und dFdy von ort).
+vec3 bodenfarbe(vec4 je_ecke, vec2 je_dreieck, vec2 ecke, vec2 ort, float entfernung, vec2 waagrecht, vec2 senkrecht) {
 	float z = je_dreieck.y;
 	float weit = 0.5 + 0.5 * sin(ecke.x * 0.09 + 1.7 * sin(ecke.y * 0.06)) * sin(ecke.y * 0.08);
 	vec3 farbe = mix(wiese, wiese_trocken, clamp(weit * 0.7 + z * 0.3 - 0.1, 0.0, 1.0));
 	farbe = mix(farbe, wald, smoothstep(0.3, 0.7, je_dreieck.x + (z - 0.5) * 0.3));
 	farbe *= 0.91 + 0.18 * z;
 
-	float bogen = texture(muster, ort / 31.0).r - 0.5;
-	vec2 fein = texture(muster, ort.yx / 7.3 + 0.37).rg;
-	vec2 stein = texture(muster, ort / 5.2).ba;
+	// Auf der reinen Wiese gibt es nichts zu mischen, dort ist die Grafikkarte hier schon fertig.
+	if (max(max(je_ecke.x, je_ecke.y), je_ecke.z) < 0.001) {
+		return farbe;
+	}
+
+	float bogen = textureGrad(muster, ort / 31.0, waagrecht / 31.0, senkrecht / 31.0).r - 0.5;
+	vec2 fein = textureGrad(muster, ort.yx / 7.3 + 0.37, waagrecht.yx / 7.3, senkrecht.yx / 7.3).rg;
+	vec2 stein = textureGrad(muster, ort / 5.2, waagrecht / 5.2, senkrecht / 5.2).ba;
 	// Derselbe Stein, ein Stück zur Sonne hin gelesen: Dahin fällt sein Schatten.
-	float hinter_stein = texture(muster, ort / 5.2 + vec2(0.0045, 0.010)).a;
+	float hinter_stein = textureGrad(muster, ort / 5.2 + vec2(0.0045, 0.010), waagrecht / 5.2, senkrecht / 5.2).a;
 	float fern = smoothstep(12.0, 70.0, entfernung);
 
 	// Sand: Die Wiese trocknet aus, dann bleiben Büschel stehen, dann ist es Strand. Wo nur Wiese ist, ändert sich nichts.
