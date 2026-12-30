@@ -23,7 +23,7 @@ Ziel: Das Spiel soll nicht nach generiertem Billig-Look aussehen. Alles wird ein
 
 ## 3. Geiststimme (Begleiter)
 - Eigener Bus Sprache_Begleiter, getrennt von der Computerstimme
-- Dateien unter `res://assets/audio/voice/geist/<schluessel>.mp3`
+- Dateien unter `res://assets/audio/voice/geist_a/<schluessel>.mp3`
 - Die Zeilen stehen in [[space-game-begleiter]]. Die Zeile „noch nie geflogen“ wird nicht mehr verwendet, bis ein Ersatz da ist
 - Die Stimme ist eine eigene Stimme. Sie soll nicht wie ein echter Sprecher klingen. Kein Versuch, eine bestehende Figurenstimme nachzuahmen
 

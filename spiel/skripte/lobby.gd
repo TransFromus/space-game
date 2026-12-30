@@ -64,8 +64,7 @@ func _ready() -> void:
 	raum.steuer = self
 	raum.figur = figur
 	raum.begehbar_machen()
-	Innenraum.fest_machen($Luke, "schiff_luke")
-	Innenraum.auf_ebene_legen($Luke)
+	raum.schleuse.verriegelt = true
 	Innenraum.auf_ebene_legen($Aussenhaut)
 	for eintrag in Planeten.LISTE:
 		_kugeln.append(_planet_bauen(eintrag))

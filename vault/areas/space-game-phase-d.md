@@ -15,7 +15,7 @@ aliases: [Phase D]
 
 ## Nachtrag
 - Der Begleiter ist standardmäßig ausgeblendet, sichtbar mit Tab: Die linke Hand wird angehoben, und da erscheint der Begleiter, links vom Körper. Für Mitspieler ist er unsichtbar, bis Tab gedrückt wurde, man selbst sieht ihn bis dahin ja auch nicht
-- Wegweisung mit E nur nach Tab-Aufruf und ohne Bauteil in der Hand. Sie endet, wenn man lossprintet, und die Hand wird dann automatisch heruntergenommen. In der Lobby ist diese Interaktion mit dem Begleiter nicht möglich
+- Wegweisung mit E nur nach Tab-Aufruf und ohne Bauteil in der Hand. Sie endet, wenn man lossprintet, und die Hand wird dann automatisch heruntergenommen. In der Lobby ist diese Interaktion mit dem Begleiter nicht möglich. Seit dem 29.12.2026 gibt es die Wegweisung nicht mehr, Kompass und Karte ersetzen sie, siehe [[space-game-gesamtauftrag]]
 - Die Voiceline mit „noch nie geflogen“ ist ersetzt durch diese drei:
   - „Der Boden kam ganz schön schnell auf uns zu letztes Mal. Vielleicht gucken wir diesmal vorher aufs Display.“
   - „Ich hab die Absturzstelle übrigens markiert. Nicht als Erinnerung, sondern als Warnung an dich.“

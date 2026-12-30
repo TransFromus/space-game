@@ -4,10 +4,12 @@ extends Node3D
 ##
 ## Sie startet auch allein: in Godot innenraum.tscn öffnen und F6 drücken. Dann stellt sie selbst eine Figur hinein.
 
-const EINGANG := Vector3(0, 0.05, 0.6)
+const EINGANG := Vector3(0, 0.05, -0.9)
 ## Wo die Augen sind, wenn man im Pilotensitz sitzt, und wo man nach dem Aufstehen steht.
 const AUGEN_IM_SITZ := Vector3(0, 1.5, -12.75)
 const HINTER_DEM_SITZ := Vector3(0, 0.05, -11.5)
+## Mitten in der Schleuse. Hier wacht man auf, wenn man draußen keine Luft mehr hatte.
+const IN_DER_SCHLEUSE := Vector3(0, 0.05, 1.5)
 ## Der Platz in allen Räumen zusammen.
 const PLATZ := AABB(Vector3(-3.2, -0.4, -14.6), Vector3(6.4, 3.4, 17.2))
 ## Auf dieser Ebene liegen alle Modelle des Schiffs. Das Licht der Lampen ist in ihnen schon eingerechnet
@@ -24,7 +26,13 @@ var figur: Node3D:
 	set(neu):
 		figur = neu
 		$Tuer.figur = neu
+		schleuse.figur = neu
 var _rauschen: AudioStreamPlayer
+
+@onready var schleuse: Schleuse = $Schleuse
+@onready var lichter: Raumlicht = $Raumlicht
+## Bewegt sich beim Fliegen mit (cockpit.gd).
+@onready var steuerhorn: Node3D = $Steuerhorn
 
 
 func _ready() -> void:
@@ -69,17 +77,13 @@ static func auf_ebene_legen(knoten: Node) -> void:
 		bild.layers = EBENE
 
 
-## Ein Stück Weltraum, eine Figur und eine geschlossene Luke, mehr braucht es nicht.
+## Ein Stück Weltraum, eine Figur und eine verriegelte Schleuse, mehr braucht es nicht.
 func _allein_starten() -> void:
 	begehbar_machen()
 	var himmel: Umgebung = load("res://szenen/umgebung.tscn").instantiate()
 	himmel.stil = load("res://planeten/weltraum.tres")
 	add_child(himmel)
-	var luke := StaticBody3D.new()
-	luke.add_child(load("res://modelle/schiff_luke.glb").instantiate())
-	add_child(luke)
-	fest_machen(luke, "schiff_luke")
-	auf_ebene_legen(luke)
+	schleuse.verriegelt = true
 	var neue: Lobbyfigur = load("res://szenen/lobbyfigur.tscn").instantiate()
 	neue.position = EINGANG
 	add_child(neue)

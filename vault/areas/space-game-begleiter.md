@@ -14,7 +14,9 @@ aliases: [Geist, Begleiter, Companion]
 
 ## Die Zeilen und ihre Dateinamen
 
-Diese Zeilen sagt der Begleiter im Moment im Spiel. Sie stehen in `spiel/skripte/sprueche.gd` und sind hier nur abgeschrieben. Eine Aufnahme kommt nach `spiel/assets/audio/voice/geist/` und braucht einen Eintrag in `spiel/assets/LIZENZ.md` (siehe [[space-game-phase-j|Phase J]]). Solange eine Aufnahme fehlt, spricht die bisherige Stimme. Fehlt auch die, steht nur der Text da. Das gilt zurzeit für die sechs Zeilen zu Kohle, Höhle und Kohleverdichter aus [[space-game-phase-k|Phase K]] und für den Rat nach dem Triebwerksausfall aus [[space-game-nachtrag-3|Nachtrag 3]].
+Der Begleiter hat seit Nachtrag 2 zwei Persönlichkeiten, `geist_a` (männlich) und `geist_b` (weiblich). Man wählt sie am Kleiderschrank. Die Namen stehen nur in `spiel/geister.cfg`.
+
+Die Zeilen unten gehören zu `geist_a`. Sie stehen in `spiel/skripte/geist_a.gd`, die von `geist_b` in `geist_b.gd`. Sie sind hier nur abgeschrieben. Eine Aufnahme kommt nach `spiel/assets/audio/voice/geist_a/` und braucht einen Eintrag in `spiel/assets/LIZENZ.md` (siehe [[space-game-phase-j|Phase J]]). Solange eine Aufnahme fehlt, spricht die bisherige Stimme. Fehlt auch die, steht nur der Text da. Das gilt zurzeit für die sechs Zeilen zu Kohle, Höhle und Kohleverdichter aus [[space-game-phase-k|Phase K]] und für den Rat nach dem Triebwerksausfall aus [[space-game-nachtrag-3|Nachtrag 3]].
 
 Die Zeile „noch nie geflogen“ wird nicht verwendet, bis ein Ersatz da ist. Der Bordcomputer hat eine eigene Stimme und steht nicht in dieser Liste.
 

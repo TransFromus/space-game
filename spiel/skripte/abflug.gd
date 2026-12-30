@@ -60,9 +60,9 @@ func starten() -> void:
 	# Der zweite Satz wartet, bis der erste zu Ende ist.
 	_ablauf = create_tween()
 	_ablauf.tween_interval(1.0)
-	_ablauf.tween_callback(begleiter.sagen.bind(Sprueche.ENDE[0]))
-	_ablauf.tween_interval(maxf(4.0, Klang.sprechdauer(Sprueche.ENDE[0]) + 0.4))
-	_ablauf.tween_callback(begleiter.sagen.bind(Sprueche.ENDE[1]))
+	_ablauf.tween_callback(begleiter.sagen.bind(Sprueche.geist().ENDE[0]))
+	_ablauf.tween_interval(maxf(4.0, Klang.sprechdauer(Sprueche.geist().ENDE[0]) + 0.4))
+	_ablauf.tween_callback(begleiter.sagen.bind(Sprueche.geist().ENDE[1]))
 
 
 ## Die Kamera steigt mit dem Schiff, bis man die ganze Insel unter sich sieht. Dann fliegt es ihr davon.

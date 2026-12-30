@@ -1,0 +1,47 @@
+"""Sucht Stellen, an denen Möbel im Schiff durch Wände, Boden oder Decke stecken.
+
+Jede Kante eines Möbels ist ein kurzer Strahl. Trifft er die Hülle, geht das Möbel dort hindurch.
+Aufruf: python3 durchdringung.py      Zeigt je Stelle, wie weit das Möbel höchstens hinter der Wand herausschaut.
+"""
+import pathlib
+
+import numpy as np
+from embreex import rtcore_scene
+from embreex.mesh_construction import TriangleMesh
+
+from flaechen_pruefen import ecken_lesen
+
+MODELLE = pathlib.Path(__file__).parent.parent / "spiel" / "modelle"
+
+
+def suchen(huelle, moebel, tiefer_als=0.004):
+    szene = rtcore_scene.EmbreeScene()
+    TriangleMesh(szene, huelle.astype(np.float32))
+    n = np.cross(huelle[:, 1] - huelle[:, 0], huelle[:, 2] - huelle[:, 0])
+    n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]
+    funde = {}
+    for a, b in ((0, 1), (1, 2), (2, 0), (1, 0), (2, 1), (0, 2)):
+        von, nach = moebel[:, a], moebel[:, b]
+        r = nach - von
+        lang = np.linalg.norm(r, axis=1)
+        gut = lang > 1e-5
+        von, nach, r = von[gut], nach[gut], r[gut] / lang[gut, None]
+        antwort = szene.run(von.astype(np.float32), r.astype(np.float32), query="INTERSECT", output=True)
+        k = antwort["primID"]
+        trifft = (k >= 0) & (antwort["tfar"] < lang[gut])
+        for i in np.flatnonzero(trifft):
+            flaeche = n[k[i]]
+            tiefe = -(nach[i] - huelle[k[i], 0]) @ flaeche  # so weit liegt das Ende hinter der Wand
+            ort = von[i] + r[i] * antwort["tfar"][i]
+            # Auf dem Boden stehen die Möbel auf, das zählt nicht.
+            if tiefe > tiefer_als and r[i] @ flaeche < -0.01 and abs(ort[1]) > 0.004:
+                schluessel = tuple((np.round(ort / 0.4) * 0.4).round(1).tolist())
+                funde[schluessel] = max(funde.get(schluessel, (0, None)), (float(tiefe), tuple(np.round(ort, 3).tolist())))
+    return funde
+
+
+if __name__ == "__main__":
+    funde = suchen(ecken_lesen(MODELLE / "innen_huelle.glb"), ecken_lesen(MODELLE / "innen_einrichtung.glb"))
+    for _, (tiefe, ort) in sorted(funde.items(), key=lambda x: -x[1][0]):
+        print(f"{tiefe * 1000:6.0f} mm hinter der Wand bei {ort}")
+    print(len(funde), "Stellen")

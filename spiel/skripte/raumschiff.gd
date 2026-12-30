@@ -48,10 +48,11 @@ func _ready() -> void:
 		_auffrischen()
 
 
-## Beim Fliegen ist die Luke zu und die Rampe eingefahren. Die Kuppel mit Luft draußen fällt weg, drinnen bleibt Luft.
+## Beim Fliegen ist die Schleuse verriegelt und die Rampe eingefahren.
 func fliegt(ja: bool) -> void:
-	$Luftzone.aktiv = not ja
-	$Neigung/Luke.visible = ja
+	raum.schleuse.verriegelt = ja
+	if ja:
+		raum.schleuse.zu()
 	$Neigung/Rumpf/Rampe.visible = not ja
 	raum.get_node("Lichter").visible = not immer_heil
 	neigung.rotation.z = 0.0 if ja and immer_heil else NEIGUNG
@@ -64,10 +65,19 @@ func schub_zeigen(leistung: float) -> void:
 	strahl.scale = Vector3(1.0, 1.0, maxf(leistung, 0.05) * randf_range(0.94, 1.0))
 
 
-## Rund um die Luke und in allen Räumen gibt es Luft, nur nicht im Titelbild.
+## Zwei Scheinwerfer am Bug, sie leuchten schräg nach unten. Man schaltet sie am Bedienpult.
+func scheinwerfer_stellen(an: bool) -> void:
+	$Neigung/Scheinwerfer.visible = an
+
+
+## In allen Räumen und in der Schleuse kann man atmen, draußen am Schiff nicht. Im Titelbild braucht das niemand.
 func luft_geben(ja: bool) -> void:
-	$Luftzone.aktiv = ja
-	$LuftzoneBug.aktiv = ja
+	$Neigung/Luftzone.aktiv = ja
+
+
+## Ein Platz in der Schleuse, mit dem Blick zur äußeren Tür.
+func schleusenplatz() -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, global_rotation.y + PI), neigung.global_transform * Innenraum.IN_DER_SCHLEUSE)
 
 
 ## Ist dieser Punkt in einem der Räume?

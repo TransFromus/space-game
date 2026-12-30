@@ -26,6 +26,8 @@ var _meldezeit: float = 0.0
 @onready var tasten: Label = $Tasten
 @onready var gefahr: Panel = $Gefahr
 @onready var todesbild: ColorRect = $Todesbild
+## Den Kompass gibt es nur auf der Insel, nicht im Testraum.
+@onready var kompass := Kompass.new(spieler)
 @onready var hotbarleiste := Hotbarleiste.new(spieler)
 
 
@@ -35,6 +37,8 @@ func _ready() -> void:
 		_teile_zahl = _zeile_anlegen(load("res://icons/schiffsteil.svg"), "Schiffsteile").get_node("Zahl")
 		reparatur.geaendert.connect(_inventar_zeigen)
 	inventar.geaendert.connect(_inventar_zeigen)
+	add_child(kompass)
+	move_child(kompass, 1)
 	add_child(_kreis)
 	move_child(_kreis, 1)
 	_hotbar_aufbauen.call_deferred()
@@ -79,7 +83,7 @@ func _process(delta: float) -> void:
 		var bildmitte := hinweis.get_viewport_rect().size.y / 2.0
 		hinweis.offset_top = minf(hinweis.offset_top, spieler.begleiter.sprechblase.position.y - bildmitte - 32.0)
 	hinweis.text = Tasten.einsetzen(_hinweis_text())
-	ziel.text = "Ziel: " + Tasten.einsetzen(spieler.sitz.ziel_text() if spieler.sitz else Sprueche.ZIELE[naechstes_ziel()].ziel)
+	ziel.text = "Ziel: " + Tasten.einsetzen(spieler.sitz.ziel_text() if spieler.sitz else Sprueche.ZIELE[naechstes_ziel()])
 	# Mit vollen Händen lässt sich nichts auswählen. Im Cockpit ist dort das Pult.
 	hotbarleiste.modulate.a = 0.35 if spieler.traegt_teil or spieler.fahrzeug else 1.0
 	hotbarleiste.visible = spieler.sitz == null
@@ -87,7 +91,7 @@ func _process(delta: float) -> void:
 
 
 func _tasten_text() -> String:
-	var text := "{baumenue}: Bauen und Verbessern\n{inventar}: Inventar\n{begleiter}: Begleiter rufen"
+	var text := "{baumenue}: Bauen und Verbessern\n{inventar}: Inventar\n{karte}: Karte\n{begleiter}: Begleiter " + ("wegschicken" if spieler.begleiter and spieler.begleiter.ist_da() else "rufen")
 	if spieler.hotbar.aktuelles() == Laser.GERAET and not spieler.traegt_teil:
 		text = "{abbrechen}: Laser einschalten\n{laserrad} halten: Laser wählen\n" + text
 	if spieler.helmlampen.hat():
@@ -156,18 +160,16 @@ func _hinweis_text() -> String:
 	if _meldezeit > 0.0:
 		return _meldung
 	if not baumeister.auswahl.is_empty():
-		if baumeister.hindernis.is_empty():
-			return "{abbauen}: %s setzen, {abbrechen}: abbrechen" % baumeister.auswahl.name
-		return baumeister.hindernis + " ({abbrechen}: abbrechen)"
+		return baumeister.hinweis()
 	if spieler.traegt_teil:
 		return _tragehinweis()
 	var ding := spieler.angesehenes()
-	if spieler.begleiter and spieler.begleiter.kann_weg_zeigen() and not ding is Schiffsteil:
-		return "{benutzen}: Weg zum Raumschiff zeigen, {begleiter}: wegschicken"
 	if ding is Rohstoff and not inventar.rucksack.hat_platz(ding.material_name()):
 		return "Dein Rucksack ist voll"
 	if spieler.hotbar.aktuelles() == Laser.GERAET and (ding is Rohstoff or spieler.laser.schiesst()):
 		return "Im Gerät steckt noch kein Laser. Baue einen an der Werkbank" if spieler.laser.aktiv.is_empty() else ""
+	if spieler.maler.in_der_hand() and (ding == null or Maler.passt(ding) or not ding.has_method("hinweis_text")):
+		return spieler.maler.hinweis(ding)
 	if ding and ding.has_method("hinweis_text"):
 		return ding.hinweis_text(spieler)
 	return ""
@@ -194,6 +196,10 @@ func naechstes_ziel() -> String:
 		return "brennholz"
 	if inventar.bestes("Axt").begins_with("Holz") or inventar.bestes("Spitzhacke").begins_with("Holz"):
 		return "steinwerkzeuge"
+	if not baumeister.gebaut("Kraftfeldgenerator"):
+		return "kraftfeld"
+	if not _kraftfeld_laeuft():
+		return "kabel"
 	if not baumeister.gebaut("Drohnenstation"):
 		return "drohne"
 	return _reparatur_ziel()
@@ -202,6 +208,11 @@ func naechstes_ziel() -> String:
 func _ein_generator_laeuft() -> bool:
 	return get_tree().get_nodes_in_group("bauteile").any(
 			func(bauteil: Bauteil) -> bool: return bauteil is Generator and bauteil.laeuft())
+
+
+func _kraftfeld_laeuft() -> bool:
+	return get_tree().get_nodes_in_group("bauteile").any(
+			func(bauteil: Bauteil) -> bool: return bauteil is Kraftfeldgenerator and bauteil.hat_strom())
 
 
 func _reparatur_ziel() -> String:

@@ -1,7 +1,7 @@
 class_name Kohleverdichter
 extends Bauteil
 ## Presst Kohle zu Blöcken, die im Generator doppelt so lange brennen. Rechtsklick öffnet ihn.
-## Strom hat er nur in der Kuppel eines laufenden Generators. Ohne Strom oder Kohle steht der Stempel still.
+## Strom bekommt er über ein Kabel von einem laufenden Generator. Ohne Strom oder Kohle steht der Stempel still.
 
 const ROHSTOFF := "Kohle"
 const ERZEUGNIS := "Verdichtete Kohle"
@@ -131,7 +131,7 @@ func abgerissen(wer: Spieler) -> void:
 ## Was gerade los ist, für das Fenster und den Hinweis.
 func lage() -> String:
 	if not hat_strom():
-		return "Kein Strom. Der Kohleverdichter muss in der Kuppel eines laufenden Generators stehen."
+		return "Kein Strom. Verbinde den Kohleverdichter per Stromkabel mit einem laufenden Generator."
 	if fertig >= FASSUNG:
 		return "Die Rutsche ist voll. Nimm die fertigen Stücke heraus."
 	if kohle == 0:

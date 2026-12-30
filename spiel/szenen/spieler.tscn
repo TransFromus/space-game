@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://skripte/hotbar.gd" id="10"]
 [ext_resource type="Script" path="res://skripte/laser.gd" id="11"]
 [ext_resource type="Script" path="res://skripte/laserrad.gd" id="12"]
+[ext_resource type="Script" path="res://skripte/maler.gd" id="maler"]
 
 [sub_resource type="CapsuleShape3D" id="form"]
 radius = 0.35
@@ -96,6 +97,9 @@ script = ExtResource("11")
 
 [node name="Verbesserungen" type="Node" parent="."]
 script = ExtResource("7")
+
+[node name="Maler" type="Node" parent="."]
+script = ExtResource("maler")
 
 [node name="Baumeister" type="Node3D" parent="."]
 script = ExtResource("5")

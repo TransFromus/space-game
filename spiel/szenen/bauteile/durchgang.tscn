@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://skripte/bauteil.gd" id="1"]
+[ext_resource type="PackedScene" path="res://modelle/durchgang.glb" id="2"]
+[ext_resource type="PackedScene" path="res://modelle/fundament_wand.glb" id="fundament"]
+
+[sub_resource type="BoxShape3D" id="A"]
+size = Vector3(0.2, 2.5, 0.15)
+
+[sub_resource type="BoxShape3D" id="B"]
+size = Vector3(0.2, 2.5, 0.15)
+
+[sub_resource type="BoxShape3D" id="C"]
+size = Vector3(1.6, 0.3, 0.15)
+
+[node name="Durchgang" type="StaticBody3D"]
+script = ExtResource("1")
+
+[node name="Modell" parent="." instance=ExtResource("2")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
+
+[node name="Sockel" parent="." instance=ExtResource("fundament")]
+
+[node name="FormA" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 1.25, 0)
+shape = SubResource("A")
+
+[node name="FormB" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.25, 0)
+shape = SubResource("B")
+
+[node name="FormC" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+shape = SubResource("C")

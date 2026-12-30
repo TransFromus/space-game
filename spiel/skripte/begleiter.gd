@@ -42,7 +42,6 @@ var _stillstand: float = 0.0
 var _letzter_spruch: String = ""
 
 @onready var spieler: Spieler = $"../Spieler"
-@onready var wegweiser: Wegweiser = $"../Wegweiser"
 @onready var koerper: Node3D = $Koerper
 @onready var sprechblase: Control = $Sprechblase/Kasten
 @onready var text: Label = $Sprechblase/Kasten/Rand/Text
@@ -96,13 +95,13 @@ func ist_da() -> bool:
 func rufen() -> void:
 	# Im Fahrzeug hat man die Hände am Lenkrad, und ein Schiffsteil braucht beide. Da antwortet er nur.
 	if spieler.sitzt() or spieler.traegt_teil:
-		sagen(Sprueche.ZIELE[spieler.anzeige.naechstes_ziel()].rat)
+		sagen(Sprueche.geist().RAT[spieler.anzeige.naechstes_ziel()])
 		return
 	_gerufen = true
 	Klang.spielen("begleiter_da")
 	spieler.linke_hand.heben(true)
 	auftreten(true)
-	sagen(Sprueche.ZIELE[spieler.anzeige.naechstes_ziel()].rat)
+	sagen(Sprueche.geist().RAT[spieler.anzeige.naechstes_ziel()])
 
 
 func wegschicken() -> void:
@@ -125,23 +124,9 @@ func auftreten(da: bool) -> void:
 		_auftritt.tween_callback(koerper.hide)
 
 
-## Den Weg zeigt er nur, wenn er da ist und die Hände frei sind: kein Schiffsteil und kein Bauteil. Ein Werkzeug stört nicht.
-func kann_weg_zeigen() -> bool:
-	return ist_da() and not spieler.traegt_teil and spieler.baumeister.auswahl.is_empty()
-
-
-## Zeigt eine leuchtende Spur zum Raumschiff.
-func weg_zeigen() -> void:
-	if spieler.sauerstoff.entfernung() < Wegweiser.ANGEKOMMEN:
-		sagen(Sprueche.SITUATIONEN["weg_schon_da"].pick_random())
-		return
-	wegweiser.zeigen()
-	sagen(Sprueche.SITUATIONEN["weg_zum_schiff"].pick_random())
-
-
 ## Sagt etwas zu einem Ereignis, falls es wichtig ist oder er lange genug still war.
 func reagieren(ereignis: String) -> void:
-	if not Sprueche.SITUATIONEN.has(ereignis):
+	if not Sprueche.geist().SITUATIONEN.has(ereignis):
 		return
 	var pause := redepause if erlebt.has(ereignis) else kurze_pause
 	if WICHTIG.has(ereignis):
@@ -152,7 +137,7 @@ func reagieren(ereignis: String) -> void:
 		return
 	if not erlebt.has(ereignis):
 		erlebt.append(ereignis)
-	var auswahl: Array = Sprueche.SITUATIONEN[ereignis].duplicate()
+	var auswahl: Array = Sprueche.geist().SITUATIONEN[ereignis].duplicate()
 	if auswahl.size() > 1:
 		auswahl.erase(_letzter_spruch)
 	sagen(auswahl.pick_random())
@@ -162,7 +147,7 @@ func reagieren(ereignis: String) -> void:
 func sagen(spruch: String) -> void:
 	_letzter_spruch = spruch
 	_ruhe = 0.0
-	text.text = "%s: %s" % [Sprueche.NAME, spruch]
+	text.text = "%s: %s" % [Sprueche.ueber_geist(Kleidung.wahl.person, "name"), spruch]
 	sprechblase.visible = true
 	# Längere Texte bleiben länger stehen.
 	ausblenden.start(maxf(2.5 + spruch.length() * 0.06, Klang.geist_sagt(spruch) + 0.8))
@@ -177,13 +162,10 @@ func _schweben() -> void:
 	global_transform = Transform3D(blick.scaled(Vector3.ONE * GROESSE_AUF_DER_HAND), platz)
 
 
-## Rennt der Spieler los, endet die Wegweisung, und die Hand geht herunter. Beim Gehen bleibt die Spur,
-## sonst könnte man ihr nicht folgen.
+## Rennt der Spieler los, geht die Hand herunter.
 func _auf_sprint_achten() -> void:
-	if spieler.rennt and not _rannte:
-		wegweiser.ausblenden()
-		if ist_da():
-			wegschicken()
+	if spieler.rennt and not _rannte and ist_da():
+		wegschicken()
 	_rannte = spieler.rennt
 
 
@@ -217,9 +199,9 @@ func _auf_erste_funde_achten() -> void:
 
 
 func _geschichte_erzaehlen() -> void:
-	if erzaehlt >= Sprueche.GESCHICHTE.size() or _ruhe < redepause or spieler.sauerstoff.ist_knapp():
+	if erzaehlt >= Sprueche.geist().GESCHICHTE.size() or _ruhe < redepause or spieler.sauerstoff.ist_knapp():
 		return
-	var teil := Sprueche.GESCHICHTE[erzaehlt]
+	var teil: Dictionary = Sprueche.geist().GESCHICHTE[erzaehlt]
 	if gemeinsame_zeit >= teil.minute * 60.0:
 		erzaehlt += 1
 		sagen(teil.text)

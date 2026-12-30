@@ -376,7 +376,7 @@ def kiefer_2():
 STEIN, STEIN_DUNKEL, KANTE = "#b8a8a2", "#93868b", "#dccdc2"
 MOOS, MOOS_HELL, ERDE = "#8fa672", "#b3c088", "#a08672"
 # Farben der Erzbrocken: zwei Töne für die Flächen und einer für die blanken Kanten.
-ROST, KOHLE = ("#d0703f", "#ea9256", "#ffc490"), ("#34374a", "#474c63", "#a0a8c8")
+ROST, KOHLE = ("#a9553a", "#d17a4a", "#eda271"), ("#2e3142", "#4a4f66", "#7b82a0")
 
 
 def huelle(punkte):
@@ -479,24 +479,86 @@ def stein_d():
     stein("stein_d", [((0.6, 1.02, 0.58), (0, 0.6, 0), 15, 9), ((0.46, 0.5, 0.48), (-0.5, 0.2, 0.25), 70, -10), ((0.3, 0.28, 0.32), (0.48, 0.06, 0.42), 0, 0)], 54)
 
 
+def erzfuellung(name, samen, farben, gross):
+    """Erzbrocken, die ein Loch im Fels ausfüllen und ein Stück herausschauen. Vorn ist +z, der Nullpunkt liegt in der
+    Mitte der Öffnung. Dasselbe Modell sitzt in den Höhlenwänden (hoehlen.NISCHE) und in erzfels_a und erzfels_b."""
+    stufen, hindernis = [], []
+    w = np.random.default_rng(samen)
+    plan = [((0.36, 0.31, 0.33), (0.02, -0.02, -0.12))]
+    for i in range(gross):
+        a = i * 2 * np.pi / gross + w.uniform(-0.2, 0.2)
+        r = w.uniform(0.17, 0.25)
+        plan.append(((r, r * w.uniform(0.8, 1.0), r * 1.1), (np.cos(a) * 0.36, np.sin(a) * 0.27, w.uniform(-0.14, -0.03))))
+    for stufe in range(2):
+        netz, z = Netz(), np.random.default_rng(samen + 1)
+        for i, (r, o) in enumerate(plan):
+            e, kante = brocken(r, o, samen + i, 11 if stufe == 0 else 7, 0.055 if stufe == 0 else 0.0001, i * 50, i * 23)
+            n = norm(np.cross(e[:, 1] - e[:, 0], e[:, 2] - e[:, 0]))
+            _, flaeche = np.unique(np.round(n, 3), axis=0, return_inverse=True)
+            t = np.clip(0.4 + n[:, 1] * 0.25 + z.uniform(-0.35, 0.35, flaeche.max() + 1)[flaeche.ravel()], 0, 1)[:, None, None]
+            grund = farbwert(farben[0]) * (1 - t) + farbwert(farben[1]) * t
+            netz.dazu(e, np.where((kante & (stufe == 0))[:, None, None], farbwert(farben[2]), grund), durch=ERZ)
+            if stufe == 0:
+                hindernis.append(e)
+        stufen.append(netz)
+    fertig(name, stufen, np.concatenate(hindernis), -9.0, 0.45)
+
+
 def eisenerz_a():
-    stein("eisenerz_a", [((0.86, 0.8, 0.8), (0, 0.38, 0), 12, 5), ((0.46, 0.5, 0.44), (0.62, 0.14, 0.42), 40, -12)], 61, ton="#a39590",
-          erz=[((0.2, 1, 0.25), 0.27), ((-0.6, 0.6, 0.5), 0.25), ((0.25, 0.35, 1), 0.27), ((-0.3, 0.8, -0.6), 0.25), ((0.9, 0.5, -0.3), 0.23), ((-1, 0.1, -0.2), 0.23), ((0.9, 0.05, 0.7), 0.17), ((-0.35, 0.15, 1), 0.19), ((0.1, 0.3, -1), 0.24)])
+    erzfuellung("eisenerz_a", 61, ROST, 6)
 
 
 def eisenerz_b():
-    stein("eisenerz_b", [((0.64, 0.98, 0.62), (-0.1, 0.5, 0), -15, 8), ((0.56, 0.52, 0.56), (0.5, 0.2, -0.3), 20, 0), ((0.3, 0.32, 0.32), (-0.35, 0.08, 0.62), 0, 0)], 62, ton="#a39590",
-          erz=[((0.05, 1, 0.1), 0.23), ((-0.8, 0.5, 0.6), 0.25), ((0.6, 0.6, 0.7), 0.24), ((0.05, -0.05, 1), 0.25), ((1, 0.25, -0.5), 0.22), ((-1, 0.2, -0.6), 0.24), ((1, -0.2, 0.3), 0.19), ((0.2, 0.7, -0.9), 0.22), ((-0.2, 0.05, -1), 0.22)])
+    erzfuellung("eisenerz_b", 62, ROST, 7)
 
 
 def kohle_a():
-    stein("kohle_a", [((0.9, 0.7, 0.8), (0, 0.34, 0), 24, -6), ((0.5, 0.56, 0.46), (-0.6, 0.2, 0.36), 60, 10)], 64, ton="#a29aa0", erzfarben=KOHLE,
-          erz=[((0.1, 1, 0.1), 0.34), ((0.7, 0.7, 0.4), 0.3), ((-0.5, 0.8, -0.4), 0.29), ((0.3, 0.3, 1), 0.33), ((-0.75, 0.5, 0.8), 0.27), ((1, 0.1, -0.3), 0.3), ((-1, 0.2, -0.3), 0.29), ((0.2, 0.3, -1), 0.3), ((0.75, -0.05, 0.9), 0.2)])
+    erzfuellung("kohle_a", 64, KOHLE, 6)
 
 
 def kohle_b():
-    stein("kohle_b", [((0.7, 0.86, 0.66), (0.08, 0.44, 0), 35, 9), ((0.6, 0.46, 0.56), (-0.52, 0.16, -0.28), 10, 0), ((0.34, 0.34, 0.34), (0.5, 0.08, 0.55), 0, 0)], 65, ton="#a29aa0", erzfarben=KOHLE,
-          erz=[((-0.05, 1, 0.15), 0.3), ((0.8, 0.5, 0.5), 0.31), ((-0.6, 0.6, 0.6), 0.29), ((0, 0.0, 1), 0.32), ((-1, 0.2, -0.4), 0.28), ((1, 0.15, -0.5), 0.28), ((-0.2, 0.7, -0.9), 0.29), ((0.4, -0.05, -1), 0.27)])
+    erzfuellung("kohle_b", 65, KOHLE, 7)
+
+
+# Hier sitzt das Erz in den beiden Felsen: Mitte der Öffnung. insel.gd kennt dieselben Zahlen.
+ERZPLATZ = {"erzfels_a": (0.0, 0.88, 0.86), "erzfels_b": (0.05, 0.98, 0.8)}
+
+
+def erzfels(name, teile, samen):
+    """Ein großer Stein mit einem Loch, in dem Erz sitzt. Ist das Erz abgebaut, bleibt das Loch."""
+    # hoehlen.py benutzt diese Datei, deshalb erst hier laden.
+    from hoehlen import NISCHE, _vereint, gehauen, vernetzen
+    koerper = [gehauen(r, o, samen + 17 * i, 15, d, k) for i, (r, o, d, k) in enumerate(teile)]
+    # Vorn ist der Stein flach abgeschlagen, damit das Loch eine klare Kante hat.
+    platz = np.array(ERZPLATZ[name])
+    koerper[0].n = np.concatenate([koerper[0].n, [norm([0, 0.12, 1])]])
+    koerper[0].d = np.append(koerper[0].d, norm([0, 0.12, 1]) @ platz)
+    loch = gehauen(NISCHE, platz - [0, 0, 0.02], samen + 5, 12, 0, 0, 0.12, (0.9, 1.0))
+
+    def luft(p):
+        return np.maximum(_vereint(koerper, p), -loch.abstand(p))
+
+    stufen = []
+    for weite in (0.2, 0.34):
+        netz, w = Netz(), np.random.default_rng(samen)
+        punkte, dreiecke = vernetzen(luft, (-2.1, -0.7, -1.9), (2.1, 2.6, 1.9), weite)
+        e = punkte[dreiecke]
+        n = norm(np.cross(e[:, 1] - e[:, 0], e[:, 2] - e[:, 0]))
+        _, flaeche = np.unique(np.round(n * 4), axis=0, return_inverse=True)
+        hell = np.clip(0.55 + n[:, 1] * 0.35 + w.uniform(-0.1, 0.1, flaeche.max() + 1)[flaeche.ravel()], 0, 1)[:, None, None]
+        drin = (loch.abstand(e.mean(1)) < 0.05)[:, None, None]
+        farbe = mischen(STEIN_DUNKEL, "#a39590", 0.25) * (1 - hell) + farbwert("#a39590") * hell
+        netz.dazu(e, np.where(drin, farbe * 0.62, farbe))
+        stufen.append(netz)
+    fertig(name, stufen, stufen[0].alles()[0], 0.0, 0.18)
+
+
+def erzfels_a():
+    erzfels("erzfels_a", [((1.3, 1.25, 1.1), (0, 0.72, 0), 12, 5), ((0.62, 0.6, 0.6), (1.15, 0.2, 0.35), 40, -12), ((0.4, 0.36, 0.42), (-1.15, 0.1, 0.55), 70, 0)], 81)
+
+
+def erzfels_b():
+    erzfels("erzfels_b", [((1.1, 1.5, 1.05), (0, 0.9, 0), -15, 4), ((0.8, 0.75, 0.75), (-0.95, 0.28, -0.3), 20, 0), ((0.42, 0.4, 0.4), (0.95, 0.12, 0.6), 0, 0)], 82)
 
 
 def strandstein_a():
@@ -575,6 +637,99 @@ def schwebefels_a():
 
 def schwebefels_b():
     schwebefels("schwebefels_b", 171, [(0.75, (0, 0, 0), 20), (0.6, (-0.62, 0.18, -0.2), 70), (0.17, (0.75, -0.7, -0.3), 0), (0.12, (0.3, -1.25, 0.4), 0)])
+
+
+def fernland(name, samen, laenge, gipfel):
+    """Land am Horizont: ein flacher Strand, dahinter Hügel und Berge. Etwa 2 m lang und 0,3 m hoch, das Spiel
+    vergrößert es auf mehrere hundert Meter (himmelsdeko.gd). Vorn ist +z."""
+    w = np.random.default_rng(samen)
+    nx, nz = 34, 9
+    x, z = np.linspace(-1, 1, nx), np.linspace(-0.32, 0.32, nz)
+    gx, gz = np.meshgrid(x, z, indexing="ij")
+    innen = (np.arange(nx) > 0) & (np.arange(nx) < nx - 1)
+    gx[innen] += w.uniform(-0.018, 0.018, (innen.sum(), nz))
+    gz[:, 1:-1] += w.uniform(-0.022, 0.022, (nx, nz - 2))
+    p = np.stack([gx, gx * 0, gz], -1)
+    rand = np.clip(1 - (np.abs(gx) / laenge) ** 2.4 - (np.abs(gz) / 0.32) ** 2, 0, 1) ** 0.6
+    h = 0.05 + rauschen(p, 0.35, samen)[...] * 0.03 + w.uniform(-0.008, 0.008, gx.shape)
+    for ort, breit, hoch in gipfel:
+        h = h + hoch * np.exp(-((gx - ort) / breit) ** 2 - (gz / 0.2) ** 2) * (1 + 0.35 * rauschen(p, 0.12, samen + 3))
+    p[..., 1] = np.where(rand > 0, h * rand, 0) - 0.012
+    netz = Netz()
+    for i in range(nx - 1):
+        for k in range(nz - 1):
+            q = [p[i, k], p[i, k + 1], p[i + 1, k + 1], p[i + 1, k]]
+            for d in ([[q[0], q[1], q[2]], [q[0], q[2], q[3]]] if (i + k) % 2 else [[q[0], q[1], q[3]], [q[1], q[2], q[3]]]):
+                d = np.array(d)
+                y, n = d[:, 1].mean(), norm(np.cross(d[1] - d[0], d[2] - d[0]))
+                if d[:, 1].max() < -0.011:
+                    continue
+                ton = "#ecd0a8" if y < 0.006 else "#a9b487" if y < 0.05 and n[1] > 0.6 else "#8fa37f" if y < 0.085 and n[1] > 0.45 else "#a8929a" if y < 0.2 else "#dcc6c4"
+                netz.dazu([d], farbwert(ton) * w.uniform(0.92, 1.08) * (0.8 + 0.25 * n[1]))
+    fertig(name, [netz], None, -9.0, 1.0, "fern")
+
+
+def fernland_a():
+    fernland("fernland_a", 181, 0.98, [(-0.35, 0.16, 0.2), (-0.12, 0.12, 0.13), (0.42, 0.2, 0.1)])
+
+
+def fernland_b():
+    fernland("fernland_b", 182, 0.95, [(0.25, 0.13, 0.26), (0.5, 0.12, 0.12), (-0.5, 0.25, 0.06)])
+
+
+def fernland_c():
+    fernland("fernland_c", 183, 0.9, [(0.0, 0.3, 0.07), (-0.55, 0.12, 0.05)])
+
+
+# --- Junge Bäume ------------------------------------------------------------------------------------------------
+# So wächst ein Baum auf seinem Stumpf nach (rohstoff.gd): erst die Knospe, dann der Sprössling, dann der kleine Baum.
+
+def blatt(netz, fuss, wink, lang, breit, auf, farben):
+    """Ein gefaltetes Blatt aus vier Dreiecken. auf ist, wie steil es nach oben steht (0 bis 1)."""
+    r, q = np.array([np.cos(wink), 0, np.sin(wink)]), np.array([-np.sin(wink), 0, np.cos(wink)])
+    achse = norm(r * (1 - auf) + OBEN * auf)
+    kiel, spitze = fuss + achse * lang * 0.5 - OBEN * lang * 0.05, fuss + achse * lang
+    for s, ton in ((-1, farben[1]), (1, farben[0])):
+        rand = fuss + achse * lang * 0.5 + q * s * breit / 2 + OBEN * lang * 0.06
+        for d in ([fuss, kiel, rand], [kiel, spitze, rand]):
+            netz.dazu([d, d[::-1]], ton, wind=0.3, durch=0.5)
+
+
+def knospe():
+    netz, w = Netz(), np.random.default_rng(171)
+    rohr(netz, [[0, -0.03, 0], [0.005, 0.06, 0], [0, 0.13, 0]], [0.035, 0.022, 0.026], 5, mischen(RINDE[1], MOOS, 0.5), w, 0.08)
+    e = kugel(1)
+    schlank = 1 - 0.75 * np.clip(e[..., 1:2], 0, 1) ** 1.3
+    e = np.concatenate([e[..., :1] * schlank * 0.07, e[..., 1:2] * np.where(e[..., 1:2] > 0, 0.17, 0.07) + 0.19, e[..., 2:] * schlank * 0.07], 2)
+    ton = [mischen("#93bd7c", "#f0f0b0", np.clip((m - 0.13) / 0.2 + w.uniform(-0.12, 0.12), 0, 1)) for m in e[..., 1].mean(1)]
+    netz.dazu(e, np.array(ton)[:, None], wind=0.1, durch=0.4)
+    for k in range(3):
+        blatt(netz, np.array([0, 0.12, 0]), k * 2.1 + 0.4, 0.17, 0.09, 0.42, ("#8fb478", "#b9cf8c"))
+    fertig("knospe", [netz], None, -0.2, 0.8)
+
+
+def sproessling_laub():
+    netz, w = Netz(), np.random.default_rng(172)
+    linie = [[0, -0.05, 0], [0.03, 0.3, 0.01], [-0.01, 0.62, 0.02], [0.02, 0.9, 0]]
+    rohr(netz, linie, [0.032, 0.024, 0.017, 0.01], 5, mischen(RINDE[1], MOOS, 0.35), w, 0.08, (0, 0.3))
+    for k in range(9):
+        h = 0.28 + k * 0.075
+        fuss = np.array([np.interp(h, [q[1] for q in linie], [q[a] for q in linie]) for a in range(3)])
+        blatt(netz, fuss, k * 2.4, 0.3 - k * 0.012, 0.15, 0.35 + k * 0.05, LINDE if k % 2 else ("#83ad78", "#bccf8d"))
+    fertig("sproessling_laub", [netz], None, -0.2, 0.8)
+
+
+def sproessling_nadel():
+    netz, w = Netz(), np.random.default_rng(173)
+    rohr(netz, [[0, -0.05, 0], [0, 0.3, 0]], [0.035, 0.025], 5, RINDE[1], w, 0.08)
+    for y, r, h in ((0.2, 0.27, 0.36), (0.4, 0.21, 0.32), (0.6, 0.14, 0.34)):
+        wink = np.arange(10) * np.pi / 5 + y * 3
+        rand = np.stack([np.cos(wink) * np.where(np.arange(10) % 2, 0.72, 1) * r, np.where(np.arange(10) % 2, 0.03, -0.02) + y, np.sin(wink) * np.where(np.arange(10) % 2, 0.72, 1) * r], 1)
+        for j in range(10):
+            a, b = rand[j], rand[(j + 1) % 10]
+            netz.dazu([[[0, y + h, 0], b, a]], mischen(FICHTE[0], "#a9c9a0", w.uniform(0.3, 0.9)), wind=0.25, durch=0.25)
+            netz.dazu([[[0, y + 0.05, 0], a, b]], farbwert(FICHTE[0]) * 0.85, wind=0.25, durch=0.25)
+    fertig("sproessling_nadel", [netz], None, -0.2, 0.8)
 
 
 # --- Baumstümpfe und Totholz ------------------------------------------------------------------------------------
@@ -886,8 +1041,8 @@ def pilz_braun():
 
 
 BAEUME = (eiche, eiche_2, buche, buche_2, linde, linde_2, ahorn, ahorn_2, birke, birke_2, fichte, fichte_2, tanne, tanne_2, kiefer, kiefer_2)
-REST = (stein_a, stein_b, stein_c, stein_d, strandstein_a, strandstein_b, eisenerz_a, eisenerz_b, kohle_a, kohle_b, fels_a, fels_b, fels_c, stumpf_1, stumpf_2, stumpf_3, stumpf_4, stumpf_5, stamm,
-        wolke_a, wolke_b, wolke_c, schwebefels_a, schwebefels_b, busch_a, busch_b, farn, schilf, strandgras, blume_rot, blume_gelb, blume_lila, pilz_rot, pilz_braun)
+REST = (stein_a, stein_b, stein_c, stein_d, strandstein_a, strandstein_b, eisenerz_a, eisenerz_b, kohle_a, kohle_b, erzfels_a, erzfels_b, fels_a, fels_b, fels_c, stumpf_1, stumpf_2, stumpf_3, stumpf_4, stumpf_5, stamm, knospe, sproessling_laub, sproessling_nadel,
+        wolke_a, wolke_b, wolke_c, schwebefels_a, schwebefels_b, fernland_a, fernland_b, fernland_c, busch_a, busch_b, farn, schilf, strandgras, blume_rot, blume_gelb, blume_lila, pilz_rot, pilz_braun)
 MODELLE = {"baum_" + f.__name__: f for f in BAEUME} | {f.__name__: f for f in REST}
 
 

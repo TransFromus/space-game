@@ -42,6 +42,11 @@ func vermessen(gelaende: Gelaende) -> void:
 			_kueste.append(ecken[i].lerp(naechste, float(k) / teile))
 
 
+## Der Rand der Insel für die Karte im Cockpit. Leer, solange noch nicht vermessen ist.
+func kueste() -> PackedVector2Array:
+	return _kueste
+
+
 ## Der Punkt am Rand der Insel, der am nächsten ist.
 func rand_bei(ort: Vector2) -> Vector2:
 	var naechster := _kueste[0]

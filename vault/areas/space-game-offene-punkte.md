@@ -37,7 +37,6 @@ Claude entscheidet hier nichts selbst. Ist etwas entschieden, kommt es nach [[sp
 ## Beim Bauen aufgefallen
 Diese Fragen hat Claude in den Berichten gestellt, Timon hat sie noch nicht beantwortet:
 - Endgültiger Name des Spiels
-- Eigener Name des Begleiters. „Geist“ ist ein Platzhalter und heißt in Destiny 2 auch so
 - Gefällt die Stimme? Siehe [[2026-12-28-phase-d]]
 - Ob der Begleiter in den beiden Filmszenen ohne Tab zu sehen sein soll, siehe [[2026-12-28-begleiter-und-spielstand]]
 - Name, Inhalt und Preis der Erweiterungen im Werbebanner, siehe [[2026-12-28-phase-h]]
@@ -50,9 +49,15 @@ Diese Fragen hat Claude in den Berichten gestellt, Timon hat sie noch nicht bean
 - Mengen und Kosten zu Eisen, Kohle, Kohleverdichter und Helmlampen, siehe [[nachtrag-hoehlen-kohle-helm]]
 - Aufnahmen für die sechs neuen Zeilen des Begleiters und Musik für die Höhlen, siehe [[nachtrag-hoehlen-kohle-helm]]
 - Das Referenzbild `docs/referenz/stil-referenz.png` fehlt. Sobald es da ist, macht Claude das Vergleichsbild fertig und stimmt die Farben nach, siehe [[nachtrag-4-stil]]
-- Welche Teile, Farben und Helme es am Kleiderschrank geben soll. Claude hat einen Vorschlag gebaut, solange Nachtrag 2 fehlt, siehe [[kleiderschrank-editor]]
+- Welche weiteren Farben, Helme und Muster es am Kleiderschrank geben soll, siehe [[gesamtauftrag-nachtraege]]
+- Namen der zwei Persönlichkeiten des Begleiters und die Texte von `geist_b`, siehe [[gesamtauftrag-nachtraege]]
+- Endgültiges Aussehen der Stromkabel, zum Beispiel mit Masten oder Steckdosen, siehe [[gesamtauftrag-nachtraege]]
+- Kosten von Stromkabel, Kraftfeldgenerator und den neuen Bauteilen, siehe [[gesamtauftrag-nachtraege]]
+- Ob man Haut- und Haarfarbe wählen können soll, siehe [[gesamtauftrag-nachtraege]]
+- Ob die Seitenmonitore im Cockpit an Armen bleiben, siehe [[gesamtauftrag-nachtraege]]
+- Ob entdeckte Höhlen und das Fahrzeug auf der Karte stehen sollen, siehe [[gesamtauftrag-nachtraege]]
+- Die Testbilder `docs/bugs/` und die Ideensammlung `space-game-ideen.md` fehlen. Sobald sie da sind, vergleicht Claude, siehe [[gesamtauftrag-nachtraege]]
 - Rechte an der Stilvorlage und an allen KI-Dateien vor dem Verkauf, siehe [[nachtrag-4-stil]]
-- Nachtrag 2 ist nicht angekommen. Steht darin etwas zum Reparaturpunkt oder zu den beiden Flags, passt Claude das Cockpit daran an, siehe [[nachtrag-3-cockpit-ende]]
 - Ob das Ersatzteil für das Triebwerk etwas kosten oder gesucht werden soll. Zurzeit ist es umsonst und liegt bereit, siehe [[nachtrag-3-cockpit-ende]]
 - Ob das Triebwerk nach der Reparatur für immer hält oder nur für den nächsten Start. Zurzeit für immer, siehe [[nachtrag-3-cockpit-ende]]
 - Endgültiges Aussehen des Reparaturpunkts, siehe [[nachtrag-3-cockpit-ende]]

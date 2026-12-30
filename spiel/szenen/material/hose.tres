@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shader/lack.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://texturen/schmutz.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/schmutz = ExtResource("2")
+shader_parameter/farbslot = true
+shader_parameter/slotfarbe = Vector3(0.9686275, 0.9529412, 0.9254902)
+shader_parameter/slotvorgabe = Vector3(0.9686275, 0.9529412, 0.9254902)

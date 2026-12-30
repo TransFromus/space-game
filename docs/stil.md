@@ -34,7 +34,7 @@ Es gibt fünf Farben. Erlaubt sind außerdem hellere, dunklere und durchsichtige
 | Tinte | gedämpftes Blau-Grau `#3A4A5C` | Fenster, leere Leisten, Umrandung von Schrift |
 | Papier | Creme `#FBF1E1` | Schrift, Verkleidung von Geräten und Innenraum |
 | Signal | Orange `#EE8B4E` | Leben, Warnungen, alles Gewählte, Griffe und Türrahmen |
-| Luft | Türkis `#4DB6AC` | Sauerstoff, Kuppeln, Wegweiser, Bildschirme |
+| Luft | Türkis `#4DB6AC` | Sauerstoff, Kuppeln, Wegpunkte, Bildschirme |
 | Moos | weiches Grün `#8DB580` | Geht, ist frei, ist fertig |
 
 Die Strahlen der Laser behalten ihre eigenen Farben, weil man sie daran erkennt.
@@ -68,7 +68,7 @@ Ein neuer Planet braucht nur eine Kopie von `planet_1.tres` mit anderen Farben u
 | Fern (`fern`) | Wolken und schwebende Felsen | bekommt nur einen Teil des Dunstes |
 | Wasser (`wasser`) | Meer, Seen, Flüsse, Titelbild | Dreiecke, die sich mit den Wellen neigen, Schaum am Ufer |
 | Höhle (`hoehle`, `hoehlenwasser`) | Fels und See der Höhlen | eingerechnetes Tageslicht |
-| Boden, Gras | der Planet selbst | jedes Dreieck hat eine Farbe, keine Textur |
+| Boden, Gras | der Planet selbst | unregelmäßige Dreiecke, jedes hat eine eigene Farbe, keine Textur, keine Parallelogramme |
 
 ## Raumschiff innen
 Ein gerader Gang führt von der Luke bis ins Cockpit. Zwei orange Streifen am Boden zeigen ihn, er ist überall mindestens 1,2 m breit und frei. Links und rechts liegen Zonen, jede hat eine Aufgabe und eine eigene Leitfarbe:

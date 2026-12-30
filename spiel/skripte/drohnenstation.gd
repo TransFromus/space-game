@@ -1,7 +1,7 @@
 class_name Drohnenstation
 extends Bauteil
 ## Eine Station für genau eine Drohne. Rechtsklick öffnet ihr Fenster.
-## Strom hat sie nur in der Kuppel eines laufenden Generators, dazu verbrennt sie selbst Holz.
+## Strom bekommt sie über ein Kabel von einem laufenden Generator, dazu verbrennt sie selbst Holz.
 ## Die Drohne legt alles, was sie sammelt, in den Speicher der Station.
 
 ## Aufgebaut wie die Liste in verbesserungen.gd. Jede Station wird für sich ausgebaut.
@@ -119,7 +119,7 @@ func vorrat(art: String) -> int:
 ## Was gerade los ist, für das Fenster und den Hinweis.
 func lage() -> String:
 	if not hat_strom():
-		return "Kein Strom. Die Station muss in der Kuppel eines laufenden Generators stehen."
+		return "Kein Strom. Verbinde die Station per Stromkabel mit einem laufenden Generator."
 	if holz == 0 and brennrest <= 0.0:
 		return "Der Tank ist leer. Die Station braucht Holz."
 	if drohne.wartet_auf_platz:

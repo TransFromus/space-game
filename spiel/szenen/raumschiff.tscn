@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" path="res://modelle/schiff_rumpf.glb" id="3"]
 [ext_resource type="PackedScene" path="res://szenen/innenraum.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://modelle/schiff_rampe.glb" id="5"]
-[ext_resource type="PackedScene" path="res://modelle/schiff_luke.glb" id="6"]
 [ext_resource type="Script" path="res://skripte/schiffsrumpf.gd" id="10"]
 [ext_resource type="PackedScene" path="res://szenen/bedienpult.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://szenen/reparaturpunkt.tscn" id="12"]
@@ -76,9 +75,6 @@ script = ExtResource("10")
 
 [node name="Rampe" parent="Neigung/Rumpf" instance=ExtResource("5")]
 
-[node name="Luke" parent="Neigung" instance=ExtResource("6")]
-visible = false
-
 [node name="Einbau" type="Node3D" parent="Neigung"]
 
 [node name="Reparaturpunkt" parent="Neigung" instance=ExtResource("12")]
@@ -98,13 +94,29 @@ transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 1.6)
 cast_shadow = 0
 mesh = SubResource("schub_innen")
 
-[node name="Luftzone" parent="." instance=ExtResource("1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
-radius = 13.0
+[node name="Scheinwerfer" type="Node3D" parent="Neigung"]
+visible = false
 
-[node name="LuftzoneBug" parent="." instance=ExtResource("1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -10.5)
-radius = 6.0
+[node name="Links" type="SpotLight3D" parent="Neigung/Scheinwerfer"]
+transform = Transform3D(1, 0, 0, 0, 0.93969, 0.34202, 0, -0.34202, 0.93969, -0.7, 0.25, -17.85)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 14.0
+light_specular = 0.0
+spot_range = 90.0
+spot_attenuation = 0.7
+spot_angle = 24.0
+
+[node name="Rechts" type="SpotLight3D" parent="Neigung/Scheinwerfer"]
+transform = Transform3D(1, 0, 0, 0, 0.93969, 0.34202, 0, -0.34202, 0.93969, 0.7, 0.25, -17.85)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 14.0
+light_specular = 0.0
+spot_range = 90.0
+spot_attenuation = 0.7
+spot_angle = 24.0
+
+[node name="Luftzone" parent="Neigung" instance=ExtResource("1")]
+raum = AABB(-3.2, -0.4, -14.6, 6.4, 3.4, 17.2)
 mit_kuppel = false
 
 [node name="Rauch" type="CPUParticles3D" parent="."]

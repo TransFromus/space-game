@@ -39,6 +39,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.88, 0.46, -1.5)
 [node name="VorneRechts" parent="Raeder" instance=ExtResource("3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.88, 0.46, -1.5)
 
+[node name="MitteLinks" parent="Raeder" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.88, 0.46, 0)
+
+[node name="MitteRechts" parent="Raeder" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.88, 0.46, 0)
+
 [node name="HintenLinks" parent="Raeder" instance=ExtResource("3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.88, 0.46, 1.45)
 

@@ -22,7 +22,8 @@
 [ext_resource type="Script" path="res://skripte/hoehlen.gd" id="31"]
 
 [ext_resource type="Script" path="res://skripte/baumenue.gd" id="19"]
-[ext_resource type="Script" path="res://skripte/wegweiser.gd" id="20"]
+[ext_resource type="Script" path="res://skripte/wegpunkte.gd" id="20"]
+[ext_resource type="Script" path="res://skripte/kartenfenster.gd" id="kartenfenster"]
 [ext_resource type="Script" path="res://skripte/inventarfenster.gd" id="21"]
 [ext_resource type="Script" path="res://skripte/werkbankfenster.gd" id="22"]
 [ext_resource type="Script" path="res://skripte/stationsfenster.gd" id="23"]
@@ -31,6 +32,9 @@
 [ext_resource type="Script" path="res://skripte/entwickler.gd" id="24"]
 [ext_resource type="Script" path="res://skripte/bordcomputer.gd" id="25"]
 [ext_resource type="Script" path="res://skripte/musikwahl.gd" id="26"]
+[ext_resource type="Script" path="res://skripte/startplatz.gd" id="startplatz"]
+[ext_resource type="Script" path="res://skripte/stromnetz.gd" id="stromnetz"]
+[ext_resource type="Script" path="res://skripte/malfenster.gd" id="malfenster"]
 
 [sub_resource type="ShaderMaterial" id="erde"]
 shader = ExtResource("13")
@@ -63,6 +67,12 @@ mesh = SubResource("flaeche")
 [node name="Hoehlen" type="Node3D" parent="."]
 script = ExtResource("31")
 
+[node name="Startplatz" type="Node3D" parent="."]
+script = ExtResource("startplatz")
+
+[node name="Stromnetz" type="Node3D" parent="."]
+script = ExtResource("stromnetz")
+
 [node name="Bewuchs" type="Node3D" parent="."]
 script = ExtResource("16")
 
@@ -83,7 +93,7 @@ script = ExtResource("schiffsflug")
 
 [node name="Begleiter" parent="." instance=ExtResource("6")]
 
-[node name="Wegweiser" type="MultiMeshInstance3D" parent="."]
+[node name="Wegpunkte" type="Node3D" parent="."]
 script = ExtResource("20")
 
 [node name="Spielstand" type="Node" parent="."]
@@ -99,6 +109,12 @@ autostart = true
 
 [node name="Baumenue" type="CanvasLayer" parent="."]
 script = ExtResource("19")
+
+[node name="Malfenster" type="CanvasLayer" parent="."]
+script = ExtResource("malfenster")
+
+[node name="Kartenfenster" type="CanvasLayer" parent="."]
+script = ExtResource("kartenfenster")
 
 [node name="Inventarfenster" type="CanvasLayer" parent="."]
 script = ExtResource("21")

@@ -21,6 +21,10 @@ func _ready() -> void:
 	(owner.get_node("Verbesserungen") as Verbesserungen).geaendert.connect(_auffrischen)
 
 
+func auffrischen() -> void:
+	_auffrischen()
+
+
 ## Zeigt dieses Werkzeug. Ein leerer Name heißt: nichts in der Hand.
 func zeigen(werkzeug: String) -> void:
 	if werkzeug != _gezeigt:
@@ -36,8 +40,12 @@ func _auffrischen() -> void:
 	_bild.material_overlay = Anbauten.glanz(_gezeigt, spieler.verbesserungen.stufen)
 	# Äxte und Hacken zeigen mit der Schneide nach vorn, das Lasergerät mit der Mündung.
 	var laser := _gezeigt == Laser.GERAET
+	var roller := _gezeigt == Maler.GERAET
 	_griff.rotation = Vector3.ZERO if laser else Vector3(-0.2, 0.15, 0.2)
-	_bild.rotation.y = 0.0 if laser else -PI / 2.0
+	_bild.rotation.y = 0.0 if laser or roller else -PI / 2.0
+	if roller:
+		# Auf der Walze sieht man die gewählte Farbe.
+		Anstrich.zeigen(_griff, spieler.maler.wahl)
 	_bild.position.y = -0.15 if laser else -0.25
 	# Die Faust sitzt am Griff: beim Lasergerät hinten und schräg, sonst unten am Stiel.
 	_faust.position = Vector3(0, -0.075, 0.08) if laser else Vector3(0, -0.13, 0)

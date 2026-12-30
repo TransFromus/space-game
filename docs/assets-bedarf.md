@@ -6,23 +6,22 @@ Was dem Spiel noch fehlt, und wie neue Dateien klingen und aussehen müssen, dam
 
 | Name | Zweck | Format | Stilhinweis |
 | --- | --- | --- | --- |
-| Text und Aufnahme `audio/voice/geist/abheben_4` | Der Begleiter beim Abheben. Ersetzt die Zeile „noch nie geflogen“, im Spiel steht dafür ein Platzhalter, den er nie sagt | MP3 oder OGG, mono, 44,1 kHz, 3 bis 6 Sekunden | frech und herzlich, eigene Stimme wie die anderen Zeilen, darf nicht behaupten, dass das Schiff noch nie geflogen ist |
+| Text und Aufnahme `audio/voice/geist_a/abheben_4` | Der Begleiter beim Abheben. Ersetzt die Zeile „noch nie geflogen“, im Spiel steht dafür ein Platzhalter, den er nie sagt | MP3 oder OGG, mono, 44,1 kHz, 3 bis 6 Sekunden | frech und herzlich, eigene Stimme wie die anderen Zeilen, darf nicht behaupten, dass das Schiff noch nie geflogen ist |
 | Text: Art der Fehlfunktion | Bordcomputer im Vorspann, bei Sekunde 6 | ein kurzer Satz, danach Aufnahme `audio/voice/computer/intro_2` | sachlich, kurze Wörter |
 | Text: Vorgeschichte | Bordcomputer im Vorspann, bei Sekunde 10 | ein kurzer Satz, danach Aufnahme `audio/voice/computer/intro_3` | sachlich, macht neugierig |
-| Name des Begleiters | Steht vor allem, was er sagt. „Geist“ ist nur ein Platzhalter und heißt in Destiny 2 auch so | ein Wort | kurz, gut auszusprechen |
-| Farbslots für Anzug und Begleiter (gebaut, Auswahl ist ein Vorschlag) | Eigene Farben für die zwei Akzente (Nachtrag 2 ist nicht angekommen) | welche Slots es gibt und welche Farben man wählen darf | Weiß bleibt, nur die Akzente wechseln. Bis dahin Orange und Türkis |
+| Zwei Namen für den Begleiter | Stehen vor allem, was er sagt. „Geist A“ und „Geist B“ sind Platzhalter in `spiel/geister.cfg` | je ein Wort | kurz, gut auszusprechen |
 | Name des Spiels und Schriftzug | Titelbild, Fenster, Programmsymbol. „Space Game“ ist ein Arbeitstitel | SVG oder PNG, durchsichtig, mindestens 2000 Bildpunkte breit | Papier auf Tinte, keine Verläufe |
 | Name, Inhalt und Preis der Erweiterungen | Tafeln der gesperrten Planeten in der Lobby | Text | – |
 | Himmel und Licht weiterer Planeten | Je Planet eine Datei wie `planeten/planet_1.tres` | sechs Farben und ein paar Zahlen, siehe docs/stil.md | – |
 
-Die beiden Sätze im Vorspann stehen in `spiel/skripte/sprueche.gd` unter `INTRO`, die Zeile zum Abheben unter `ABHEBEN`.
+Die beiden Sätze im Vorspann stehen in `spiel/skripte/sprueche.gd` unter `INTRO`, die Zeile zum Abheben in `spiel/skripte/geist_a.gd` unter `ABHEBEN`.
 
 ## 2. Vorhanden, aber vorläufig
 
 | Name | Stand | Was sich ändern kann |
 | --- | --- | --- |
 | Texte des Bordcomputers (`INTRO` und `COMPUTER` in `sprueche.gd`, 36 Sätze) | Entwurf von Claude, 32 aufgenommen, 4 fehlen (Abschnitt 7) | Ändert sich ein Satz, braucht er eine neue Aufnahme mit demselben Dateinamen |
-| Stimme des Begleiters (95 Aufnahmen) | fertig, mit KI erzeugt und danach verfremdet | andere Stimme: alle 95 neu, die Namen stehen in `spiel/assets/audio/voice/geist/` |
+| Stimme des Begleiters `geist_a` (89 Aufnahmen) | fertig, mit KI erzeugt und danach verfremdet | andere Stimme: alle 89 neu, die Namen stehen in `spiel/assets/audio/voice/geist_a/` |
 | Stimme des Bordcomputers (32 Aufnahmen) | fertig, mit KI erzeugt und danach verfremdet | wie oben, Ordner `computer` |
 | Musik (12 Stücke für 7 Zustände) | fertig. 11 davon dürfen nicht als einzelne Datei angeboten werden und fehlen deshalb im öffentlichen Repository | weitere Stücke heißen `ruhe_3`, `bau_3` und so weiter |
 | Geräusche mit KI (8) | fertig | – |
@@ -60,14 +59,14 @@ Die Höhlen, der Kohleverdichter und die Helmlampen sind gebaut. Für Stimme und
 
 | Name | Zweck | Format | Stilhinweis | Bis dahin |
 | --- | --- | --- | --- | --- |
-| `audio/voice/geist/erste_hoehle_1` und `_2` | Der Begleiter, wenn man zum ersten Mal in eine Höhle geht | MP3 oder OGG, mono, 44,1 kHz, 3 bis 6 Sekunden | neckend, etwas leiser als sonst | nur der Text |
-| `audio/voice/geist/erste_kohle_1` und `_2` | Der Begleiter beim ersten Fund von Kohle | wie oben | trocken, vorlaut | nur der Text |
-| `audio/voice/geist/kohleverdichter_1` und `_2` | Der Begleiter, wenn der Kohleverdichter gebaut ist | wie oben | wie bei den anderen Geräten | nur der Text |
+| `audio/voice/geist_a/erste_hoehle_1` und `_2` | Der Begleiter, wenn man zum ersten Mal in eine Höhle geht | MP3 oder OGG, mono, 44,1 kHz, 3 bis 6 Sekunden | neckend, etwas leiser als sonst | nur der Text |
+| `audio/voice/geist_a/erste_kohle_1` und `_2` | Der Begleiter beim ersten Fund von Kohle | wie oben | trocken, vorlaut | nur der Text |
+| `audio/voice/geist_a/kohleverdichter_1` und `_2` | Der Begleiter, wenn der Kohleverdichter gebaut ist | wie oben | wie bei den anderen Geräten | nur der Text |
 | `audio/music/hoehle` | Musik in der Höhle | OGG in Stereo, 1 bis 2 Minuten, nahtlos, 70 Schläge pro Minute, g-Moll | dunkel und weit, ruhig, kein Grusel | Die Musik für „Ruhe“ läuft |
 | `audio/effekte/hoehle` | Dauerton in der Höhle | OGG, mono, nahtlos | leises Grollen, einzelne Tropfen, viel Hall | `klaenge/hoehle.ogg`, selbst berechnet, darf bleiben |
 | `klaenge/presse.ogg` | Der Kohleverdichter bei der Arbeit | OGG, mono, nahtlos, genau 2 Sekunden, der Schlag kommt nach 1 Sekunde (der Stempel im Spiel bewegt sich im selben Takt) | schweres, langsames Pressen, warm | selbst berechnet, darf bleiben |
 
-- Was der Begleiter in den sechs Zeilen sagt, steht in `spiel/skripte/sprueche.gd` unter `erste_hoehle`, `erste_kohle` und `Kohleverdichter`.
+- Was der Begleiter in den sechs Zeilen sagt, steht in `spiel/skripte/geist_a.gd` unter `erste_hoehle`, `erste_kohle` und `Kohleverdichter`.
 - Beide Geräusche rechnet `werkzeuge/geraeusche.py` aus Sinuswellen und Rauschen aus. Darin steckt keine fremde Aufnahme, sie gehören zum Projekt.
 - Die Helmlampen benutzen das Klicken der Knöpfe.
 - Alle Modelle und Vorschaubilder sind fertig und selbst gemacht.
@@ -83,7 +82,7 @@ Cockpit, Flugzone, Triebwerksausfall und Endsequenz sind gebaut. Alles hier ist 
 | `audio/voice/computer/cockpit_grenze` | „Warnung. Grenze der Flugzone. Bitte umkehren.“ | wie oben, 3 bis 4 Sekunden | ernst, nicht laut | der Text und ein Warnton |
 | `audio/voice/computer/cockpit_ausfall` | „Warnung. Triebwerk ausgefallen. Notlandung.“ | wie oben, höchstens 3 Sekunden (das Schiff setzt nach etwa 2 Sekunden auf) | schneller als sonst, aber keine Panik | der Text und ein Warnton |
 | `audio/voice/computer/cockpit_orbit` | „Kurs auf den Orbit gesetzt. Bitte festhalten.“ | wie oben, höchstens 4 Sekunden | feierlich, ein bisschen wärmer | nur der Text |
-| `audio/voice/geist/rat_ausfall_1` | Der Begleiter nach dem Ausfall: „Das Triebwerk ist hin. Geh raus und sieh hinten rechts am Schiff nach, da fehlt ein Teil.“ | MP3 oder OGG, mono, 44,1 kHz, 4 bis 6 Sekunden | hilfsbereit, leicht genervt | nur der Text |
+| `audio/voice/geist_a/rat_ausfall_1` | Der Begleiter nach dem Ausfall: „Das Triebwerk ist hin. Geh raus und sieh hinten rechts am Schiff nach, da fehlt ein Teil.“ | MP3 oder OGG, mono, 44,1 kHz, 4 bis 6 Sekunden | hilfsbereit, leicht genervt | nur der Text |
 
 `audio/voice/computer/cockpit_abheben` gibt es schon. Das ist die Aufnahme, die vorher `abflug` hieß („Triebwerke bereit. Start in drei, zwei, eins.“). Das Schiff wartet mit dem Abheben, bis sie zu Ende ist.
 
@@ -119,3 +118,24 @@ Die Platzhalter rechnet `werkzeuge/geraeusche.py` aus. Legt man eine bessere Auf
 | Stimmen, Musik und Geräusche mit KI | Higgsfield, siehe `spiel/assets/LIZENZ.md` | Vor dem Verkauf die Nutzungsbedingungen noch einmal lesen, sie können sich ändern. Musik darf nicht einzeln zum Herunterladen angeboten werden | am 28.12.2026 geprüft, vor dem Verkauf wiederholen |
 | Kennzeichnung im Shop | – | Shops wie Steam fragen, ob ein Spiel KI-Inhalte enthält. Stimmen, Musik und einige Geräusche müssen dort angegeben werden | offen |
 | Modelle, Farben, Himmel, Wolken, Meer, Vorschaubilder | eigene Skripte in `werkzeuge/` und eigene Shader | nichts, hier steckt kein KI-Bild und keine fremde Datei drin | erledigt |
+
+## 9. Fehlt seit dem Gesamtauftrag (Nachträge 2 bis 8)
+Fehlt eine Aufnahme, bleibt der Begleiter still, und nur sein Text steht da. Er leiht sich nie die Stimme der anderen Persönlichkeit.
+
+| Name | Zweck | Format | Stilhinweis | Bis dahin |
+| --- | --- | --- | --- | --- |
+| Alle Aufnahmen für `audio/voice/geist_b/` | Die zweite, weibliche Persönlichkeit. Die Zeilen stehen in `spiel/skripte/geist_b.gd`, die Dateinamen erklärt `geist_b/LIESMICH.md` | MP3 oder OGG, mono, 44,1 kHz, 3 bis 6 Sekunden | ruhig, warm und aufmerksam, eigene Stimme, klar anders als `geist_a` und als der Bordcomputer | nur der Text |
+| `audio/voice/geist_a/generator_an_1` | „Er läuft! Jetzt noch ein Kabel, dann hat auch jemand etwas davon.“ (neuer Text, weil der Generator keine Luft mehr macht) | MP3 oder OGG, mono, 44,1 kHz | wie die anderen Zeilen | nur der Text |
+| `audio/voice/geist_a/generator_an_2` | „Warm, hell, laut. Fast wie ein Zuhause.“ (neuer Text, weil der Generator keine Luft mehr macht) | MP3 oder OGG, mono, 44,1 kHz | wie die anderen Zeilen | nur der Text |
+| `audio/voice/geist_a/husten_3` | „Ins Schiff oder in ein Kraftfeld. Jetzt!“ (neuer Text, weil der Generator keine Luft mehr macht) | MP3 oder OGG, mono, 44,1 kHz | wie die anderen Zeilen | nur der Text |
+| `audio/voice/geist_a/weit_draussen_1` | „Je weiter weg vom Schiff, desto weiter der Weg zurück. Ein Kraftfeld hier draußen wäre schlau.“ (neuer Text, weil der Generator keine Luft mehr macht) | MP3 oder OGG, mono, 44,1 kHz | wie die anderen Zeilen | nur der Text |
+| `audio/voice/geist_a/rat_generator_1` | „Bau einen Generator. Er macht Strom, und ohne Strom läuft hier gar nichts.“ (neuer Text, weil der Generator keine Luft mehr macht) | MP3 oder OGG, mono, 44,1 kHz | wie die anderen Zeilen | nur der Text |
+| `audio/voice/geist_a/rat_brennholz_1` | „Dein Generator ist aus. Leg Holz hinein, dann hast du wieder Strom.“ (neuer Text, weil der Generator keine Luft mehr macht) | MP3 oder OGG, mono, 44,1 kHz | wie die anderen Zeilen | nur der Text |
+| `audio/voice/geist_a/kabel_1` | „Stecker drin. Sogar auf beiden Seiten. Ich bin beeindruckt.“ | wie oben | wie die anderen Zeilen | nur der Text |
+| `audio/voice/geist_a/kein_strom_1` | „Ohne Strom ist das nur ein teurer Briefbeschwerer. Sieh nach dem Kabel.“ | wie oben | wie die anderen Zeilen | nur der Text |
+| `audio/voice/geist_a/rat_kraftfeld_1` | „Bau einen Kraftfeldgenerator. Dann kannst du draußen atmen, ohne umzufallen.“ | wie oben | wie die anderen Zeilen | nur der Text |
+| `audio/voice/geist_a/rat_kabel_1` | „Verbinde das Kraftfeld mit dem Generator. Das Kabel findest du im Baumenü.“ | wie oben | wie die anderen Zeilen | nur der Text |
+| Geräusch `klaenge/farbroller.ogg` | Streichen mit dem Farbroller, etwa 0,4 Sekunden | OGG, mono | weiches Rollen | ein Schritt im Gras, höher abgespielt |
+| Geräusch `klaenge/kabel.ogg` | Stecker rastet ein | OGG, mono | kurzes Klicken | das Geräusch vom Schiffsteil, höher abgespielt |
+| Texte für `geist_b` | Alle Zeilen sind ein Vorschlag von Claude | Text | – | der Vorschlag |
+| Muster für Anzug und Hose | Spätere Auswahl am Kleiderschrank. Der Platz dafür ist in `spiel/skripte/kleidung.gd` unter `MUSTER` vorbereitet | PNG, 512 × 512, kachelbar, eine Farbe auf durchsichtig | flächig, keine Verläufe | nur „einfarbig“, im Fenster nicht zu sehen |

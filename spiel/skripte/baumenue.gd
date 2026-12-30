@@ -1,28 +1,59 @@
 class_name Baumenue
 extends Fenster
-## Bauen und Verbessern als Galerie. Q öffnet und schließt sie.
+## Bauen und Verbessern als Galerie mit vier Reitern. Q öffnet und schließt sie.
 ## Was der Spieler an sich selbst verbessert, steht im Inventar (inventarfenster.gd).
 
 ## Mehr Karten passen bei einem Bildschirm im Format 16 zu 9 nicht nebeneinander.
-const SPALTEN := 9
+const SPALTEN := 8
+const REITER: Array[String] = ["Werkzeuge", "Geräte", "Bauteile", "Verbessern"]
 
 var _baukarten: Array[Karte] = []
 var _kaufkarten: Array[Karte] = []
 var _angebote: Array[Dictionary] = []
+## Zu jedem Reiter sein Knopf und seine Seite.
+var _knoepfe: Dictionary[String, Button] = {}
+var _seiten: Dictionary[String, GridContainer] = {}
 
 
 func _ready() -> void:
 	super()
 	titel.text = "Bauen und Verbessern"
-	var bauen := galerie(SPALTEN)
+	var leiste := HBoxContainer.new()
+	leiste.add_theme_constant_override("separation", 6)
+	inhalt.add_child(leiste)
+	# Alle Seiten sind gleich groß, sonst springt das Fenster beim Wechseln.
+	var platz := MarginContainer.new()
+	platz.custom_minimum_size = Vector2(SPALTEN * (Karte.GROESSE.x + 5.0) - 5.0, 2.0 * (Karte.GROESSE.y + 5.0) - 5.0)
+	inhalt.add_child(platz)
+	for name_ in REITER:
+		_knoepfe[name_] = knopf(leiste, func() -> void:
+			reiter_zeigen(name_)
+			Klang.spielen("klick"))
+		_knoepfe[name_].text = name_
+		_knoepfe[name_].toggle_mode = true
+		_knoepfe[name_].custom_minimum_size.x = 130
+		_seiten[name_] = galerie(SPALTEN, platz)
+		_seiten[name_].size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	for rezept in Rezepte.LISTE:
-		_baukarten.append(karte_anlegen(bauen, rezept.text, _bauen.bind(rezept)))
-	inhalt.add_child(schild("Geräte verbessern", "Ueberschrift"))
-	var verbessern := galerie(SPALTEN)
+		_baukarten.append(karte_anlegen(_seiten[_reiter_von(rezept)], rezept.text, _bauen.bind(rezept)))
 	for eintrag in Verbesserungen.LISTE:
 		if eintrag.ort == "geraet":
 			_angebote.append(eintrag)
-			_kaufkarten.append(karte_anlegen(verbessern, eintrag.text, spieler.verbesserungen.kaufen.bind(eintrag)))
+			_kaufkarten.append(karte_anlegen(_seiten["Verbessern"], eintrag.text, spieler.verbesserungen.kaufen.bind(eintrag)))
+	reiter_zeigen("Werkzeuge")
+
+
+## Wände, Böden und Dächer stehen für sich, alles mit einer Aufgabe unter Geräte.
+static func _reiter_von(rezept: Dictionary) -> String:
+	if rezept.art == "werkzeug":
+		return "Werkzeuge"
+	return "Bauteile" if rezept.art in ["kante", "dach"] or rezept.name == "Boden" else "Geräte"
+
+
+func reiter_zeigen(welcher: String) -> void:
+	for name_ in REITER:
+		_seiten[name_].visible = name_ == welcher
+		_knoepfe[name_].set_pressed_no_signal(name_ == welcher)
 
 
 func _input(event: InputEvent) -> void:
@@ -71,5 +102,7 @@ func _werkzeugstatus(name_: String) -> String:
 		return "vorhanden"
 	if inventar.hat_mindestens(name_):
 		return "du hast ein besseres"
+	if not Inventar.WERKZEUGE.has(Werkzeuge.LISTE[name_].sorte):
+		return ""
 	var altes := inventar.bestes(Werkzeuge.LISTE[name_].sorte)
 	return "" if altes.is_empty() else "ersetzt " + altes

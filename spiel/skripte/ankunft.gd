@@ -54,9 +54,9 @@ func starten() -> void:
 	_ablauf = create_tween()
 	_ablauf.tween_interval(1.0)
 	_ablauf.tween_property(dunkel, "color:a", 0.0, 2.5)
-	_ablauf.tween_callback(begleiter.sagen.bind(Sprueche.ANKUNFT[0]))
+	_ablauf.tween_callback(begleiter.sagen.bind(Sprueche.geist().ANKUNFT[0]))
 	_ablauf.tween_interval(6.0)
-	_ablauf.tween_callback(begleiter.sagen.bind(Sprueche.ANKUNFT[1]))
+	_ablauf.tween_callback(begleiter.sagen.bind(Sprueche.geist().ANKUNFT[1]))
 	_ablauf.tween_interval(1.5)
 	_ablauf.tween_callback(_scan_beginnen)
 	_ablauf.tween_method(_scannen, 0.0, 1.0, SCANDAUER)
@@ -66,7 +66,7 @@ func starten() -> void:
 		_ablauf.tween_interval(0.55)
 		_ablauf.tween_callback(_zeile_zeigen.bind(nummer))
 	_ablauf.tween_interval(0.6)
-	_ablauf.tween_callback(begleiter.sagen.bind(Sprueche.ANKUNFT[2]))
+	_ablauf.tween_callback(begleiter.sagen.bind(Sprueche.geist().ANKUNFT[2]))
 	_ablauf.tween_callback(weiter.show)
 
 

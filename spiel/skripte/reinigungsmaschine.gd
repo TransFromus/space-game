@@ -1,6 +1,7 @@
 class_name Reinigungsmaschine
 extends Bauteil
 ## Macht aus verunreinigten Rohstoffen rohe. Man füllt sie ein, wartet und holt sie sauber wieder ab.
+## Strom bekommt sie über ein Kabel von einem laufenden Generator.
 
 ## So viel passt höchstens hinein.
 const FASSUNG := 200
@@ -25,7 +26,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	var arbeitet := _summe(schmutzig) > 0
+	var arbeitet := _summe(schmutzig) > 0 and hat_strom()
 	if arbeitet != summen.playing:
 		summen.playing = arbeitet
 		Modelle.beleuchten($Modell, 1.0, 1.0 if arbeitet else RUHELICHT)
@@ -57,6 +58,8 @@ func hinweis_text(wer: Spieler) -> String:
 	var text := "Hier werden unreine Rohstoffe sauber" if teile.is_empty() else "{benutzen}: " + " und ".join(teile)
 	if _summe(schmutzig) > 0:
 		text += " (noch %d in Arbeit)" % _summe(schmutzig)
+	if not hat_strom():
+		text = "Kein Strom. Verbinde sie per Stromkabel mit einem laufenden Generator\n" + text
 	return text + ", {abreissen}: abreißen"
 
 

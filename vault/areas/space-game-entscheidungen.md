@@ -55,6 +55,29 @@ Aus [[space-game-nachtrag-4|Nachtrag 4]], 29.12.2026. Ersetzt die Farben aus Pha
 - Das Referenzbild ist nur Vorlage und kommt nie ins Spiel
 - Vor dem Verkauf werden die Rechte an allen KI-Dateien geklärt, Liste in `docs/assets-bedarf.md`
 
+## Schiff, Strom und Luft
+Aus dem [[space-game-gesamtauftrag|Gesamtauftrag]], 29.12.2026:
+- Atmen kann man im Schiff, in der Schleuse und in der Kuppel eines Kraftfeldgenerators, sonst nirgends
+- Generatoren liefern nur Strom. Wer Strom braucht, wird mit einem Kabel verbunden
+- Die mittlere Maustaste wechselt nur mit dem Lasergerät in der Hand den Laser. Sonst kopiert sie das angesehene Gebäude, gesetzt wird mit Linksklick
+- Unter gebauten Flächen wachsen keine Pflanzen
+
+## Orientierung
+Aus dem [[space-game-gesamtauftrag|Gesamtauftrag]], 29.12.2026:
+- Der Begleiter zeigt keinen Weg mehr. Dafür gibt es den Kompass oben, die 3D-Karte mit Taste M und eigene Wegpunkte
+- Eine Minimap gibt es nicht
+
+## Boden, Fahrzeug, Baum
+Aus dem [[space-game-gesamtauftrag|Gesamtauftrag]], 29.12.2026:
+- Der Boden besteht aus unregelmäßigen Flächen, keine Parallelogramme
+- Das Kran-Fahrzeug ist ein Rover und kein Lastwagen
+- Bäume wachsen von unten aus einer Knospe nach. Die Zeitrückkehr gibt es nur für Steine
+
+## Figur und Begleiter
+Aus dem [[space-game-gesamtauftrag|Gesamtauftrag]], 29.12.2026:
+- Am Kleiderschrank wählt man Mann oder Frau, Augenfarbe und die Farben von Anzug, Hose und Schuhen. Keine Kaufoptionen
+- Der Begleiter hat zwei Persönlichkeiten, `geist_a` und `geist_b`. Ihre Namen stehen nur in einer Konfigurationsdatei. Fehlt eine Aufnahme, bleibt er still
+
 ## Wo die Wünsche aus den Nachträgen stehen
 | Wunsch | Notiz |
 | --- | --- |
@@ -66,8 +89,12 @@ Aus [[space-game-nachtrag-4|Nachtrag 4]], 29.12.2026. Ersetzt die Farben aus Pha
 | Cockpit mit Bedienpult, Rundflug, Flugzone, Triebwerksausfall, Endsequenz mit Abspann | [[space-game-nachtrag-3]] |
 | Bildschirm zum Bearbeiten des Charakters am Kleiderschrank | [[space-game-phase-i]] |
 | Look wie die Referenz: Low Poly, Pastell, Sonnenuntergang | [[space-game-nachtrag-4]] |
+| Erz im Fels, Figur am Schrank, Schleuse, Stromkabel, neue Bauteile, Farbroller, Grafikbugs, Kompass und Karte, Rover, Baumwachstum | [[space-game-gesamtauftrag]] |
 
 ## Nicht mehr gültig
+- Wegweisung des Begleiters mit E ([[space-game-phase-d|Phase D]]), seit dem 29.12.2026 durch Kompass und Karte ersetzt
+- Atemluft rund um den Generator und Startkraftfeld am Schiff, seit dem 29.12.2026 macht nur der Kraftfeldgenerator Luft
+- „Drohnen haben nur Strom innerhalb der Generator-Kuppel“ ([[space-game-phase-i|Phase I]]), ersetzt durch Stromkabel
 - „Ändere keine Abbau-, Werkzeug- oder Sauerstoff-Logik, bis ich den Test von G abgeschlossen habe“ (28.12.2026). Danach hat Timon mit [[space-game-phase-i|Phase I]] neue Regeln für Abbau und Werkzeuge bestellt. Zum Sauerstoff kam nichts Neues, dort bleibt alles, wie es ist
 - Der erste Plan mit sieben Etappen, ersetzt durch die Phasen A bis K
 - „Phase K erst nach dem großen Lauf und der Fehlerliste“ (28.12.2026). Am selben Tag hat Timon sie vorgezogen

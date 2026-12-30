@@ -6,7 +6,8 @@ mit derselben Außenhaut.
 Aufruf: python3 schiff.py [grob]      Mit "grob" geht es schneller, dafür ist das Licht fleckig.
 
 Vorne ist -z, der Boden liegt bei y = 0, alle Maße in Metern. Ein gerader Gang führt von der Luke bis zur Brücke:
-  Technikdeck          z  2.5 bis  -2.4   links Lager und Kleiderschrank, rechts Generator und Werkbank
+  Schleuse             z  2.5 bis   0.4   links der Kleiderschrank, rechts der Generator
+  Technikdeck          z  0.4 bis  -2.4   links Lager, rechts die Werkbank
   Gemeinschaftsbereich z -2.4 bis  -6.6   links Küche, rechts der Tisch am großen Fenster
   Kabinen              z -6.6 bis -10.6   links Bad und Kabine, rechts Pflanzen und Kabine
   Brücke               z -10.6 bis -14.4  Pilotensitz und zwei Stationen
@@ -30,6 +31,8 @@ GANG = 0.95
 FENSTER_WOHNEN, FENSTER_BRUECKE, FENSTER_KABINE = (-3.05, -5.95, 1.0, KNICK), (-11.5, -14.0, 1.0, KNICK), (-9.0, -9.85, 0.76, 1.2)
 # Die Frontscheibe der Brücke, von vorn gesehen im Kreis
 SCHEIBE = np.array([(2.1, 0.95), (2.1, 1.85), (1.5, 2.4), (-1.5, 2.4), (-2.1, 1.85), (-2.1, 0.95)])
+# Die Wand zwischen Schleuse und Technikdeck. In der Schleuse legt man den Anzug an, bevor man hinausgeht.
+SCHLEUSE = 0.4
 LUKE = [(0.6, 0), (0.6, 1.8), (0.3, 2.1), (-0.3, 2.1), (-0.6, 1.8), (-0.6, 0)]
 WARM = "#fff1d8"
 
@@ -136,6 +139,15 @@ def ring(r, innen, mitte, wand, z, breite, farbe, fase=0.02):
 def spant(r, halb, z, breite=0.2, tiefe=0.12, farbe=TINTE_RAND):
     """Eine Rippe des Rumpfes, die innen aus der Wand schaut."""
     ring(r, umriss(halb, tiefe), umriss(halb, tiefe - 0.02), umriss(halb), z, breite, farbe)
+
+
+def schleusenlampen(r):
+    """Über jeder Tür der Schleuse und an den Seiten Warnstreifen, damit man sieht, wo man steht."""
+    for z, s in ((SCHLEUSE + 0.07, 1), (HECK - 0.02, -1)):
+        for i in range(8):
+            for seite in (-1, 1):
+                y = 0.12 + i * 0.2
+                r.kasten(sorted((seite * 0.76, seite * 0.86)), (y, y + 0.1), (z - 0.004, z + 0.036) if s > 0 else (z - 0.036, z + 0.004), SIGNAL if i % 2 else TINTE, 0, "z-" if s > 0 else "z+")
 
 
 def schott(r, z, hinten, vorn, loch, farbe=STAHL, dicke=0.24, rahmen=SIGNAL):
@@ -271,22 +283,23 @@ def regal(laenge, hoehe=1.85, tiefe=0.6):
     boeden = (0.1, 0.78, 1.34)
     for h in boeden:
         r.kasten((-laenge / 2 + 0.03, laenge / 2 - 0.03), (h - 0.05, h), (-tiefe + 0.01, -0.01), BLECH, 0.012)
-        r.kasten((-laenge / 2 + 0.03, laenge / 2 - 0.03), (h - 0.03, h + 0.05), (-tiefe - 0.015, -tiefe + 0.005), SIGNAL if h > 0.5 else TINTE_RAND, 0.008)
+        r.kasten((-laenge / 2 + 0.03, laenge / 2 - 0.03), (h - 0.03, h + 0.05), (-tiefe - 0.015, -tiefe - 0.003), SIGNAL if h > 0.5 else TINTE_RAND, 0.008)
     ladung = {
-        (0, 0): lambda a: [(kiste(0.58, 0.44, 0.46, MOOS_TIEF), a + 0.36), (kiste(0.44, 0.34, 0.44, STAHL), a + 0.94)],
+        (0, 0): lambda a: [(kiste(0.54, 0.44, 0.46, MOOS_TIEF), a + 0.36), (kiste(0.42, 0.34, 0.44, STAHL), a + 0.92)],
         (0, 1): lambda a: [(kiste(0.5, 0.4, 0.44, LUFT_TIEF), a + 0.34), (kiste(0.5, 0.36, 0.42, PAPIER_MATT, SIGNAL), a + 0.9)],
         (0, 2): lambda a: [(kiste(0.8, 0.34, 0.44, SIGNAL_DUNKEL), a + 0.62)],
-        (1, 0): lambda a: [(fass(LUFT_TIEF, 0.56, 0.2), a + 0.28), (fass(SIGNAL_DUNKEL, 0.56, 0.2), a + 0.72), (kiste(0.26, 0.3, 0.36, STAHL), a + 1.1)],
+        (1, 0): lambda a: [(fass(LUFT_TIEF, 0.56, 0.2), a + 0.28), (fass(SIGNAL_DUNKEL, 0.56, 0.2), a + 0.73), (kiste(0.2, 0.3, 0.36, STAHL), a + 1.07)],
         (1, 1): lambda a: [(kiste(0.84, 0.38, 0.46, BLECH, SIGNAL), a + 0.62)],
         (1, 2): lambda a: [(kiste(0.42, 0.3, 0.4, MOOS_TIEF), a + 0.3), (kiste(0.5, 0.36, 0.44, PAPIER_MATT), a + 0.88)],
     }
     for i in range(felder):
         for j, h in enumerate(boeden):
             for stueck, ort in ladung[(i % 2, j)](x[i]):
-                r.einfuegen(stueck, wuerfel.uniform(-4, 4), (ort, h, -0.06))
+                # Fast gerade und dicht an der Rückseite. Stehen die Kisten schräger, stecken ihre Ecken in Gurt und Pfosten.
+                r.einfuegen(stueck, wuerfel.uniform(-1.2, 1.2), (ort, h, -0.052))
             if j < 2:
                 y = h + 0.24
-                r.kasten((x[i] + 0.03, x[i + 1] - 0.03), (y, y + 0.035), (-tiefe + 0.005, -tiefe + 0.018), PAPIER_MATT, 0.004)
+                r.kasten((x[i] + 0.03, x[i + 1] - 0.03), (y, y + 0.035), (-tiefe + 0.004, -tiefe + 0.014), PAPIER_MATT, 0.003)
     r.sperre((-laenge / 2, laenge / 2), (0, hoehe), (-tiefe, 0))
     return r
 
@@ -321,17 +334,6 @@ def werkbank():
     # Rückwand mit Lochblech, Werkzeug und Lampe
     r.kasten((-0.65, 0.65), (0.93, 1.74), (-0.05, 0), TINTE_HELL, 0.01, "y-")
     r.tafel([(0.6, 0.98, -0.05), (-0.6, 0.98, -0.05), (-0.6, 1.68, -0.05), (0.6, 1.68, -0.05)], BLECH, 2, 1, dicke=0.012, fuge=None, zu=(0, 1.3, -5))
-    # Hammer, Schraubenschlüssel, Säge, Zange
-    r.kasten((-0.5, -0.465), (1.12, 1.5), (-0.1, -0.07), HOLZ, 0.008)
-    r.kasten((-0.56, -0.4), (1.46, 1.54), (-0.115, -0.06), STAHL, 0.012)
-    for x, h, ton in ((-0.31, 0.34, STAHL), (-0.23, 0.28, STAHL), (-0.15, 0.22, STAHL)):
-        r.kasten((x - 0.012, x + 0.012), (1.52 - h, 1.52), (-0.085, -0.065), ton, 0.004)
-        r.drehkoerper([(0.016, 0), (0.035, 0), (0.035, 0.018), (0.016, 0.018), (0.016, 0)], (x, 1.54, -0.066), ton, 8, (drehmatrix("x", -90), (0, 0, 0)))
-    r.kasten((0.02, 0.4), (1.42, 1.5), (-0.08, -0.068), PAPIER_MATT, 0.004)
-    r.kasten((0.38, 0.5), (1.38, 1.54), (-0.095, -0.06), SIGNAL, 0.012)
-    r.kasten((0.06, 0.09), (1.08, 1.32), (-0.09, -0.065), SIGNAL, 0.006)
-    r.kasten((0.13, 0.16), (1.08, 1.32), (-0.09, -0.065), SIGNAL, 0.006)
-    r.kasten((0.08, 0.14), (1.28, 1.38), (-0.095, -0.06), STAHL, 0.01)
     # Schraubstock
     r.kasten((-0.52, -0.3), (0.93, 0.97), (-0.5, -0.3), TINTE_RAND, 0.01, "y-")
     r.kasten((-0.48, -0.34), (0.97, 1.08), (-0.39, -0.31), LUFT_TIEF, 0.015, "y-")
@@ -347,6 +349,29 @@ def werkbank():
     r.kasten((-0.5, 0.5), (1.72, 1.78), (-0.3, -0.02), TINTE_RAND, 0.012)
     r.kasten((-0.46, 0.46), (1.705, 1.72), (-0.27, -0.2), WARM, 0, "y+", leuchten=(2.6, 0))
     r.licht((0, 1.69, -0.24), 0.9, 0, (0.9, 0, 0.05))
+    return r
+
+
+def werkzeugwand():
+    """Das Werkzeug an der Lochwand. Es hängt an Haken einen Zentimeter vor dem Blech.
+
+    Es bekommt sein Licht für sich (alles_bauen). Sonst rechnet es weiche dunkle Flecken auf das Blech dahinter.
+    """
+    r = Raum()
+    # Hammer, Schraubenschlüssel, Säge, Zange
+    r.kasten((-0.5, -0.465), (1.12, 1.5), (-0.1, -0.07), HOLZ, 0.008)
+    r.kasten((-0.56, -0.4), (1.46, 1.54), (-0.115, -0.06), STAHL, 0.012)
+    for x, h, ton in ((-0.31, 0.34, STAHL), (-0.23, 0.28, STAHL), (-0.15, 0.22, STAHL)):
+        r.kasten((x - 0.012, x + 0.012), (1.52 - h, 1.52), (-0.085, -0.065), ton, 0.004)
+        r.drehkoerper([(0.016, 0), (0.035, 0), (0.035, 0.018), (0.016, 0.018), (0.016, 0)], (x, 1.54, -0.066), ton, 8, (drehmatrix("x", -90), (0, 0, 0)))
+    r.kasten((0.06, 0.4), (1.42, 1.5), (-0.08, -0.068), PAPIER_MATT, 0.004)
+    r.kasten((0.38, 0.5), (1.38, 1.54), (-0.095, -0.06), SIGNAL, 0.012)
+    r.kasten((0.06, 0.09), (1.08, 1.32), (-0.09, -0.065), SIGNAL, 0.006)
+    r.kasten((0.13, 0.16), (1.08, 1.32), (-0.09, -0.065), SIGNAL, 0.006)
+    r.kasten((0.08, 0.14), (1.28, 1.38), (-0.095, -0.06), STAHL, 0.01)
+    r.ecken = [e - [0, 0, 0.014] for e in r.ecken]
+    for x, y in ((-0.48, 1.43), (-0.31, 1.545), (-0.23, 1.545), (-0.15, 1.545), (0.2, 1.47), (0.44, 1.45), (0.11, 1.33)):
+        r.zylinder((x, y, -0.085), 0.008, 0.027, TINTE_RAND, 6, 0.001, achse="z")
     return r
 
 
@@ -413,16 +438,16 @@ def generator():
         r.zylinder((np.cos(w) * 0.355, 0.56, m[2] - np.sin(w) * 0.355), 0.022, 0.92, TINTE_RAND, 6, 0.002)
     r.licht((0, 1.02, m[2]), 1.5, 1, (0.1, 0.8, 0.1), rundum=True)
     # Schaltkasten mit Bildschirm, davon ein Kabel zum Kern
-    r.kasten((0.82, 1.3), (0, 1.2), (-0.32, 0), BLECH, 0.02, "y-")
-    r.kasten((0.86, 1.26), (0.12, 0.62), (-0.345, -0.32), STAHL, 0.012, "z+")
-    bildschirm(r, 1.06, 0.92, -0.37, 0.38, 0.3, 0)
+    r.kasten((0.82, 1.27), (0, 1.2), (-0.32, 0), BLECH, 0.02, "y-")
+    r.kasten((0.86, 1.23), (0.12, 0.62), (-0.345, -0.32), STAHL, 0.012, "z+")
+    bildschirm(r, 1.045, 0.92, -0.37, 0.38, 0.3, 0)
     r.kasten((0.95, 1.17), (1.2, 1.24), (-0.25, -0.05), SIGNAL, 0.012, "y-")
     r.rohr([(1.06, 1.24, -0.12), (1.06, 1.45, -0.12), (0.62, 1.45, -0.12), (0.62, 1.68, -0.12), (0.3, 1.68, -0.5)], 0.03, TINTE)
     for s, ton in ((-1, SIGNAL_DUNKEL), (1, STAHL)):
         r.rohr([(s * 0.36, 0.36, -0.6), (s * 0.55, 0.36, -0.42), (s * 0.55, 0.36, -0.1), (s * 0.55, 1.75, -0.1)], 0.055, ton)
         r.drehkoerper([(0.056, 0), (0.09, 0), (0.09, 0.05), (0.056, 0.05)], (s * 0.55, 0.95, -0.1), TINTE_RAND, 8)
     r.sperre((-0.62, 0.62), (0, 2.0), (-1.4, 0))
-    r.sperre((0.82, 1.3), (0, 1.24), (-0.34, 0))
+    r.sperre((0.82, 1.27), (0, 1.24), (-0.34, 0))
     return r
 
 
@@ -469,10 +494,10 @@ def tasse(r, x, y, z, farbe):
 
 
 def kueche():
-    """Eine Zeile von 3,2 m: Kühlschrank, Arbeitsfläche mit Spüle und Herd, darüber Schränke mit Licht."""
+    """Eine Zeile von 2,68 m, genau zwischen zwei Spanten: Kühlschrank, Arbeitsfläche mit Spüle und Herd, darüber Schränke mit Licht."""
     r = Raum()
-    a, b, t = -1.6, 0.92, -0.6
-    r.kasten((a, b), (0, 0.1), (t + 0.08, -0.01), TINTE, 0, "y- y+")
+    a, b, t = -1.34, 0.74, -0.6
+    r.kasten((a, b), (0, 0.1), (t + 0.05, -0.01), TINTE, 0, "y- y+")
     r.kasten((a, b), (0.1, 0.86), (t, -0.01), PAPIER_MATT, 0.01, "y- y+")
     x = np.linspace(a, b, 5)
     for i in range(4):
@@ -481,11 +506,11 @@ def kueche():
             r.kasten((x[i] + 0.012, x[i + 1] - 0.012), (u, o), (t - 0.025, t + 0.01), MOOS_TIEF if i != 2 else TINTE_HELL, 0.012, "z+")
             r.kasten((x[i] + 0.16, x[i + 1] - 0.16), (o - 0.09, o - 0.07), (t - 0.05, t - 0.02), PAPIER_MATT, 0.006, "z+")
     # Arbeitsplatte mit Aussparung für das Becken
-    s, f = (-1.42, -0.98, -0.5, -0.16), 0.01
-    for k in (((a - 0.02, s[0] - f), (t - 0.04, 0)), ((s[1] + f, b), (t - 0.04, 0)), ((s[0] - f, s[1] + f), (t - 0.04, s[2] - f)), ((s[0] - f, s[1] + f), (s[3] + f, 0))):
+    s, f = (-1.24, -0.8, -0.5, -0.16), 0.01
+    for k in (((a, s[0] - f), (t - 0.04, 0)), ((s[1] + f, b), (t - 0.04, 0)), ((s[0] - f, s[1] + f), (t - 0.04, s[2] - f)), ((s[0] - f, s[1] + f), (s[3] + f, 0))):
         r.kasten(k[0], (0.86, 0.915), k[1], HOLZ_HELL, 0.006)
     becken(r, s[:2], s[2:], 0.915, 0.17, BLECH, STAHL)
-    r.rohr([(-1.2, 0.915, -0.09), (-1.2, 1.18, -0.09), (-1.2, 1.24, -0.13), (-1.2, 1.24, -0.27), (-1.2, 1.19, -0.3)], 0.016, STAHL)
+    r.rohr([(-1.02, 0.915, -0.09), (-1.02, 1.18, -0.09), (-1.02, 1.24, -0.13), (-1.02, 1.24, -0.27), (-1.02, 1.19, -0.3)], 0.016, STAHL)
     # Herd
     r.kasten((-0.28, 0.32), (0.915, 0.93), (-0.53, -0.08), TINTE, 0.006, "y-")
     for i, (px, pz, w) in enumerate(((-0.14, -0.4, 0.08), (0.16, -0.4, 0.065), (-0.14, -0.2, 0.065), (0.16, -0.2, 0.08))):
@@ -500,39 +525,39 @@ def kueche():
         r.kasten((x[i] + 0.012, x[i + 1] - 0.012), (1.515, KNICK - 0.025), (-0.365, -0.33), PAPIER if i % 2 else STAHL, 0.012, "z+")
         r.kasten((x[i] + 0.2, x[i + 1] - 0.2), (1.54, 1.555), (-0.385, -0.36), TINTE_RAND, 0.005, "z+")
     r.kasten((a + 0.1, b - 0.1), (1.485, 1.5), (-0.3, -0.24), WARM, 0, "y+", leuchten=(2.6, 0))
-    r.licht((-0.34, 1.47, -0.27), 1.5, 0, (2.2, 0, 0.05))
+    r.licht((-0.3, 1.47, -0.27), 1.5, 0, (1.9, 0, 0.05))
     # Kleinkram: Brett, Dosen, Tassen, Kräuter
-    r.kasten((0.42, 0.72), (0.915, 0.935), (-0.45, -0.22), HOLZ, 0.008, "y-")
+    r.kasten((0.4, 0.68), (0.915, 0.935), (-0.45, -0.22), HOLZ, 0.008, "y-")
     for k, ton in enumerate((SIGNAL, PAPIER, LUFT_TIEF)):
-        r.zylinder((0.46 + k * 0.13, 0.915, -0.09), 0.045, 0.13 - k * 0.02, ton, 10, 0.008)
-    tasse(r, -0.7, 0.915, -0.2, PAPIER)
-    tasse(r, -0.6, 0.915, -0.28, SIGNAL)
-    topf(r, (-0.82, 0.915, -0.13), 0.08, 9, PAPIER_MATT)
+        r.zylinder((0.42 + k * 0.12, 0.915, -0.09), 0.045, 0.13 - k * 0.02, ton, 10, 0.008)
+    tasse(r, -0.5, 0.915, -0.2, PAPIER)
+    tasse(r, -0.42, 0.915, -0.28, SIGNAL)
+    topf(r, (-0.63, 0.915, -0.15), 0.08, 9, PAPIER_MATT)
     # Kühlschrank
-    r.kasten((b + 0.02, 1.6), (0.04, KNICK - 0.01), (-0.64, 0), STAHL, 0.02, "z+")
-    r.kasten((b + 0.05, 1.57), (0, 0.04), (-0.58, -0.02), TINTE, 0, "y- y+")
-    r.kasten((b + 0.035, 1.585), (0.08, 0.66), (-0.67, -0.63), PAPIER, 0.018, "z+")
-    r.kasten((b + 0.035, 1.585), (0.68, KNICK - 0.03), (-0.67, -0.63), PAPIER, 0.018, "z+")
+    r.kasten((b + 0.02, 1.34), (0.04, KNICK - 0.01), (-0.64, 0), STAHL, 0.02, "z+")
+    r.kasten((b + 0.05, 1.31), (0, 0.04), (-0.58, -0.02), TINTE, 0, "y- y+")
+    r.kasten((b + 0.035, 1.325), (0.08, 0.66), (-0.67, -0.63), PAPIER, 0.018, "z+")
+    r.kasten((b + 0.035, 1.325), (0.68, KNICK - 0.03), (-0.67, -0.63), PAPIER, 0.018, "z+")
     for u, o in ((0.45, 0.62), (0.74, 1.1)):
         r.kasten((b + 0.07, b + 0.1), (u, o), (-0.71, -0.665), TINTE_RAND, 0.008, "z+")
-    for px, py, ton in ((1.3, 1.5, SIGNAL), (1.4, 1.38, MOOS), (1.24, 1.34, LUFT)):
+    for px, py, ton in ((1.06, 1.5, SIGNAL), (1.16, 1.38, MOOS), (1.0, 1.34, LUFT)):
         r.kasten((px, px + 0.08), (py, py + 0.1), (-0.676, -0.67), ton, 0, "z+")
-    r.sperre((a - 0.02, b), (0, 0.93), (t - 0.03, 0))
+    r.sperre((a, b), (0, 0.93), (t - 0.03, 0))
     r.sperre((a, b), (1.5, KNICK), (-0.36, 0))
-    r.sperre((b, 1.6), (0, KNICK), (-0.67, 0))
+    r.sperre((b, 1.34), (0, KNICK), (-0.67, 0))
     return r
 
 
 def essplatz():
     """Bank am Fenster, Tisch und zwei Hocker. Über dem Tisch hängt eine Lampe."""
     r = Raum()
-    r.kasten((-1.4, 1.4), (0, 0.38), (-0.56, 0), TINTE_HELL, 0.015, "y- z+")
+    r.kasten((-1.32, 1.32), (0, 0.38), (-0.56, 0), TINTE_HELL, 0.015, "y- z+")
     for i in range(4):
-        a = -1.4 + i * 0.7
-        r.kasten((a + 0.03, a + 0.67), (0.05, 0.33), (-0.58, -0.55), BLECH, 0.012, "z+")
-        r.kasten((a + 0.012, a + 0.688), (0.38, 0.49), (-0.6, -0.1), STOFF, 0.035, "y-")
-        r.kasten((a + 0.012, a + 0.688), (0.47, 0.9), (-0.12, 0), STOFF, 0.035, "z+", (drehmatrix("x", -6), (0, 0.045, 0.012)))
-    r.kasten((-1.32, -1.0), (0.49, 0.8), (-0.24, -0.13), SIGNAL, 0.05, lage=(drehmatrix("x", -14), (0, 0.06, -0.12)))
+        a = -1.32 + i * 0.66
+        r.kasten((a + 0.03, a + 0.63), (0.05, 0.33), (-0.58, -0.55), BLECH, 0.012, "z+")
+        r.kasten((a + 0.012, a + 0.648), (0.38, 0.49), (-0.6, -0.1), STOFF, 0.035, "y-")
+        r.kasten((a + 0.012, a + 0.648), (0.47, 0.9), (-0.12, 0), STOFF, 0.035, "z+", (drehmatrix("x", -6), (0, 0.045, 0.012)))
+    r.kasten((-1.25, -0.93), (0.49, 0.8), (-0.24, -0.13), SIGNAL, 0.05, lage=(drehmatrix("x", -14), (0, 0.06, -0.12)))
     # Tisch
     r.kasten((-0.85, 0.85), (0.72, 0.77), (-1.52, -0.74), HOLZ_HELL, 0.018)
     r.kasten((-0.7, 0.7), (0.66, 0.72), (-1.2, -1.06), TINTE_RAND, 0.012, "y+")
@@ -558,7 +583,7 @@ def essplatz():
     r.drehkoerper([(0, 0.13), (0.09, 0.13), (0.24, -0.003)], (0, 1.963, -1.13), PAPIER, 14)
     r.drehkoerper([(0, 0), (0.05, 0.015), (0.055, 0.05), (0, 0.1)], (0, 1.98, -1.13), WARM, 10, leuchten=(3.0, 0))
     r.licht((0, 1.95, -1.13), 1.6, 0, (0.2, 0, 0.2))
-    r.sperre((-1.4, 1.4), (0, 0.49), (-0.6, 0))
+    r.sperre((-1.32, 1.32), (0, 0.49), (-0.6, 0))
     r.sperre((-0.85, 0.85), (0, 0.77), (-1.52, -0.74))
     return r
 
@@ -580,7 +605,7 @@ def kojen(decke=LUFT_TIEF, stoff=SIGNAL_DUNKEL):
     t = -0.9
     for x in (-1.05, 1.05):
         r.kasten((x - 0.04, x + 0.04), (0, 2.05), (t - 0.03, -0.32), STAHL, 0.015, "y- z+")
-        r.kasten((x - 0.04, x + 0.04), (0, KNICK), (-0.32, 0), STAHL, 0, "y- z- z+ y+")
+        r.kasten((x - 0.04, x + 0.04), (0, KNICK - 0.03), (-0.32, 0), STAHL, 0, "y- z- z+")
     r.kasten((-1.01, 1.01), (0, 0.3), (t, 0), TINTE_HELL, 0, "x- x+ y- z+")
     for i in range(3):
         a = -1.0 + i * 0.667
@@ -599,12 +624,12 @@ def kojen(decke=LUFT_TIEF, stoff=SIGNAL_DUNKEL):
         r.kasten((0.94, 1.0), (oben - 0.012, oben), (-0.6, -0.3), WARM, 0, "y+", leuchten=(2.6, 0))
         r.licht((0.95, oben - 0.03, -0.45), 0.42, 0, (0.03, 0, 0.25), (-0.4, -1, 0))
         # Kleines Bord mit Büchern
-        r.kasten((-0.95, -0.35), (y + 0.55, y + 0.575), (-0.16, 0) if k == 0 else (-0.32, -0.18), HOLZ, 0.006)
+        r.kasten((-0.95, -0.35), (y + 0.55, y + 0.575), (-0.2, -0.04) if k == 0 else (-0.32, -0.18), HOLZ, 0.006)
         x = -0.92
         for ton in (SIGNAL, PAPIER, LUFT_TIEF, MOOS, TINTE_RAND)[k:]:
             b = wuerfel.uniform(0.025, 0.045)
             h = wuerfel.uniform(0.13, 0.19)
-            r.kasten((x, x + b), (y + 0.575, y + 0.575 + h), (-0.14, -0.03) if k == 0 else (-0.31, -0.2), ton, 0.004, "y-")
+            r.kasten((x, x + b), (y + 0.575, y + 0.575 + h), (-0.18, -0.07) if k == 0 else (-0.31, -0.2), ton, 0.004, "y-")
             x += b + 0.004
     r.zylinder((-1.01, 1.24, t + 0.01), 0.012, 2.02, STAHL, 6, 0.001, achse="x")
     vorhang(r, (-0.98, -0.5), (0.42, 1.235), t + 0.01, stoff)
@@ -618,6 +643,9 @@ def kojen(decke=LUFT_TIEF, stoff=SIGNAL_DUNKEL):
     r.sperre((-1.09, 1.09), (1.27, 1.55), (t - 0.03, 0))
     for x in (-1.05, 1.05):
         r.sperre((x - 0.04, x + 0.04), (0, 2.05), (t - 0.03, 0))
+    # So passt das Bett genau zwischen die beiden Wände der Kabine.
+    for bau in (r, r.fest):
+        bau.ecken = [e * [0.972, 1, 1] for e in bau.ecken]
     return r
 
 
@@ -664,12 +692,15 @@ def toilette():
     r.drehkoerper([(0, 0), (0.15, 0), (0.13, 0.1), (0.16, 0.24), (0.21, 0.36), (0.21, 0.4), (0.15, 0.4), (0.12, 0.3), (0, 0.24)], (0, 0, -0.38), PAPIER, 14)
     r.drehkoerper([(0.13, 0.405), (0.22, 0.405), (0.22, 0.43), (0.13, 0.43), (0.13, 0.405)], (0, 0, -0.38), LUFT_TIEF, 14)
     r.kasten((-0.12, 0.12), (0, 0.38), (-0.3, 0), PAPIER, 0.02, "y- z+ y+")
-    r.zylinder((0.42, 0.72, -0.12), 0.055, 0.11, PAPIER_MATT, 10, 0.008, achse="x")
+    # Papierrolle auf einem Halter, der an der Wand sitzt
+    r.kasten((0.355, 0.415), (0.68, 0.76), (-0.018, 0), TINTE_RAND, 0.004, "z+")
+    r.rohr([(0.385, 0.72, -0.018), (0.385, 0.72, -0.12), (0.485, 0.72, -0.12)], 0.01, STAHL, 6)
+    r.zylinder((0.4, 0.72, -0.12), 0.055, 0.08, PAPIER_MATT, 10, 0.008, achse="x")
     r.sperre((-0.23, 0.23), (0, 0.94), (-0.6, 0))
     return r
 
 
-def pflanzenregal(laenge=1.36):
+def pflanzenregal(laenge=1.3):
     """Drei Ebenen Gemüse unter Lampen. Es riecht nach Erde, und die Mannschaft hat etwas Frisches."""
     r = Raum()
     b = laenge / 2
@@ -682,11 +713,15 @@ def pflanzenregal(laenge=1.36):
         for q in ((-0.59, -0.55), (-0.06, -0.02)):
             r.kasten((-b + 0.026, b - 0.026), (y - 0.03, y + 0.03), q, STAHL if k % 2 else PAPIER, 0.008, "y-")
         r.viereck([(-b + 0.03, y, -0.55), (b - 0.03, y, -0.55), (b - 0.03, y, -0.06), (-b + 0.03, y, -0.06)], "#33261c", zu=(0, 9, 0))
+        beet = Raum()
         for i in range(6):
-            for z in (-0.42, -0.19):
-                x = -b + 0.14 + i * (laenge - 0.28) / 5
+            for z in (-0.41, -0.22):
+                x = -b + 0.16 + i * (laenge - 0.32) / 5
                 art = (i + k) % 3
-                strauch(r, (x + wuerfel.uniform(-0.03, 0.03), y, z), (0.17, 0.25, 0.21)[art], (8, 7, 6)[art], ((MOOS, MOOS_TIEF), (MOOS_TIEF, "#8fae58"), (MOOS, "#a9553a"))[art])
+                strauch(beet, (x + wuerfel.uniform(-0.03, 0.03), y, z), (0.17, 0.25, 0.21)[art], (8, 7, 6)[art], ((MOOS, MOOS_TIEF), (MOOS_TIEF, "#8fae58"), (MOOS, "#a9553a"))[art])
+        # Kein Blatt ragt über die Pfosten hinaus, sonst steckt es in der Wand daneben oder dahinter.
+        beet.ecken = [np.clip(e, (-b + 0.03, 0, -0.62), (b - 0.03, y + 0.36, -0.015)) for e in beet.ecken]
+        r.einfuegen(beet)
         oben = y + 0.4 if k < 2 else 1.84
         r.kasten((-b + 0.03, b - 0.03), (oben, oben + 0.035), (-0.4, -0.22), TINTE_RAND, 0.008)
         r.kasten((-b + 0.08, b - 0.08), (oben - 0.012, oben), (-0.36, -0.26), WARM, 0, "y+", leuchten=(2.8, 0))
@@ -709,22 +744,29 @@ def sitz(farbe=SIGNAL_DUNKEL):
     for s in (-1, 1):
         r.kasten((s * 0.27, s * 0.31), (0.45, 0.68), (0.02, 0.12), TINTE_RAND, 0.01)
         r.kasten((s * 0.25, s * 0.34), (0.68, 0.72), (-0.24, 0.16), TINTE_RAND, 0.015)
-        # Gurte
-        r.kasten((s * 0.13 - 0.025, s * 0.13 + 0.025), (0.05, 0.76), (-0.062, -0.045), SIGNAL, 0.006, lage=lehne)
+        # Die Gurte liegen überall auf dem Polster auf: von der Kopfstütze über beide Kissen, dann über die Sitzfläche zum Schloss.
+        b = (s * 0.13 - 0.025, s * 0.13 + 0.025)
+        r.kasten(b, (0.44, 0.785), (-0.05, -0.036), SIGNAL, 0.004, lage=lehne)
+        r.kasten(b, (0.775, 0.79), (-0.05, 0.055), SIGNAL, 0.004, lage=lehne)
+        r.kasten(b, (0.06, 0.445), (-0.06, -0.046), SIGNAL, 0.004, lage=lehne)
+        r.kasten(sorted((s * 0.03, s * 0.262)), (0.546, 0.56), (-0.02, 0.03), SIGNAL, 0.004)
+        # Zwei Stangen halten die Kopfstütze.
+        r.kasten((s * 0.08 - 0.014, s * 0.08 + 0.014), (0.8, 0.86), (0.03, 0.058), STAHL, 0.004, "y- y+", lehne)
+    r.kasten((-0.045, 0.045), (0.546, 0.572), (-0.035, 0.045), STAHL, 0.006)
     return r
 
 
 def pult():
     """Das Pult unter der Frontscheibe, 4,6 m breit. Nullpunkt ist die Mitte an der vorderen Wand."""
     r = Raum()
-    r.kasten((-2.36, 2.36), (0, 0.7), (0, 0.42), TINTE_HELL, 0.02, "y- z-")
+    r.kasten((-2.35, 2.35), (0, 0.7), (0.008, 0.42), TINTE_HELL, 0.02, "y- z-")
     for i in range(6):
         a = -2.3 + i * 0.7667
         r.kasten((a + 0.03, a + 0.737), (0.08, 0.62), (0.4, 0.44), BLECH if i % 5 else STAHL, 0.012, "z-")
     # Schräge Platte mit Bildschirmen
     kipp = (drehmatrix("x", 16), (0, 0.76, 0.33))
-    r.kasten((-2.38, 2.38), (-0.05, 0.03), (-0.36, 0.4), TINTE_RAND, 0.02, lage=kipp)
-    r.kasten((-2.37, 2.37), (0.7, 0.86), (0, 0.06), TINTE_RAND, 0, "z- y-")
+    r.kasten((-2.37, 2.37), (-0.05, 0.03), (-0.325, 0.4), TINTE_RAND, 0.02, lage=kipp)
+    r.kasten((-2.36, 2.36), (0.7, 0.86), (0.008, 0.06), TINTE_RAND, 0, "z- y-")
     for x, b in ((-1.7, 0.72), (-0.86, 0.72), (0.86, 0.72), (1.7, 0.72)):
         l = (kipp[0], np.array(kipp[1]) + kipp[0] @ [x, 0.03, -0.08])
         r.kasten((-b / 2, b / 2), (0, 0.016), (-0.2, 0.2), TINTE, 0.008, "y-", l)
@@ -745,29 +787,40 @@ def pult():
         x, z = s * (0.3 + (i // 2 % 3) * 0.06), 0.16 + (i // 6) * 0.06
         ton = (SIGNAL, PAPIER, MOOS, LUFT, TINTE_RAND)[i % 5]
         r.kasten((x - 0.018, x + 0.018), (0.03, 0.045), (z - 0.018, z + 0.018), ton, 0.004, "y-", kipp, (0.9, 0) if i % 5 == 0 else (0, 0))
-    # Steuerhorn
+    # Die Säule des Steuerhorns. Das Horn selbst ist ein eigenes Modell, damit es sich beim Fliegen bewegt.
     r.rohr([(0, 0.5, 0.42), (0, 0.62, 0.62), (0, 0.84, 0.72)], 0.03, TINTE_RAND)
-    r.kasten((-0.19, 0.19), (0.83, 0.875), (0.7, 0.745), TINTE_RAND, 0.012)
-    for s in (-1, 1):
-        r.kasten((s * 0.19, s * 0.235), (0.8, 0.98), (0.695, 0.75), SIGNAL_DUNKEL, 0.016)
     r.sperre((-2.4, 2.4), (0, 0.86), (0, 0.72))
     return r
 
 
-def station():
-    """Ein Arbeitsplatz an der Seitenwand der Brücke, 2,2 m breit, mit drei Bildschirmen."""
+def steuerhorn():
+    """Der Griff, mit dem man lenkt. Der Nullpunkt sitzt oben auf der Säule am Pult."""
     r = Raum()
-    r.kasten((-1.1, 1.1), (0, 0.72), (-0.34, 0), TINTE_HELL, 0.02, "y- z+")
+    r.kasten((-0.2, 0.2), (-0.022, 0.024), (-0.024, 0.024), TINTE_RAND, 0.01)
+    r.kasten((-0.045, 0.045), (-0.035, 0.037), (-0.036, 0.036), STAHL, 0.01)
+    for s in (-1, 1):
+        r.kasten((s * 0.19, s * 0.235), (-0.055, 0.125), (-0.026, 0.028), SIGNAL_DUNKEL, 0.014)
+    return r
+
+
+def station():
+    """Ein Arbeitsplatz an der Seitenwand der Brücke, 2 m breit, mit drei Bildschirmen auf Armen, die an der Wand sitzen."""
+    r = Raum()
+    b = 0.985
+    r.kasten((-b + 0.02, b - 0.02), (0, 0.72), (-0.34, 0), TINTE_HELL, 0.02, "y- z+")
     for i in range(3):
-        a = -1.1 + i * 0.7333
-        r.kasten((a + 0.03, a + 0.703), (0.08, 0.64), (-0.36, -0.33), BLECH, 0.012, "z+")
-    r.kasten((-1.12, 1.12), (0.72, 0.78), (-0.6, 0), TINTE_RAND, 0.02)
-    for x, w in ((-0.72, 14), (0, 0), (0.72, -14)):
-        bildschirm(r, x, 0.97, -0.16, 0.64, 0.32, 14, 1.5, w)
-        r.kasten((x - 0.25, x + 0.25), (0.78, 0.8), (-0.52, -0.38), TINTE, 0.006, "y-")
+        a = -b + 0.02 + i * 0.6433
+        r.kasten((a + 0.03, a + 0.613), (0.08, 0.64), (-0.36, -0.33), BLECH, 0.012, "z+")
+    r.kasten((-b, b), (0.72, 0.78), (-0.6, 0), TINTE_RAND, 0.02)
+    for x, w in ((-0.64, 12), (0, 0), (0.64, -12)):
+        # Die Wandplatte sitzt unter dem Fenster, der Arm hält den Bildschirm davor. So steckt nichts mehr in der Wand.
+        r.kasten((x - 0.08, x + 0.08), (0.79, 0.9), (-0.022, 0), STAHL, 0.006, "z+")
+        r.rohr([(x, 0.85, -0.02), (x, 0.85, -0.12), (x, 0.96, -0.2)], 0.02, TINTE_RAND)
+        bildschirm(r, x, 0.98, -0.25, 0.58, 0.3, 14, 1.5, w)
+        r.kasten((x - 0.25, x + 0.25), (0.78, 0.8), (-0.53, -0.39), TINTE, 0.006, "y-")
         for i in range(6):
-            r.kasten((x - 0.225 + i * 0.076, x - 0.17 + i * 0.076), (0.8, 0.808), (-0.5, -0.4), PAPIER_MATT if i % 4 else SIGNAL, 0.002, "y-")
-    r.sperre((-1.12, 1.12), (0, 0.8), (-0.6, 0))
+            r.kasten((x - 0.225 + i * 0.076, x - 0.17 + i * 0.076), (0.8, 0.808), (-0.51, -0.41), PAPIER_MATT if i % 4 else SIGNAL, 0.002, "y-")
+    r.sperre((-b, b), (0, 0.8), (-0.6, 0))
     return r
 
 
@@ -798,10 +851,12 @@ def huelle():
     """Boden, Wände, Decke, Schotten und Trennwände."""
     r = Raum()
     # Technikdeck
-    for a, b in ((HECK, 0.05), (0.05, TECHNIK)):
-        raumhaut(r, BREIT, a, b, SIGNAL)
-    bodenplatten(r, BREIT, HECK, TECHNIK, TINTE_RAND)
-    spant(r, BREIT, 0.05)
+    raumhaut(r, BREIT, HECK, SCHLEUSE, SIGNAL)
+    raumhaut(r, BREIT, SCHLEUSE, TECHNIK, SIGNAL_DUNKEL)
+    bodenplatten(r, BREIT, HECK, SCHLEUSE, STAHL, TINTE_RAND)
+    bodenplatten(r, BREIT, SCHLEUSE, TECHNIK, TINTE_RAND)
+    schott(r, SCHLEUSE, BREIT, BREIT, LUKE, dicke=0.14)
+    schleusenlampen(r)
     # Gemeinschaftsbereich mit dem großen Fenster rechts
     h, v, u, o = FENSTER_WOHNEN
     raumhaut(r, BREIT, TECHNIK, h, MOOS)
@@ -865,18 +920,52 @@ def huelle():
 LINKS, RECHTS = -90, 90
 
 
+# Zwischen diesen Wänden laufen die Rohre an der Decke, immer von hinten nach vorn.
+DECKENSTUECKE = ((HECK - 0.046, SCHLEUSE + 0.096), (SCHLEUSE - 0.096, TECHNIK + 0.146))
+
+
+def rohre():
+    """Alle Rohre im Technikdeck und in der Schleuse. Wo eines auf eine Wand trifft, sitzt eine Muffe.
+
+    Wie das Werkzeug bekommen sie ihr Licht für sich, sonst liegen dunkle Flecken auf der Decke.
+    """
+    r = Raum()
+
+    def muffe(x, y, z, seite, radius):
+        r.drehkoerper([(radius + 0.022, 0), (radius + 0.022, 0.016), (radius + 0.016, 0.022), (0, 0.022)], (0, 0, 0), TINTE_RAND, 8, (drehmatrix("x", -90 * seite), (x, y, z)))
+
+    for hinten, vorn in DECKENSTUECKE:
+        for x, ton in ((-0.42, STAHL), (-0.54, SIGNAL_DUNKEL), (0.42, STAHL), (0.54, TINTE)):
+            y = DECKE - 0.082
+            r.rohr([(x, y, hinten), (x, y, vorn)], 0.03, ton, 8, 0.7)
+            muffe(x, y, hinten, 1, 0.03)
+            muffe(x, y, vorn, -1, 0.03)
+        # Schellen halten je zwei Rohre an der Decke.
+        n = max(1, round((hinten - vorn) / 1.2))
+        for i in range(n):
+            z = hinten - (i + 0.5) * (hinten - vorn) / n + 0.2
+            for s in (-1, 1):
+                r.kasten(sorted((s * 0.37, s * 0.59)), (DECKE - 0.12, DECKE - 0.026), (z - 0.02, z + 0.02), TINTE_RAND, 0.006, "y+")
+    # Links enden die Rohre an der Wand zur Schleuse, sonst sähe man sie im Kleiderschrank.
+    hinten, vorn = DECKENSTUECKE[1]
+    rohrbuendel(r, hinten, vorn, -1, BREIT)
+    for k in range(3):
+        for z, seite in ((hinten, 1), (vorn, -1)):
+            muffe(-(BREIT - 0.1 - k * 0.11), KNICK + 0.02 + k * 0.11, z, seite, 0.036 - k * 0.006)
+    return r
+
+
 def einrichtung():
     r = Raum()
-    # Technikdeck: Mitte der Decke mit Kabelkanal, Rohre an den Schrägen
-    r.kasten((-0.3, 0.3), (DECKE - 0.14, DECKE), (TECHNIK + 0.16, HECK - 0.05), TINTE_HELL, 0.03, "y+ z- z+")
-    for z in np.arange(TECHNIK + 0.45, HECK - 0.2, 0.95):
-        r.kasten((-0.34, 0.34), (DECKE - 0.17, DECKE), (z - 0.05, z + 0.05), SIGNAL, 0.015, "y+")
-    for x, ton in ((-0.42, STAHL), (-0.54, SIGNAL_DUNKEL), (0.42, STAHL), (0.52, TINTE)):
-        r.rohr([(x, DECKE - 0.07, HECK - 0.03), (x, DECKE - 0.07, TECHNIK + 0.14)], 0.032, ton, 8, 0.7)
-    # Links enden die Rohre am Kleiderschrank, sonst sähe man sie in ihm.
-    rohrbuendel(r, 0.97, TECHNIK + 0.14, -1, BREIT)
-    r.einfuegen(regal(2.6), LINKS, (-BREIT + 0.05, 0, -0.86))
-    r.einfuegen(generator(), RECHTS, (BREIT - 0.05, 0, 1.62))
+    # Technikdeck und Schleuse: Mitte der Decke mit Kabelkanal, in jedem Raum ein eigenes Stück von Wand zu Wand
+    for hinten, vorn in DECKENSTUECKE:
+        r.kasten((-0.3, 0.3), (DECKE - 0.14, DECKE), (vorn, hinten), TINTE_HELL, 0.03, "y+ z- z+")
+        n = max(1, round((hinten - vorn) / 0.95))
+        for i in range(n):
+            z = hinten - (i + 0.5) * (hinten - vorn) / n
+            r.kasten((-0.34, 0.34), (DECKE - 0.17, DECKE), (z - 0.05, z + 0.05), SIGNAL, 0.015, "y+")
+    r.einfuegen(regal(2.48), LINKS, (-BREIT + 0.05, 0, -0.975))
+    r.einfuegen(generator(), RECHTS, (BREIT - 0.05, 0, 1.775))
     # Neben der Werkbank ein Fass und Kisten
     r.einfuegen(kiste(0.6, 0.46, 0.5, MOOS_TIEF), RECHTS + 4, (BREIT - 0.08, 0, -0.28))
     r.einfuegen(kiste(0.42, 0.32, 0.4, PAPIER_MATT, SIGNAL), RECHTS - 7, (BREIT - 0.12, 0.47, -0.26))
@@ -891,21 +980,21 @@ def einrichtung():
     topf(r, (2.8, 0, -6.2), 0.2, 11, SIGNAL_DUNKEL)
     # Kabinen
     for s, drehung, farben in ((-1, LINKS, (LUFT_TIEF, SIGNAL_DUNKEL)), (1, RECHTS, (MOOS_TIEF, STOFF))):
-        r.einfuegen(kojen(*farben), drehung, (s * (BREIT - 0.03), 0, -9.42), spiegeln=s < 0)
-    r.einfuegen(spind(LUFT_TIEF), 180, (-1.62, 0, KABINEN + 0.14))
-    r.einfuegen(spind(MOOS_TIEF), 180, (1.62, 0, KABINEN + 0.14))
+        r.einfuegen(kojen(*farben), drehung, (s * (BREIT - 0.028), 0, -9.39), spiegeln=s < 0)
+    r.einfuegen(spind(LUFT_TIEF), 180, (-1.62, 0, KABINEN + 0.15))
+    r.einfuegen(spind(MOOS_TIEF), 180, (1.62, 0, KABINEN + 0.15))
     # Bad und Pflanzen
-    r.einfuegen(bad(), 180, (-1.78, 0, -8.18))
-    r.einfuegen(toilette(), LINKS, (-BREIT + 0.04, 0, -7.25))
+    r.einfuegen(bad(), 180, (-1.78, 0, -8.172))
+    r.einfuegen(toilette(), LINKS, (-BREIT + 0.028, 0, -7.25))
     r.einfuegen(pflanzenregal(), RECHTS, (BREIT - 0.06, 0, -7.45))
-    r.einfuegen(fass(LUFT_TIEF, 0.62, 0.2), 0, (1.36, 0, -7.92))
+    r.einfuegen(fass(LUFT_TIEF, 0.62, 0.18), 0, (1.34, 0, -7.74))
     # Brücke
     r.einfuegen(pult(), 0, (0, 0, BUG + 0.02))
     r.einfuegen(sitz(SIGNAL), 0, (0, 0, -12.6))
     for s, drehung in ((-1, LINKS), (1, RECHTS)):
-        r.einfuegen(station(), drehung, (s * (SCHMAL - 0.03), 0, -12.42))
-        r.einfuegen(sitz(), drehung - s * 14, (s * 1.28, 0, -12.3))
-        r.sperre((s * 1.0, s * 1.56), (0, 1.2), (-12.6, -12.0))
+        r.einfuegen(station(), drehung, (s * (SCHMAL - 0.028), 0, -12.62))
+        r.einfuegen(sitz(), drehung - s * 14, (s * 1.28, 0, -12.45))
+        r.sperre((s * 1.0, s * 1.56), (0, 1.2), (-12.75, -12.15))
     r.einfuegen(tafel_oben(), 0, (0, 0, -12.9))
     return r
 
@@ -1090,18 +1179,20 @@ def fensterglas():
     return glas
 
 
-def luke():
-    """Die geschlossene Luke am Heck. Auf dem Planeten ist sie offen, dort ist hier der Eingang."""
+def klappe(seite, z, dicke, farbe, band):
+    """Eine Hälfte einer Schleusentür. Beide zusammen füllen den Durchgang LUKE, jede fährt zur Seite in die Wand."""
     r = Raum()
-    p = [(x * 0.99, max(y - 0.012, 0.012)) for x, y in LUKE]
-    r.koerper(drei(p, 2.53), drei(p, 2.66), TINTE_RAND, 0.4)
-    for z, s in ((2.53, -1), (2.66, 1)):
-        for q in ([p[0], p[1], p[4], p[5]], [p[1], p[2], p[3], p[4]]):
-            r.tafel([(*e, z) for e in q], lambda i, j, q=q: SIGNAL if len(q) and q[0] == p[1] else RUMPF_HELL, 1, (0, 0.5, 1) if q[0] == p[0] else 1, rand=0.05, fuge=None, zu=(0, 1, z + s * 9))
-    r.kasten((0.28, 0.34), (0.85, 1.25), (2.44, 2.5), SIGNAL, 0.012)
-    r.kasten((0.26, 0.36), (0.9, 0.95), (2.48, 2.52), TINTE_RAND, 0.006)
-    r.kasten((0.26, 0.36), (1.15, 1.2), (2.48, 2.52), TINTE_RAND, 0.006)
-    r.sperre((-0.6, 0.6), (0, 2.1), (2.5, 2.7))
+    s = seite
+    p = [(s * 0.004, 0.014), (s * 0.592, 0.014), (s * 0.592, 1.796), (s * 0.296, 2.088), (s * 0.004, 2.088)]
+    v, h = z - dicke / 2, z + dicke / 2
+    r.koerper(drei(p, v), drei(p, h), TINTE_RAND, 0.4)
+    for zz, n in ((v, -1), (h, 1)):
+        zu = (s * 0.3, 1, zz + n * 9)
+        for u, o, ton in ((0.05, 0.62, farbe), (0.62, 0.8, band), (0.8, 1.76, farbe)):
+            r.tafel([(p[0][0], u, zz), (p[1][0], u, zz), (p[1][0], o, zz), (p[0][0], o, zz)], ton, 1, 1, rand=0.02, dicke=0.012, fuge=None, zu=zu)
+        # Ein schmales Leuchtfeld, darunter der Griff
+        r.kasten(sorted((s * 0.3, s * 0.44)), (1.1, 1.6), sorted((zz + n * 0.01, zz + n * 0.024)), LUFT_TIEF, 0.004, "z+" if n < 0 else "z-", leuchten=(0, 0.7))
+        r.kasten(sorted((s * 0.05, s * 0.09)), (0.95, 1.3), sorted((zz + n * 0.01, zz + n * 0.04)), SIGNAL if farbe != SIGNAL else TINTE_RAND, 0.008, "z+" if n < 0 else "z-")
     return r
 
 
@@ -1283,8 +1374,15 @@ def heraus(ergebnis, drehung, ort):
     return (e - np.asarray(ort, float)) @ drehmatrix("y", drehung), f, l
 
 
+def zusammen(*ergebnisse):
+    """Macht aus mehreren fertig beleuchteten Teilen eines."""
+    return tuple(np.concatenate(teile) for teile in zip(*ergebnisse))
+
+
 # Möbel mit eigenem Verhalten im Spiel. Dieselben Plätze stehen in szenen/innenraum.tscn.
 PLATZ_WERKBANK, PLATZ_SCHRANK, PLATZ_TUER = (RECHTS, (BREIT - 0.05, 0, -1.42)), (LINKS, (-BREIT + 0.05, 0, 1.55)), (0, (-1.0, 0, -7.4))
+
+PLATZ_HORN = (0, (0, 0.853, BUG + 0.02 + 0.722))
 
 # So weit gehen die Schranktüren auf, in Grad. Dieselbe Zahl steht in skripte/kleiderschrank.gd.
 SCHRANK_OFFEN = 109
@@ -1316,19 +1414,23 @@ def alles_bauen(strahlen):
     einzeln = [hinein(werkbank(), *PLATZ_WERKBANK), hinein(kleiderschrank(), *PLATZ_SCHRANK)]
     # Schiebetür und Luke sind im Spiel meistens offen. Deshalb werfen sie keinen Schatten auf ihre Rahmen und
     # bekommen ihr eigenes Licht erst danach.
-    klappen = [hinein(tuer(), *PLATZ_TUER), luke()]
+    klappen = [hinein(tuer(), *PLATZ_TUER), hinein(steuerhorn(), *PLATZ_HORN), rohre(), hinein(werkzeugwand(), *PLATZ_WERKBANK)]
+    klappen += [klappe(s, SCHLEUSE, 0.07, PAPIER, SIGNAL) for s in (1, -1)] + [klappe(s, 2.61, 0.09, RUMPF_HELL, SIGNAL) for s in (1, -1)]
     # Der Raum bekommt sein Licht bei geschlossenem Schrank.
     einzeln += [hinein(Raum().einfuegen(schranktuer(s), 0, (-s * 0.6, 0, -0.52)), *PLATZ_SCHRANK) for s in (1, -1)]
     ziele = [innen, moebel, *einzeln]
     lampen = [l for z in ziele + klappen + [haut] for l in z.lampen]
     fertig = backen(ziele, [haut], lampen, strahlen, boden=-0.75, feinheit=1 if strahlen < 50 else 3)
     speichern("innen_huelle", fertig[0], fensterglas())
-    speichern("innen_einrichtung", fertig[1])
-    speichern("werkbank", heraus(fertig[2], *PLATZ_WERKBANK))
+    fest_moebel, fest_werkbank = fertig[1], heraus(fertig[2], *PLATZ_WERKBANK)
     schrank_backen(innen, moebel, haut, fertig[4:6], strahlen)
     fertig = backen([*klappen, innen, moebel], [haut], lampen, min(strahlen, 64), boden=-0.75, feinheit=1)
     speichern("innen_tuer", heraus(fertig[0], *PLATZ_TUER))
-    speichern("schiff_luke", fertig[1])
+    speichern("steuerhorn", heraus(fertig[1], *PLATZ_HORN))
+    speichern("innen_einrichtung", zusammen(fest_moebel, fertig[2]))
+    speichern("werkbank", zusammen(fest_werkbank, heraus(fertig[3], *PLATZ_WERKBANK)))
+    for name, e in zip(("schleuse_innen_rechts", "schleuse_innen_links", "schleuse_aussen_rechts", "schleuse_aussen_links"), fertig[4:]):
+        speichern(name, e)
 
     fest = Raum()
     for z in (innen, moebel):
