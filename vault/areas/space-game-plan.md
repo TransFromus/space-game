@@ -35,6 +35,8 @@ aliases: [Entwicklungsplan Weltraumspiel, Space Game Plan]
 - Charakter-Editor im Kleiderschrank: fertig, [[kleiderschrank-editor|Bericht]]
 - [[space-game-gesamtauftrag|Gesamtauftrag vom 29.12.2026]] (Nachträge 2 bis 8): fertig, [[gesamtauftrag-nachtraege|Bericht]]
 - Nachtrag 9 vom 30.12.2026 (Cockpit, Licht, Ton, Schleuse, Einrichtung, Rover, Ablegezone, Boden): fertig, siehe unten und [[nachtrag-9|Bericht]]
+- Nachtrag 10: angekündigt am 30.12.2026, der Text fehlt noch
+- Abgleich aller Punkte mit dem Spiel vom 30.12.2026: [[abgleich-plan]]
 
 ## Nachtrag 9
 Rückmeldung von Timon nach der Umsetzung von Nachtrag 2 bis 8, Stand 30.12.2026, im Wortlaut. Alle Punkte sind fertig, Status und Commits stehen im [[nachtrag-9|Bericht]].
