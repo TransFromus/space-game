@@ -26,7 +26,7 @@ Alle 30 Punkte sind gebaut. Zwei Dinge kann ich hier nicht selbst prüfen, weil 
 | 11 | Außenlicht durch die offene Schleuse | fertig | [18c3497](https://github.com/TransFromus/space-game/commit/18c3497) |
 | 12 | Sauberes, stabiles Verfahren, Bild mit Tag und Nacht | fertig | [d947513](https://github.com/TransFromus/space-game/commit/d947513), Bild [ec91ca4](https://github.com/TransFromus/space-game/commit/ec91ca4) |
 | 13 | Außengeräusche im Schiff stark gedämpft | fertig | [1f77aa0](https://github.com/TransFromus/space-game/commit/1f77aa0) |
-| 14 | Türen nur mit E | fertig | [334be18](https://github.com/TransFromus/space-game/commit/334be18), [2b97134](https://github.com/TransFromus/space-game/commit/2b97134) |
+| 14 | Türen nur mit E | fertig | [334be18](https://github.com/TransFromus/space-game/commit/334be18), [2b97134](https://github.com/TransFromus/space-game/commit/2b97134), [3ddf721](https://github.com/TransFromus/space-game/commit/3ddf721) |
 | 15 | Zwei leise Töne für jede Tür | fertig | [c1ac3d9](https://github.com/TransFromus/space-game/commit/c1ac3d9) |
 | 16 | Toilettentür geht nicht mehr ständig auf und zu | fertig | [c4fb6c0](https://github.com/TransFromus/space-game/commit/c4fb6c0), [f724c78](https://github.com/TransFromus/space-game/commit/f724c78) |
 | 17 | Kleiderschrank hält das Spiel nicht an | fertig | [d9a30e0](https://github.com/TransFromus/space-game/commit/d9a30e0) |
@@ -172,5 +172,6 @@ Sie laden weiter. Wer im alten Schiff gespeichert hat, wird an eine freie Stelle
 - **Sitze an den Seiten der Brücke** schauen zur Mitte. Vorschlag: zu ihren Bildschirmen drehen.
 - **Druckausgleich mit 4 Sekunden** ist mein Vorschlag. Die Zahl steht in `spiel/skripte/schleuse.gd` unter `DRUCKDAUER`.
 - **Hinterräder des Rovers** lenken leicht gegen. Wenn dir das nicht gefällt, lassen sie sich gerade stellen.
-- **Höhlen:** Die Textur der Höhlenwände kann in der Ferne etwas flimmern. Das war vorher schon so und steht nicht im Auftrag, deshalb habe ich es nicht geändert.
+- **Höhlen:** Die Textur der Höhlenwände konnte in der Ferne etwas flimmern. Das ist inzwischen behoben ([b598abc](https://github.com/TransFromus/space-game/commit/b598abc)).
+- **Was sonst noch offen ist,** auch aus älteren Nachträgen: siehe [[abgleich-plan]].
 - **Fehlende Dateien:** keine. Alle neuen Töne und Modelle sind selbst gemacht. Welche man später durch Aufnahmen ersetzen kann, steht in `docs/assets-bedarf.md`, Abschnitt 10.
