@@ -134,6 +134,43 @@ class Bau:
         self.kreise += [self.kreis if k is None else k for k in anderer.kreise]
         return self
 
+    def schneiden(self, achse, stelle, wo=None):
+        """Teilt alle Dreiecke, die durch eine Ebene gehen: achse ist 0 bis 2, stelle ihr Abstand vom Nullpunkt.
+
+        wo bekommt die Mitten der Dreiecke und sagt, welche dran sind."""
+        for i, e in enumerate(self.ecken):
+            d = e[:, :, achse] - stelle
+            d[np.abs(d) < 1e-6] = 0
+            quer = (d.min(1) < 0) & (d.max(1) > 0)
+            if wo:
+                quer &= wo(e.mean(1))
+            if not quer.any():
+                continue
+            werte, d = np.concatenate([e, self.farben[i], self.leuchten[i]], 2)[quer], d[quer]
+            # a ist die Ecke, die allein auf ihrer Seite liegt.
+            allein = np.stack([(d[:, k] != 0) & (d[:, k] * d[:, k - 1] <= 0) & (d[:, k] * d[:, k - 2] <= 0) for k in range(3)], 1).argmax(1)
+            zeile = np.arange(len(d))
+            (a, da), (b, db), (c, dc) = ((werte[zeile, (allein + k) % 3], d[zeile, (allein + k) % 3]) for k in range(3))
+            p = a + (b - a) * (da / (da - db))[:, None]
+            q = a + (c - a) * (da / (da - dc))[:, None]
+            stuecke = np.concatenate([np.stack(s, 1) for s in ((a, p, q), (p, b, c), (p, c, q))])
+            flaeche = np.linalg.norm(np.cross(stuecke[:, 1, :3] - stuecke[:, 0, :3], stuecke[:, 2, :3] - stuecke[:, 0, :3]), axis=1)
+            gut = flaeche > 1e-9
+            stuecke, fein = stuecke[gut], np.tile(self.fein[i][quer], 3)[gut]
+            self.ecken[i] = np.concatenate([e[~quer], stuecke[:, :, :3]])
+            self.farben[i] = np.concatenate([self.farben[i][~quer], stuecke[:, :, 3:6]])
+            self.leuchten[i] = np.concatenate([self.leuchten[i][~quer], stuecke[:, :, 6:]])
+            self.fein[i] = np.concatenate([self.fein[i][~quer], fein])
+        return self
+
+    def weglassen(self, welche):
+        """Nimmt Dreiecke heraus. welche bekommt ihre Mitten und sagt, welche wegkommen."""
+        for i, e in enumerate(self.ecken):
+            bleibt = ~welche(e.mean(1))
+            for liste in (self.ecken, self.farben, self.leuchten, self.fein):
+                liste[i] = liste[i][bleibt]
+        return self
+
     # --- Formen ---------------------------------------------------------------------------------------------
 
     def viereck(self, p, farbe, leuchten=(0, 0), fein=0.35, zu=None):

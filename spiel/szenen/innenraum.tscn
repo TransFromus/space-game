@@ -64,6 +64,7 @@ shape = SubResource("sitz")
 
 [node name="Tuer" type="AnimatableBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -7.4)
+sync_to_physics = false
 script = ExtResource("9")
 weg = -0.93
 
@@ -77,6 +78,7 @@ shape = SubResource("tuer")
 script = ExtResource("14")
 
 [node name="InnenRechts" type="AnimatableBody3D" parent="Schleuse"]
+sync_to_physics = false
 script = ExtResource("23")
 
 [node name="Bild" parent="Schleuse/InnenRechts" instance=ExtResource("15")]
@@ -86,6 +88,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.05, 2.5)
 shape = SubResource("klappe")
 
 [node name="InnenLinks" type="AnimatableBody3D" parent="Schleuse"]
+sync_to_physics = false
 script = ExtResource("23")
 
 [node name="Bild" parent="Schleuse/InnenLinks" instance=ExtResource("16")]
@@ -95,6 +98,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.05, 2.5)
 shape = SubResource("klappe")
 
 [node name="AussenRechts" type="AnimatableBody3D" parent="Schleuse"]
+sync_to_physics = false
 script = ExtResource("23")
 
 [node name="Bild" parent="Schleuse/AussenRechts" instance=ExtResource("17")]
@@ -106,6 +110,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.05, 4.71)
 shape = SubResource("klappe")
 
 [node name="AussenLinks" type="AnimatableBody3D" parent="Schleuse"]
+sync_to_physics = false
 script = ExtResource("23")
 
 [node name="Bild" parent="Schleuse/AussenLinks" instance=ExtResource("18")]

@@ -36,6 +36,8 @@ HINTEN = HECKWAND - 2.72
 # Die Außenhaut liegt so weit außerhalb der Innenwand.
 HAUT = 0.3
 GANG = 0.95
+# Die Trennwände der Kabinen: Die Längswände stehen bei x = -1 und 1, die Querwand zwischen den Kammern hier. Alle sind gleich dick.
+QUERWAND, WANDDICKE = -8.25, 0.1
 # Vier Punkte pro Fenster: hinten, vorn, unten, oben
 FENSTER_WOHNEN, FENSTER_BRUECKE, FENSTER_KABINE = (-3.05, -5.95, 1.0, KNICK), (-11.5, -14.0, 1.0, KNICK), (-9.0, -9.85, 0.76, 1.2)
 # Die Frontscheibe der Brücke, von vorn gesehen im Kreis
@@ -52,7 +54,7 @@ KREISZAHL = 16
 def raum(orte):
     """In welchem Raum diese Orte liegen."""
     x, z = orte[:, 0], orte[:, 2]
-    hinten = z > -8.25
+    hinten = z > QUERWAND
     kabine = np.select([np.abs(x) < 1.0, x < 0], [K_GANG, np.where(hinten, K_BAD, K_LINKS)], np.where(hinten, K_UMKLEIDE, K_RECHTS))
     return np.select([z > SCHLEUSE, z > LAGER, z > WOHNEN, z > KABINEN], [K_SCHLEUSE, K_LAGER, K_WOHNEN, kabine], K_BRUECKE)
 
@@ -230,13 +232,12 @@ def fensterrahmen(r, seite, halb, hinten, vorn, unten, oben, freistehend=True):
     r.sperre((halb * seite, (halb + 0.1) * seite), (unten - 0.1, oben + 0.1), (vorn, hinten))
 
 
-def trennwand(r, achse, stelle, von, bis, loecher=(), farbe=PAPIER, dicke=0.1, hoch=DECKE, zone=LUFT):
-    """Eine gerade Wand im Schiff, von beiden Seiten vertäfelt. loecher sind Durchgänge als (von, bis, Höhe)."""
-    stellen = sorted({von, bis, *[x for l in loecher for x in l[:2]]})
+def trennwand(r, achse, stelle, von, bis, loecher=(), farbe=PAPIER, dicke=0.1, hoch=DECKE, zone=LUFT, stoss=None):
+    """Eine gerade Wand im Schiff, von beiden Seiten vertäfelt. loecher sind Durchgänge als (von, bis, Höhe).
+
+    stoss ist (Seite, von, bis): Dort stößt eine andere Wand an. Die Tafeln hören davor auf, damit keine in zwei Räumen liegt."""
     lang = bis - von
-    spalten = [(s - von) / lang for s in stellen]
     zeilen = (0, 0.16, 0.92, 1.0, 2.05, hoch)
-    ohne = [(i, j) for i, s in enumerate(stellen[:-1]) for j in range(4) for l in loecher if l[0] - 0.01 < s < l[1] - 0.01]
 
     def ort(entlang, y, quer):
         return (quer, y, entlang) if achse == "x" else (entlang, y, quer)
@@ -244,8 +245,11 @@ def trennwand(r, achse, stelle, von, bis, loecher=(), farbe=PAPIER, dicke=0.1, h
     toene = {0: TINTE_HELL, 1: STAHL, 2: zone}
     for s in (-1, 1):
         q = stelle + s * dicke / 2
+        leer = [(a, b, 4) for a, b, _ in loecher] + ([(*stoss[1:], 5)] if stoss and stoss[0] == s else [])
+        stellen = sorted({von, bis, *[x for l in leer for x in l[:2]]})
+        ohne = [(i, j) for i, x in enumerate(stellen[:-1]) for a, b, reihen in leer if a - 0.01 < x < b - 0.01 for j in range(reihen)]
         r.tafel([ort(von, 0, q), ort(bis, 0, q), ort(bis, hoch, q), ort(von, hoch, q)], lambda i, j: toene.get(j, farbe),
-                spalten, np.array(zeilen) / hoch, ohne=ohne, zu=ort((von + bis) / 2, 1, stelle + s * 9))
+                [(x - von) / lang for x in stellen], np.array(zeilen) / hoch, ohne=ohne, zu=ort((von + bis) / 2, 1, stelle + s * 9))
     for a, b, oben in loecher:
         # Der Türrahmen. Er ist in der Mitte der Wand geteilt, denn dort beginnt der nächste Raum mit seinem eigenen Licht.
         for s in (-1, 1):
@@ -431,7 +435,7 @@ def kleiderschrank():
     r.kasten((0.22, 0.25), (0.1, 1.56), (-0.5, -0.05), STAHL, 0.008, "y- y+ z+")
     for h in (0.55, 1.03):
         r.kasten((0.25, 0.55), (h, h + 0.03), (-0.49, -0.05), STAHL, 0.008, "x- x+ z+")
-    for h, ton in ((0.1, TINTE_RAND), (0.18, STOFF), (0.26, TINTE_RAND), (0.58, PAPIER), (0.66, STOFF), (0.74, PAPIER_MATT), (1.06, LUFT_TIEF), (1.14, SIGNAL_DUNKEL)):
+    for h, ton in ((0.1, TINTE_RAND), (0.175, STOFF), (0.25, TINTE_RAND), (0.58, PAPIER), (0.655, STOFF), (0.73, PAPIER_MATT), (1.06, LUFT_TIEF), (1.135, SIGNAL_DUNKEL)):
         r.kasten((0.275, 0.525), (h, h + 0.075), (-0.42, -0.12), ton, 0.02, "y-")
     r.kasten((0.15, 0.47), (1.6, 1.82), (-0.42, -0.14), MOOS_TIEF, 0.04, "y-")
     return r
@@ -597,7 +601,7 @@ def essplatz():
     r.zylinder((0, 2.12, -1.13), 0.012, DECKE - 2.12, TINTE, 6, 0.001)
     r.drehkoerper([(0.24, 0), (0.25, 0.015), (0.1, 0.15), (0.03, 0.18), (0, 0.18)], (0, 1.96, -1.13), SIGNAL, 14)
     r.drehkoerper([(0, 0.13), (0.09, 0.13), (0.24, -0.003)], (0, 1.963, -1.13), PAPIER, 14)
-    r.drehkoerper([(0, 0), (0.05, 0.015), (0.055, 0.05), (0, 0.1)], (0, 1.98, -1.13), WARM, 10, leuchten=(3.0, 0))
+    r.drehkoerper([(0, 0), (0.05, 0.015), (0.055, 0.05), (0, 0.1)], (0, 1.997, -1.13), WARM, 10, leuchten=(3.0, 0))
     r.licht((0, 1.95, -1.13), 1.6, 0, (0.2, 0, 0.2))
     r.sperre((-1.32, 1.32), (0, 0.49), (-0.6, 0))
     r.sperre((-0.85, 0.85), (0, 0.77), (-1.52, -0.74))
@@ -606,7 +610,7 @@ def essplatz():
 
 # Die Mitten der vier Plätze auf der Bank und wie schräg ihre Lehne steht
 BANKPLAETZE = (-0.64, -0.08, 0.48, 1.04)
-BANKLEHNE = (drehmatrix("x", -6), np.array([0, 0.045, 0.012]))
+BANKLEHNE = (drehmatrix("x", 6), np.array([0, 0.0, -0.09]))
 
 
 def vorhang(r, x, y, z, farbe, falten=7):
@@ -627,8 +631,10 @@ def kojen(decke=LUFT_TIEF, stoff=SIGNAL_DUNKEL, kreis=K_KISSEN):
     r = Raum()
     t = -0.9
     for x in (-1.05, 1.05):
-        r.kasten((x - 0.04, x + 0.04), (0, 2.05), (t - 0.03, -0.32), STAHL, 0.015, "y- z+")
-        r.kasten((x - 0.04, x + 0.04), (0, KNICK - 0.03), (-0.32, 0), STAHL, 0, "y- z- z+")
+        # Am Kopfende sitzen die Lampen dicht davor, dort braucht das Licht ein feineres Netz.
+        netz = 0.12 if x > 0 else 0.35
+        r.kasten((x - 0.04, x + 0.04), (0, 2.05), (t - 0.03, -0.32), STAHL, 0.015, "y- z+", fein=netz)
+        r.kasten((x - 0.04, x + 0.04), (0, KNICK - 0.03), (-0.32, 0), STAHL, 0, "y- z- z+", fein=netz)
     r.kasten((-1.01, 1.01), (0, 0.3), (t, 0), TINTE_HELL, 0, "x- x+ y- z+")
     for i in range(3):
         a = -1.0 + i * 0.667
@@ -648,8 +654,8 @@ def kojen(decke=LUFT_TIEF, stoff=SIGNAL_DUNKEL, kreis=K_KISSEN):
         r.kasten((0.94, 1.0), (oben - 0.012, oben), (-0.6, -0.3), WARM, 0, "y+", leuchten=(2.6, 0))
         r.licht((0.95, oben - 0.03, -0.45), 0.42, 0, (0.03, 0, 0.25), (-0.4, -1, 0))
         r.kreis = None
-        # Kleines Bord mit Büchern
-        r.kasten((-0.95, -0.35), (y + 0.55, y + 0.575), (-0.2, -0.04) if k == 0 else (-0.32, -0.18), HOLZ, 0.006)
+        # Kleines Bord mit Büchern. Es reicht bis an die Wand, oben ist sie schräg.
+        r.kasten((-0.95, -0.35), (y + 0.55, y + 0.575), (-0.2, 0) if k == 0 else (-0.32, -0.015), HOLZ, 0.006, "z+")
         x = -0.92
         for ton in (SIGNAL, PAPIER, LUFT_TIEF, MOOS, TINTE_RAND)[k:]:
             b = wuerfel.uniform(0.025, 0.045)
@@ -657,7 +663,7 @@ def kojen(decke=LUFT_TIEF, stoff=SIGNAL_DUNKEL, kreis=K_KISSEN):
             r.kasten((x, x + b), (y + 0.575, y + 0.575 + h), (-0.18, -0.07) if k == 0 else (-0.31, -0.2), ton, 0.004, "y-")
             x += b + 0.004
     r.zylinder((-1.01, 1.24, t + 0.01), 0.012, 2.02, STAHL, 6, 0.001, achse="x")
-    vorhang(r, (-0.98, -0.5), (0.42, 1.235), t + 0.01, stoff)
+    vorhang(r, (-0.98, -0.5), (0.505, 1.235), t + 0.01, stoff)
     # Leiter am Fußende
     for x in (-0.92, -0.58):
         r.zylinder((x, 0, t - 0.09), 0.018, 1.75, SIGNAL, 8, 0.004)
@@ -741,6 +747,8 @@ def sitz(farbe=SIGNAL_DUNKEL):
         r.kasten((s * 0.25, s * 0.34), (0.68, 0.72), (-0.24, 0.16), TINTE_RAND, 0.015)
         # Zwei Stangen halten die Kopfstütze.
         r.kasten((s * 0.08 - 0.014, s * 0.08 + 0.014), (0.8, 0.86), (0.03, 0.058), STAHL, 0.004, "y- y+", lehne)
+        # Zwei Scharniere tragen die Lehne.
+        r.kasten((s * 0.19 - 0.03, s * 0.19 + 0.03), (0.4, 0.57), (0.24, 0.345), STAHL, 0.012)
     return r
 
 
@@ -996,6 +1004,35 @@ def rohrbuendel(r, hinten, vorn, seite, halb, toene=(STAHL, SIGNAL_DUNKEL, TINTE
 
 # --- Alles zusammen ---------------------------------------------------------------------------------------------
 
+# Die Durchgänge in den zwei Längswänden am Gang, links und rechts: von, bis und Höhe
+DURCHGAENGE = {-1: [(-9.95, -8.9, 2.05), (-7.85, -6.95, 2.05)], 1: [(-9.95, -8.9, 2.05), (-8.05, -6.85, 2.05)]}
+
+
+def an_trennwaenden_teilen(r):
+    """Boden, Decke, Außenwände und Schotten der Kabinen hören an den Trennwänden auf und gehen dahinter weiter.
+
+    Sonst läge eine Platte in zwei Räumen und trüge das Licht vom einen in den anderen. In den Durchgängen läuft der Boden durch."""
+    d = WANDDICKE / 2
+
+    def kabinen(m):
+        return (m[:, 2] > KABINEN) & (m[:, 2] < WOHNEN)
+
+    for z in {QUERWAND - d, QUERWAND + d, *[z for l in DURCHGAENGE.values() for tuer_ in l for z in tuer_[:2]]}:
+        r.schneiden(2, z)
+    for x in (-1 - d, -1 + d, 1 - d, 1 + d):
+        r.schneiden(0, x, kabinen)
+
+    def in_der_wand(m):
+        drin = (np.abs(m[:, 2] - QUERWAND) < d) & (np.abs(m[:, 0]) > 1)
+        for s, tueren in DURCHGAENGE.items():
+            offen = np.any([(m[:, 2] > a) & (m[:, 2] < b) & (m[:, 1] < hoch) for a, b, hoch in tueren], 0)
+            drin |= (np.abs(m[:, 0] - s) < d) & (m[:, 2] > KABINEN + 0.12) & (m[:, 2] < WOHNEN - 0.12) & ~offen
+        # Die Kanäle der Lampen liegen über den Wänden und behalten ihre Enden.
+        return drin & (m[:, 1] < DECKE + 0.001)
+
+    r.weglassen(in_der_wand)
+
+
 def huelle():
     """Boden, Wände, Decke, Schotten und Trennwände."""
     r = Raum()
@@ -1022,15 +1059,18 @@ def huelle():
     # Kabinen: Die Lampen hängen über dem Gang und in der Mitte jeder Kammer.
     kanal = ((-2.15, -1.8), (-0.2, 0.2), (1.8, 2.15))
     h, v, u, o = FENSTER_KABINE
-    wand = ((0, (-8.25 - h) / 2.35, (-8.25 - v) / 2.35, 1), (0, 0.16, u, o, KNICK), ((1, 2),))
-    raumhaut(r, BREIT, WOHNEN, -8.25, LUFT, kanal, staerke=3.0)
-    raumhaut(r, BREIT, -8.25, KABINEN, LUFT, kanal, wand, wand, staerke=3.0)
+    wand = ((0, (QUERWAND - h) / 2.35, (QUERWAND - v) / 2.35, 1), (0, 0.16, u, o, KNICK), ((1, 2),))
+    raumhaut(r, BREIT, WOHNEN, QUERWAND, LUFT, kanal, staerke=3.0)
+    raumhaut(r, BREIT, QUERWAND, KABINEN, LUFT, kanal, wand, wand, staerke=3.0)
+    bodenplatten(r, BREIT, WOHNEN, KABINEN, BLECH)
+    eng = [(0.95, 0), (0.95, 1.8), (0.6, 2.15), (-0.6, 2.15), (-0.95, 1.8), (-0.95, 0)]
+    schott(r, WOHNEN, BREIT, BREIT, eng)
+    schott(r, KABINEN, BREIT, SCHMAL, eng, rahmen=LUFT_TIEF)
+    an_trennwaenden_teilen(r)
     for s in (-1, 1):
         fensterrahmen(r, s, BREIT, h, v, u, o)
-        querwand(r, -8.25, s, 1.05)
-    bodenplatten(r, BREIT, WOHNEN, KABINEN, BLECH)
-    trennwand(r, "x", -1.0, KABINEN + 0.12, WOHNEN - 0.12, [(-9.95, -8.9, 2.05), (-7.85, -6.95, 2.05)])
-    trennwand(r, "x", 1.0, KABINEN + 0.12, WOHNEN - 0.12, [(-9.95, -8.9, 2.05), (-8.05, -6.85, 2.05)])
+        querwand(r, QUERWAND, s, 1 + WANDDICKE / 2, WANDDICKE)
+        trennwand(r, "x", s, KABINEN + 0.12, WOHNEN - 0.12, DURCHGAENGE[s], dicke=WANDDICKE, stoss=(s, QUERWAND - WANDDICKE / 2, QUERWAND + WANDDICKE / 2))
     # Brücke
     h, v, u, o = FENSTER_BRUECKE
     schmal = ((-1.4, -1.1), (1.1, 1.4))
@@ -1050,10 +1090,7 @@ def huelle():
         r.tafel(q, TINTE_HELL, 1, 2 if i == 2 else 1, zu=(q[0][0], 1.5, 0))
     r.tafel([(*w[5], BUG), (*w[0], BUG), (*SCHEIBE[0], BUG), (*SCHEIBE[5], BUG)], TINTE_HELL, 4, 1, zu=(0, 0.5, 0))
     r.sperre((-SCHMAL, SCHMAL), (0, DECKE), (BUG - 0.16, BUG))
-    # Schotten vor und hinter den Kabinen und am Heck
-    eng = [(0.95, 0), (0.95, 1.8), (0.6, 2.15), (-0.6, 2.15), (-0.95, 1.8), (-0.95, 0)]
-    schott(r, WOHNEN, BREIT, BREIT, eng)
-    schott(r, KABINEN, BREIT, SCHMAL, eng, rahmen=LUFT_TIEF)
+    # Das Schott am Heck
     schott(r, HECK, None, KAMMER, LUKE, dicke=0.04, rahmen=TINTE_RAND)
     # Schwelle und Laibung der äußeren Tür. Ab der Tür gehören sie zur Außenhaut (rumpf).
     r.kasten((-0.6, 0.6), (-0.16, 0), (HECK, AUSSENTUER), TINTE_RAND, 0, "x- x+ y- z- z+")
@@ -1103,7 +1140,7 @@ def rohre():
         for s in (-1, 1):
             r.kasten(sorted((s * 0.37, s * 0.59)), (DECKE - 0.12, DECKE - 0.026), (z - 0.02, z + 0.02), TINTE_RAND, 0.006, "y+")
     # Links oben an der Schräge läuft ein Bündel bis zur Rippe.
-    vorn = LAGER + 0.122
+    vorn = LAGER + 0.1
     rohrbuendel(r, hinten, vorn, -1, BREIT)
     for k in range(3):
         for z, seite in ((hinten, 1), (vorn, -1)):
