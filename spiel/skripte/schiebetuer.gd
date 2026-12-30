@@ -7,8 +7,12 @@ extends Griff
 ## So weit fährt sie zur Seite, und so viele Sekunden dauert das.
 @export var weg: float = 0.88
 const DAUER := 0.5
-## Der Rahmen für den Blick, vor und hinter der Öffnung.
-const RAHMEN: Array[AABB] = [AABB(Vector3(-0.14, 0.0, 0.44), Vector3(0.28, 2.15, 0.14)), AABB(Vector3(-0.14, 0.0, -0.58), Vector3(0.28, 2.15, 0.14))]
+## Der Rahmen für den Blick, zuerst im Gang, dann im Bad. Neben der Tür sitzt auf jeder Seite ein Lichtschalter. Dort ist der
+## Rahmen schmaler, damit er den Schalter nicht verdeckt.
+const RAHMEN: Array[AABB] = [
+	AABB(Vector3(0.0, 0.0, 0.44), Vector3(0.075, 2.15, 0.055)), AABB(Vector3(0.0, 0.0, -0.58), Vector3(0.075, 2.15, 0.14)),
+	AABB(Vector3(-0.075, 0.0, 0.44), Vector3(0.075, 2.15, 0.14)), AABB(Vector3(-0.075, 0.0, -0.495), Vector3(0.075, 2.15, 0.055)),
+]
 ## Die Taster im Gang und im Bad: Ort im Schiff und wohin sie schauen.
 const TASTER: Array[Array] = [[Vector3(-0.922, 1.25, -8.02), -90.0], [Vector3(-1.078, 1.25, -6.765), 90.0]]
 
