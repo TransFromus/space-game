@@ -256,11 +256,30 @@ func _eingang_formen(eintrag: Dictionary) -> void:
 	for punkt: Vector3 in Hoehlenplan.LISTE[eintrag.form].decke:
 		var i := _nummer(mitte + quer * punkt.x - tief * punkt.y)
 		_hoehen[i] = maxf(_hoehen[i], eintrag.hoehe + punkt.z)
-	for seite: float in [-1.0, 1.0]:
-		_offen[_nummer(mitte + tief + quer * seite - Vector2.ONE)] = true
+	for feld in _luecke(eintrag):
+		_offen[feld] = true
 	for spalte in range(-RUHIG, RUHIG + 1):
 		for zeile in range(-RUHIG, RUHIG + 1):
 			_fest[_nummer(mitte + Vector2(spalte, zeile) * SCHRITT)] = true
+
+
+## Die beiden Felder, die an einem Höhleneingang offen sind.
+func _luecke(eintrag: Dictionary) -> Array[int]:
+	var tief := Vector2(Hoehlen.RICHTUNGEN[eintrag.richtung])
+	var quer := Vector2(-tief.y, tief.x)
+	var felder: Array[int] = []
+	for seite: float in [-1.0, 1.0]:
+		felder.append(_nummer(Vector2(eintrag.ort) + tief + quer * seite - Vector2.ONE))
+	return felder
+
+
+## Die Dreiecke, die an einem Höhleneingang im Boden fehlen. Die Karte macht das Loch damit zu.
+func deckel(eintrag: Dictionary) -> PackedVector3Array:
+	var punkte := PackedVector3Array()
+	for feld in _luecke(eintrag):
+		for ecke: int in [0, 1, PUNKTE, 1, PUNKTE + 1, PUNKTE]:
+			punkte.append(_ecken[feld + ecke])
+	return punkte
 
 
 ## Wohin man vom Raumschiff aus zu Fuß kommt, ohne zu klettern. Ein Eintrag je Feld von 4 mal 4 Metern.

@@ -17,9 +17,12 @@ uniform vec3 zur_sonne = vec3(0.4, 0.3, 0.86);
 
 varying vec3 ort;
 
-float welle(vec2 p) {
+/// Wie hoch eine Ecke gerade steht. Nur lange Wellen, dazu schaukelt jede Ecke ein wenig für sich. Kurze Wellen passen nicht
+/// auf die Dreiecke: Sie ergaben gleichmäßige Streifen, die über das ganze Wasser liefen.
+float welle(vec2 nummer, vec2 p) {
+	float eigen = fract(sin(dot(nummer, vec2(127.1, 311.7))) * 43758.5453) * 6.2832;
 	return 0.5 * sin(dot(p, vec2(0.31, 0.17)) + TIME * 0.9) + 0.35 * sin(dot(p, vec2(-0.22, 0.47)) + TIME * 1.2)
-			+ 0.3 * sin(dot(p, vec2(0.83, -0.56)) - TIME * 1.5) + 0.3 * sin(dot(p, vec2(1.31, 1.07)) + TIME * 1.1);
+			+ 0.2 * sin(dot(p, vec2(0.61, -0.42)) - TIME * 1.4) + 0.3 * sin(eigen + TIME * 1.1);
 }
 
 void vertex() {
@@ -36,16 +39,17 @@ void fragment() {
 	vec2 p = ort.xz / kachel;
 	vec2 feld = floor(p + (p.x + p.y) * 0.366025);
 	vec2 a = feld - (feld.x + feld.y) * 0.211325;
-	vec2 b = a + ((p - a).x > (p - a).y ? vec2(1.0, 0.0) : vec2(0.0, 1.0)) - 0.211325;
+	vec2 zur_seite = (p - a).x > (p - a).y ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+	vec2 b = a + zur_seite - 0.211325;
 	vec2 c = a + 0.57735;
-	float ha = welle(a * kachel);
-	float hb = welle(b * kachel);
-	float hc = welle(c * kachel);
+	float ha = welle(feld, a * kachel);
+	float hb = welle(feld + zur_seite, b * kachel);
+	float hc = welle(feld + 1.0, c * kachel);
 	vec3 n = normalize(cross(vec3((b - a) * kachel, hb - ha).xzy, vec3((c - a) * kachel, hc - ha).xzy));
 	n *= sign(n.y);
-	// Weit weg sind die Dreiecke kleiner als ein Bildpunkt. Dort wird das Wasser glatt, sonst flimmert es.
-	float nah = 1.0 - smoothstep(0.12, 0.6, length(fwidth(p)));
-	n = normalize(mix(vec3(0.0, 1.0, 0.0), n, 0.6 * nah));
+	// Zur Ferne hin werden die Dreiecke flacher, bis das Wasser ganz glatt ist. Sonst flimmert es und wirkt unruhig.
+	float nah = 1.0 - smoothstep(0.03, 0.28, length(fwidth(p)));
+	n = normalize(mix(vec3(0.0, 1.0, 0.0), n, 0.5 * nah));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 
 	float t = 1.0 - exp(-max(tiefe, 0.0) * 0.55);

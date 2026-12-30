@@ -6,6 +6,8 @@ extends Node3D
 const UEBERHOEHT := 1.6
 ## So weit reicht das Wasser um die Insel, in Metern.
 const RADIUS := 330.0
+## Dieselbe Farbe wie der Fels in boden.gdshaderinc.
+const FELS := Color(0.62, 0.56, 0.56)
 
 
 func _init() -> void:
@@ -21,15 +23,16 @@ func bauen(gelaende: Gelaende) -> void:
 	boden.shader = preload("res://shader/karte.gdshader")
 	for stueck: MeshInstance3D in gelaende.get_node("Netz").get_children():
 		_stellen(stueck.mesh, boden)
-	var meer := StandardMaterial3D.new()
-	meer.albedo_color = Color(0.36, 0.66, 0.68)
-	meer.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	# An den Höhlen hat der Boden Löcher, durch die man von oben das Wasser sieht.
+	for eintrag in Hoehlen.lage:
+		_stellen(_flaechen(gelaende.deckel(eintrag)), _stoff(FELS))
+	var meer := ShaderMaterial.new()
+	meer.shader = preload("res://shader/kartenwasser.gdshader")
+	for wert: String in ["hoehen", "kartenbreite"]:
+		meer.set_shader_parameter(wert, gelaende.get_node("Wasser").material_override.get_shader_parameter(wert))
 	_stellen(_scheibe(RADIUS, RADIUS, 0.4), meer, -0.2)
 	# Der Sockel ist rundum und unten geschlossen und steht etwas über, wie der Rand eines Tabletts.
-	var holz := StandardMaterial3D.new()
-	holz.albedo_color = Farben.TINTE_HELL
-	holz.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	_stellen(_scheibe(RADIUS + 7.0, RADIUS + 1.0, 13.0), holz, -6.7)
+	_stellen(_scheibe(RADIUS + 7.0, RADIUS + 1.0, 13.0), _stoff(Farben.TINTE_HELL), -6.7)
 
 
 func _stellen(netz: Mesh, stoff: Material, hoehe: float = 0.0) -> MeshInstance3D:
@@ -49,3 +52,20 @@ static func _scheibe(oben: float, unten: float, dicke: float) -> CylinderMesh:
 	scheibe.radial_segments = 128
 	scheibe.rings = 1
 	return scheibe
+
+
+static func _stoff(farbe: Color) -> StandardMaterial3D:
+	var stoff := StandardMaterial3D.new()
+	stoff.albedo_color = farbe
+	stoff.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	return stoff
+
+
+## Ein Netz aus einzelnen Dreiecken, jedes mit seiner eigenen Richtung.
+static func _flaechen(punkte: PackedVector3Array) -> ArrayMesh:
+	var bauer := SurfaceTool.new()
+	bauer.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for punkt in punkte:
+		bauer.add_vertex(punkt)
+	bauer.generate_normals()
+	return bauer.commit()
