@@ -17,6 +17,8 @@ var _wegpunkte: Wegpunkte
 var _reparatur: Reparatur
 ## Die Blickrichtung in Grad, 0 ist Norden, 90 ist Osten.
 var blick: float = 0.0
+## Was zuletzt gezeichnet wurde.
+var _stand: Array = []
 
 
 func _init(spieler: Spieler) -> void:
@@ -39,7 +41,13 @@ func _process(_delta: float) -> void:
 	# Schaut man genau nach unten oder oben, bleibt die letzte Richtung stehen.
 	if Vector2(vorn.x, vorn.z).length() > 0.02:
 		blick = richtung(vorn)
-	queue_redraw()
+	# Nur neu zeichnen, wenn sich etwas ändert, das man sieht.
+	var stand: Array = [snappedf(blick, 0.1)]
+	for eins in zeichen():
+		stand.append_array([eins.name, roundi(eins.meter), snappedf(eins.grad, 0.1), eins.farbe])
+	if stand != _stand:
+		_stand = stand
+		queue_redraw()
 
 
 ## Die Himmelsrichtung eines Wegs in Grad.
@@ -92,11 +100,19 @@ func _draw() -> void:
 		var x := mitte + float(eins.grad) / WEITE * GROESSE.x
 		var text := "%s %d m" % [eins.name, roundi(eins.meter)]
 		var breite := schrift.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-		draw_colored_polygon(PackedVector2Array([Vector2(x, 20), Vector2(x + 6, 27), Vector2(x, 34), Vector2(x - 6, 27)]), Farben.TINTE_TIEF)
-		draw_colored_polygon(PackedVector2Array([Vector2(x, 22), Vector2(x + 4.5, 27), Vector2(x, 32), Vector2(x - 4.5, 27)]), eins.farbe)
+		_raute(Vector2(x, 27), 7.0, Farben.TINTE_TIEF)
+		_raute(Vector2(x, 27), 4.7, eins.farbe)
 		var links := maxf(x - breite / 2.0, frei)
 		_schreiben(schrift, Vector2(links + breite / 2.0, 47), text, 14, eins.farbe, true)
 		frei = links + breite + 12.0
+
+
+## Ein gedrehtes Quadrat. Vielecke müsste die Grafikkarte bei jedem Zeichnen neu anlegen, Rechtecke nicht.
+func _raute(ort: Vector2, halb: float, farbe: Color) -> void:
+	draw_set_transform(ort, PI / 4.0)
+	var seite := halb * sqrt(2.0)
+	draw_rect(Rect2(-seite / 2.0, -seite / 2.0, seite, seite), farbe)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _schreiben(schrift: Font, ort: Vector2, text: String, groesse: int, farbe: Color, umrandet: bool) -> void:

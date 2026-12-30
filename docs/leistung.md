@@ -17,25 +17,42 @@ Die Stufe wählt man in den Einstellungen. Alle Werte stehen in `spiel/skripte/g
 | Modelle werden in der Ferne einfacher | früh | normal | spät |
 
 ## Messwerte bei mittlerer Grafik, 1920 × 1080
-Stand nach Nachtrag 4 (neuer Look), 29.12.2026.
+Stand nach dem Gesamtauftrag (Nachträge 2 bis 8), 30.12.2026. Die fünf Zeilen zu den Höhlen sind noch vom 29.12.2026, dort zählt der alte Boden mit.
 
 | Ort | Zeichenaufrufe | Aufrufe für Schatten | Dreiecke | Dreiecke für Schatten | Prozessor, Zeichnen vorbereiten |
 | --- | --- | --- | --- | --- | --- |
-| Lobby, Gang | 8 | 2 | 401.000 | 96.000 | 0,3 ms |
-| Lobby, Brücke | 6 | 2 | 394.000 | 96.000 | 0,3 ms |
-| Schiff auf dem Planeten, Gang | 233 | 1.266 | 728.000 | 1.557.000 | 2,3 ms |
-| Vor dem Schiff | 239 | 1.338 | 796.000 | 1.589.000 | 2,8 ms |
-| Blick über die Insel | 212 | 613 | 313.000 | 883.000 | 1,6 ms |
-| Im Wald | 288 | 769 | 804.000 | 1.046.000 | 3,0 ms |
+| Lobby, Gang | 13 | 1 | 393.000 | 93.000 | 0,4 ms |
+| Lobby, Brücke | 7 | 1 | 383.000 | 93.000 | 0,4 ms |
+| Schiff auf dem Planeten, Gang | 266 | 1.313 | 643.000 | 1.062.000 | 2,2 ms |
+| Vor dem Schiff | 277 | 1.364 | 688.000 | 1.069.000 | 2,3 ms |
+| Blick über die Insel | 235 | 633 | 191.000 | 289.000 | 1,4 ms |
+| Im Wald | 320 | 822 | 729.000 | 508.000 | 1,9 ms |
 | Vor der ersten Höhle | 211 | 601 | 333.000 | 870.000 | 2,0 ms |
 | In der ersten Höhle | 259 | 365 | 386.000 | 804.000 | 1,3 ms |
 | In der großen Höhle, Helmlampen an | 246 | 714 | 402.000 | 953.000 | 1,8 ms |
 | Vor der Höhle mit See | 261 | 673 | 979.000 | 909.000 | 1,9 ms |
 | In der Höhle mit See, Helmlampen an | 116 | 147 | 297.000 | 757.000 | 1,2 ms |
-| Im Cockpit, am Boden | 234 | 1.328 | 695.000 | 1.563.000 | 2,9 ms |
-| Rundflug, Mitte der Insel | 214 | 1.062 | 698.000 | 1.474.000 | 2,5 ms |
-| Rundflug, von der Küste zur Insel | 244 | 592 | 900.000 | 1.268.000 | 2,1 ms |
-| Endsequenz, die ganze Insel im Bild | 199 | 288 | 906.000 | 1.106.000 | 1,8 ms |
+| Im Cockpit, am Boden | 253 | 1.399 | 602.000 | 1.067.000 | 2,1 ms |
+| Rundflug, Mitte der Insel | 237 | 1.085 | 604.000 | 916.000 | 1,9 ms |
+| Rundflug, von der Küste zur Insel | 291 | 629 | 883.000 | 649.000 | 2,0 ms |
+| Endsequenz, die ganze Insel im Bild | 257 | 286 | 867.000 | 439.000 | 1,5 ms |
+
+### Vor und nach dem Gesamtauftrag
+Beide Fassungen am selben Tag auf demselben Rechner gemessen, ohne Grafikkarte. Nur das Verhältnis zählt.
+
+| Ort | Ein Bild, vorher | Ein Bild, nachher |
+| --- | --- | --- |
+| Lobby, Gang | 247 ms | 249 ms |
+| Lobby, Brücke | 182 ms | 195 ms |
+| Schiff auf dem Planeten, Gang | 589 ms | 664 ms |
+| Vor dem Schiff | 548 ms | 667 ms |
+| Blick über die Insel | 365 ms | 414 ms |
+| Im Wald | 496 ms | 564 ms |
+
+- Draußen dauert ein Bild auf dem Testrechner 13 bis 22 % länger. Der größte Teil kommt vom neuen Boden: Jedes Dreieck hat drei eigene Ecken, damit es eine eigene Farbe haben kann. Der Prozessor rechnet diese Ecken einzeln aus. Einer Grafikkarte macht das voraussichtlich viel weniger aus, gemessen ist das nicht.
+- Damit es nicht mehr wird, ist der Boden in 36 Stücke geteilt. Was nicht im Bild ist, wird nicht gezeichnet. Dadurch sind es draußen bis zu 39 % weniger Dreiecke im Bild und bis zu zwei Drittel weniger für die Schatten als mit dem Boden in einem Stück.
+- Der Kompass zeichnet sich nur neu, wenn sich an ihm etwas ändert.
+- Die Spiellogik braucht 3 bis 7 ms pro Bild.
 
 ### Alter und neuer Look im Vergleich
 Beide Fassungen am selben Tag auf demselben Rechner gemessen, ohne Grafikkarte. Nur das Verhältnis zählt.

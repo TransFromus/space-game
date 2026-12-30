@@ -18,7 +18,7 @@ Auftrag vom 29.12.2026. Vorheriger Bericht: [[kleiderschrank-editor]]
 | 5: Schiff, Strom, Schleuse, Bauen | fertig | [ab54e73](https://github.com/TransFromus/space-game/commit/ab54e73) |
 | 6: Grafikbugs und Cockpit-Bedienung | fertig, nur der Vergleich mit den Testbildern fehlt | [3385ae1](https://github.com/TransFromus/space-game/commit/3385ae1) |
 | 7: Navigation | fertig | [9e87289](https://github.com/TransFromus/space-game/commit/9e87289) |
-| 8: Boden, Fahrzeug, Baum | fertig | dieser Commit |
+| 8: Boden, Fahrzeug, Baum | fertig | [6661b5d](https://github.com/TransFromus/space-game/commit/6661b5d) |
 
 ## 2. Was gebaut ist und was ich entschieden habe
 
@@ -76,6 +76,11 @@ Auftrag vom 29.12.2026. Vorheriger Bericht: [[kleiderschrank-editor]]
 - **Baum:** Mit dem Anreicherungsstrahl erscheint auf dem Stumpf eine Knospe, daraus wird ein Sprössling, dann ein junger Baum, der von unten in Stufen größer wird. Das dauert mit dem Laser 4 Sekunden. Wächst ein Baum von allein nach, sind es 9 Sekunden.
 - **Zeitrückkehr:** Die rückwärts laufende Animation gibt es nur noch bei Steinen und Erz. Erz habe ich dazugezählt, weil es Gestein ist.
 
+
+### Leistung
+- Draußen dauert ein Bild auf dem Testrechner ohne Grafikkarte 13 bis 22 % länger als vor dem Auftrag, im Weltraum ungefähr gleich lang. Das meiste davon ist der neue Boden. Er ist deshalb in Stücke geteilt, und nur was im Bild ist, wird gezeichnet. Alle Werte stehen in `docs/leistung.md`.
+- **60 Bilder pro Sekunde auf der RTX 2060 sind nicht nachgemessen**, denn hier gibt es keine Grafikkarte. Prüfen kann man es mit Einstellungen, „Bildrate anzeigen“.
+
 ## 3. Bugs mit Ursache und Lösung
 
 | Bug | Ursache | Lösung |
@@ -105,5 +110,6 @@ Auftrag vom 29.12.2026. Vorheriger Bericht: [[kleiderschrank-editor]]
 - Sechs Sätze von `geist_a` haben neuen Text, weil der Generator keine Luft mehr macht. Die alten Aufnahmen passten nicht mehr und sind entfernt
 - Seitenmonitore im Cockpit sitzen an Armen statt flach auf der Wand, weil dort das Fenster beginnt. Bitte ansehen
 - Sollen entdeckte Höhlen und das Fahrzeug auf der Karte erscheinen?
+- Bildrate auf der RTX 2060 bei mittlerer Grafik: bitte einmal ansehen (Einstellungen, „Bildrate anzeigen“)
 
 Die Liste der fehlenden Stimmen, Bilder und Texte steht in `docs/assets-bedarf.md`.

@@ -190,10 +190,13 @@ func _welt_bauen() -> void:
 	_insel.scale.y = UEBERHOEHT
 	_insel.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_raum.add_child(_insel)
-	var land := MeshInstance3D.new()
-	land.mesh = gelaende.get_node("Netz").mesh
-	land.material_override = gelaende.get_node("Netz").material_override
-	_insel.add_child(land)
+	var laender: Array[MeshInstance3D] = []
+	for stueck: MeshInstance3D in gelaende.get_node("Netz").get_children():
+		var land := MeshInstance3D.new()
+		land.mesh = stueck.mesh
+		land.material_override = stueck.material_override
+		_insel.add_child(land)
+		laender.append(land)
 	var wasser := MeshInstance3D.new()
 	var scheibe := CylinderMesh.new()
 	scheibe.top_radius = 330.0
@@ -221,9 +224,10 @@ func _welt_bauen() -> void:
 	sockel.material_override = holz
 	_insel.add_child(sockel)
 	# Der viereckige Meeresboden schaut unter der runden Scheibe hervor, deshalb schneidet ihn ein eigenes Material ab.
-	var boden: ShaderMaterial = land.material_override.duplicate()
+	var boden: ShaderMaterial = laender[0].material_override.duplicate()
 	boden.shader = preload("res://shader/karte.gdshader")
-	land.material_override = boden
+	for land in laender:
+		land.material_override = boden
 	var umgebung := Environment.new()
 	umgebung.background_mode = Environment.BG_COLOR
 	umgebung.background_color = Farben.TINTE_TIEF

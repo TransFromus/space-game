@@ -9,6 +9,8 @@ const SCHRITT := 2.0
 ## Rasterpunkte pro Seite. 301 Punkte ergeben 600 Meter.
 const PUNKTE := 301
 const BREITE := (PUNKTE - 1) * SCHRITT
+## So viele Felder ist ein Stück Boden breit. PUNKTE - 1 muss sich dadurch teilen lassen.
+const STUECK := 50
 ## Weiter als so viele Meter vom Raumschiff kommt man nicht, dort ist nur noch Meer.
 const WELTRAND := 292.0
 ## So weit rutscht eine Ecke höchstens in jede Richtung, als Anteil von SCHRITT.
@@ -310,23 +312,36 @@ static func _flaeche(a: Vector3, b: Vector3, c: Vector3) -> float:
 
 
 ## Jedes Dreieck hat drei eigene Ecken. So hat es eine eigene Farbe, und nie sehen zwei nebeneinander aus wie ein Viereck.
+## Der Boden besteht aus quadratischen Stücken. Was nicht im Bild ist, muss die Grafikkarte dann nicht zeichnen.
 func _netz_bauen() -> void:
-	var anzahl := ((PUNKTE - 1) * (PUNKTE - 1) - _offen.size()) * 6
-	var punkte := PackedVector3Array()
-	var normalen := PackedVector3Array()
-	var farben := PackedColorArray()
-	punkte.resize(anzahl)
-	normalen.resize(anzahl)
-	farben.resize(anzahl)
 	var wald := PackedFloat32Array()
 	wald.resize(PUNKTE * PUNKTE)
 	for i in _ecken.size():
 		wald[i] = walddichte(_ecken[i].x, _ecken[i].z)
 	var zufall := RandomNumberGenerator.new()
 	zufall.seed = startzahl + 4
-	var n := 0
-	for z in PUNKTE - 1:
-		for x in PUNKTE - 1:
+	var alle := PackedVector3Array()
+	for z in range(0, PUNKTE - 1, STUECK):
+		for x in range(0, PUNKTE - 1, STUECK):
+			alle.append_array(_stueck_bauen(Rect2i(x, z, STUECK, STUECK), wald, zufall))
+	var form := ConcavePolygonShape3D.new()
+	form.set_faces(alle)
+	$Kollision.shape = form
+
+
+## Baut ein Stück Boden und gibt die Ecken seiner Dreiecke zurück.
+func _stueck_bauen(felder: Rect2i, wald: PackedFloat32Array, zufall: RandomNumberGenerator) -> PackedVector3Array:
+	var punkte := PackedVector3Array()
+	var normalen := PackedVector3Array()
+	var farben := PackedColorArray()
+	var umriss := PackedVector3Array()
+	var reihenfolge := PackedInt32Array()
+	var reihe := felder.size.x + 1
+	for z in range(felder.position.y, felder.end.y + 1):
+		for x in range(felder.position.x, felder.end.x + 1):
+			umriss.append(_ecken[z * PUNKTE + x])
+	for z in range(felder.position.y, felder.end.y):
+		for x in range(felder.position.x, felder.end.x):
 			var i := z * PUNKTE + x
 			if _offen.has(i):
 				continue
@@ -341,24 +356,34 @@ func _netz_bauen() -> void:
 				var h := (a.y + b.y + c.y) / 3.0
 				var fels := maxf(1.0 - smoothstep(0.72, 0.86, normale.y), smoothstep(22.0, 32.0, h))
 				var farbe := Color(1.0 - smoothstep(0.9, 2.3, h), (wald[ecken[ab]] + wald[ecken[ab + 1]] + wald[ecken[ab + 2]]) / 3.0, fels, zufall.randf())
-				punkte[n] = a
-				punkte[n + 1] = b
-				punkte[n + 2] = c
+				punkte.append(a)
+				punkte.append(b)
+				punkte.append(c)
 				for k in 3:
-					normalen[n + k] = normale
-					farben[n + k] = farbe
-				n += 3
+					normalen.append(normale)
+					farben.append(farbe)
+					var nummer := ecken[ab + k]
+					reihenfolge.append((nummer / PUNKTE - felder.position.y) * reihe + nummer % PUNKTE - felder.position.x)
+	if punkte.is_empty():
+		return punkte
+	var netz := ArrayMesh.new()
+	netz.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _felder({Mesh.ARRAY_VERTEX: punkte, Mesh.ARRAY_NORMAL: normalen, Mesh.ARRAY_COLOR: farben}))
+	# Für Schatten zählt nur die Form. Da dürfen sich die Dreiecke ihre Ecken teilen, das ist viel weniger Arbeit.
+	netz.shadow_mesh = ArrayMesh.new()
+	netz.shadow_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _felder({Mesh.ARRAY_VERTEX: umriss, Mesh.ARRAY_INDEX: reihenfolge}))
+	var stueck := MeshInstance3D.new()
+	stueck.mesh = netz
+	stueck.material_override = $Netz.material_override
+	$Netz.add_child(stueck)
+	return punkte
+
+
+static func _felder(inhalt: Dictionary) -> Array:
 	var felder := []
 	felder.resize(Mesh.ARRAY_MAX)
-	felder[Mesh.ARRAY_VERTEX] = punkte
-	felder[Mesh.ARRAY_NORMAL] = normalen
-	felder[Mesh.ARRAY_COLOR] = farben
-	var netz := ArrayMesh.new()
-	netz.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, felder)
-	$Netz.mesh = netz
-	var form := ConcavePolygonShape3D.new()
-	form.set_faces(punkte)
-	$Kollision.shape = form
+	for platz: int in inhalt:
+		felder[platz] = inhalt[platz]
+	return felder
 
 
 func _wasser_bauen() -> void:
