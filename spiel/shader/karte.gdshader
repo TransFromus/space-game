@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode specular_disabled;
-// Der Boden auf der Karte: dieselbe Farbe wie auf dem Planeten, nur rund abgeschnitten wie die Wasserscheibe.
+// Der Boden auf der Karte: dieselbe Farbe wie auf dem Planeten. Unter dem Wasser gibt es ihn hier nicht.
 
 #include "res://shader/boden.gdshaderinc"
 
@@ -19,11 +19,11 @@ void vertex() {
 void fragment() {
 	vec2 waagrecht = dFdx(ort.xz);
 	vec2 senkrecht = dFdy(ort.xz);
-	if (length(ort.xz) > 329.0) {
+	if (ort.y < -0.4) {
 		discard;
 	}
 	// Von so weit oben sieht man keine Kiesel, nur Farbtöne.
 	vec3 farbe = bodenfarbe(je_ecke, je_dreieck, ecke, ort.xz, 1000.0, waagrecht, senkrecht);
-	ALBEDO = mix(meeresgrund, farbe, smoothstep(-1.6, 0.1, ort.y));
+	ALBEDO = farbe;
 	ROUGHNESS = 1.0;
 }

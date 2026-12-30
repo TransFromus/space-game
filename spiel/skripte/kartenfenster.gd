@@ -5,8 +5,6 @@ extends Fenster
 ## Rechts stehen alle Wegpunkte. Der angeklickte erscheint auf dem Kompass und in der Welt.
 
 const BILD := Vector2(690, 470)
-## Die Höhen sind auf der Karte etwas übertrieben, sonst sähe die Insel fast flach aus.
-const UEBERHOEHT := 1.6
 const NAH := 130.0
 const WEIT := 760.0
 const DREHTEMPO := 0.12
@@ -23,7 +21,7 @@ var mitte := Vector3.ZERO
 
 var _raum := SubViewport.new()
 var _kamera := Camera3D.new()
-var _insel: Node3D
+var _insel: Kartenmodell
 var _bild := TextureRect.new()
 var _zeichen := Control.new()
 var _anhalten: Button
@@ -184,50 +182,11 @@ func _setzen(ort: Vector3) -> void:
 		info.text = "Mehr als %d Wegpunkte gehen nicht. Entferne zuerst einen." % Wegpunkte.HOECHSTENS
 
 
-## Die Insel, das Meer und das Licht bleiben gleich und werden nur einmal gebaut.
+## Die Insel und das Licht bleiben gleich und werden nur einmal gebaut.
 func _welt_bauen() -> void:
-	_insel = Node3D.new()
-	_insel.scale.y = UEBERHOEHT
-	_insel.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_insel = Kartenmodell.new()
 	_raum.add_child(_insel)
-	var laender: Array[MeshInstance3D] = []
-	for stueck: MeshInstance3D in gelaende.get_node("Netz").get_children():
-		var land := MeshInstance3D.new()
-		land.mesh = stueck.mesh
-		land.material_override = stueck.material_override
-		_insel.add_child(land)
-		laender.append(land)
-	var wasser := MeshInstance3D.new()
-	var scheibe := CylinderMesh.new()
-	scheibe.top_radius = 330.0
-	scheibe.bottom_radius = 330.0
-	scheibe.height = 0.1
-	scheibe.radial_segments = 48
-	wasser.mesh = scheibe
-	var meer := StandardMaterial3D.new()
-	meer.albedo_color = Color(0.36, 0.66, 0.68, 0.82)
-	meer.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	meer.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	wasser.material_override = meer
-	_insel.add_child(wasser)
-	var sockel := MeshInstance3D.new()
-	var rand := CylinderMesh.new()
-	rand.top_radius = 330.0
-	rand.bottom_radius = 318.0
-	rand.height = 14.0
-	rand.radial_segments = 48
-	rand.cap_top = false
-	sockel.mesh = rand
-	sockel.position.y = -7.0
-	var holz := StandardMaterial3D.new()
-	holz.albedo_color = Farben.TINTE_HELL
-	sockel.material_override = holz
-	_insel.add_child(sockel)
-	# Der viereckige Meeresboden schaut unter der runden Scheibe hervor, deshalb schneidet ihn ein eigenes Material ab.
-	var boden: ShaderMaterial = laender[0].material_override.duplicate()
-	boden.shader = preload("res://shader/karte.gdshader")
-	for land in laender:
-		land.material_override = boden
+	_insel.bauen(gelaende)
 	var umgebung := Environment.new()
 	umgebung.background_mode = Environment.BG_COLOR
 	umgebung.background_color = Farben.TINTE_TIEF
@@ -348,7 +307,7 @@ func _anklicken(wo: Vector2) -> void:
 
 ## Wo ein Ort der Insel im Kartenbild liegt.
 func im_bild(ort: Vector3) -> Vector2:
-	return _kamera.unproject_position(ort * Vector3(1, UEBERHOEHT, 1)) / 1.5
+	return _kamera.unproject_position(ort * Vector3(1, Kartenmodell.UEBERHOEHT, 1)) / 1.5
 
 
 ## Welcher Ort der Insel an dieser Stelle im Bild liegt. INF, wenn dort keine Insel und kein Wasser ist.
@@ -361,7 +320,7 @@ func stelle(wo: Vector2) -> Vector3:
 			continue
 		if Vector2(von.x, von.z).length() < Gelaende.WELTRAND:
 			var hoch := maxf(gelaende.hoehe(von.x, von.z), Gelaende.WASSER)
-			if von.y <= hoch * UEBERHOEHT:
+			if von.y <= hoch * Kartenmodell.UEBERHOEHT:
 				return Vector3(von.x, hoch, von.z)
 	return Vector3.INF
 
