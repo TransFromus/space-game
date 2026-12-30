@@ -1453,7 +1453,7 @@ def tuer():
     for s in (-1, 1):
         r.tafel([(s * 0.025, 0.08, -0.42), (s * 0.025, 0.08, 0.42), (s * 0.025, 1.98, 0.42), (s * 0.025, 1.98, -0.42)],
                 lambda i, j: LUFT_TIEF if j == 1 else PAPIER, 1, (0, 0.45, 0.52, 1), dicke=0.01, fase=0.008, fuge=None, zu=(s * 9, 1, 0))
-        r.kasten(sorted((s * 0.03, s * 0.055)), (0.95, 1.2), (0.3, 0.34), SIGNAL, 0.006)
+        r.kasten(sorted((s * 0.03, s * 0.047)), (0.95, 1.2), (0.3, 0.34), SIGNAL, 0.004)
     return r
 
 

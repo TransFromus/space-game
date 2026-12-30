@@ -82,6 +82,18 @@ def taste():
     return r
 
 
+def tuertaster():
+    """Die Platte neben jeder Tür im Schiff. Der Nullpunkt liegt hinten in der Mitte, vorn ist -z. Darauf sitzt eine Taste (tuertaster.gd).
+
+    Der kleine Strich leuchtet immer, damit man den Taster im Dunkeln findet.
+    """
+    r = Raum()
+    r.kasten((-0.055, 0.055), (-0.08, 0.08), (-0.014, 0), STAHL, 0.005, "z+")
+    r.kasten((-0.038, 0.038), (-0.038, 0.038), (-0.0175, -0.014), TINTE, 0, "z+")
+    r.kasten((-0.02, 0.02), (0.054, 0.06), (-0.0175, -0.014), LUFT, 0, "z+", leuchten=(0, 2.0))
+    return r
+
+
 def reparaturpunkt():
     """Platzhalter: eine offene Wartungsklappe an der Seite des Triebwerks. Zwischen den zwei Anschlüssen fehlt das Teil.
 
@@ -124,5 +136,5 @@ def triebwerksteil():
 if __name__ == "__main__":
     e, f, l, _ = taste().alles()
     speichern("taste", (e, np.dstack([f, np.ones(f.shape[:2])]), l, "taste"))
-    for name, bau in (("reparaturpunkt", reparaturpunkt()), ("triebwerksteil", triebwerksteil())):
+    for name, bau in (("tuertaster", tuertaster()), ("reparaturpunkt", reparaturpunkt()), ("triebwerksteil", triebwerksteil())):
         speichern(name, backen([bau], strahlen=64)[0])

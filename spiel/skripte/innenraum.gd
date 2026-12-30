@@ -21,6 +21,8 @@ const EBENE_DRINNEN: Dictionary[int, Array] = {1: [1 << 13, 1 << 15], 1 << 10: [
 const EBENEN_OHNE_SONNE := 1 << 15 | 1 << 16
 ## Lampen draußen lassen alle diese Ebenen aus, sonst schienen sie durch die Wände herein (aussperren).
 const ALLE_EBENEN := EBENE | 1 << 13 | 1 << 14 | EBENEN_OHNE_SONNE
+## Auf dieser Ebene der Physik trifft nur der Blick etwas (Greifstrahl). Beim Laufen stößt man dort nicht an.
+const NUR_BLICK := 1 << 1
 ## So laut ist das Rauschen der Lüftung.
 const RAUSCHEN := 0.45
 ## Ist die Figur näher als so viele Meter, werfen auch Wände und Möbel Schatten. Dann scheint die Sonne nur dorthin,
@@ -30,7 +32,7 @@ const SCHATTENNAEHE := 35.0
 ## Bestimmt, was der Pilotensitz tut: die Lobby oder das Raumschiff.
 ## Dieser Knoten braucht die Funktionen sitz_hinweis() und hinsetzen().
 var steuer: Node
-## Für diese Figur gehen die Türen auf.
+## Diese Figur läuft im Schiff herum. Keine Tür klemmt sie ein.
 var figur: Node3D:
 	set(neu):
 		figur = neu
@@ -89,6 +91,13 @@ func _schatten_stellen(ja: bool) -> void:
 ## Ist dieser Punkt in einem der Räume?
 func ist_drinnen(punkt: Vector3) -> bool:
 	return PLATZ.has_point(to_local(punkt))
+
+
+## Wie gut man an dieser Stelle hört, was draußen ist: 1 heißt draußen oder an der offenen Luke, 0 hinter geschlossenen Türen.
+func offen_nach_draussen(punkt: Vector3) -> float:
+	if not ist_drinnen(punkt):
+		return 1.0
+	return schleuse.aussen * (1.0 if to_local(punkt).z > Schleuse.INNEN else schleuse.innen)
 
 
 ## Gibt einem Körper eine Kollision mit der Form eines Modells aus res://modelle/.
