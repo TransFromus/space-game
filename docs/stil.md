@@ -102,6 +102,7 @@ Ein gerader Gang führt vom Heck bis ins Cockpit. Zwei orange Streifen am Boden 
 
 ### Pilotensitz
 - Er fährt auf zwei Schienen, 20 cm vor und 45 cm zurück (`spiel/skripte/pilotensitz.gd`). An beiden Enden sitzen orange Anschläge, der orange Griff unter dem Sitz löst ihn. Er fährt immer weich an und bremst weich ab.
+- Schaut man zur Tafel an der Decke, rutscht er von selbst ein Stück zurück (`spiel/skripte/cockpit.gd`). So sieht man alle drei Reihen und kann sie drücken. Schaut man wieder nach vorn, fährt er an seinen Platz.
 - Wohin man ihn geschoben hat, steht in den Einstellungen. Der Platz gilt für alle Spielstände, in der Lobby und auf jedem Planeten.
 - Sein Licht ist für den normalen Platz ausgerechnet. Der weiche Schatten am Boden ist ein eigenes Modell und fährt mit.
 - Wer am Pult oder am Sitz etwas ändert, prüft danach mit `werkzeuge/durchdringung.py`: Der Sitz darf vorn, in der Mitte und hinten nichts berühren.
@@ -175,12 +176,12 @@ Die Modelle entstehen aus Python-Skripten in `werkzeuge/`. Sie brauchen Python 3
 | `python3 geraete.py [name …]` | Geräte, Fahrzeug, Drohne, Werkzeuge, Bauteile, Raumanzug |
 | `python3 natur.py [name …]` | Bäume, Steine, Pflanzen |
 | `python3 hoehlen.py [name …]` | Höhlen mit Licht und `spiel/skripte/hoehlenplan.gd` (vier Formen, etwa 30 Sekunden) |
-| `python3 geraeusche.py` | vierzehn berechnete Geräusche: Höhle, Kohleverdichter, Triebwerke starten und auslaufen, Triebwerksausfall, Warnton, Tür auf und zu, Gurt auf und zu, Druck steigt und sinkt, Cockpit an und aus |
+| `python3 geraeusche.py` | sechzehn berechnete Geräusche: Höhle, Kohleverdichter, Triebwerke starten und auslaufen, Triebwerksausfall, Warnton, Tür auf und zu, Gurt auf und zu, Druck steigt und sinkt, Cockpit an und aus, Pilotensitz rollt und rastet ein |
 | `python3 lacktextur.py` | die Kratzer und Wischspuren |
 | `python3 lasertextur.py` | Fugen, Streifen, Schrauben und Kratzer auf dem Lasergerät (30 Sekunden) |
 | `python3 uebergangstextur.py` | Flecken, Büschel und Kiesel für die Übergänge am Boden (5 Sekunden) |
 | `python3 flaechen_pruefen.py` | sucht Flächen, die genau aufeinander liegen. Die flackern im Spiel. Danach muss überall 0 stehen |
-| `python3 durchdringung.py` | sucht Möbel im Schiff, die durch Wand, Boden oder Decke gehen |
+| `python3 durchdringung.py` | sucht Möbel im Schiff, die durch Wand, Boden oder Decke gehen, und prüft, ob der Pilotensitz auf seiner Schiene irgendwo anstößt |
 
 ## Nach einer Änderung
 1. Farbe geändert: `spiel/szenen/werkzeuge/thema.tscn` in Godot öffnen und F6 drücken. Das baut `oberflaeche.tres` neu.

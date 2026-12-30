@@ -18,12 +18,17 @@ signal zustand_geaendert
 
 enum Schritt { AUS, STARTET, STOTTERT, FAELLT_AUS, BEREIT, HEBT_AB, SCHWEBT, RUNDFLUG, LANDET, ORBIT }
 
-## So weit kann man den Kopf drehen: zur Seite bis zu den Bildschirmen dort, nach oben bis zur Schalttafel an der Decke.
+## So weit kann man den Kopf drehen: zur Seite bis zu den Bildschirmen dort, nach oben bis über die Tafel an der Decke.
+## Schaut man ganz nach oben, liegen ihre drei Reihen mitten im Bild.
 const SEITLICH := deg_to_rad(118.0)
-const NACH_OBEN := deg_to_rad(76.0)
+const NACH_OBEN := deg_to_rad(66.0)
 const NACH_UNTEN := deg_to_rad(-62.0)
 ## Beim Hinsetzen schaut man leicht nach unten, dann hat man Fenster und Pult im Blick.
 const ANFANGSBLICK := deg_to_rad(-13.0)
+## Schaut man höher als TAFELBLICK, macht der Sitz Platz für die Tafel an der Decke. Erst unter GERADEAUS fährt er wieder vor.
+## So bleibt er ruhig stehen, solange man dort oben Tasten drückt.
+const TAFELBLICK := deg_to_rad(46.0)
+const GERADEAUS := deg_to_rad(32.0)
 ## Beim Rundflug schaut man mehr aus dem Fenster.
 const RUNDFLUGBLICK := deg_to_rad(-9.0)
 ## Im Sitz ist das Blickfeld etwas enger als beim Laufen. So kann man das Pult besser lesen.
@@ -232,9 +237,10 @@ func _augen_im_schiff() -> Transform3D:
 	return im_schiff
 
 
-## Mit den Tasten zum Laufen schiebt man den Sitz auf seiner Schiene.
+## Schaut man zur Tafel an der Decke hoch, rutscht der Sitz von selbst zurück. Sonst schiebt man ihn mit den Tasten zum Laufen.
 ## Beim Rundflug fliegen diese Tasten das Schiff. Wer beim Hinsetzen oder danach noch eine davon hält, muss sie erst loslassen.
 func _sitz_bewegen(delta: float) -> void:
+	pilotensitz.blick_zur_tafel = besetzt() and _blick.y > (GERADEAUS if pilotensitz.blick_zur_tafel else TAFELBLICK)
 	var weg := Input.get_axis("vorwaerts", "zurueck")
 	_darf_schieben = besetzt() and schritt != Schritt.RUNDFLUG and (_darf_schieben or weg == 0.0)
 	if _darf_schieben and weg != 0.0:

@@ -4,6 +4,7 @@ extends StaticBody3D
 ##
 ## Er fährt auf zwei Schienen vor und zurück, an jedem Ende hält ihn ein Anschlag. Wohin man ihn geschoben hat, merken sich die
 ## Einstellungen. So steht er beim nächsten Besuch noch am selben Platz, in der Lobby und auf jedem Planeten.
+## Schaut man hoch zur Tafel an der Decke (cockpit.gd), rutscht er von selbst ein Stück zurück und danach wieder nach vorn.
 ##
 ## Ansehen kann man den ganzen Sitz bis zur Kopfstütze. Anstoßen kann man nur am Körper des Sitzes, er ist schmaler. So kommt
 ## man auf beiden Seiten vorbei bis ans Pult.
@@ -12,6 +13,8 @@ extends StaticBody3D
 const VORN := -12.8
 const NORMAL := -12.6
 const HINTEN := -12.15
+## Mindestens so weit hinten steht er, wenn man zur Tafel hochschaut. Dann hat man alle drei Reihen gut im Blick.
+const UNTER_DER_TAFEL := -12.3
 ## Wo die Augen sind, wenn man darin sitzt, und wo man nach dem Aufstehen steht. Beides ist vom Sitz aus gemessen.
 const AUGEN := Vector3(0.0, 1.5, -0.15)
 const DAHINTER := Vector3(0.0, 0.05, 1.1)
@@ -25,6 +28,8 @@ const LAUT := 0.35
 ## So viele Sekunden nach dem letzten Schieben rastet er ein, und sein Platz wird gespeichert.
 const RUHE := 0.6
 
+## Schaut gerade jemand vom Sitz aus zur Tafel an der Decke?
+var blick_zur_tafel: bool = false
 ## Hierhin hat man ihn geschoben, bis dorthin fährt er.
 var stelle: float = NORMAL
 
@@ -82,7 +87,8 @@ func dahinter() -> Vector3:
 
 ## Schiebt ihn um so viele Meter nach hinten, mit einer negativen Zahl nach vorn. An den Anschlägen ist Schluss.
 func schieben(weg: float) -> void:
-	var neu := clampf(stelle + weg, VORN, HINTEN)
+	# Ist er schon von selbst zurückgerutscht, geht es von dort aus weiter nach hinten.
+	var neu := clampf((_wohin() if weg > 0.0 else stelle) + weg, VORN, HINTEN)
 	if neu == stelle:
 		return
 	stelle = neu
@@ -97,11 +103,15 @@ func rad(event: InputEvent) -> void:
 		schieben(RADSCHRITT if taste.button_index == MOUSE_BUTTON_WHEEL_DOWN else -RADSCHRITT)
 
 
+func _wohin() -> float:
+	return maxf(stelle, UNTER_DER_TAFEL) if blick_zur_tafel else stelle
+
+
 func _process(delta: float) -> void:
-	_ziel = move_toward(_ziel, stelle, TEMPO * delta)
+	_ziel = move_toward(_ziel, _wohin(), TEMPO * delta)
 	var neu := lerpf(_hier, _ziel, 1.0 - exp(-WEICH * delta))
-	if absf(neu - stelle) < 0.0005:
-		neu = stelle
+	if absf(neu - _wohin()) < 0.0005:
+		neu = _wohin()
 	_rollen_lassen(absf(neu - _hier) / maxf(delta, 0.001))
 	if neu != _hier:
 		_hier = neu
