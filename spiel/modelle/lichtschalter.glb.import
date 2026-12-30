@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c52t4h47qyk4p"
-path="res://.godot/imported/knopf_frei.glb-a9d93e8619ac1915b128869043e5c146.scn"
+uid="uid://c6uw7lb4qb27f"
+path="res://.godot/imported/lichtschalter.glb-47aaa4e0eb86fd67bc51be4e228bde60.scn"
 
 [deps]
 
-source_file="res://modelle/knopf_frei.glb"
-dest_files=["res://.godot/imported/knopf_frei.glb-a9d93e8619ac1915b128869043e5c146.scn"]
+source_file="res://modelle/lichtschalter.glb"
+dest_files=["res://.godot/imported/lichtschalter.glb-47aaa4e0eb86fd67bc51be4e228bde60.scn"]
 
 [params]
 

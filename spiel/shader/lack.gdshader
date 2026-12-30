@@ -34,6 +34,13 @@ instance uniform vec4 anstrich = vec4(0.0);
 /// Welches Muster darauf ist. Die Zahl ist die Reihenfolge in anstrich.gd.
 instance uniform int muster = 0;
 
+/// Räume im Schiff, jeder mit eigenem Lichtschalter (skripte/raumlicht.gd). Aus, solange überall Licht brennt.
+uniform bool raumweise = false;
+uniform float raumlicht[9];
+uniform float schirme_vorn = 1.0;
+/// Die Türen: x und z der Mitte, dann die beiden Räume, die sie verbindet.
+const vec4 TUEREN[6] = {vec4(0.0, -2.4, 1.0, 2.0), vec4(0.0, -6.6, 2.0, 3.0), vec4(-1.0, -9.43, 3.0, 5.0), vec4(1.0, -9.43, 3.0, 7.0), vec4(1.0, -7.45, 3.0, 6.0), vec4(0.0, -10.6, 3.0, 8.0)};
+
 varying vec3 ort;
 varying vec3 richtung;
 varying vec3 lack;
@@ -74,6 +81,30 @@ float zweiter_ton(vec2 stelle) {
 	return 0.0;
 }
 
+/// Wie viel vom Lampenlicht an dieser Stelle im Schiff zählt. Vorne ist -z, die Grenzen sind die Wände aus werkzeuge/schiff.py.
+float licht_im_raum(vec3 p) {
+	int hier = 8;
+	if (p.z > 0.4) {
+		hier = 0;
+	} else if (p.z > -2.4) {
+		hier = 1;
+	} else if (p.z > -6.6) {
+		hier = 2;
+	} else if (p.z > -10.6) {
+		hier = abs(p.x) < 1.0 ? 3 : (p.x < 0.0 ? 4 : 6) + (p.z > -8.25 ? 0 : 1);
+	}
+	float hell = raumlicht[hier];
+	for (int i = 0; i < 6; i++) {
+		int a = int(TUEREN[i].z);
+		int b = int(TUEREN[i].w);
+		if (hier == a || hier == b) {
+			float nebenan = raumlicht[hier == a ? b : a];
+			hell = max(hell, nebenan * 0.45 * exp(-1.3 * distance(p, vec3(TUEREN[i].x, 0.9, TUEREN[i].y))));
+		}
+	}
+	return hell;
+}
+
 void vertex() {
 	ort = VERTEX;
 	richtung = NORMAL;
@@ -109,6 +140,9 @@ void fragment() {
 	SPECULAR = 0.0;
 	AO = COLOR.a * (1.0 - dunkel);
 	vec3 licht = lampenfarbe * UV.x * lampen * lampen_an + schirmfarbe * UV.y * schirme * schirme_an;
+	if (raumweise) {
+		licht = lampenfarbe * UV.x * licht_im_raum(ort) * lampen_an + schirmfarbe * UV.y * schirme_an * (ort.z < -10.6 ? schirme_vorn : 1.0);
+	}
 	licht += hoehlenlicht(tageslicht) * COLOR.a * (0.85 + 0.15 * richtung.y) * dunkel;
 	EMISSION = abgeben(farbe * licht);
 }

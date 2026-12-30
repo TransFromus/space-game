@@ -10,6 +10,8 @@ const SCHWEBEHOEHE := 20.0
 ## Meter pro Sekunde beim Rundflug, normal und mit der Taste zum Rennen. Zur Seite und zurück geht es langsamer.
 const TEMPO := 14.0
 const TEMPO_SCHNELL := 20.0
+## Was der Schubhebel im Cockpit einstellt. Die Taste zum Rennen fliegt immer am schnellsten.
+const TEMPOSTUFEN: Array[float] = [7.0, TEMPO, TEMPO_SCHNELL]
 const ZUR_SEITE := 0.7
 const ZURUECK := 0.5
 ## Wie schnell es schneller und langsamer wird (Meter pro Sekunde, pro Sekunde).
@@ -82,12 +84,17 @@ func schweben(delta: float) -> void:
 	_bewegen(delta, Vector2.ZERO, mitte.y - KUFEN + _fehlt(tempo))
 
 
-## Rundflug. eingabe ist wie beim Laufen: x nach rechts, y nach hinten.
-func fliegen(delta: float, eingabe: Vector2, schnell: bool) -> void:
+## Wie weit die Maus der Nase gerade voraus ist, nach rechts größer als 0. Danach dreht sich das Steuerhorn.
+func lenkung() -> float:
+	return gier - _ziel_gier
+
+
+## Rundflug. eingabe ist wie beim Laufen: x nach rechts, y nach hinten. stufe ist der Schubhebel: 0, 1 oder 2.
+func fliegen(delta: float, eingabe: Vector2, schnell: bool, stufe: int = 1) -> void:
 	var vorn := Vector2(-sin(gier), -cos(gier))
 	var rechts := Vector2(cos(gier), -sin(gier))
 	var wunsch := rechts * eingabe.x * ZUR_SEITE - vorn * eingabe.y * (1.0 if eingabe.y < 0.0 else ZURUECK)
-	wunsch *= TEMPO_SCHNELL if schnell else TEMPO
+	wunsch *= TEMPO_SCHNELL if schnell else TEMPOSTUFEN[stufe]
 	_nase = NASE_RUNTER
 	# Kommt ein steiler Berg, steigt es erst und fliegt so lange langsamer.
 	var fehlt := _fehlt(tempo)

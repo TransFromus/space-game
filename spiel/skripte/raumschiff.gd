@@ -65,6 +65,11 @@ func schub_zeigen(leistung: float) -> void:
 	strahl.scale = Vector3(1.0, 1.0, maxf(leistung, 0.05) * randf_range(0.94, 1.0))
 
 
+## Zwei Scheinwerfer am Bug, sie leuchten schräg nach unten. Man schaltet sie am Bedienpult.
+func scheinwerfer_stellen(an: bool) -> void:
+	$Neigung/Scheinwerfer.visible = an
+
+
 ## In allen Räumen und in der Schleuse kann man atmen, draußen am Schiff nicht. Im Titelbild braucht das niemand.
 func luft_geben(ja: bool) -> void:
 	$Neigung/Luftzone.aktiv = ja

@@ -248,7 +248,7 @@ func sitzt() -> bool:
 ## Gibt zurück, was die Figur gerade aus der Nähe ansieht, oder null.
 func angesehenes() -> Object:
 	if sitz:
-		return sitz.angesehener_knopf()
+		return sitz.angesehenes_teil()
 	return ganzes(greifstrahl.get_collider())
 
 

@@ -236,6 +236,25 @@ def schiebetuerblatt():
     return r
 
 
+def lichtschalter():
+    """Die Platte eines Lichtschalters im Schiff. Der Nullpunkt liegt hinten in der Mitte, vorn ist -z.
+    Der kleine Punkt leuchtet immer, damit man ihn im Dunkeln findet."""
+    r = Raum()
+    r.kasten((-0.045, 0.045), (-0.07, 0.07), (-0.014, 0), STAHL, 0.005, "z+")
+    r.kasten((-0.027, 0.027), (-0.042, 0.03), (-0.0185, -0.014), TINTE, 0, "z+")
+    r.kasten((-0.008, 0.008), (0.044, 0.056), (-0.019, -0.014), LUFT, 0, "z+", leuchten=(0, 2.0))
+    return r
+
+
+def lichtwippe():
+    """Die Wippe des Lichtschalters. Sie kippt um den Nullpunkt."""
+    r = Raum()
+    r.koerper([(-0.023, -0.032, 0), (0.023, -0.032, 0), (0.023, 0.032, 0), (-0.023, 0.032, 0)][::-1],
+              [(-0.023, -0.032, -0.012), (0.023, -0.032, -0.012), (0.023, 0.032, -0.012), (-0.023, 0.032, -0.012)][::-1], PAPIER)
+    r.kasten((-0.012, 0.012), (0.012, 0.02), (-0.014, -0.012), SIGNAL, 0, "z+")
+    return r
+
+
 def dach_schraeg():
     """Eine Schräge, vorn (-z) 1 m höher als hinten. Zwei davon ergeben einen First."""
     r = Raum()
@@ -1471,7 +1490,7 @@ MODELLE = {
     "wand_streben": (wand_streben, 90, 0), "wand_niedrig": (wand_niedrig, 90, 0), "durchgang": (durchgang, 90, 0),
     "fensterwand": (fensterwand, 90, 0), "panoramafenster": (panoramafenster, 90, 0), "tuerblatt": (tuerblatt, 0, 0),
     "schiebetuerblatt": (schiebetuerblatt, 0, 0), "dach_schraeg": (dach_schraeg, 0, None), "dach_glas": (dach_glas, 0, None),
-    "farbroller": (farbroller, 0, None), "kabeltrommel": (kabeltrommel, 0, 0),
+    "farbroller": (farbroller, 0, None), "lichtschalter": (lichtschalter, 0, None), "lichtwippe": (lichtwippe, 0, None), "kabeltrommel": (kabeltrommel, 0, 0),
     "wegleuchte": (wegleuchte, 0, 0), "frachtstapel": (frachtstapel, 0, 0), "notlager": (notlager, 0, 0),
     "truemmer_a": (lambda: truemmer(0), 0, 0), "truemmer_b": (lambda: truemmer(1), 0, 0),
     "generator": (generator, 180, 0), "lager": (lager, 180, 0), "kraftfeldgenerator": (kraftfeldgenerator, 180, 0),

@@ -15,8 +15,8 @@ Auftrag vom 29.12.2026. Vorheriger Bericht: [[kleiderschrank-editor]]
 | 2b: Höhlen, Kohle, Helm-Licht | fertig, gegen den Auftrag geprüft | [0be911d](https://github.com/TransFromus/space-game/commit/0be911d), [c96557d](https://github.com/TransFromus/space-game/commit/c96557d), [e9284f5](https://github.com/TransFromus/space-game/commit/e9284f5), [012de4f](https://github.com/TransFromus/space-game/commit/012de4f), [37a69f1](https://github.com/TransFromus/space-game/commit/37a69f1) |
 | 3: Cockpit-Start und Ende | fertig, gegen den Auftrag geprüft | [bc49f67](https://github.com/TransFromus/space-game/commit/bc49f67), [f16e2f0](https://github.com/TransFromus/space-game/commit/f16e2f0), [4cb8f6e](https://github.com/TransFromus/space-game/commit/4cb8f6e), [1c9a81d](https://github.com/TransFromus/space-game/commit/1c9a81d), [52b098b](https://github.com/TransFromus/space-game/commit/52b098b), [2955c02](https://github.com/TransFromus/space-game/commit/2955c02), [abf2abe](https://github.com/TransFromus/space-game/commit/abf2abe), [3c2b534](https://github.com/TransFromus/space-game/commit/3c2b534), [9931dd2](https://github.com/TransFromus/space-game/commit/9931dd2) |
 | 4: Stilumstellung | fertig, nur der Vergleich mit der Stilvorlage fehlt | [cb3f96f](https://github.com/TransFromus/space-game/commit/cb3f96f), [58ecff8](https://github.com/TransFromus/space-game/commit/58ecff8), [6457157](https://github.com/TransFromus/space-game/commit/6457157), [5b79808](https://github.com/TransFromus/space-game/commit/5b79808), [dc3d8ae](https://github.com/TransFromus/space-game/commit/dc3d8ae), [5b538cb](https://github.com/TransFromus/space-game/commit/5b538cb), [a956df0](https://github.com/TransFromus/space-game/commit/a956df0), [a58b8a1](https://github.com/TransFromus/space-game/commit/a58b8a1) |
-| 5: Schiff, Strom, Schleuse, Bauen | fertig | Commit „Nachtrag 5“ |
-| 6: Grafikbugs und Cockpit-Bedienung | offen | |
+| 5: Schiff, Strom, Schleuse, Bauen | fertig | [ab54e73](https://github.com/TransFromus/space-game/commit/ab54e73) |
+| 6: Grafikbugs und Cockpit-Bedienung | fertig, nur der Vergleich mit den Testbildern fehlt | dieser Commit |
 | 7: Navigation | offen | |
 | 8: Boden, Fahrzeug, Baum | offen | |
 
@@ -50,6 +50,18 @@ Auftrag vom 29.12.2026. Vorheriger Bericht: [[kleiderschrank-editor]]
 - **Farbroller:** Zwölf Farben und sechs Muster für alle Wände, Türen und Fensterwände. Streichen kostet nichts.
 - **Pflanzen:** Unter allem Gebauten verschwinden Gras und Pflanzen. Reißt man es ab, kommen sie zurück.
 
+### Nachtrag 6: Grafikbugs und Cockpit-Bedienung
+- **Ohne Testbilder:** `docs/bugs/` ist nicht angekommen. Ich habe nach den Beschreibungen gearbeitet. Damit nichts übersehen wird, sucht ein neues Werkzeug (`werkzeuge/durchdringung.py`) alle Stellen, an denen Möbel durch Wand, Boden oder Decke gehen. Vorher waren es rund 90, bis zu 39 cm tief. Übrig sind das Generatorrohr, das absichtlich in die Decke führt, und Teile, die bündig in der Decke sitzen (höchstens 2,5 cm).
+- **Vordere Monitore:** Zwei stehen aufrecht neben dem Pilotensitz. Links die Karte der Flugzone mit Abstand zur Grenze und Warnung, rechts der Zustand des Schiffs. Was ein Taster tut, steht auf dem mittleren Bildschirm darüber.
+- **Taster:** Vier Farben, kein Text darauf.
+- **Lichtschalter:** Zwölf Schalter in neun Räumen. Welche Lampen an sind, wird gespeichert. Durch offene Türen fällt Licht in dunkle Räume.
+- **Optionale Bedienelemente:** Keins davon ist für den Start nötig, und keins kann ihn aufhalten.
+  1. *Kippschalter Kabinenlicht:* Im Dunkeln sieht man beim Rundflug besser hinaus.
+  2. *Kippschalter Scheinwerfer:* Das Licht am Bug sieht man von innen und außen, der Schalter hat also eine echte Wirkung.
+  3. *Drehregler Bildschirmhelligkeit (drei Stufen):* Passt zum dunklen Cockpit.
+  4. *Schubhebel (langsam, normal, schnell):* Zum Anschauen fliegt man langsam, für die Strecke schnell.
+  5. *Steuerhorn:* Es bewegt sich mit, wenn man lenkt. So sieht man, dass man selbst fliegt.
+
 ## 3. Bugs mit Ursache und Lösung
 
 | Bug | Ursache | Lösung |
@@ -57,6 +69,17 @@ Auftrag vom 29.12.2026. Vorheriger Bericht: [[kleiderschrank-editor]]
 | Erz lag als Klumpen auf dem Boden vor der Wand | Die Höhlen hatten nur Stellplätze auf dem Boden | Nischen in der Wand, das Erz füllt sie genau aus |
 | Pflanzen wuchsen durch Bodenplatten | Gras und Büsche wussten nichts von Gebäuden | Jedes Bauteil meldet seine Fläche, dort werden die Pflanzen ausgeblendet |
 | Vor manchen Erzfelsen konnte man nicht stehen | Das Loch zeigte an steilen Hängen über eine Kante hinaus | Das Loch dreht sich zu einer Seite, vor der man stehen kann |
+| Cockpit-Sitz: Gurte neben der Sitzfläche, Textur flackert | Gurte und Polster lagen auf derselben Ebene, und die Gurte waren gerade, das Polster schräg | Gurte folgen beiden Polstern mit Abstand, dazu ein Schloss und eine Kopfstütze mit Haltern |
+| Cockpit: Seitenmonitore steckten in der Wand | Das Pult war breiter als der Platz zwischen den Spanten | Pult schmaler, Monitore an Armen vor der Wand. Direkt auf der Wandfläche ging es nicht, dort beginnt das Fenster |
+| Lager-Decke: Rohre gingen durch Decke und Stützen | Die Rohre liefen in einem Stück durch alle Räume | Je Raum eigene Rohre mit Flansch an der Wand und Schellen |
+| Lager-Decke: dunkle Flecken | Der Schatten der Rohre wurde grob in die Deckenplatten gerechnet | Rohre bekommen ihr Licht getrennt und werfen dort keinen Schatten mehr |
+| Lager-Regale: Kisten und Fässer in den Schienen | Die Ladung war stark verdreht und zu breit | Ladung gerade, schmaler und genau auf Bodenhöhe |
+| Werkbank: Werkzeuge steckten im Paneel, Schattenflecken | Kein Abstand zum Paneel, Schatten wie an der Decke | Werkzeuge hängen an Haken 1,4 cm davor und werden getrennt beleuchtet |
+| Wand-Monitor: Halterung schwebte | Die Halterung war für eine dünnere Wand gebaut | Platte liegt auf dem Paneel, der Arm hält den Monitor |
+| Schmaler Wandstreifen: Pflanzen und dunkle Streifen in Boden und Wand | Das Pflanzenregal war breiter als sein Platz, Blätter ragten heraus | Regal schmaler, Blätter bleiben zwischen den Pfosten |
+| Küche: Lücken an den Fliesen, Unterschränke im Boden | Die Küche ging über zwei Spanten hinweg und stand zu tief | Küche passt genau zwischen die Spanten, steht auf dem Boden, Fliesen schließen an |
+| Toilette: Abstand zu Wand und Boden | Wandpaneele sind 2,5 cm dick, das war nicht eingerechnet | Becken und Spülkasten sitzen an Paneel und Boden |
+| Raumübergänge: Deckenbalken gingen durch Trennwände | Ein Balken über die ganze Länge | Ein Balken je Raum |
 
 ## 4. Offene Punkte
 - Namen der zwei Persönlichkeiten und die Sätze von `geist_b` (Vorschlag von mir)
@@ -65,5 +88,6 @@ Auftrag vom 29.12.2026. Vorheriger Bericht: [[kleiderschrank-editor]]
 - Stromkabel: Wie soll die endgültige Fassung aussehen, zum Beispiel mit Masten oder Steckdosen in der Wand?
 - Kosten von Kabel, Kraftfeldgenerator und den neuen Bauteilen sind mein Vorschlag
 - Sechs Sätze von `geist_a` haben neuen Text, weil der Generator keine Luft mehr macht. Die alten Aufnahmen passten nicht mehr und sind entfernt
+- Seitenmonitore im Cockpit sitzen an Armen statt flach auf der Wand, weil dort das Fenster beginnt. Bitte ansehen
 
 Die Liste der fehlenden Stimmen, Bilder und Texte steht in `docs/assets-bedarf.md`.

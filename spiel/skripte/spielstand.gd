@@ -189,6 +189,7 @@ func speichern() -> void:
 		},
 	}
 	daten.merge(cockpit.daten())
+	daten["bordlicht"] = cockpit.raumschiff.raum.lichter.daten()
 	# Erst in eine zweite Datei schreiben und dann tauschen. So geht der alte Stand nicht verloren,
 	# falls mitten im Speichern der Strom ausfällt.
 	var datei := FileAccess.open(pfad + ".neu", FileAccess.WRITE)
@@ -241,6 +242,7 @@ func laden() -> bool:
 		spieler.baumeister.setzen(Rezepte.finden("Fahrzeug"), _lage(eintrag))
 	_natur_laden(daten.natur)
 	cockpit.daten_laden(daten)
+	cockpit.raumschiff.raum.lichter.laden(daten.get("bordlicht", []))
 	abflug.geschafft = daten.get("geschafft", false)
 	spieler.sauerstoff.vorrat = daten.sauerstoff
 	spieler.gesundheit.leben = daten.leben

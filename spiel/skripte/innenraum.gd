@@ -30,6 +30,9 @@ var figur: Node3D:
 var _rauschen: AudioStreamPlayer
 
 @onready var schleuse: Schleuse = $Schleuse
+@onready var lichter: Raumlicht = $Raumlicht
+## Bewegt sich beim Fliegen mit (cockpit.gd).
+@onready var steuerhorn: Node3D = $Steuerhorn
 
 
 func _ready() -> void:

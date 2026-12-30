@@ -24,6 +24,17 @@ PLATZ_PULT = (0, (0, 0, BUG + 0.02))
 OBEN, KNICK, VORN = (0.19, 1.18), (0.345, 0.95), (0.53, 0.86)
 BREITE = 0.98
 KNOPF = (0.206, 0.128)
+# Die Bedienelemente links und rechts davon sitzen auf der schrägen Ablage aus pult() in schiff.py.
+ABLAGE = (drehmatrix("x", 16), np.array([0, 0.76, 0.33]))
+KIPPSCHALTER, DREHREGLER, SCHUBHEBEL = (-1.06, -0.9), 0.66, -0.66
+REIHE = 0.25
+
+
+def SEITENSCHIRM(s):
+    """Lage des Monitors links (-1) oder rechts (1), +z zeigt aus ihm heraus."""
+    return drehmatrix("y", -s * 22) @ drehmatrix("x", -24), np.array([s * 0.87, 1.045, 0.24])
+
+
 KNOPFSTELLEN = (-0.348, -0.116, 0.116, 0.348)
 
 
@@ -65,6 +76,68 @@ def bedienpult():
             m = Raum()
             schraube(m, (0, 0, 0), "x", 0.011, TINTE_RAND)
             r.einfuegen(m, 0 if s > 0 else 180, (aussen + s * 0.011, y, z))
+    return r
+
+
+def ablage(x, y, z):
+    return ABLAGE[0], ABLAGE[1] + ABLAGE[0] @ [x, 0.03 + y, z]
+
+
+def sockel():
+    """Die festen Teile der Bedienelemente: Platten, Schlitze und Skalen. Die beweglichen Teile kommen im Spiel dazu."""
+    r = Raum()
+    for x in KIPPSCHALTER:
+        l = ablage(x, 0, REIHE)
+        r.kasten((-0.045, 0.045), (0, 0.012), (-0.06, 0.06), STAHL, 0.005, "y-", l)
+        r.kasten((-0.016, 0.016), (0.012, 0.018), (-0.03, 0.03), TINTE, 0, "y-", l)
+    l = ablage(DREHREGLER, 0, REIHE)
+    r.kasten((-0.085, 0.085), (0, 0.012), (-0.075, 0.075), STAHL, 0.006, "y-", l)
+    for k in range(3):
+        w = np.radians(-50 + k * 50)
+        x, z = np.sin(w) * 0.064, -np.cos(w) * 0.064
+        r.kasten((x - 0.006, x + 0.006), (0.012, 0.018), (z - 0.006, z + 0.006), PAPIER, 0, "y-", l, (0.5 + k * 0.4, 0))
+    l = ablage(SCHUBHEBEL, 0, REIHE)
+    r.kasten((-0.06, 0.06), (0, 0.02), (-0.11, 0.11), STAHL, 0.006, "y-", l)
+    r.kasten((-0.012, 0.012), (0.02, 0.026), (-0.09, 0.09), TINTE, 0, "y-", l)
+    for k in range(3):
+        for s in (-1, 1):
+            r.kasten(sorted((s * 0.026, s * 0.048)), (0.02, 0.026), (0.06 - k * 0.06 - 0.005, 0.06 - k * 0.06 + 0.005), (LUFT, PAPIER, SIGNAL)[k], 0, "y-", l)
+    return r
+
+
+def seitenschirm(s):
+    """Der Monitor links (-1) oder rechts (1) vom Pult. Er schaut zum Pilotensitz. Das Bild zeichnet das Spiel."""
+    r = Raum()
+    fuss = ABLAGE[0], ABLAGE[1] + ABLAGE[0] @ [s * 0.86, 0.03, -0.085]
+    r.kasten((-0.37, 0.37), (0, 0.042), (-0.21, 0.21), TINTE_HELL, 0.01, "y-", fuss)
+    dreh, ort = SEITENSCHIRM(s)
+    r.kasten((-0.32, 0.32), (-0.175, 0.175), (-0.04, -0.002), TINTE_RAND, 0.01, lage=(dreh, ort))
+    r.kasten((-0.304, 0.304), (-0.159, 0.159), (-0.002, 0.004), TINTE, 0, "z-", (dreh, ort))
+    hinten = ort + dreh @ [0, -0.02, -0.04]
+    r.rohr([(s * 0.86, 0.8, 0.13), (s * 0.86, 0.95, 0.1), hinten], 0.028, STAHL)
+    return r
+
+
+def kippe():
+    """Der Hebel eines Kippschalters. Er dreht sich um den Nullpunkt, der ein kleines Stück im Sockel liegt."""
+    r = Raum()
+    r.zylinder((0, -0.005, 0), 0.008, 0.045, STAHL, 8, 0.001)
+    r.zylinder((0, 0.036, 0), 0.0125, 0.024, SIGNAL, 8, 0.005)
+    return r
+
+
+def drehknopf():
+    r = Raum()
+    r.drehkoerper([(0.046, 0), (0.046, 0.008), (0.036, 0.014), (0.034, 0.036), (0.028, 0.042), (0, 0.042)], (0, 0, 0), [TINTE_RAND, TINTE_RAND, TINTE, TINTE_RAND, TINTE_RAND], 12)
+    r.kasten((-0.005, 0.005), (0.0425, 0.046), (-0.032, -0.006), SIGNAL, 0.001, "y-")
+    return r
+
+
+def schubhebel():
+    """Der Hebel für das Tempo. Er dreht sich um den Nullpunkt unter dem Schlitz."""
+    r = Raum()
+    r.kasten((-0.009, 0.009), (0, 0.13), (-0.009, 0.009), STAHL, 0.002, "y-")
+    r.kasten((-0.045, 0.045), (0.12, 0.152), (-0.016, 0.016), SIGNAL_DUNKEL, 0.008)
     return r
 
 
@@ -128,21 +201,39 @@ def alles_bauen(strahlen):
     innen, moebel, haut = huelle(), einrichtung(), rumpf()
     mitte = TASTEN[1] + TASTEN[0] @ [KNOPFSTELLEN[1], 0, 0.004]
     kappe = Raum()
-    e, f, _, _ = knopf(TINTE_RAND).alles()
+    e, f, _, _ = knopf(PAPIER).alles()
     kappe.dazu(e @ TASTEN[0].T + mitte, f, fein=0.1)
-    ziele = [hinein(bedienpult(), *PLATZ_PULT), hinein(kappe, *PLATZ_PULT), innen, moebel]
+    # Die beweglichen Teile, jedes an seinem Platz, damit es das richtige Licht bekommt.
+    teile = {"kippe": (kippe(), ablage(KIPPSCHALTER[0], 0.012, REIHE)), "drehknopf": (drehknopf(), ablage(DREHREGLER, 0.012, REIHE)),
+             "schubhebel": (schubhebel(), ablage(SCHUBHEBEL, -0.04, REIHE))}
+    beweglich = []
+    for bau, (dreh, ort) in teile.values():
+        e, f, l, _ = bau.alles()
+        b = Raum()
+        b.dazu(e @ dreh.T + ort, f, fein=None)
+        beweglich.append(hinein(b, *PLATZ_PULT))
+    fest = bedienpult()
+    for bau in (sockel(), seitenschirm(-1), seitenschirm(1)):
+        fest.einfuegen(bau)
+    ziele = [hinein(fest, *PLATZ_PULT), hinein(kappe, *PLATZ_PULT), innen, moebel, *beweglich]
     lampen = [l for z in ziele + [haut] for l in z.lampen]
     fertig = backen(ziele, [haut], lampen, strahlen, boden=-0.75, feinheit=1)
     speichern("bedienpult", heraus(fertig[0], *PLATZ_PULT))
     # Der ausgeschaltete Knopf bekommt das Licht der Brücke, die beiden anderen leuchten selbst.
     e, f, l = heraus(fertig[1], *PLATZ_PULT)
-    speichern("knopf_aus", ((e - mitte) @ TASTEN[0], f, l))
-    for name, ton, hell in (("knopf_frei", SIGNAL, 1.35), ("knopf_an", MOOS, 0.95)):
-        speichern(name, beleuchtet(knopf(ton), hell))
+    # Welche Farbe ein Knopf hat, stellt das Spiel ein (skripte/cockpitknopf.gd). Gebaut sind sie alle hell.
+    speichern("knopf_aus", ((e - mitte) @ TASTEN[0], f, l, "wandfarbe"))
+    speichern("knopf_an", (*beleuchtet(knopf(PAPIER), 1.35), "wandfarbe"))
+    for (name, (_, (dreh, ort))), ergebnis in zip(teile.items(), fertig[4:]):
+        e, f, l = heraus(ergebnis, *PLATZ_PULT)
+        speichern(name, ((e - ort) @ dreh, f, l))
     for name, bau in (("reparaturpunkt", reparaturpunkt()), ("triebwerksteil", triebwerksteil())):
         speichern(name, backen([bau], strahlen=strahlen)[0])
 
 
 if __name__ == "__main__":
+    for s in (-1, 1):
+        d, o = SEITENSCHIRM(s)
+        print("Seitenschirm:", d.round(5).ravel().tolist(), (o + d @ [0, 0, 0.0045]).round(5).tolist())
     print("Bildschirm:", SCHIRM[1].round(4), "Knöpfe:", TASTEN[1].round(4))
     alles_bauen(20 if "grob" in sys.argv else 64)
