@@ -77,7 +77,7 @@ Ein neuer Planet braucht nur eine Kopie von `planet_1.tres` mit anderen Farben u
 | Glas (`glas`) | Fenster, Tanks | leicht getönt, keine Spiegelung |
 | Natur (`natur`) | Bäume, Pflanzen, Steine, Erz | wiegt sich im Wind. Erz schimmert etwas, damit man es findet. Verunreinigt gibt es braune Flecken |
 | Fern (`fern`) | Wolken und schwebende Felsen | bekommt nur einen Teil des Dunstes |
-| Wasser (`wasser`) | Meer, Seen, Flüsse, Titelbild | Dreiecke, die sich mit den Wellen neigen, Schaum am Ufer |
+| Wasser (`wasser`) | Meer, Seen, Flüsse, Titelbild | Dreiecke, die sich ruhig mit den Wellen neigen, Schaum am Ufer. Keine Welle darf kürzer sein als zwei Dreiecke, sonst entstehen Streifen. In der Ferne wird das Wasser glatt |
 | Höhle (`hoehle`, `hoehlenwasser`) | Fels und See der Höhlen | eingerechnetes Tageslicht |
 | Boden, Gras | der Planet selbst | Wiese und blanker Fels: unregelmäßige Dreiecke, jedes hat eine eigene Farbe, keine Parallelogramme. Übergänge: siehe unten |
 
@@ -129,6 +129,13 @@ Sieben Teile haben eine wählbare Farbe: Anzug, Handschuhe und Stiefel, Streifen
 - Am Eingang ist es taghell. Je weiter man hineingeht, desto dunkler wird es, bis auf etwa ein Zehntel. Ganz schwarz wird es nie.
 - Beim Hineingehen gewöhnen sich die Augen in anderthalb Sekunden an die Dunkelheit. Hände, Werkzeug, Begleiter und Erz werden genauso dunkel wie die Wand daneben.
 - Eine Höhle leuchtet nicht von selbst: keine Kristalle, keine Pilze, keine Fackeln.
+
+## Karte der Insel
+- Die Karte ist ein Modell der Insel auf einem runden Sockel (`spiel/skripte/kartenmodell.gd`). Darauf steht nur, was ein eigenes Modell hat. **Platzhalter wie Würfel oder Kapseln kommen nie auf die Karte.**
+- Ihr Wasser ist ruhig: undurchsichtig, ohne Wellen, am Ufer hell und nach draußen dunkler, mit einer schmalen hellen Uferlinie (`kartenwasser.gdshader`).
+- Alle Zeichen sind Rauten mit dunklem Rand. Ein Wegpunkt ist klein und leer. Was zur Insel gehört (Absturzstelle, Höhlen), ist groß, trägt ein dunkles Bild und steht auf einem Stiel über seinem Modell. Der ausgewählte Wegpunkt ist türkis.
+- Zwei Namen stehen nie übereinander, der wichtigere bleibt.
+- Eingebaute Schiffsteile sehen aus wie in der Welt, fehlende sind blass und durchsichtig (`kartengeist.gdshader`).
 
 ## Bedienelemente
 - Alle Knöpfe, Balken, Fenster und Schriften kommen aus `spiel/oberflaeche.tres`. Einzelne Szenen legen keine eigenen Farben oder Schriftgrößen fest.

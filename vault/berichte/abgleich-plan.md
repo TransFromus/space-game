@@ -5,15 +5,14 @@ description: Abgleich vom 30.12.2026, jeder Punkt aus Plan, Phasen und Nachträg
 
 # Abgleich: Plan, Phasen und Nachträge
 
-Stand 30.12.2026, nach Nachtrag 9. Auftrag von Timon: alle offenen Aufträge, Szenarien, Phasen und Nachträge abarbeiten.
+Stand 30.12.2026, nach Nachtrag 10. Auftrag von Timon: alle offenen Aufträge, Szenarien, Phasen und Nachträge abarbeiten.
 
-Ich habe jeden Punkt aus dem [[space-game-plan]], den Phasen A bis K und den Nachträgen 2 bis 9 mit dem Spiel verglichen. **Alles, was ohne dich geht, ist gebaut.** Was noch offen ist, sind Entscheidungen, Texte und Bilder von dir. Sie stehen in Abschnitt 1, das Wichtigste zuerst.
+Ich habe jeden Punkt aus dem [[space-game-plan]], den Phasen A bis K und den Nachträgen 2 bis 10 mit dem Spiel verglichen. **Alles, was ohne dich geht, ist gebaut.** Was noch offen ist, sind Entscheidungen, Texte und Bilder von dir. Sie stehen in Abschnitt 1, das Wichtigste zuerst.
 
 ## 1. Das brauche ich von dir
 
 | Was | Wo es fehlt | Was ich dann mache |
 | --- | --- | --- |
-| Text von Nachtrag 10 | Er ist nirgends angekommen | sofort umsetzen |
 | Was am Schiff kaputtgeht und was vorher war, je ein Satz | Im Vorspann steht an zwei Stellen „Platzhalter“ auf dem Bildschirm | eintragen |
 | Namen und letzter Satz für den Abspann | Dort steht noch viermal „Platzhalter: Name“ und einmal „Platzhalter: letzter Satz“ | eintragen |
 | Ein Satz des Begleiters beim Abflug | Ersatz für „noch nie geflogen“. Zurzeit wechseln sich drei andere Sätze ab, es fehlt also nichts Sichtbares | eintragen |
@@ -56,6 +55,7 @@ Kleinere Fragen ohne Eile stehen in [[space-game-offene-punkte]].
 | 7: Navigation | Kompass, 3D-Karte mit M, Wegpunkte setzen, umbenennen und entfernen | gebaut |
 | 8: Boden, Fahrzeug, Baum | Boden ohne Parallelogramme, Rover, Bäume wachsen aus einer Knospe, Zeitrückkehr nur für Steine | gebaut |
 | 9: Cockpit, Licht, Schleuse, Gurte, Rover, Boden | 30 Punkte | gebaut, siehe [[nachtrag-9]] |
+| 10: Karte, Anzeigen, Insel | 8 Punkte | gebaut, siehe [[nachtrag-10]] |
 
 Fast jeder Punkt wird von einem der 55 automatischen Tests geprüft, das Aussehen von Bildern aus dem Spiel. Vorspann, Ankunft und Abflug habe ich mit dem längeren Schiff noch einmal angesehen.
 

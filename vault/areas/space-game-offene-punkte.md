@@ -54,7 +54,7 @@ Diese Fragen hat Claude in den Berichten gestellt, Timon hat sie noch nicht bean
 - Endgültiges Aussehen der Stromkabel, zum Beispiel mit Masten oder Steckdosen, siehe [[gesamtauftrag-nachtraege]]
 - Kosten von Stromkabel, Kraftfeldgenerator und den neuen Bauteilen, siehe [[gesamtauftrag-nachtraege]]
 - Ob man Haut- und Haarfarbe wählen können soll, siehe [[gesamtauftrag-nachtraege]]
-- Ob entdeckte Höhlen und das Fahrzeug auf der Karte stehen sollen, siehe [[gesamtauftrag-nachtraege]]
+- Ob das Fahrzeug und die eigenen Gebäude auf der Karte stehen sollen, siehe [[nachtrag-10]]
 - Ob es einen Wechsel von Tag und Nacht geben soll. Das Licht im Schiff ist dafür vorbereitet, siehe [[nachtrag-9]]
 - Ob sich die Sitze an den Seiten der Brücke zu ihren Bildschirmen drehen sollen, siehe [[nachtrag-9]]
 - Ob der Druckausgleich mit 4 Sekunden richtig ist und die neuen Töne laut genug sind, siehe [[nachtrag-9]]

@@ -151,3 +151,6 @@ Für Nachtrag 9 fehlt nichts: Alle Modelle, Farben und Geräusche sind mit eigen
 | Geräusch `klaenge/gurt_auf.ogg` | Abschnallen | OGG, mono, etwa 0,6 Sekunden | Knopf klackt, Band läuft zurück | selbst ausgerechnet, kann so bleiben |
 | Geräusch `klaenge/druck_sinkt.ogg` | Die Schleuse lässt Luft ab | OGG, mono, 4 Sekunden | Zischen, das tiefer und leiser wird | selbst ausgerechnet, kann so bleiben |
 | Geräusch `klaenge/druck_steigt.ogg` | Die Schleuse füllt sich mit Luft | OGG, mono, 4 Sekunden | Zischen, das höher wird und ausklingt | selbst ausgerechnet, kann so bleiben |
+
+## 11. Seit Nachtrag 10 (Karte, Insel)
+Für Nachtrag 10 fehlt nichts: Die drei Symbole der Karte (`karte_absturz`, `karte_raumschiff`, `karte_hoehle` in `spiel/icons/`) sind selbst gezeichnet, und die Modelle auf der Karte sind dieselben wie im Spiel.

@@ -98,6 +98,13 @@ Aus Nachtrag 9 ([[space-game-plan]]), 30.12.2026:
 - Fehlende Schiffsteile kann man in einer breiten Zone rund um das ganze Schiff ablegen
 - Übergänge zwischen Wiese, Fels und Sand sind weich, ohne harte Kanten und ohne Parallelogramme. Die Wiese selbst bleibt, wie sie ist
 
+## Karte und Anzeigen
+Aus Nachtrag 10 ([[space-game-plan]]), 30.12.2026:
+- Bildrate und Eingabeverzögerung sieht man nur im Entwicklermodus. Der Schalter steht in den Einstellungen und ist am Anfang aus
+- Auf der Karte steht ein kleines Modell der Absturzstelle und des Raumschiffs im aktuellen Zustand. Eine Minimap gibt es nicht
+- Höhlen erscheinen auf der Karte, sobald man sie entdeckt hat, und lassen sich als Wegpunkt setzen
+- Auf der Karte stehen keine Platzhalter
+
 ## Wo die Wünsche aus den Nachträgen stehen
 | Wunsch | Notiz |
 | --- | --- |
@@ -111,6 +118,7 @@ Aus Nachtrag 9 ([[space-game-plan]]), 30.12.2026:
 | Look wie die Referenz: Low Poly, Pastell, Sonnenuntergang | [[space-game-nachtrag-4]] |
 | Erz im Fels, Figur am Schrank, Schleuse, Stromkabel, neue Bauteile, Farbroller, Grafikbugs, Kompass und Karte, Rover, Baumwachstum | [[space-game-gesamtauftrag]] |
 | Cockpit mit flachen Tasten, Licht im Schiff, Töne, Druckausgleich, Gurte, lenkende Räder, Ablegezone, Bodenübergänge | [[space-game-plan]], Abschnitt Nachtrag 9 |
+| Entwicklermodus, Symbole, Schiffsmodell und Höhlen auf der Karte, ruhiges Wasser, Rückseite des großen Bergs | [[space-game-plan]], Abschnitt Nachtrag 10 |
 
 ## Nicht mehr gültig
 - Schiebetüren, die von selbst aufgehen (so gebaut im [[gesamtauftrag-nachtraege|Gesamtauftrag]]), seit dem 30.12.2026 gehen alle Türen nur mit E
