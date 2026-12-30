@@ -39,7 +39,7 @@ Alle CC0. `werkzeuge/toene.py` schneidet sie zurecht.
 | [Fast Hammer SFX](https://opengameart.org/content/fast-hammer-sfx) | themightyglider | Bauen |
 | [Crash Collision](https://opengameart.org/content/crash-collision) | qubodup | Abreißen, Aufprall |
 | [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) | Kenney | Schritte auf Bauteilen, Holz hacken und nachlegen |
-| [Sci-Fi Sounds](https://opengameart.org/content/sci-fi-sounds) | Kenney | Generator, Triebwerk, Metall, Scanner, Explosion, Schiebetür |
+| [Sci-Fi Sounds](https://opengameart.org/content/sci-fi-sounds) | Kenney | Generator, Triebwerk, Metall, Scanner, Explosion |
 | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) | rubberduck | Husten, Schmerzlaute |
 | [Interface Sounds](https://kenney.nl/assets/interface-sounds) | Kenney | Klicks, Kaufen, Warnungen |
 
@@ -86,7 +86,7 @@ Damit werden die Dateien vorbereitet. Sie sind nicht im Spiel enthalten.
 | sherpa-onnx mit Whisper | Apache 2.0, MIT | Prüft, ob die Aufnahmen verständlich sind |
 
 ## Selbst gemacht
-Diese Dateien gehören zum Projekt und brauchen keine fremde Lizenz: alle Icons in `spiel/icons/`, das Programmsymbol `spiel/icon.svg`, die Shader in `spiel/shader/` und die oben genannten eigenen Modelle.
+Diese Dateien gehören zum Projekt und brauchen keine fremde Lizenz: alle Icons in `spiel/icons/`, das Programmsymbol `spiel/icon.svg`, die Shader in `spiel/shader/` und die oben genannten eigenen Modelle. Seit Nachtrag 9 gehören dazu auch die Töne für Türen (`tuer_auf`, `tuer_zu`), Gurte (`gurt_auf`, `gurt_zu`) und Druckausgleich (`druck_sinkt`, `druck_steigt`), ausgerechnet von `werkzeuge/geraeusche.py`, und das Muster für die Bodenübergänge (`spiel/texturen/uebergang.png`) aus `werkzeuge/uebergangstextur.py`.
 
 ## Wie geprüft wurde
 - Die Dateien stammen aus einer [Sammlung auf GitHub](https://github.com/zuujis-cc0), die CC0-Material spiegelt.

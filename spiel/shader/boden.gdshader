@@ -1,36 +1,31 @@
 shader_type spatial;
 render_mode specular_disabled;
-// Bodenfarbe: Wiese, Waldboden, Fels und Sand. Jedes Dreieck hat genau eine Farbe und eine Richtung, wie gefaltetes
-// Papier. Wovon wie viel da ist, steht in den Eckpunktfarben (gelaende.gd): rot = Sand, grün = Wald, blau = Fels,
-// Alpha = Zufall, für jedes Dreieck eine andere Zahl.
+// Der Boden des Planeten: Wiese, Waldboden, Fels und Sand. Die Farbe steht in boden.gdshaderinc.
 
-uniform vec3 wiese : source_color = vec3(0.66, 0.72, 0.46);
-uniform vec3 wiese_trocken : source_color = vec3(0.80, 0.75, 0.50);
-uniform vec3 wald : source_color = vec3(0.50, 0.60, 0.42);
-uniform vec3 fels : source_color = vec3(0.62, 0.56, 0.56);
-uniform vec3 sand : source_color = vec3(0.90, 0.77, 0.60);
-/// So sieht der Grund unter Wasser aus.
-uniform vec3 meeresgrund : source_color = vec3(0.45, 0.68, 0.64);
+#include "res://shader/boden.gdshaderinc"
 
 // flat heißt: Der Wert der ersten Ecke gilt für das ganze Dreieck.
-varying flat vec4 anteile;
+varying flat vec2 je_dreieck;
 varying flat vec2 ecke;
-varying float hoehe;
+varying vec4 je_ecke;
+varying vec3 ort;
 
 void vertex() {
-	anteile = COLOR;
+	je_dreieck = COLOR.ga;
 	ecke = VERTEX.xz;
-	hoehe = VERTEX.y;
+	je_ecke = vec4(COLOR.rb, UV);
+	ort = VERTEX;
 }
 
 void fragment() {
-	float z = anteile.a;
-	float weit = 0.5 + 0.5 * sin(ecke.x * 0.09 + 1.7 * sin(ecke.y * 0.06)) * sin(ecke.y * 0.08);
-	vec3 farbe = mix(wiese, wiese_trocken, clamp(weit * 0.7 + z * 0.3 - 0.1, 0.0, 1.0));
-	farbe = mix(farbe, wald, smoothstep(0.3, 0.7, anteile.g + (z - 0.5) * 0.3));
-	farbe = mix(farbe, sand, step(0.5, anteile.r + (z - 0.5) * 0.35));
-	farbe = mix(farbe, fels, step(0.5, anteile.b + (z - 0.5) * 0.2));
-	farbe *= 0.91 + 0.18 * z;
-	ALBEDO = mix(meeresgrund, farbe, smoothstep(-1.6, 0.1, hoehe));
+	vec2 waagrecht = dFdx(ort.xz);
+	vec2 senkrecht = dFdy(ort.xz);
+	// Tief im Meer hat der Grund nur eine Farbe. Dort muss nichts gemischt werden, und das ist fast die Hälfte der Fläche.
+	float ueber_wasser = smoothstep(-1.6, 0.1, ort.y);
+	vec3 farbe = meeresgrund;
+	if (ueber_wasser > 0.0) {
+		farbe = mix(meeresgrund, bodenfarbe(je_ecke, je_dreieck, ecke, ort.xz, length(VERTEX), waagrecht, senkrecht), ueber_wasser);
+	}
+	ALBEDO = farbe;
 	ROUGHNESS = 1.0;
 }

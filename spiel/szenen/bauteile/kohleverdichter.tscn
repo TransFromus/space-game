@@ -49,7 +49,7 @@ shape = SubResource("oben")
 
 [node name="Geraeusch" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1, -0.25)
-bus = &"Effekte"
+bus = &"Aussen"
 stream = ExtResource("6")
 volume_db = -2.0
 unit_size = 3.0

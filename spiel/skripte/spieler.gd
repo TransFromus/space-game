@@ -44,12 +44,14 @@ var traegt_teil: bool = false
 var hebt: float = 0.0
 ## Rennt die Figur gerade? Das kostet mehr Sauerstoff.
 var rennt: bool = false
-## Nach dem Tod läuft kurz nichts, dann geht es am Raumschiff weiter.
+## Nach dem Tod kann man nichts tun, bis man im Raumschiff wieder aufgestanden ist.
 var tot: bool = false
+## Vor dem offenen Kleiderschrank steht die Figur still, obwohl das Spiel weiterläuft.
+var beschaeftigt: bool = false
 ## Das Fahrzeug, in dem man gerade sitzt, oder null.
 var fahrzeug: Fahrzeug
-## Das Cockpit, wenn man im Pilotensitz sitzt, oder null.
-var sitz: Cockpit
+## Der Platz im Schiff, auf dem man gerade sitzt oder liegt, oder null. Im Pilotensitz ist das das Cockpit.
+var sitz: Sitz
 var _pause: float = 0.0
 var _schrittweg: float = 0.0
 var _seit_boden: float = 0.0
@@ -102,7 +104,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if tot:
+	if tot or beschaeftigt:
 		return
 	# Schritt 2: Umsehen. Links/rechts dreht die ganze Figur, hoch/runter nur den Kopf.
 	# So läuft "vorwärts" immer dorthin, wohin die Figur schaut, ohne vom Boden abzuheben.
@@ -142,7 +144,7 @@ func _physics_process(delta: float) -> void:
 	# Schritt 3: Schwerkraft zieht die Figur nach unten, solange sie in der Luft ist.
 	# In tiefem Wasser trägt stattdessen der Auftrieb.
 	_seit_boden = 0.0 if is_on_floor() else _seit_boden + delta
-	_seit_sprungtaste = 0.0 if Input.is_action_just_pressed("springen") else _seit_sprungtaste + delta
+	_seit_sprungtaste = 0.0 if Input.is_action_just_pressed("springen") and not beschaeftigt else _seit_sprungtaste + delta
 	_wasser = hoehlen.wasserspiegel(global_position) if hoehlen else Gelaende.WASSER
 	if global_position.y < _wasser - schwimmtiefe:
 		var auftrieb := (_wasser - schwimmtiefe - global_position.y) * 3.0
@@ -157,7 +159,7 @@ func _physics_process(delta: float) -> void:
 
 	# Schritt 4: Tasten lesen und in eine Richtung aus Sicht der Figur umrechnen.
 	# In Godot zeigt -Z nach vorn, deshalb ist "vorwaerts" die negative Y-Achse.
-	var eingabe := Input.get_vector("links", "rechts", "vorwaerts", "zurueck")
+	var eingabe := Vector2.ZERO if beschaeftigt else Input.get_vector("links", "rechts", "vorwaerts", "zurueck")
 	var richtung := transform.basis * Vector3(eingabe.x, 0.0, eingabe.y)
 
 	# Schritt 5: Das Tempo weich an das Ziel angleichen. Ohne Eingabe bremst die Figur.
@@ -193,7 +195,7 @@ func _physics_process(delta: float) -> void:
 
 ## Die Kamera folgt der Figur in jedem Bild, nicht nur 60-mal pro Sekunde wie die Physik.
 ## Auf Stufen gleitet sie weich hoch, statt zu springen.
-## Im Pilotensitz ist sie am Schiff fest, und das Cockpit bestimmt, wohin sie schaut.
+## Im Sitz ist sie am Schiff fest, und der Platz bestimmt, wohin sie schaut.
 func _process(delta: float) -> void:
 	if sitz:
 		kopf.global_transform = sitz.augen()
@@ -240,9 +242,14 @@ func im_wasser() -> bool:
 	return global_position.y < _wasser - 0.3
 
 
-## Sitzt man im Fahrzeug oder im Pilotensitz? Dann sind Hände und Beine beschäftigt.
+## Sitzt man im Fahrzeug oder auf einem Platz im Schiff? Dann sind Hände und Beine beschäftigt.
 func sitzt() -> bool:
 	return fahrzeug != null or sitz != null
+
+
+## Von wo aus die Figur gerade schaut. Im Flug hinkt die Kamera hinterher, deshalb rechnet der Sitz es im Schiff aus.
+func auge() -> Transform3D:
+	return sitz.auge() if sitz else kamera.global_transform
 
 
 ## Gibt zurück, was die Figur gerade aus der Nähe ansieht, oder null.
@@ -357,9 +364,9 @@ func einsteigen(wohin: Fahrzeug) -> void:
 	_platz_nehmen()
 
 
-## Setzt die Figur in den Pilotensitz.
-func hinsetzen(cockpit: Cockpit) -> void:
-	sitz = cockpit
+## Setzt die Figur auf einen Platz im Schiff.
+func hinsetzen(platz: Sitz) -> void:
+	sitz = platz
 	_platz_nehmen()
 
 
@@ -382,7 +389,7 @@ func aussteigen(ort: Vector3) -> void:
 	versetzen(Transform3D(Basis(Vector3.UP, blick), ort))
 
 
-## Stellt die Figur neben den Pilotensitz. Der Blick bleibt dort, wo er im Sitz war, nur gerade.
+## Stellt die Figur neben ihren Platz. Der Blick bleibt dort, wo er im Sitz war, nur gerade.
 func aufstehen(lage: Transform3D) -> void:
 	var blick := kopf.global_rotation
 	sitz = null
@@ -393,6 +400,7 @@ func aufstehen(lage: Transform3D) -> void:
 
 
 ## Beim Tod ist alles im Rucksack verloren. Werkzeuge, Upgrades und das Lager bleiben.
+## Danach wacht man im Raumschiff im Bett auf (aufwachen.gd).
 func _sterben() -> void:
 	if tot:
 		return
@@ -409,15 +417,19 @@ func _sterben() -> void:
 	inventar.rucksack.leeren()
 	Klang.spielen("ersticken")
 	erlebnis.emit("gestorben")
-	anzeige.tod_zeigen()
-	await get_tree().create_timer(3.0, false).timeout
-	tot = false
+	await anzeige.tod_zeigen()
 	zurueck_zum_start()
+	if raumschiff:
+		await raumschiff.aufwachen.abspielen()
+	anzeige.todesbild.hide()
+	tot = false
 
 
-## Setzt die Figur in die Schleuse des Raumschiffs, mit vollem Sauerstoff und vollem Leben.
+## Setzt die Figur neben ihr Bett im Raumschiff, mit vollem Sauerstoff und vollem Leben.
 func zurueck_zum_start() -> void:
-	versetzen(raumschiff.schleusenplatz() if raumschiff else startpunkt)
+	versetzen(raumschiff.aufwachen.standplatz() if raumschiff else startpunkt)
+	if raumschiff:
+		raumschiff.raum.schleuse.herrichten()
 	sauerstoff.auffuellen()
 	gesundheit.leben = gesundheit.maximum
 

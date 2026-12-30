@@ -13,12 +13,11 @@ import sys
 
 import numpy as np
 
-from cockpit import PLATZ_PULT
 from formen import drehmatrix
-from schiff import PLATZ_SCHRANK, PLATZ_TUER, PLATZ_WERKBANK
+from schiff import PLATZ_SCHRANK, PLATZ_SITZ, PLATZ_TUER, PLATZ_WERKBANK
 
 # Diese Möbel sind eigene Modelle und stehen im Schiff an diesen Plätzen (Drehung und Ort).
-EINZELN = {"werkbank": PLATZ_WERKBANK, "kleiderschrank": PLATZ_SCHRANK, "schrankanzug": PLATZ_SCHRANK, "innen_tuer": PLATZ_TUER, **{f"schleuse_{o}_{s}": (0, (0, 0, 0)) for o in ("innen", "aussen") for s in ("rechts", "links")}, "bedienpult": PLATZ_PULT}
+EINZELN = {"werkbank": PLATZ_WERKBANK, "pilotensitz": PLATZ_SITZ, "kleiderschrank": PLATZ_SCHRANK, "schrankanzug": PLATZ_SCHRANK, "innen_tuer": PLATZ_TUER, **{f"schleuse_{o}_{s}": (0, (0, 0, 0)) for o in ("innen", "aussen") for s in ("rechts", "links", "rechts_innen", "links_innen")}}
 # Näher als so viele Meter dürfen sich zwei gleich gerichtete Flächen nicht kommen.
 ABSTAND = 0.004
 # Kleinere Überdeckungen in Quadratmetern sieht man nicht.
@@ -133,9 +132,10 @@ def durchblicke(ecken, namen):
         return nummer, antwort["tfar"], fest & (np.einsum("ij,ij->i", n[nummer], r) > 0)
 
     zufall = np.random.default_rng(1)
-    augen = [(x, y, z) for z in np.arange(2.0, -12.0, -0.75) for x in (-0.6, 0, 0.6) for y in (0.9, 1.65)
-             if not (x and 0.2 < z < 0.6)]  # dort steckte das Auge im Rahmen der Schleusentür
-    augen += [(x, y, z) for x, z in ((-1.7, -9.3), (1.7, -9.3), (-1.7, -7.2), (1.6, -7.3), (-1.7, -4.5), (1.4, -5.8), (-1.8, 0.2), (1.8, -0.9), (-1.0, -13.2), (1.0, -13.2)) for y in (0.9, 1.65)]
+    augen = [(x, y, z) for z in np.arange(4.2, -12.0, -0.75) for x in (-0.6, 0, 0.6) for y in (0.9, 1.65)
+             if not (x and 2.3 < z < 2.7)]  # dort steckte das Auge im Rahmen der Schleusentür
+    augen += [(x, y, z) for x, z in ((-1.3, 3.1), (1.2, 4.1), (-1.7, -9.3), (1.7, -9.3), (-1.7, -7.2), (1.6, -7.5), (-1.7, -4.5), (1.4, -5.8), (-2.0, 0.2), (1.8, -0.9), (-1.8, 2.2),
+                                     (1.6, 2.1), (-1.0, -13.2), (1.0, -13.2)) for y in (0.9, 1.65)]
     gesamt = loecher = hinten = 0
     stellen = {}
     for auge in augen:

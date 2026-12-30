@@ -2,16 +2,20 @@ class_name Kartenfenster
 extends Fenster
 ## Die Karte der Insel als kleines 3D-Modell. Sie dreht sich langsam von selbst, bis man sie anhält.
 ## Linke Maustaste ziehen: drehen und kippen. Mausrad: näher heran. Rechte Maustaste: Wegpunkt setzen.
+## Entdeckte Höhlen haben ein Zeichen auf der Karte. Wer es anklickt, setzt dort einen Wegpunkt.
 ## Rechts stehen alle Wegpunkte. Der angeklickte erscheint auf dem Kompass und in der Welt.
 
 const BILD := Vector2(690, 470)
-## Die Höhen sind auf der Karte etwas übertrieben, sonst sähe die Insel fast flach aus.
-const UEBERHOEHT := 1.6
-const NAH := 130.0
+const NAH := 60.0
 const WEIT := 760.0
 const DREHTEMPO := 0.12
 ## Näher als so viele Bildpunkte an einem Wegpunkt trifft man ihn mit der Maus.
 const TREFFER := 16.0
+## Halbe Breite der Rauten: Was zur Insel gehört, hat eine große mit einem Bild darin, ein Wegpunkt eine kleine, leere.
+const GROSS := 16.0
+const KLEIN := 7.0
+## So hoch steht eine große Raute über ihrem Ort. Darunter bleibt frei, was sie zeigt.
+const STIEL := 27.0
 
 var dreht_sich: bool = true
 ## Drehung und Neigung der Kamera in Radiant, und ihr Abstand zur Mitte der Insel.
@@ -23,13 +27,16 @@ var mitte := Vector3.ZERO
 
 var _raum := SubViewport.new()
 var _kamera := Camera3D.new()
-var _insel: Node3D
+var _insel: Kartenmodell
 var _bild := TextureRect.new()
 var _zeichen := Control.new()
+var _raute := StyleBoxFlat.new()
 var _anhalten: Button
 var _liste := VBoxContainer.new()
 var _gezogen: float = 0.0
 var _haelt: bool = false
+## Der Name des Zeichens unter der Maus.
+var _unter_maus: String = ""
 ## Die Nummer des Wegpunkts, dessen Name gerade geändert wird, sonst -1.
 var _benennt: int = -1
 
@@ -37,6 +44,7 @@ var _benennt: int = -1
 @onready var wegpunkte: Wegpunkte = $"../Wegpunkte"
 @onready var raumschiff: Raumschiff = $"../Raumschiff"
 @onready var reparatur: Reparatur = $"../Reparatur"
+@onready var cockpit: Cockpit = $"../Cockpit"
 
 
 func _ready() -> void:
@@ -62,6 +70,9 @@ func _ready() -> void:
 	_zeichen.clip_contents = true
 	_zeichen.draw.connect(_zeichnen)
 	_bild.add_child(_zeichen)
+	_raute.border_color = Farben.TINTE_TIEF
+	_raute.set_border_width_all(2)
+	_raute.set_corner_radius_all(3)
 	var rechts := VBoxContainer.new()
 	rechts.custom_minimum_size.x = 290
 	rechts.add_theme_constant_override("separation", 7)
@@ -96,7 +107,7 @@ func _input(event: InputEvent) -> void:
 
 ## Auf die Karte schaut man auch im Fahrzeug und im Pilotensitz.
 func darf_auf() -> bool:
-	return not get_tree().paused and not abflug.laeuft and not ankunft.visible and not spieler.tot
+	return offenes == null and not get_tree().paused and not abflug.laeuft and not ankunft.visible and not spieler.tot
 
 
 func standardinfo() -> String:
@@ -107,7 +118,7 @@ func aufmachen() -> void:
 	if _insel == null:
 		_welt_bauen()
 	_benennt = -1
-	_dinge_aufstellen()
+	_insel.auffrischen(get_tree().get_nodes_in_group("rohstoffe"), reparatur, get_tree().get_nodes_in_group("schiffsteile"))
 	_raum.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	super()
 	_kamera_stellen()
@@ -179,55 +190,16 @@ func _benennen(neu: String) -> void:
 	auffrischen()
 
 
-func _setzen(ort: Vector3) -> void:
-	if not wegpunkte.setzen(ort):
+func _setzen(ort: Vector3, name_: String = "") -> void:
+	if not wegpunkte.setzen(ort, name_):
 		info.text = "Mehr als %d Wegpunkte gehen nicht. Entferne zuerst einen." % Wegpunkte.HOECHSTENS
 
 
-## Die Insel, das Meer und das Licht bleiben gleich und werden nur einmal gebaut.
+## Die Insel und das Licht bleiben gleich und werden nur einmal gebaut.
 func _welt_bauen() -> void:
-	_insel = Node3D.new()
-	_insel.scale.y = UEBERHOEHT
-	_insel.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_insel = Kartenmodell.new()
 	_raum.add_child(_insel)
-	var laender: Array[MeshInstance3D] = []
-	for stueck: MeshInstance3D in gelaende.get_node("Netz").get_children():
-		var land := MeshInstance3D.new()
-		land.mesh = stueck.mesh
-		land.material_override = stueck.material_override
-		_insel.add_child(land)
-		laender.append(land)
-	var wasser := MeshInstance3D.new()
-	var scheibe := CylinderMesh.new()
-	scheibe.top_radius = 330.0
-	scheibe.bottom_radius = 330.0
-	scheibe.height = 0.1
-	scheibe.radial_segments = 48
-	wasser.mesh = scheibe
-	var meer := StandardMaterial3D.new()
-	meer.albedo_color = Color(0.36, 0.66, 0.68, 0.82)
-	meer.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	meer.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	wasser.material_override = meer
-	_insel.add_child(wasser)
-	var sockel := MeshInstance3D.new()
-	var rand := CylinderMesh.new()
-	rand.top_radius = 330.0
-	rand.bottom_radius = 318.0
-	rand.height = 14.0
-	rand.radial_segments = 48
-	rand.cap_top = false
-	sockel.mesh = rand
-	sockel.position.y = -7.0
-	var holz := StandardMaterial3D.new()
-	holz.albedo_color = Farben.TINTE_HELL
-	sockel.material_override = holz
-	_insel.add_child(sockel)
-	# Der viereckige Meeresboden schaut unter der runden Scheibe hervor, deshalb schneidet ihn ein eigenes Material ab.
-	var boden: ShaderMaterial = laender[0].material_override.duplicate()
-	boden.shader = preload("res://shader/karte.gdshader")
-	for land in laender:
-		land.material_override = boden
+	_insel.bauen(gelaende, raumschiff, $"../Startplatz")
 	var umgebung := Environment.new()
 	umgebung.background_mode = Environment.BG_COLOR
 	umgebung.background_color = Farben.TINTE_TIEF
@@ -248,57 +220,9 @@ func _welt_bauen() -> void:
 	_raum.add_child(sonne)
 
 
-## Bäume, Gebautes und das Schiff ändern sich, deshalb kommen sie bei jedem Öffnen neu auf die Karte.
-func _dinge_aufstellen() -> void:
-	for kind in _insel.get_children():
-		if kind is MultiMeshInstance3D:
-			kind.free()
-	var krone := CylinderMesh.new()
-	krone.top_radius = 0.0
-	krone.bottom_radius = 2.6
-	krone.height = 5.5
-	krone.radial_segments = 5
-	krone.rings = 1
-	var baeume := PackedVector3Array()
-	for rohstoff: Rohstoff in get_tree().get_nodes_in_group("rohstoffe"):
-		if rohstoff.art == "Holz" and rohstoff.uebrig > 0.0:
-			baeume.append(rohstoff.global_position + Vector3.UP * 2.0)
-	_viele(krone, baeume, Color(0.42, 0.55, 0.4))
-	var klotz := BoxMesh.new()
-	klotz.size = Vector3(3.2, 2.2, 3.2)
-	var bauten := PackedVector3Array()
-	for bauteil: Bauteil in get_tree().get_nodes_in_group("bauteile"):
-		bauten.append(bauteil.global_position + Vector3.UP)
-	_viele(klotz, bauten, Farben.PAPIER)
-	var rumpf := CapsuleMesh.new()
-	rumpf.radius = 5.0
-	rumpf.height = 24.0
-	rumpf.radial_segments = 8
-	rumpf.rings = 2
-	var schiff := _viele(rumpf, PackedVector3Array([Vector3.ZERO]), Color(0.45, 0.5, 0.58))
-	var lage := raumschiff.global_transform
-	schiff.multimesh.set_instance_transform(0, Transform3D(lage.basis * Basis(Vector3.RIGHT, PI / 2.0), lage * Raumschiff.MITTE + Vector3.UP * 2.0))
-
-
-func _viele(netz: Mesh, orte: PackedVector3Array, farbe: Color) -> MultiMeshInstance3D:
-	var menge := MultiMesh.new()
-	menge.transform_format = MultiMesh.TRANSFORM_3D
-	menge.mesh = netz
-	menge.instance_count = orte.size()
-	for i in orte.size():
-		menge.set_instance_transform(i, Transform3D(Basis.IDENTITY, orte[i]))
-	var bild := MultiMeshInstance3D.new()
-	bild.multimesh = menge
-	var stoff := StandardMaterial3D.new()
-	stoff.albedo_color = farbe
-	stoff.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	bild.material_override = stoff
-	_insel.add_child(bild)
-	return bild
-
-
 func _kamera_stellen() -> void:
 	var richtung := Vector3(sin(drehung) * cos(neigung), sin(neigung), cos(drehung) * cos(neigung))
+	_insel.entfernung_melden(abstand)
 	_kamera.position = mitte + richtung * abstand
 	_kamera.basis = Basis.looking_at(-richtung)
 
@@ -310,8 +234,13 @@ func _auf_maus(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
 			zoomen(1.12)
 		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+			var marke := _marke_bei(event.position)
 			var ort := stelle(event.position)
-			if ort != Vector3.INF:
+			if not marke.is_empty():
+				# Mit rechts schaltet man einen Wegpunkt nur ein und nie wieder aus.
+				if marke.wegpunkt < 0 or marke.wegpunkt != wegpunkte.gewaehlt:
+					_anklicken(marke)
+			elif ort != Vector3.INF:
 				_setzen(ort)
 				auffrischen()
 		elif event.button_index == MOUSE_BUTTON_LEFT:
@@ -319,8 +248,9 @@ func _auf_maus(event: InputEvent) -> void:
 			if event.pressed:
 				_gezogen = 0.0
 			elif _gezogen < 5.0:
-				_anklicken(event.position)
+				_anklicken(_marke_bei(event.position))
 	elif event is InputEventMouseMotion:
+		_beschreiben(_marke_bei(event.position))
 		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 			_gezogen += event.relative.length()
 			drehung = fposmod(drehung - event.relative.x * 0.008, TAU)
@@ -336,19 +266,39 @@ func zoomen(faktor: float) -> void:
 	abstand = clampf(abstand * faktor, NAH, WEIT)
 
 
-## Ein kurzer Klick auf einen Wegpunkt wählt ihn aus, genau wie in der Liste.
-func _anklicken(wo: Vector2) -> void:
-	for nummer in wegpunkte.liste.size():
-		if im_bild(wegpunkte.liste[nummer].ort).distance_to(wo) < TREFFER:
-			Klang.spielen("klick")
-			wegpunkte.waehlen(nummer)
-			auffrischen()
-			return
+## Ein Klick auf einen Wegpunkt wählt ihn aus, genau wie in der Liste. Eine Höhle ohne Wegpunkt bekommt dabei einen.
+func _anklicken(marke: Dictionary) -> void:
+	if marke.is_empty():
+		return
+	Klang.spielen("klick")
+	if marke.wegpunkt >= 0:
+		wegpunkte.waehlen(marke.wegpunkt)
+	else:
+		_setzen(marke.ort, marke.name)
+	auffrischen()
+
+
+## Der Wegpunkt oder die Höhle unter der Maus, sonst leer. Am Raumschiff gibt es nichts anzuklicken, es steht immer auf dem Kompass.
+func _marke_bei(wo: Vector2) -> Dictionary:
+	for marke in _marken().slice(1):
+		if marke.platz.distance_to(wo) < TREFFER:
+			return marke
+	return {}
+
+
+## Unter der Karte steht, was ein Klick hier bewirkt.
+func _beschreiben(marke: Dictionary) -> void:
+	_bild.mouse_default_cursor_shape = Control.CURSOR_DRAG if marke.is_empty() else Control.CURSOR_POINTING_HAND
+	var neu: String = marke.get("name", "")
+	if neu == _unter_maus:
+		return
+	_unter_maus = neu
+	info.text = standardinfo() if neu.is_empty() else "%s: Anklicken zeigt den Weg dorthin oder blendet ihn wieder aus" % neu
 
 
 ## Wo ein Ort der Insel im Kartenbild liegt.
 func im_bild(ort: Vector3) -> Vector2:
-	return _kamera.unproject_position(ort * Vector3(1, UEBERHOEHT, 1)) / 1.5
+	return _kamera.unproject_position(ort * Vector3(1, Kartenmodell.UEBERHOEHT, 1)) / 1.5
 
 
 ## Welcher Ort der Insel an dieser Stelle im Bild liegt. INF, wenn dort keine Insel und kein Wasser ist.
@@ -361,20 +311,50 @@ func stelle(wo: Vector2) -> Vector3:
 			continue
 		if Vector2(von.x, von.z).length() < Gelaende.WELTRAND:
 			var hoch := maxf(gelaende.hoehe(von.x, von.z), Gelaende.WASSER)
-			if von.y <= hoch * UEBERHOEHT:
+			if von.y <= hoch * Kartenmodell.UEBERHOEHT:
 				return Vector3(von.x, hoch, von.z)
 	return Vector3.INF
 
 
-## Zeichnet Schiff, Spieler und Wegpunkte mit Namen über die Karte.
+## Alle Zeichen auf der Karte, das wichtigste zuerst: das Raumschiff, der ausgewählte Wegpunkt, die Höhlen, die anderen Wegpunkte.
+## Jedes hat ort (auf der Insel), fuss (die Stelle im Bild, auf die es zeigt), platz (Mitte der Raute im Bild), halb (ihre halbe
+## Breite), name, farbe, bild (null bei einem einfachen Wegpunkt) und wegpunkt (seine Nummer, sonst -1).
+func _marken() -> Array[Dictionary]:
+	var heil := reparatur.fertig()
+	var marken: Array[Dictionary] = [_marke(_insel.ueber_dem_schiff(), "Raumschiff" if heil else "Absturzstelle", Farben.SIGNAL_SCHRIFT,
+			preload("res://icons/karte_raumschiff.svg") if heil else preload("res://icons/karte_absturz.svg"))]
+	# Steht an einer Höhle ein Wegpunkt, haben beide zusammen nur das Zeichen der Höhle.
+	var einfache := range(wegpunkte.liste.size())
+	for eintrag in Hoehlen.lage:
+		if eintrag.entdeckt > 0:
+			var nummer := wegpunkte.bei(Hoehlen.vorplatz(eintrag))
+			einfache.erase(nummer)
+			# Das Zeichen steht oben auf dem Tor, der Wegpunkt davor.
+			marken.append(_marke(Hoehlen.platz(eintrag) * Vector3(0, 6.0, -2), Hoehlen.name_von(eintrag), Farben.PAPIER, preload("res://icons/karte_hoehle.svg"), nummer))
+			marken[-1].ort = Hoehlen.vorplatz(eintrag)
+	for nummer: int in einfache:
+		marken.append(_marke(wegpunkte.liste[nummer].ort, "", Farben.PAPIER, null, nummer))
+	var ziel := marken.find_custom(func(marke: Dictionary) -> bool: return marke.wegpunkt >= 0 and marke.wegpunkt == wegpunkte.gewaehlt)
+	if ziel > 0:
+		marken.insert(1, marken.pop_at(ziel))
+	return marken
+
+
+func _marke(ort: Vector3, name_: String, farbe: Color, bild: Texture2D, wegpunkt: int = -1) -> Dictionary:
+	if wegpunkt >= 0:
+		name_ = wegpunkte.liste[wegpunkt].name
+		if wegpunkt == wegpunkte.gewaehlt:
+			farbe = Farben.LUFT.lightened(0.35)
+	var fuss := im_bild(ort)
+	return {"ort": ort, "fuss": fuss, "platz": fuss - Vector2(0, STIEL) if bild else fuss, "halb": GROSS if bild else KLEIN,
+			"name": name_, "farbe": farbe, "bild": bild, "wegpunkt": wegpunkt}
+
+
+## Zeichnet Schiff, Spieler und Wegpunkte mit Namen über die Karte. Das Wichtige liegt oben.
 func _zeichnen() -> void:
-	var schrift := _zeichen.get_theme_default_font()
-	_raute(schrift, raumschiff.global_transform * Raumschiff.MITTE + Vector3.UP * 5.0,
-			"Raumschiff" if reparatur.fertig() else "Absturzstelle", Farben.SIGNAL_SCHRIFT, true)
-	for nummer in wegpunkte.liste.size():
-		var ist_ziel := nummer == wegpunkte.gewaehlt
-		_raute(schrift, wegpunkte.liste[nummer].ort, wegpunkte.liste[nummer].name,
-				Farben.LUFT.lightened(0.35) if ist_ziel else Farben.PAPIER, ist_ziel)
+	var marken := _marken()
+	for i in range(marken.size() - 1, -1, -1):
+		_raute_zeichnen(marken[i])
 	# Der Spieler ist ein Pfeil in Blickrichtung.
 	var ort := spieler.global_position
 	var spitze := im_bild(ort + (-spieler.kopf.global_basis.z * Vector3(1, 0, 1)).normalized() * 4.0)
@@ -385,19 +365,56 @@ func _zeichnen() -> void:
 	_zeichen.draw_colored_polygon(pfeil, Farben.SIGNAL)
 	pfeil.append(pfeil[0])
 	_zeichen.draw_polyline(pfeil, Farben.TINTE_TIEF, 1.5, true)
-	_text(schrift, platz + Vector2(0, 26), "Du", Farben.PAPIER)
+	# Hier darf kein Name mehr hin: auf die Zeilen unten links, auf eine Raute oder auf einen anderen Namen.
+	var belegt: Array[Rect2] = [Rect2(0, BILD.y - 52.0, 460.0, 52.0)]
+	for marke in marken:
+		belegt.append(Rect2(marke.platz - Vector2.ONE * marke.halb * 0.7, Vector2.ONE * marke.halb * 1.4))
+	_name(marken[0].platz - Vector2(0, marken[0].halb + 6.0), marken[0].name, marken[0].farbe, belegt)
+	_name(platz + Vector2(0, 26), "Du", Farben.PAPIER, belegt)
+	for marke in marken.slice(1):
+		_name(marke.platz - Vector2(0, marke.halb + 6.0), marke.name, marke.farbe, belegt)
+	_teile_aufzaehlen()
 
 
-func _raute(schrift: Font, ort: Vector3, titel_: String, farbe: Color, gross: bool) -> void:
-	var platz := im_bild(ort)
-	var r := 9.0 if gross else 7.0
-	for eins: Array in [[r + 2.0, Farben.TINTE_TIEF], [r, farbe]]:
-		_zeichen.draw_colored_polygon(PackedVector2Array([platz + Vector2(0, -eins[0]), platz + Vector2(eins[0], 0),
-				platz + Vector2(0, eins[0]), platz + Vector2(-eins[0], 0)]), eins[1])
-	_text(schrift, platz - Vector2(0, r + 6.0), titel_, farbe)
+## Unten links steht, was man auch am Modell sieht: welche Teile schon eingebaut sind und welche fehlen.
+func _teile_aufzaehlen() -> void:
+	var fehlt := PackedStringArray()
+	for i in reparatur.zustand.size():
+		if reparatur.zustand[i] != "eingebaut":
+			fehlt.append(Schiffsteile.LISTE[i].name)
+	var ganz := reparatur.zustand.size()
+	if fehlt.is_empty():
+		var defekt := cockpit.ausgefallen
+		_text(Vector2(14, BILD.y - 14), "Raumschiff: Das Haupttriebwerk ist defekt" if defekt else "Raumschiff: alle %d Teile sind eingebaut" % ganz, Farben.SIGNAL_SCHRIFT if defekt else Farben.MOOS_SCHRIFT)
+	else:
+		_text(Vector2(14, BILD.y - 34), "Raumschiff: %d von %d Teilen eingebaut" % [ganz - fehlt.size(), ganz], Farben.PAPIER)
+		_text(Vector2(14, BILD.y - 14), "Fehlt noch: " + ", ".join(fehlt), Color(Farben.PAPIER, 0.75))
 
 
-func _text(schrift: Font, ort: Vector2, text: String, farbe: Color) -> void:
-	ort.x -= schrift.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x / 2.0
+func _raute_zeichnen(marke: Dictionary) -> void:
+	if marke.bild:
+		_zeichen.draw_line(marke.fuss, marke.platz, Farben.TINTE_TIEF, 3.0, true)
+	var seite: float = marke.halb * sqrt(2.0) + 3.0
+	_raute.bg_color = marke.farbe
+	_zeichen.draw_set_transform(marke.platz, PI / 4.0)
+	_zeichen.draw_style_box(_raute, Rect2(-seite / 2.0, -seite / 2.0, seite, seite))
+	_zeichen.draw_set_transform(Vector2.ZERO)
+	if marke.bild:
+		_zeichen.draw_texture_rect(marke.bild, Rect2(marke.platz - Vector2.ONE * 11.0, Vector2.ONE * 22.0), false)
+
+
+## Schreibt einen Namen mittig über oder unter sein Zeichen. Ist dort schon etwas, bleibt er weg, bis die Karte sich weitergedreht hat.
+func _name(ort: Vector2, text: String, farbe: Color, belegt: Array[Rect2]) -> void:
+	var breite := _zeichen.get_theme_default_font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	ort.x -= breite / 2.0
+	var platz := Rect2(ort - Vector2(2, 13), Vector2(breite + 4.0, 17.0))
+	if belegt.any(func(anderer: Rect2) -> bool: return anderer.intersects(platz)):
+		return
+	belegt.append(platz)
+	_text(ort, text, farbe)
+
+
+func _text(ort: Vector2, text: String, farbe: Color) -> void:
+	var schrift := _zeichen.get_theme_default_font()
 	_zeichen.draw_string_outline(schrift, ort, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Farben.TINTE_TIEF)
 	_zeichen.draw_string(schrift, ort, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, farbe)

@@ -7,6 +7,10 @@ damping = 0.55
 hipass = 0.1
 wet = 0.0
 
+[sub_resource type="AudioEffectLowPassFilter" id="tiefpass"]
+resource_name = "Tiefpass"
+cutoff_hz = 20500.0
+
 [resource]
 bus/1/name = &"Musik"
 bus/1/solo = false
@@ -34,3 +38,11 @@ bus/4/volume_db = 0.0
 bus/4/send = &"Master"
 bus/4/effect/0/effect = SubResource("hall")
 bus/4/effect/0/enabled = false
+bus/5/name = &"Aussen"
+bus/5/solo = false
+bus/5/mute = false
+bus/5/bypass_fx = false
+bus/5/volume_db = 0.0
+bus/5/send = &"Effekte"
+bus/5/effect/0/effect = SubResource("tiefpass")
+bus/5/effect/0/enabled = false

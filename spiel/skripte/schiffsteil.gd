@@ -1,6 +1,7 @@
 class_name Schiffsteil
 extends StaticBody3D
-## Ein verlorenes Schiffsteil in der Welt. Ein Lichtstrahl zeigt von Weitem, wo es liegt.
+## Ein Schiffsteil in der Welt. Solange es verloren ist, zeigt ein Lichtstrahl von Weitem, wo es liegt.
+## Bringt man es zum Raumschiff, liegt es dort, bis es eingebaut wird.
 
 ## Platz in der Liste in schiffsteile.gd.
 var nummer: int
@@ -32,8 +33,15 @@ func liegt_hier() -> bool:
 	return reparatur.zustand[nummer] == "verloren"
 
 
+## Liegt es geborgen beim Raumschiff und wartet auf den Einbau? In alten Spielständen kann der Platz noch weit weg sein.
+func liegt_bereit() -> bool:
+	return reparatur.zustand[nummer] == "geborgen" and Raumschiff.in_ablegezone(Vector2(position.x, position.z), 5.0)
+
+
 func hinweis_text(spieler: Spieler) -> String:
 	var titel := Schiffsteile.titel(nummer)
+	if liegt_bereit():
+		return "%s liegt bereit. Eingebaut wird am Raumschiff" % titel
 	if Schiffsteile.LISTE[nummer].groesse != "klein":
 		return "%s: zu schwer zum Tragen. Du brauchst ein Fahrzeug mit Kran." % titel
 	if spieler.inventar.bestes("Spitzhacke").is_empty():
@@ -56,13 +64,16 @@ func aufheben(spieler: Spieler) -> void:
 		spieler.begleiter.wegschicken()
 
 
-## Legt das Teil an eine andere Stelle.
-func hinlegen(ort: Vector3) -> void:
+## Legt das Teil an eine andere Stelle. richtung ist die Drehung in Radiant.
+func hinlegen(ort: Vector3, richtung: float) -> void:
 	position = ort
-	Schiffsteile.lage[nummer].liegt = Vector2(ort.x, ort.z)
+	rotation.y = richtung
+	reset_physics_interpolation()
+	Schiffsteile.lage[nummer].merge({"liegt": Vector2(ort.x, ort.z), "richtung": richtung}, true)
 
 
-## Nur ein verlorenes Teil ist hier zu sehen.
+## Zu sehen ist es, solange es verloren ist oder beim Raumschiff bereitliegt.
 func _auffrischen() -> void:
-	visible = liegt_hier()
-	$Kollision.set_deferred("disabled", not liegt_hier())
+	visible = liegt_hier() or liegt_bereit()
+	$Lichtstrahl.visible = liegt_hier()
+	$Kollision.set_deferred("disabled", not visible)

@@ -71,6 +71,7 @@ func _schiffsteil_ablegen(nummer: int) -> void:
 	# Ein unterwegs abgelegtes Teil liegt woanders. Der freie Platz bleibt trotzdem am ersten Fundort.
 	ort = Schiffsteile.lage[nummer].get("liegt", ort)
 	teil.position = Vector3(ort.x, gelaende.hoehe(ort.x, ort.y), ort.y)
+	teil.rotation.y = Schiffsteile.lage[nummer].get("richtung", 0.0)
 	add_child(teil)
 
 
@@ -83,7 +84,7 @@ func _baeume_verteilen() -> void:
 			var chance := lerpf(0.045, 0.8, gelaende.walddichte(ort.x, ort.y))
 			if _zufall.randf() > chance or not _ist_platz(ort, 0.6, 2.0):
 				continue
-			var hoehe := gelaende.rasterhoehe(ort.x, ort.y)
+			var hoehe := gelaende.platzhoehe(ort.x, ort.y)
 			# Oben in den Bergen wachsen Nadelbäume, unten meist Laubbäume.
 			var nadel := _zufall.randf() < smoothstep(4.0, 11.0, hoehe) * 0.9 + 0.12
 			var sorten := NADELBAEUME if nadel else LAUBBAEUME
@@ -105,7 +106,7 @@ func _erze_verteilen(art: String, anzahl: int) -> void:
 	var gesetzt := 0
 	while gesetzt < anzahl:
 		var ort := Vector2.from_angle(_zufall.randf() * TAU) * lerpf(45.0, 240.0, sqrt(_zufall.randf()))
-		if gelaende.rasterhoehe(ort.x, ort.y) < 8.0 and _zufall.randf() > 0.12:
+		if gelaende.platzhoehe(ort.x, ort.y) < 8.0 and _zufall.randf() > 0.12:
 			continue
 		if _ist_platz(ort, 0.8, 3.0):
 			_erzfels_setzen(art, ort)
@@ -197,11 +198,10 @@ func _felsen_verteilen() -> void:
 	var schon := _freihalten.size()
 	for versuch in anzahl_felsen * 30:
 		var ort := Vector2.from_angle(_zufall.randf() * TAU) * lerpf(30.0, 245.0, sqrt(_zufall.randf()))
-		var hoehe := gelaende.rasterhoehe(ort.x, ort.y)
-		if hoehe < 10.0 and _zufall.randf() > 0.06 or not _ist_platz(ort, 1.2, 6.0) or Hoehlen.darunter(ort):
+		if gelaende.platzhoehe(ort.x, ort.y) < 10.0 and _zufall.randf() > 0.06 or not _ist_platz(ort, 1.2, 6.0) or Hoehlen.darunter(ort):
 			continue
 		var netz := Modelle.netz(FELSEN[_zufall.randi() % FELSEN.size()])
-		var platz := Vector3(ort.x, hoehe - 0.8 - gelaende.steigung(ort.x, ort.y) * 1.5, ort.y)
+		var platz := Vector3(ort.x, gelaende.rasterhoehe(ort.x, ort.y) - 0.8 - gelaende.steigung(ort.x, ort.y) * 1.5, ort.y)
 		var drehung := Basis(Vector3.UP, _zufall.randf() * TAU)
 		_fester_fels(netz, Modelle.form(netz), Transform3D(drehung.scaled(Vector3.ONE * _zufall.randf_range(0.5, 1.1)), platz))
 		_freihalten.append(ort)
@@ -211,9 +211,9 @@ func _felsen_verteilen() -> void:
 
 func _ist_platz(ort: Vector2, steil: float, abstand: float) -> bool:
 	# Rund um das Raumschiff und vor seiner Rampe bleibt es frei, genauso vor den Höhlen.
-	if Raumschiff.im_weg(ort, 4.0) or ort.length() < 12.0 or Hoehlen.im_weg(ort, abstand * 0.5):
+	if Raumschiff.ALTE_GRUNDFLAECHE.grow(4.0).has_point(ort) or ort.length() < 12.0 or Hoehlen.im_weg(ort, abstand * 0.5):
 		return false
-	if gelaende.rasterhoehe(ort.x, ort.y) < 1.2 or gelaende.steigung(ort.x, ort.y) > steil:
+	if gelaende.platzhoehe(ort.x, ort.y) < 1.2 or gelaende.platzsteigung(ort.x, ort.y) > steil:
 		return false
 	for frei in _freihalten:
 		if ort.distance_to(frei) < abstand:

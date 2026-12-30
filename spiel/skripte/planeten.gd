@@ -16,7 +16,7 @@ const LISTE: Array[Dictionary] = [
 			"Zwei Schiffsteile kannst du von Hand tragen",
 		],
 		"nachteile": [
-			"Ohne Generator geht dir draußen die Luft aus", "Weiter weg sind viele Rohstoffe verunreinigt",
+			"Ohne Kraftfeld geht dir draußen die Luft aus", "Weiter weg sind viele Rohstoffe verunreinigt",
 			"Vier Schiffsteile sind so schwer, dass du ein Fahrzeug brauchst",
 		],
 		"werte": {"Schwerkraft": "[noch offen]", "Luft": "[noch offen]", "Regen": "[noch offen]"},

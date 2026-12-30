@@ -12,6 +12,8 @@ const PFAD := "user://spielstand.json"
 
 ## Ist der Spielstand schon geladen?
 var _bereit: bool = false
+## Stammt der Spielstand aus der Zeit, bevor die Berge am Meer ihre Rückseite bekamen?
+var _alter_boden: bool = false
 
 @onready var spieler: Spieler = $"../Spieler"
 @onready var begleiter: Begleiter = $"../Begleiter"
@@ -160,7 +162,7 @@ func speichern() -> void:
 		if not eintrag.is_empty():
 			natur.append(eintrag)
 	# Wer im Pilotensitz sitzt, vielleicht sogar in der Luft, steht nach dem Laden wieder im geparkten Schiff.
-	var ort := cockpit.standplatz().origin if spieler.sitz else spieler.global_position
+	var ort := spieler.sitz.standplatz().origin if spieler.sitz else spieler.global_position
 	var daten := {
 		"version": VERSION,
 		"planet": Planeten.aktuell,
@@ -192,6 +194,8 @@ func speichern() -> void:
 	daten.merge(cockpit.daten())
 	daten["wegpunkte"] = wegpunkte.daten()
 	daten["bordlicht"] = cockpit.raumschiff.raum.lichter.daten()
+	daten["bauform"] = Raumschiff.BAUFORM
+	daten["landform"] = Gelaende.LANDFORM
 	# Erst in eine zweite Datei schreiben und dann tauschen. So geht der alte Stand nicht verloren,
 	# falls mitten im Speichern der Strom ausfällt.
 	var datei := FileAccess.open(pfad + ".neu", FileAccess.WRITE)
@@ -215,6 +219,7 @@ func laden() -> bool:
 	if daten.is_empty():
 		return false
 	var inventar := spieler.inventar
+	_alter_boden = not daten.has("landform")
 	Planeten.aktuell = int(daten.planet)
 	for titel in daten.stufen:
 		spieler.verbesserungen.stufen[titel] = int(daten.stufen[titel])
@@ -240,16 +245,23 @@ func laden() -> bool:
 	else:
 		stromnetz.selbst_verbinden()
 	spieler.maler.wahl.merge(daten.get("maler", {}), true)
+	var schiff := cockpit.raumschiff
+	var altes_schiff: bool = not daten.has("bauform")
 	for eintrag in daten.fahrzeuge:
-		spieler.baumeister.setzen(Rezepte.finden("Fahrzeug"), _lage(eintrag))
+		spieler.baumeister.setzen(Rezepte.finden("Fahrzeug"), schiff.freier_platz(_lage(eintrag)) if altes_schiff else _lage(eintrag))
 	_natur_laden(daten.natur)
+	_hoehlen_wiedererkennen(daten.hoehlen)
 	cockpit.daten_laden(daten)
-	cockpit.raumschiff.raum.lichter.laden(daten.get("bordlicht", []))
-	wegpunkte.laden(daten.get("wegpunkte", {}))
+	schiff.raum.lichter.laden(daten.get("bordlicht", []))
+	var punkte: Dictionary = daten.get("wegpunkte", {})
+	for punkt: Dictionary in punkte.get("liste", []):
+		punkt.ort[1] = _am_boden(Vector3(punkt.ort[0], punkt.ort[1], punkt.ort[2])).y
+	wegpunkte.laden(punkte)
 	abflug.geschafft = daten.get("geschafft", false)
 	spieler.sauerstoff.vorrat = daten.sauerstoff
 	spieler.gesundheit.leben = daten.leben
-	spieler.versetzen(_lage(daten))
+	spieler.versetzen(schiff.freier_platz(_lage(daten)) if altes_schiff else _lage(daten))
+	schiff.raum.schleuse.herrichten()
 	begleiter.gemeinsame_zeit = daten.begleiter.zeit
 	begleiter.erzaehlt = int(daten.begleiter.erzaehlt)
 	begleiter.erlebt.assign(daten.begleiter.erlebt)
@@ -259,7 +271,15 @@ func laden() -> bool:
 
 ## Wo etwas stand und wohin es gedreht war.
 func _lage(eintrag: Dictionary) -> Transform3D:
-	return Transform3D(Basis(Vector3.UP, eintrag.drehung), Vector3(eintrag.ort[0], eintrag.ort[1], eintrag.ort[2]))
+	return Transform3D(Basis(Vector3.UP, eintrag.drehung), _am_boden(Vector3(eintrag.ort[0], eintrag.ort[1], eintrag.ort[2])))
+
+
+## Hinter den Bergen am Meer liegt der Boden seit Nachtrag 10 höher. Was dort in einem älteren Spielstand steht, kommt mit nach oben.
+func _am_boden(ort: Vector3) -> Vector3:
+	var gehoben := spieler.gelaende.gehoben(ort.x, ort.z)
+	if _alter_boden and gehoben > 0.05 and spieler.hoehlen.bei(ort) == null:
+		ort.y = maxf(ort.y + gehoben, spieler.gelaende.hoehe(ort.x, ort.z))
+	return ort
 
 
 ## Gefällte Bäume, abgebaute Steine und Baumstümpfe. Jeder Eintrag gehört zu dem Rohstoff an seinem Ort.
@@ -271,6 +291,15 @@ func _natur_laden(natur: Array) -> void:
 		var schluessel := _ortsschluessel(eintrag.ort[0], eintrag.ort[1])
 		if nach_ort.has(schluessel):
 			nach_ort[schluessel].daten_laden(eintrag)
+
+
+## Bis Nachtrag 10 stand nicht im Spielstand, welche Höhlen man kennt. Wo schon Erz abgebaut ist, war man drin.
+func _hoehlen_wiedererkennen(gespeichert: Array) -> void:
+	if gespeichert.all(func(eintrag: Dictionary) -> bool: return eintrag.has("entdeckt")):
+		return
+	for rohstoff: Rohstoff in get_tree().get_nodes_in_group("rohstoffe"):
+		if rohstoff.hoehle and rohstoff.uebrig <= 0.0 and rohstoff.hoehle.eintrag.entdeckt == 0:
+			Hoehlen.entdecken(rohstoff.hoehle.eintrag)
 
 
 func _ortsschluessel(x: float, z: float) -> Vector2i:

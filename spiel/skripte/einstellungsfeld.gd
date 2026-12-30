@@ -15,7 +15,8 @@ func _ready() -> void:
 	_regler("Maus", Einstellungen.maus, 3.0, func(wert: float) -> void: Einstellungen.maus = maxf(wert, 0.1))
 	_schalter("Vollbild", Einstellungen.vollbild, func(an: bool) -> void: Einstellungen.vollbild = an)
 	_grafikstufen()
-	_schalter("Bildrate anzeigen", Einstellungen.bildrate, func(an: bool) -> void: Einstellungen.bildrate = an)
+	_schalter("Entwicklermodus", Einstellungen.entwicklermodus, func(an: bool) -> void: Einstellungen.entwicklermodus = an,
+			"zeigt Bildrate und Eingabeverzögerung")
 	_beschriften("Steuerung")
 	var tasten := Button.new()
 	tasten.text = "Tasten ändern"
@@ -39,7 +40,8 @@ func _regler(titel: String, wert: float, hoechstens: float, setzen: Callable) ->
 	add_child(regler)
 
 
-func _schalter(titel: String, an: bool, setzen: Callable) -> void:
+## Vor dem Schalter kann klein stehen, was er tut.
+func _schalter(titel: String, an: bool, setzen: Callable, erklaerung: String = "") -> void:
 	_beschriften(titel)
 	var schalter := CheckButton.new()
 	schalter.focus_mode = Control.FOCUS_NONE
@@ -47,7 +49,17 @@ func _schalter(titel: String, an: bool, setzen: Callable) -> void:
 	schalter.toggled.connect(func(neu: bool) -> void:
 		setzen.call(neu)
 		_uebernehmen())
-	add_child(schalter)
+	if erklaerung.is_empty():
+		add_child(schalter)
+		return
+	var reihe := HBoxContainer.new()
+	var schild := Label.new()
+	schild.text = erklaerung
+	schild.theme_type_variation = "Klein"
+	schild.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	reihe.add_child(schild)
+	reihe.add_child(schalter)
+	add_child(reihe)
 
 
 ## Ein Knopf je Stufe aus grafik.gd. Es ist immer genau einer gedrückt.

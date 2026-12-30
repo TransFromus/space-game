@@ -6,7 +6,6 @@
 [ext_resource type="PackedScene" path="res://szenen/innenraum.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://modelle/schiff_rampe.glb" id="5"]
 [ext_resource type="Script" path="res://skripte/schiffsrumpf.gd" id="10"]
-[ext_resource type="PackedScene" path="res://szenen/bedienpult.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://szenen/reparaturpunkt.tscn" id="12"]
 
 [sub_resource type="StandardMaterial3D" id="rauchfarbe"]
@@ -65,9 +64,6 @@ script = ExtResource("2")
 
 [node name="Innenraum" parent="Neigung" instance=ExtResource("4")]
 
-[node name="Bedienpult" parent="Neigung" instance=ExtResource("11")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -14.38)
-
 [node name="Rumpf" type="StaticBody3D" parent="Neigung"]
 script = ExtResource("10")
 
@@ -78,10 +74,10 @@ script = ExtResource("10")
 [node name="Einbau" type="Node3D" parent="Neigung"]
 
 [node name="Reparaturpunkt" parent="Neigung" instance=ExtResource("12")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.18, 1, 3.5)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.18, 1, 5.6)
 
 [node name="Strahl" type="Node3D" parent="Neigung"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.35, 5.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.35, 7.15)
 visible = false
 
 [node name="Aussen" type="MeshInstance3D" parent="Neigung/Strahl"]
@@ -116,11 +112,15 @@ spot_attenuation = 0.7
 spot_angle = 24.0
 
 [node name="Luftzone" parent="Neigung" instance=ExtResource("1")]
-raum = AABB(-3.2, -0.4, -14.6, 6.4, 3.4, 17.2)
+raum = AABB(-3.2, -0.4, -14.6, 6.4, 3.4, 17.1)
+mit_kuppel = false
+
+[node name="Schleusenluft" parent="Neigung" instance=ExtResource("1")]
+raum = AABB(-1.7, -0.4, 2.5, 3.4, 3.4, 2.21)
 mit_kuppel = false
 
 [node name="Rauch" type="CPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.9, 3.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.9, 5.3)
 cast_shadow = 0
 amount = 22
 lifetime = 4.0

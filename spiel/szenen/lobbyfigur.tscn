@@ -24,6 +24,7 @@ far = 12000.0
 
 [node name="Greifstrahl" type="RayCast3D" parent="Kopf/Kamera"]
 target_position = Vector3(0, 0, -2.6)
+collision_mask = 3
 
 [node name="Blick" type="CanvasLayer" parent="."]
 

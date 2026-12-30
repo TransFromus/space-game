@@ -26,6 +26,7 @@ var _meldezeit: float = 0.0
 @onready var tasten: Label = $Tasten
 @onready var gefahr: Panel = $Gefahr
 @onready var todesbild: ColorRect = $Todesbild
+@onready var todestext: Label = $Todesbild/Text
 ## Den Kompass gibt es nur auf der Insel, nicht im Testraum.
 @onready var kompass := Kompass.new(spieler)
 @onready var hotbarleiste := Hotbarleiste.new(spieler)
@@ -83,7 +84,8 @@ func _process(delta: float) -> void:
 		var bildmitte := hinweis.get_viewport_rect().size.y / 2.0
 		hinweis.offset_top = minf(hinweis.offset_top, spieler.begleiter.sprechblase.position.y - bildmitte - 32.0)
 	hinweis.text = Tasten.einsetzen(_hinweis_text())
-	ziel.text = "Ziel: " + Tasten.einsetzen(spieler.sitz.ziel_text() if spieler.sitz else Sprueche.ZIELE[naechstes_ziel()])
+	var im_sitz := spieler.sitz.ziel_text() if spieler.sitz else ""
+	ziel.text = "Ziel: " + Tasten.einsetzen(im_sitz if im_sitz else Sprueche.ZIELE[naechstes_ziel()])
 	# Mit vollen Händen lässt sich nichts auswählen. Im Cockpit ist dort das Pult.
 	hotbarleiste.modulate.a = 0.35 if spieler.traegt_teil or spieler.fahrzeug else 1.0
 	hotbarleiste.visible = spieler.sitz == null
@@ -139,15 +141,16 @@ func _inventar_zeigen() -> void:
 		_teile_zahl.text = "%d von %d" % [reparatur.anzahl("eingebaut"), reparatur.zustand.size()]
 
 
-## Schwarzes Bild nach dem Tod. Der Spieler kommt danach von selbst zurück.
+## Das Bild nach dem Tod. Kommt zurück, sobald der Text gelesen ist. Dann ist nur noch die Fläche da, und dahinter kann alles umziehen.
 func tod_zeigen() -> void:
 	todesbild.modulate.a = 0.0
-	todesbild.visible = true
+	todestext.modulate.a = 1.0
+	todesbild.show()
 	var ablauf := create_tween()
 	ablauf.tween_property(todesbild, "modulate:a", 1.0, 0.6)
-	ablauf.tween_interval(2.6)
-	ablauf.tween_property(todesbild, "modulate:a", 0.0, 0.8)
-	ablauf.tween_callback(todesbild.hide)
+	ablauf.tween_interval(1.8)
+	ablauf.tween_property(todestext, "modulate:a", 0.0, 0.3)
+	await ablauf.finished
 
 
 func _hinweis_text() -> String:

@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://modelle/kran_ausleger.glb" id="5"]
 [ext_resource type="PackedScene" path="res://modelle/kran_haken.glb" id="6"]
 [ext_resource type="AudioStream" path="res://klaenge/fahrzeug.ogg" id="7"]
+[ext_resource type="PackedScene" path="res://modelle/fahrzeug_lenkung.glb" id="8"]
 
 [sub_resource type="BoxShape3D" id="form"]
 size = Vector3(2.1, 1.6, 4.7)
@@ -33,23 +34,45 @@ shape = SubResource("form")
 
 [node name="Raeder" type="Node3D" parent="."]
 
-[node name="VorneLinks" parent="Raeder" instance=ExtResource("3")]
+[node name="VorneLinks" type="Node3D" parent="Raeder"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.88, 0.46, -1.5)
 
-[node name="VorneRechts" parent="Raeder" instance=ExtResource("3")]
+[node name="Rad" parent="Raeder/VorneLinks" instance=ExtResource("3")]
+
+[node name="Lenkung" parent="Raeder/VorneLinks" instance=ExtResource("8")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="VorneRechts" type="Node3D" parent="Raeder"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.88, 0.46, -1.5)
 
-[node name="MitteLinks" parent="Raeder" instance=ExtResource("3")]
+[node name="Rad" parent="Raeder/VorneRechts" instance=ExtResource("3")]
+
+[node name="Lenkung" parent="Raeder/VorneRechts" instance=ExtResource("8")]
+
+[node name="MitteLinks" type="Node3D" parent="Raeder"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.88, 0.46, 0)
 
-[node name="MitteRechts" parent="Raeder" instance=ExtResource("3")]
+[node name="Rad" parent="Raeder/MitteLinks" instance=ExtResource("3")]
+
+[node name="MitteRechts" type="Node3D" parent="Raeder"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.88, 0.46, 0)
 
-[node name="HintenLinks" parent="Raeder" instance=ExtResource("3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.88, 0.46, 1.45)
+[node name="Rad" parent="Raeder/MitteRechts" instance=ExtResource("3")]
 
-[node name="HintenRechts" parent="Raeder" instance=ExtResource("3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.88, 0.46, 1.45)
+[node name="HintenLinks" type="Node3D" parent="Raeder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.88, 0.46, 1.5)
+
+[node name="Rad" parent="Raeder/HintenLinks" instance=ExtResource("3")]
+
+[node name="Lenkung" parent="Raeder/HintenLinks" instance=ExtResource("8")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="HintenRechts" type="Node3D" parent="Raeder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.88, 0.46, 1.5)
+
+[node name="Rad" parent="Raeder/HintenRechts" instance=ExtResource("3")]
+
+[node name="Lenkung" parent="Raeder/HintenRechts" instance=ExtResource("8")]
 
 [node name="Drehkranz" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, -0.6)
@@ -76,7 +99,7 @@ mesh = SubResource("seilnetz")
 fov = 70.0
 
 [node name="Motor" type="AudioStreamPlayer3D" parent="."]
-bus = &"Effekte"
+bus = &"Aussen"
 stream = ExtResource("7")
 unit_size = 6.0
 max_distance = 40.0

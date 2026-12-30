@@ -5,23 +5,27 @@ extends StaticBody3D
 
 ## Weiter weg zeichnet das Spiel nur noch das Tor und dahinter eine schwarze Fläche.
 const SICHTWEITE := 80.0
+## Aus dieser Nähe erkennt man, dass dort eine Höhle ist.
+const ERKANNT := 40.0
 ## Die acht Richtungen, die in hoehlenplan.gd unter weg stehen (x und z).
 const SEITEN: Array[Vector2] = [
 	Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(1, -1), Vector2(0, -1), Vector2(-1, -1), Vector2(-1, 0), Vector2(-1, 1),
 ]
 
+## Ihr Eintrag in Hoehlen.lage.
+var eintrag: Dictionary
 var form: String
 var plan: Dictionary
 ## Was an jeder Erzstelle wächst, "Eisen" oder "Kohle".
 var erze: Array
 
 
-func _init(eintrag: Dictionary) -> void:
+func _init(eintrag_: Dictionary) -> void:
+	eintrag = eintrag_
 	form = eintrag.form
 	erze = eintrag.erze
 	plan = Hoehlenplan.LISTE[form]
-	var tief := Vector3(Hoehlen.RICHTUNGEN[eintrag.richtung].x, 0, Hoehlen.RICHTUNGEN[eintrag.richtung].y)
-	transform = Transform3D(Basis(tief.cross(Vector3.UP), Vector3.UP, -tief), Vector3(eintrag.ort.x, eintrag.hoehe, eintrag.ort.y))
+	transform = Hoehlen.platz(eintrag)
 	add_to_group("hoehlen")
 
 
@@ -31,6 +35,15 @@ func _ready() -> void:
 	raum.layers = Hoehlen.EBENE
 	# Gemessen wird bis zur Mitte des Raums, die liegt weiter hinten als das Tor.
 	raum.visibility_range_end = SICHTWEITE + 30.0
+	var dunkel := dunkelheit()
+	dunkel.visibility_range_begin = SICHTWEITE
+	add_child(dunkel)
+	tor.name = "Tor"
+	raum.name = "Raum"
+
+
+## Eine schwarze Fläche hinter dem Tor. Von Weitem und auf der Karte steht sie dort statt des ganzen Raums.
+static func dunkelheit() -> MeshInstance3D:
 	var dunkel := MeshInstance3D.new()
 	var flaeche := QuadMesh.new()
 	flaeche.size = Vector2(5.0, 4.6)
@@ -39,11 +52,8 @@ func _ready() -> void:
 	dunkel.material_override = StandardMaterial3D.new()
 	dunkel.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	dunkel.material_override.albedo_color = Color(0.05, 0.042, 0.052)
-	dunkel.visibility_range_begin = SICHTWEITE
 	dunkel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(dunkel)
-	tor.name = "Tor"
-	raum.name = "Raum"
+	return dunkel
 
 
 ## Zeigt ein Modell und macht seinen Fels fest. Wasser und Lichtstrahl sind weitere Flächen und bleiben durchlässig.
@@ -77,6 +87,20 @@ func enthaelt(ort: Vector3) -> bool:
 	if hier.z > -0.5 or hier.y < -4.0 or hier.y > 9.0:
 		return false
 	return _zeichen(hier) != -1 and hier.y < _decke(hier)
+
+
+## Schaut der Spieler von vorn auf den Eingang, ohne dass etwas davor steht? Im Fahrzeug zählt die Kamera dahinter.
+func zu_sehen(spieler: Spieler) -> bool:
+	var kamera := spieler.fahrzeug.kamera if spieler.fahrzeug else spieler.kamera
+	var augen := kamera.global_position
+	var tor := to_global(Vector3(0, 1.6, 0))
+	if augen.distance_to(tor) > ERKANNT or to_local(augen).z < 1.0 or -kamera.global_basis.z.dot(augen.direction_to(tor)) < 0.8:
+		return false
+	var blick := PhysicsRayQueryParameters3D.create(augen, tor)
+	blick.exclude = [spieler.get_rid()]
+	if spieler.fahrzeug:
+		blick.exclude += [spieler.fahrzeug.get_rid()]
+	return get_world_3d().direct_space_state.intersect_ray(blick).is_empty()
 
 
 ## Wie tief man drinnen ist: 0 an der Schwelle, 1 ab sechs Metern dahinter.

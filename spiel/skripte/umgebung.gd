@@ -33,6 +33,10 @@ func _ready() -> void:
 	for licht: DirectionalLight3D in [sonne, fuelllicht]:
 		licht.light_cull_mask &= ~Hoehlen.EBENE
 	sonne.shadow_caster_mask &= ~Hoehlen.EBENE
+	# Das Fülllicht wirft keinen Schatten. Ins Schiff darf es deshalb nicht, es schiene dort durch die Wände.
+	Innenraum.aussperren(fuelllicht)
+	sonne.light_cull_mask &= ~Innenraum.EBENEN_OHNE_SONNE
+	add_to_group("umgebung")
 	if schattenweite > 0.0:
 		sonne.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	anwenden(stil if stil else Planeten.stil())

@@ -47,10 +47,25 @@ _subresources={
 "use_external/fallback_path": "res://szenen/material/glas.tres",
 "use_external/path": "res://szenen/material/glas.tres"
 },
-"lack": {
+"innen": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://szenen/material/lack.tres",
-"use_external/path": "res://szenen/material/lack.tres"
+"use_external/fallback_path": "res://szenen/material/innen.tres",
+"use_external/path": "res://szenen/material/innen.tres"
+},
+"innen_bad": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://szenen/material/innen_bad.tres",
+"use_external/path": "res://szenen/material/innen_bad.tres"
+},
+"innen_bruecke": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://szenen/material/innen_bruecke.tres",
+"use_external/path": "res://szenen/material/innen_bruecke.tres"
+},
+"innen_schleuse": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://szenen/material/innen_schleuse.tres",
+"use_external/path": "res://szenen/material/innen_schleuse.tres"
 }
 }
 }

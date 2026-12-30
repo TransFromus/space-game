@@ -2,9 +2,11 @@ class_name Fahrzeug
 extends CharacterBody3D
 ## Der Transporter mit kleinem Kran. Man steigt mit E ein und aus und fährt mit den Lauftasten.
 ## Der Kran lädt mittlere Schiffsteile auf die Ladefläche. Große hängt er an, die zieht das Fahrzeug hinterher.
+## Überall in der Ablegezone rund um das Raumschiff setzt er sie wieder ab.
 ##
 ## Das Fahrzeug fährt nicht mit echter Reifenphysik: Es bewegt sich waagerecht, und die Höhe und Neigung
 ## kommen aus dem Gelände unter den vier Rädern. So kann es nie umkippen oder stecken bleiben.
+## Die Räder zeigen trotzdem genau, wohin es fährt: Beim Lenken schlagen die vorderen in die Kurve ein und die hinteren dagegen.
 
 @export var hoechsttempo: float = 11.0
 @export var beschleunigung: float = 6.0
@@ -14,15 +16,17 @@ extends CharacterBody3D
 
 ## So weit reicht der Kran in Metern.
 const KRAN_REICHWEITE := 7.0
-## So nah muss man am Raumschiff sein, um abzuladen.
-const ABLADE_REICHWEITE := 14.0
 ## Tieferes Wasser (Höhe des Bodens in Metern) geht nicht.
 const TIEFSTES_WASSER := -1.9
 const RADSTAND := Vector2(0.85, 1.5)
 const RADRADIUS := 0.46
+## So schnell schlagen die Räder ein: volle Einschläge pro Sekunde.
+const EINSCHLAGTEMPO := 4.5
+## Unter diesem Tempo in m/s wird die Kurve nicht mehr enger.
+const KURVENTEMPO := 4.0
 ## Ruhelage der Kranspitze und Platz der Ladung, vom Fahrzeug aus.
 const KRAN_RUHE := Vector3(0, 2.75, 1.5)
-const LADEPLATZ := Vector3(0, 1.0, 1.0)
+const LADEPLATZ := Vector3(0, 1.14, 1.0)
 const SCHLEPPPLATZ := Vector3(0, 0, 4.6)
 
 var rezept: Dictionary = {}
@@ -31,7 +35,8 @@ var kran_laeuft: bool = false
 
 var _tempo: float = 0.0
 var _gier: float = 0.0
-var _radwinkel: float = 0.0
+## Wie weit die Räder eingeschlagen sind: -1 ist ganz links, 1 ganz rechts.
+var _einschlag: float = 0.0
 var _blick := Vector2(0.0, -0.28)
 var _spitze := KRAN_RUHE
 var _seil: float = 0.35
@@ -131,7 +136,7 @@ func fahrhinweis() -> String:
 
 
 func _schiff_ist_nah() -> bool:
-	return global_position.distance_to(spieler.startpunkt.origin) < ABLADE_REICHWEITE
+	return Raumschiff.in_ablegezone(Vector2(global_position.x, global_position.z))
 
 
 ## Das nächste Schiffsteil, an das der Kran herankommt, oder null.
@@ -151,9 +156,7 @@ func kran_benutzen() -> void:
 		return
 	if reparatur.geladen() >= 0:
 		if _schiff_ist_nah():
-			Klang.spielen("kran")
-			reparatur.abladen()
-			last_wiederherstellen()
+			_abladen(reparatur.geladen())
 		return
 	var teil := _teil_in_reichweite()
 	if teil:
@@ -175,11 +178,7 @@ func _aufladen(teil: Schiffsteil) -> void:
 	ablauf.tween_property(self, "_spitze", oben, 1.4).set_trans(Tween.TRANS_SINE)
 	ablauf.tween_property(self, "_seil", 1.8, 0.7).set_trans(Tween.TRANS_SINE)
 	ablauf.tween_callback(func() -> void:
-		_last = _bild_der_last(teil.nummer)
-		haken.add_child(_last)
-		_last.position = Vector3.DOWN * hoehe
-		_am_haken = true
-		Klang.spielen("teil")
+		_an_den_haken(teil.nummer)
 		reparatur.aufladen(teil.nummer))
 	ablauf.tween_property(self, "_seil", 0.6, 0.8).set_trans(Tween.TRANS_SINE)
 	ablauf.tween_callback(Klang.spielen.bind("kran"))
@@ -189,6 +188,54 @@ func _aufladen(teil: Schiffsteil) -> void:
 	ablauf.tween_property(self, "_spitze", KRAN_RUHE, 0.7).set_trans(Tween.TRANS_SINE)
 	ablauf.parallel().tween_property(self, "_seil", 0.35, 0.5)
 	ablauf.tween_callback(func() -> void: kran_laeuft = false)
+
+
+## Umgekehrt wie beim Aufladen: anheben, zur Seite schwenken und auf den Boden setzen. Was am Seil hängt, bleibt einfach liegen.
+func _abladen(nummer: int) -> void:
+	Klang.spielen("kran")
+	var richtung := global_rotation.y
+	var platz: Variant = gelaende.auf_boden(_last.global_position) if _schleppt() else _abladestelle(nummer)
+	if platz == null or _schleppt():
+		reparatur.bergen(nummer, platz, richtung)
+		last_wiederherstellen()
+		return
+	kran_laeuft = true
+	_tempo = 0.0
+	var hoehe := Schiffsteile.hoehe(nummer)
+	var ablauf := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	ablauf.tween_property(self, "_spitze", LADEPLATZ + Vector3.UP * (hoehe + 1.2), 0.9).set_trans(Tween.TRANS_SINE)
+	ablauf.parallel().tween_property(self, "_seil", 1.2, 0.9).set_trans(Tween.TRANS_SINE)
+	ablauf.tween_callback(_an_den_haken.bind(nummer))
+	ablauf.tween_property(self, "_seil", 0.6, 0.6).set_trans(Tween.TRANS_SINE)
+	ablauf.tween_property(self, "_spitze", to_local(platz + Vector3.UP * (hoehe + 1.8)), 1.6).set_trans(Tween.TRANS_SINE)
+	ablauf.tween_property(self, "_seil", 1.8, 0.9).set_trans(Tween.TRANS_SINE)
+	ablauf.tween_callback(func() -> void:
+		reparatur.bergen(nummer, platz, richtung)
+		last_wiederherstellen())
+	ablauf.tween_property(self, "_spitze", KRAN_RUHE, 0.9).set_trans(Tween.TRANS_SINE)
+	ablauf.parallel().tween_property(self, "_seil", 0.35, 0.6)
+	ablauf.tween_callback(func() -> void: kran_laeuft = false)
+
+
+## Ein freier Platz neben oder hinter dem Fahrzeug, an den der Kran heranreicht. null, wenn rundherum alles voll ist.
+func _abladestelle(nummer: int) -> Variant:
+	var masse := Schiffsteile.masse(nummer) + Vector3(0.4, 0.0, 0.4)
+	var neben := 1.4 + masse.x / 2.0
+	for stelle: Vector3 in [Vector3(neben, 0, 0.8), Vector3(-neben, 0, 0.8), Vector3(neben, 0, -1.6), Vector3(-neben, 0, -1.6), Vector3(0, 0, 4.4)]:
+		var ort := gelaende.auf_boden(global_transform * stelle)
+		if reparatur.ist_frei(ort, masse, global_rotation.y, [get_rid()]):
+			return ort
+	return null
+
+
+func _an_den_haken(nummer: int) -> void:
+	if _last:
+		_last.queue_free()
+	_last = _bild_der_last(nummer)
+	haken.add_child(_last)
+	_last.position = Vector3.DOWN * Schiffsteile.hoehe(nummer)
+	_am_haken = true
+	Klang.spielen("teil")
 
 
 func _bild_der_last(nummer: int) -> Node3D:
@@ -250,8 +297,9 @@ func _fahren(delta: float) -> void:
 		_tempo = 0.0
 	var rate := bremse if absf(ziel) < absf(_tempo) or ziel * _tempo < 0.0 else beschleunigung
 	_tempo = move_toward(_tempo, ziel, rate * delta)
-	_gier -= eingabe.x * lenkung * clampf(_tempo / 4.0, -1.0, 1.0) * delta
-	_radwinkel += _tempo * delta / RADRADIUS
+	_einschlag = move_toward(_einschlag, eingabe.x, EINSCHLAGTEMPO * delta)
+	_gier -= _einschlag * lenkung * clampf(_tempo / KURVENTEMPO, -1.0, 1.0) * delta
+	_raeder_stellen(_tempo * delta)
 
 	if absf(_tempo) < 0.01:
 		velocity = Vector3.ZERO
@@ -275,6 +323,18 @@ func _fahren(delta: float) -> void:
 	global_position = Vector3(flach.x, global_position.y, flach.y)
 
 
+## Jedes Rad zeigt dorthin, wohin es sich in der Kurve wirklich bewegt. Die mittleren bleiben dabei gerade.
+## Das Rad innen hat den kürzeren Weg, es schlägt weiter ein und dreht sich langsamer. weg ist die Strecke der Fahrzeugmitte.
+func _raeder_stellen(weg: float) -> void:
+	# Eins geteilt durch den Abstand zum Mittelpunkt der Kurve, links ist positiv.
+	var kruemmung := -_einschlag * lenkung / maxf(absf(_tempo), KURVENTEMPO)
+	for achse: Node3D in raeder.get_children():
+		var richtung := Vector2(1.0 + kruemmung * achse.position.x, -kruemmung * achse.position.z)
+		achse.rotation.y = richtung.angle()
+		var rad: Node3D = achse.get_node("Rad")
+		rad.rotation.x = wrapf(rad.rotation.x - weg * richtung.length() / RADRADIUS, -PI, PI)
+
+
 func _wieder_beachten(baum: Node) -> void:
 	if is_instance_valid(baum):
 		remove_collision_exception_with(baum)
@@ -294,8 +354,6 @@ func _an_boden_anlegen(anteil: float) -> void:
 	# Die Drehung gilt sofort, nur das Neigen läuft weich.
 	global_basis = global_basis.orthonormalized().slerp(ziel, maxf(anteil, 0.35))
 	global_position.y = lerpf(global_position.y, mitte, anteil)
-	for rad: Node3D in raeder.get_children():
-		rad.rotation.x = -_radwinkel
 
 
 func _kran_stellen() -> void:

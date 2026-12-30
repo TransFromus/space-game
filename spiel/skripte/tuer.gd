@@ -22,7 +22,7 @@ func benutzen(wer: Spieler) -> void:
 		offen = 0.0
 	else:
 		offen = WEIT if to_local(wer.global_position).z > 0.0 else -WEIT
-	Klang.spielen("tuer", 1.0 if offen != 0.0 else 0.85)
+	Klang.spielen("tuer_auf" if offen != 0.0 else "tuer_zu", 0.95)
 	# Solange sie schwingt, stößt man nicht an ihr an. So klemmt sie niemanden ein.
 	form.disabled = true
 	if _bewegung:

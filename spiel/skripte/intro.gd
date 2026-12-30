@@ -41,6 +41,7 @@ func _ready() -> void:
 	farbe.shader = preload("res://shader/planet.gdshader")
 	$Planet.mesh = Planeten.kugel(100.0, farbe)
 	$Bild/Hinweis.text = Tasten.einsetzen("{springen}: überspringen")
+	Innenraum.aussperren(warnlicht)
 	_triebwerk = Klang.dauerton("triebwerk")
 	_triebwerk.volume_linear = 0.35
 	add_child(_triebwerk)
@@ -142,7 +143,10 @@ func _alarm_geben(delta: float) -> void:
 	if zeit >= _naechster_alarm:
 		_naechster_alarm += 0.9
 		Klang.spielen("alarm", 0.8)
-	warnlicht.light_energy = 5.0 * maxf(1.0 - fmod(zeit - FEHLFUNKTION, 0.9) / 0.6, 0.0)
+	# Draußen blinkt das Warnlicht am Rumpf, drinnen werden im selben Takt alle Lampen rot.
+	var blinken := maxf(1.0 - fmod(zeit - FEHLFUNKTION, 0.9) / 0.6, 0.0)
+	warnlicht.light_energy = 5.0 * blinken
+	schiff.raum.lichter.alarm = blinken
 	_triebwerk.pitch_scale = lerpf(1.0, 0.55, smoothstep(FEHLFUNKTION, FEHLFUNKTION + 2.0, zeit)) \
 			+ smoothstep(EINTRITT, AUFPRALL, zeit) * 0.8
 	_triebwerk.volume_linear = 0.35 + 0.65 * smoothstep(EINTRITT, AUFPRALL, zeit)

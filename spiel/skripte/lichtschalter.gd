@@ -1,17 +1,28 @@
 class_name Lichtschalter
 extends StaticBody3D
 ## Ein Lichtschalter an der Wand. Die Wippe kippt sichtbar um. raumlicht.gd stellt ihn auf.
+## Mit kasten gehört er zu einer kleinen Lampe: Dann hat er keine Wippe, man schaltet die Lampe selbst.
 
 const KIPPWINKEL := deg_to_rad(14.0)
 const GROESSE := Vector3(0.16, 0.22, 0.06)
 
-var nummer: Raumlicht.Raum
+var nummer: Raumlicht.Kreis
 var lichter: Raumlicht
+## Die Größe der kleinen Lampe, die man ansieht.
+var kasten := Vector3.ZERO
 
 var _wippe := MeshInstance3D.new()
 
 
 func _ready() -> void:
+	var form := CollisionShape3D.new()
+	form.shape = BoxShape3D.new()
+	add_child(form)
+	if kasten != Vector3.ZERO:
+		(form.shape as BoxShape3D).size = kasten
+		return
+	(form.shape as BoxShape3D).size = GROESSE
+	form.position.z = -0.02
 	var platte := MeshInstance3D.new()
 	platte.mesh = Modelle.netz("lichtschalter")
 	_wippe.mesh = Modelle.netz("lichtwippe")
@@ -19,11 +30,6 @@ func _ready() -> void:
 	for bild: MeshInstance3D in [platte, _wippe]:
 		bild.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(bild)
-	var form := CollisionShape3D.new()
-	form.shape = BoxShape3D.new()
-	(form.shape as BoxShape3D).size = GROESSE
-	form.position.z = -0.02
-	add_child(form)
 	lichter.geschaltet.connect(_stellen)
 	_stellen()
 
@@ -38,4 +44,4 @@ func hinweis_text(_figur: Node3D) -> String:
 
 func benutzen(_figur: Node3D) -> void:
 	Klang.spielen("klick", 0.9)
-	lichter.schalten(nummer, not lichter.ist_an(nummer))
+	lichter.umschalten(nummer)

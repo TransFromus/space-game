@@ -22,7 +22,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 shape = SubResource("form")
 
 [node name="Brummen" type="AudioStreamPlayer3D" parent="."]
-bus = &"Effekte"
+bus = &"Aussen"
 stream = ExtResource("3")
 volume_db = -3.0
 unit_size = 3.0

@@ -1,8 +1,8 @@
 class_name Begleiter
 extends Node3D
 ## Der Begleiter ist normalerweise nicht zu sehen, man hört ihn nur ab und zu.
-## Mit Tab hebt der Spieler die linke Hand, und der Begleiter erscheint darüber. Er sagt, was als Nächstes hilft,
-## und zeigt auf Wunsch den Weg zum Raumschiff. Noch einmal Tab schickt ihn weg.
+## Mit Tab hebt der Spieler die linke Hand, und der Begleiter erscheint darüber. Er sagt, was als Nächstes hilft.
+## Noch einmal Tab schickt ihn weg.
 ## Nur man selbst sieht und hört ihn: Er liegt mit der Hand auf einer eigenen Bildebene, und die Kamera eines
 ## Mitspielers lässt diese Ebene weg (siehe verbergen_vor). Noch gibt es keinen Mehrspielermodus.
 
@@ -14,7 +14,7 @@ extends Node3D
 @export var geduld: float = 180.0
 ## So klein ist er, wenn er über der Hand schwebt.
 const GROESSE_AUF_DER_HAND := 0.5
-## Bildebene 11: Hier liegt alles, was nur der eigene Spieler sehen darf.
+## Bildebene 11: Hier liegt alles, was nur der eigene Spieler sehen darf. Im Schiff sind es die Ebenen 15 und 17 (innenraum.gd).
 const EIGENE_EBENE := 1 << 10
 
 ## Diese Ereignisse sind so wichtig, dass sie einen anderen Spruch unterbrechen dürfen.
@@ -62,7 +62,8 @@ func _ready() -> void:
 
 ## Für den Mehrspielermodus: Die Kamera eines Mitspielers zeigt weder den Begleiter noch die gehobene Hand.
 static func verbergen_vor(kamera: Camera3D) -> void:
-	kamera.cull_mask &= ~EIGENE_EBENE
+	for ebene: int in [EIGENE_EBENE] + Innenraum.EBENE_DRINNEN[EIGENE_EBENE]:
+		kamera.cull_mask &= ~ebene
 
 
 func _process(delta: float) -> void:
@@ -138,9 +139,16 @@ func reagieren(ereignis: String) -> void:
 	if not erlebt.has(ereignis):
 		erlebt.append(ereignis)
 	var auswahl: Array = Sprueche.geist().SITUATIONEN[ereignis].duplicate()
+	if not _kuppel_da():
+		auswahl = auswahl.filter(func(satz: String) -> bool: return not satz.contains("Kuppel"))
 	if auswahl.size() > 1:
 		auswahl.erase(_letzter_spruch)
 	sagen(auswahl.pick_random())
+
+
+## Steht irgendwo ein Kraftfeld mit Strom? Von der blauen Kuppel redet er nur, wenn es eine gibt.
+func _kuppel_da() -> bool:
+	return get_tree().get_nodes_in_group("luftzonen").any(func(zone: Luftzone) -> bool: return zone.visible)
 
 
 ## Zeigt einen Spruch an und spricht ihn, wenn es eine Aufnahme davon gibt.

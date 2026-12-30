@@ -8,6 +8,8 @@ extends Node3D
 ##   3. Ihre Plätze zieht der Zufall aus allen Hängen, die steil und dick genug sind und die man zu Fuß erreicht.
 ##      Zwischen zwei Höhlen liegen mindestens ABSTAND Meter.
 ##   4. An jeder Erzstelle wächst Eisen oder Kohle, von beidem gleich viel. Welche Stelle was bekommt, ist Zufall.
+##
+## Wer den Eingang einer Höhle aus der Nähe sieht, hat sie entdeckt. Ab dann steht sie auf der Karte (kartenfenster.gd).
 
 ## Alles in einer Höhle liegt auf Bildebene 13. Sonne und Fülllicht lassen diese Ebene weg (umgebung.gd).
 const EBENE := 1 << 12
@@ -21,7 +23,8 @@ const AUFFUELLEN := 1.5
 const HUEGEL := 30.0
 
 ## Für jede Höhle: form (siehe hoehlenplan.gd), ort (x und z), richtung (Platz in RICHTUNGEN), hoehe (der Schwelle)
-## und erze (was an jeder Erzstelle wächst). Gilt für das laufende Spiel und wird gespeichert.
+## erze (was an jeder Erzstelle wächst) und entdeckt (0, solange man sie nicht kennt, sonst als wievielte man sie gefunden hat).
+## Gilt für das laufende Spiel und wird gespeichert.
 static var lage: Array[Dictionary] = []
 
 ## Die Höhle, in der die Kamera gerade ist, oder null.
@@ -50,6 +53,7 @@ static func auslosen(boden: Gelaende) -> void:
 				continue
 			platz.form = versuch
 			platz.erze = _erze_auslosen(Hoehlenplan.LISTE[versuch].stellen.size())
+			platz.entdeckt = 0
 			lage.append(platz)
 			break
 
@@ -119,7 +123,7 @@ static func lage_laden(daten: Array) -> void:
 	for eintrag: Dictionary in daten:
 		lage.append({
 			"form": eintrag.form, "ort": Vector2i(int(eintrag.ort[0]), int(eintrag.ort[1])), "richtung": int(eintrag.richtung),
-			"hoehe": eintrag.hoehe, "erze": eintrag.erze,
+			"hoehe": eintrag.hoehe, "erze": eintrag.erze, "entdeckt": int(eintrag.get("entdeckt", 0)),
 		})
 
 
@@ -171,9 +175,42 @@ static func darunter(ort: Vector2) -> bool:
 	return false
 
 
+## So heißt eine entdeckte Höhle auf der Karte.
+static func name_von(eintrag: Dictionary) -> String:
+	return "Höhle %d" % eintrag.entdeckt
+
+
+## Wo die Höhle steht und wohin sie zeigt: Der Nullpunkt ist die Mitte der Schwelle, nach -Z geht es in den Berg.
+static func platz(eintrag: Dictionary) -> Transform3D:
+	var tief := Vector3(RICHTUNGEN[eintrag.richtung].x, 0, RICHTUNGEN[eintrag.richtung].y)
+	return Transform3D(Basis(tief.cross(Vector3.UP), Vector3.UP, -tief), Vector3(eintrag.ort.x, eintrag.hoehe, eintrag.ort.y))
+
+
+## Der Platz vor dem Eingang, dort steht ihr Wegpunkt.
+static func vorplatz(eintrag: Dictionary) -> Vector3:
+	return platz(eintrag) * Vector3(0, 0, 2.5)
+
+
+## Diese Höhle bekommt die nächste Nummer und steht ab jetzt auf der Karte.
+static func entdecken(eintrag: Dictionary) -> void:
+	eintrag.entdeckt = 1 + lage.reduce(func(bisher: int, andere: Dictionary) -> int: return maxi(bisher, andere.entdeckt), 0)
+
+
 func _enter_tree() -> void:
 	for eintrag in lage:
 		add_child(Hoehle.new(eintrag))
+
+
+## Viermal in der Sekunde genügt, so schnell ist niemand an einem Eingang vorbei.
+func _physics_process(_delta: float) -> void:
+	if Engine.get_physics_frames() % 15 != 0 or spieler.tot:
+		return
+	for hoehle: Hoehle in get_children():
+		if hoehle.eintrag.entdeckt == 0 and (hoehle == aktuelle or hoehle.zu_sehen(spieler)):
+			entdecken(hoehle.eintrag)
+			Klang.spielen("scan")
+			spieler.anzeige.melden("Höhle entdeckt. Sie steht jetzt auf der Karte ({karte})")
+			return
 
 
 ## Die Höhle an diesem Ort, oder null, wenn er draußen liegt.

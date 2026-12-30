@@ -139,3 +139,28 @@ Fehlt eine Aufnahme, bleibt der Begleiter still, und nur sein Text steht da. Er 
 | Geräusch `klaenge/kabel.ogg` | Stecker rastet ein | OGG, mono | kurzes Klicken | das Geräusch vom Schiffsteil, höher abgespielt |
 | Texte für `geist_b` | Alle Zeilen sind ein Vorschlag von Claude | Text | – | der Vorschlag |
 | Muster für Anzug und Hose | Spätere Auswahl am Kleiderschrank. Der Platz dafür ist in `spiel/skripte/kleidung.gd` unter `MUSTER` vorbereitet | PNG, 512 × 512, kachelbar, eine Farbe auf durchsichtig | flächig, keine Verläufe | nur „einfarbig“, im Fenster nicht zu sehen |
+
+## 10. Seit Nachtrag 9 (Schiff innen, Rover, Boden)
+Für Nachtrag 9 fehlt nichts: Alle Modelle, Farben und Geräusche sind mit eigenen Skripten gemacht, ohne kostenpflichtige Werkzeuge. Die neuen Geräusche rechnet `werkzeuge/geraeusche.py` aus. Wer sie später gegen Aufnahmen tauschen will, legt die neue Datei unter demselben Namen nach `spiel/klaenge/`.
+
+| Name | Zweck | Format | Stilhinweis | Bis dahin |
+| --- | --- | --- | --- | --- |
+| Geräusch `klaenge/tuer_auf.ogg` | Eine Tür im Schiff geht auf | OGG, mono, etwa 0,9 Sekunden | leises Pusten, dann ein Gleiten, das höher wird | selbst ausgerechnet, kann so bleiben |
+| Geräusch `klaenge/tuer_zu.ogg` | Eine Tür im Schiff geht zu | OGG, mono, etwa 1 Sekunde | Gleiten, das tiefer wird, am Ende ein dumpfer Klack | selbst ausgerechnet, kann so bleiben |
+| Geräusch `klaenge/gurt_zu.ogg` | Anschnallen | OGG, mono, etwa 0,6 Sekunden | Band läuft aus, Schloss rastet ein | selbst ausgerechnet, kann so bleiben |
+| Geräusch `klaenge/gurt_auf.ogg` | Abschnallen | OGG, mono, etwa 0,6 Sekunden | Knopf klackt, Band läuft zurück | selbst ausgerechnet, kann so bleiben |
+| Geräusch `klaenge/druck_sinkt.ogg` | Die Schleuse lässt Luft ab | OGG, mono, 4 Sekunden | Zischen, das tiefer und leiser wird | selbst ausgerechnet, kann so bleiben |
+| Geräusch `klaenge/druck_steigt.ogg` | Die Schleuse füllt sich mit Luft | OGG, mono, 4 Sekunden | Zischen, das höher wird und ausklingt | selbst ausgerechnet, kann so bleiben |
+
+## 11. Seit Nachtrag 10 (Karte, Insel)
+Für Nachtrag 10 fehlt nichts: Die drei Symbole der Karte (`karte_absturz`, `karte_raumschiff`, `karte_hoehle` in `spiel/icons/`) sind selbst gezeichnet, und die Modelle auf der Karte sind dieselben wie im Spiel.
+
+## 12. Seit Nachtrag 11 (Cockpit, Pilotensitz, Laser)
+Für Nachtrag 11 fehlt nichts. Die zwei Bilder im Laser-Rad (`laser_chrono`, `laser_baum` in `spiel/icons/`) sind selbst gezeichnet. Die Textur der Waffe rechnet `werkzeuge/lasertextur.py` aus, die Töne rechnet `werkzeuge/geraeusche.py` aus. Strahl, Schein und Muster entstehen in den Shadern.
+
+| Name | Zweck | Format | Stilhinweis | Bis dahin |
+| --- | --- | --- | --- | --- |
+| Geräusch `klaenge/cockpit_an.ogg` | Das Cockpit wacht auf | OGG, mono, 4,4 Sekunden, die Pieptöne passen zu den Bildschirmen | tiefes Summen, das ansteigt, dazu kurze Pieptöne | selbst ausgerechnet, kann so bleiben |
+| Geräusch `klaenge/cockpit_aus.ogg` | Das Cockpit geht aus | OGG, mono, etwa 1 Sekunde | Summen, das tiefer wird und ausklingt | selbst ausgerechnet, kann so bleiben |
+| Geräusch `klaenge/sitz_rollt.ogg` | Der Pilotensitz fährt auf der Schiene | OGG, mono, Schleife, etwa 1,5 Sekunden | leises Rollen auf Metall | selbst ausgerechnet, kann so bleiben |
+| Geräusch `klaenge/sitz_rastet.ogg` | Der Sitz rastet ein | OGG, mono, etwa 0,3 Sekunden | kurzer, dumpfer Klack | selbst ausgerechnet, kann so bleiben |

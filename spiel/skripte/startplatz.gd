@@ -55,4 +55,5 @@ func _aufstellen(eintrag: Dictionary) -> void:
 		licht.omni_range = 3.5
 		licht.distance_fade_enabled = true
 		licht.distance_fade_begin = 30.0
+		Innenraum.aussperren(licht)
 		ding.add_child(licht)

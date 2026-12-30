@@ -19,7 +19,7 @@ func _ready() -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.pressed or event.echo or event.physical_keycode != TASTE or spieler.tot:
 		return
-	if spieler.sitz:
+	if spieler.sitz is Cockpit:
 		reparatur.zustand.fill("eingebaut")
 		reparatur.geaendert.emit()
 		spieler.anzeige.melden("Zum Testen: Alle Schiffsteile sind eingebaut")

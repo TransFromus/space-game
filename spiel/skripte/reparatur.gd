@@ -1,7 +1,7 @@
 class_name Reparatur
 extends Node
 ## Weiß von jedem Schiffsteil, wo es gerade ist:
-## verloren, getragen (in den Händen), geladen (am Fahrzeug), geborgen (beim Schiff) oder eingebaut.
+## verloren, getragen (in den Händen), geladen (am Fahrzeug), geborgen (liegt beim Schiff) oder eingebaut.
 
 signal geaendert
 
@@ -51,27 +51,23 @@ func aufladen(nummer: int) -> void:
 	_setzen(nummer, "geladen", "teil_geladen")
 
 
-## Legt das getragene Teil ab. Nah am Raumschiff kommt es zu den geborgenen, sonst liegt es dort, wo man gerade steht.
+## Legt das getragene Teil vor die Füße. In der Ablegezone rund um das Raumschiff gehört es danach zu den geborgenen.
 func ablegen() -> void:
 	var nummer := getragen()
 	if nummer < 0:
 		return
-	if am_schiff():
-		_bergen(nummer)
-		return
 	var platz: Variant = _freie_stelle()
-	if platz == null:
-		return
-	for teil: Schiffsteil in get_tree().get_nodes_in_group("schiffsteile"):
-		if teil.nummer == nummer:
-			teil.hinlegen(platz)
-	_setzen(nummer, "verloren", "teil_abgelegt")
-	Klang.spielen("teil_ab")
+	if am_schiff():
+		bergen(nummer, platz, spieler.global_rotation.y)
+	elif platz != null:
+		_hinlegen(nummer, platz, spieler.global_rotation.y)
+		_setzen(nummer, "verloren", "teil_abgelegt")
+		Klang.spielen("teil_ab")
 
 
-## Ist der Spieler so nah am Raumschiff, dass ein Teil dort bleiben kann?
+## Ist der Spieler in der Ablegezone, in der ein Teil beim Raumschiff bleiben kann?
 func am_schiff() -> bool:
-	return Raumschiff.im_weg(Vector2(spieler.global_position.x, spieler.global_position.z), 4.0)
+	return Raumschiff.in_ablegezone(Vector2(spieler.global_position.x, spieler.global_position.z))
 
 
 ## Geht hier das Ablegen? Im tiefen Wasser und zwischen Wänden nicht.
@@ -79,33 +75,56 @@ func kann_ablegen() -> bool:
 	return am_schiff() or _freie_stelle() != null
 
 
-## Eine Stelle auf dem Boden vor dem Spieler, oder daneben, wenn vorn etwas steht. null, wenn nirgends Platz ist.
-func _freie_stelle() -> Variant:
+## Das Teil liegt ab jetzt beim Raumschiff und wartet auf den Einbau. Ist platz null, weil dort alles voll ist oder man im Schiff
+## steht, kommt es auf die nächste freie Stelle neben dem Schiff.
+func bergen(nummer: int, platz: Variant, richtung: float) -> void:
+	_hinlegen(nummer, platz if platz != null else _stelle_neben_dem_schiff(nummer), richtung)
+	_setzen(nummer, "geborgen", "teil_geborgen")
+	Klang.spielen("teil_ab")
+
+
+func _hinlegen(nummer: int, platz: Variant, richtung: float) -> void:
+	for teil: Schiffsteil in get_tree().get_nodes_in_group("schiffsteile"):
+		if teil.nummer == nummer and platz != null:
+			teil.hinlegen(platz, richtung)
+
+
+## Passt hier etwas mit diesen Maßen auf den Boden, ohne anzustoßen? Der Boden selbst zählt nicht, und ohne sind Körper,
+## die auch nicht zählen.
+func ist_frei(ort: Vector3, masse: Vector3, richtung: float, ohne: Array[RID]) -> bool:
+	if ort.y < Gelaende.WASSER - 0.5:
+		return false
 	var form := BoxShape3D.new()
-	form.size = Vector3(1.3, 1.2, 1.3)
+	form.size = masse
 	var frage := PhysicsShapeQueryParameters3D.new()
 	frage.shape = form
-	frage.exclude = [spieler.get_rid()]
+	frage.exclude = ohne
+	frage.transform = Transform3D(Basis(Vector3.UP, richtung), ort + Vector3.UP * (0.4 + masse.y / 2.0))
+	var treffer := spieler.get_world_3d().direct_space_state.intersect_shape(frage)
+	return treffer.all(func(eintrag: Dictionary) -> bool: return eintrag.collider.is_in_group("gelaende"))
+
+
+## Eine Stelle auf dem Boden vor dem Spieler, oder daneben, wenn vorn etwas steht. null, wenn nirgends Platz ist.
+func _freie_stelle() -> Variant:
 	for seite: Vector3 in [Vector3(0, 0, -1.6), Vector3(1.6, 0, 0), Vector3(-1.6, 0, 0), Vector3(0, 0, 1.6)]:
 		var ort := spieler.gelaende.auf_boden(spieler.global_transform * seite)
-		if ort.y < Gelaende.WASSER - 0.5 or absf(ort.y - spieler.global_position.y) > 1.5:
-			continue
-		frage.transform = Transform3D(Basis.IDENTITY, ort + Vector3.UP * 1.0)
-		var treffer := spieler.get_world_3d().direct_space_state.intersect_shape(frage)
-		if treffer.all(func(eintrag: Dictionary) -> bool: return eintrag.collider.is_in_group("gelaende")):
+		if absf(ort.y - spieler.global_position.y) <= 1.5 and ist_frei(ort, Vector3(1.3, 1.2, 1.3), 0.0, [spieler.get_rid()]):
 			return ort
 	return null
 
 
-## Lädt das Teil vom Fahrzeug beim Raumschiff ab.
-func abladen() -> void:
-	if geladen() >= 0:
-		_bergen(geladen())
-
-
-func _bergen(nummer: int) -> void:
-	_setzen(nummer, "geborgen", "teil_geborgen")
-	Klang.spielen("teil_ab")
+## Die nächste freie Stelle links oder rechts neben dem Raumschiff, vom Spieler aus gesehen. null, wenn alles voll ist.
+func _stelle_neben_dem_schiff(nummer: int) -> Variant:
+	var stellen: Array[Vector3] = []
+	for x: float in [9.5, -9.5, 12.5, -12.5]:
+		for reihe in 8:
+			stellen.append(spieler.gelaende.auf_boden(Vector3(x, 0.0, 1.0 - reihe * 2.8)))
+	stellen.sort_custom(func(a: Vector3, b: Vector3) -> bool:
+		return a.distance_squared_to(spieler.global_position) < b.distance_squared_to(spieler.global_position))
+	for ort in stellen:
+		if ist_frei(ort, Schiffsteile.masse(nummer), 0.0, [spieler.get_rid()]):
+			return ort
+	return null
 
 
 ## Das geborgene Teil, das als Nächstes eingebaut wird: das günstigste. -1, wenn keins da ist.
@@ -139,6 +158,18 @@ func laden(neu: Array) -> void:
 		# Was man beim Beenden in den Händen hatte, liegt wieder am Fundort.
 		zustand[i] = "verloren" if neu[i] == "getragen" else neu[i]
 	geaendert.emit()
+	_plaetze_nachholen()
+
+
+## In älteren Spielständen haben geborgene Teile noch keinen Platz beim Raumschiff. Sie bekommen ihn, sobald die Welt steht.
+func _plaetze_nachholen() -> void:
+	for teil: Schiffsteil in get_tree().get_nodes_in_group("schiffsteile"):
+		if zustand[teil.nummer] == "geborgen" and not teil.liegt_bereit():
+			# Jedes Mal kurz warten, damit das nächste Teil sieht, wo das vorige liegt.
+			for i in 3:
+				await get_tree().physics_frame
+			_hinlegen(teil.nummer, _stelle_neben_dem_schiff(teil.nummer), 0.0)
+			geaendert.emit()
 
 
 ## Das Teil liegt wieder an seinem Fundort, zum Beispiel nach dem Tod des Spielers.

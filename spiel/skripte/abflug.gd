@@ -77,7 +77,7 @@ func _process(delta: float) -> void:
 	kamera.global_position = ort
 	# Das Schiff steht etwas über der Bildmitte, so bleibt unten die Insel im Bild.
 	kamera.look_at(mitte + Vector3.DOWN * ort.distance_to(mitte) * 0.14)
-	begleiter.global_position = schiff * Vector3(5.4, 3.6, -1.5)
+	begleiter.global_position = schiff * Vector3(5.4, 3.6, -0.45)
 	begleiter.look_at(kamera.global_position)
 	dunkel.color.a = maxf(1.0 - _zeit / 0.8, smoothstep(SCHWARZ_AB, SCHWARZ_BIS, _zeit))
 	if _zeit >= SCHWARZ_BIS:

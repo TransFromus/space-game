@@ -4,6 +4,9 @@ extends Node3D
 ##
 ## Das Raumschiff bleibt dabei immer am selben Platz stehen. Stattdessen bewegt sich der ganze Weltraum
 ## um das Schiff herum. So kann man drinnen laufen, ohne dass der Boden unter den Füßen wegfliegt.
+##
+## Hier lenkt die Maus das Schiff, einen Knopf kann man vom Sitz aus nicht drücken. Deshalb wacht das Cockpit auf, wenn man sich
+## zum ersten Mal hineinsetzt. Kommt man von einem Planeten, ist es schon an.
 
 ## Planet, von dem man gerade zurückkommt, oder -1.
 static var zurueck_von: int = -1
@@ -13,6 +16,8 @@ const HALTEN_START := 1.2
 const HALTEN_NEU := 2.5
 ## Kürzer gedrückt heißt: aufstehen.
 const KURZ := 0.3
+## So viel vom normalen Tempo stellt der Hebel am Pult ein. Die Taste zum Rennen fliegt immer am schnellsten.
+const TEMPOSTUFEN: Array[float] = [0.5, 1.0, 1.7]
 
 ## Meter pro Sekunde. Mit der Renntaste fliegt man schneller.
 @export var flugtempo: float = 160.0
@@ -60,12 +65,16 @@ var _kugeln: Array[MeshInstance3D] = []
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Musik.zustand = "lobby"
-	pilotenkamera.position = Innenraum.AUGEN_IM_SITZ
+	pilotenkamera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	raum.steuer = self
 	raum.figur = figur
 	raum.begehbar_machen()
 	raum.schleuse.verriegelt = true
-	Innenraum.auf_ebene_legen($Aussenhaut)
+	raum.pult.werte_gefragt.connect(_werte_eintragen)
+	raum.strom.geaendert.connect(_pult_stellen)
+	raum.strom.grund = "Das Cockpit ist aus. Setz dich erst in den Pilotensitz"
+	_pult_stellen()
+	add_child(Innenraum.einfacher_schatten("schatten_rumpf", [$Aussenhaut]))
 	for eintrag in Planeten.LISTE:
 		_kugeln.append(_planet_bauen(eintrag))
 	_triebwerk = Klang.dauerton("triebwerk")
@@ -79,6 +88,7 @@ func _ready() -> void:
 		zurueck_von = -1
 		Klang.computer_meldet("im_weltraum")
 	else:
+		raum.strom.ausschalten(true)
 		Klang.computer_meldet("lobby_willkommen" if Spielstand.stand() == Spielstand.Stand.NEU else "lobby_zurueck")
 	_weltall_stellen()
 
@@ -107,7 +117,7 @@ func _vom_planeten_wegfliegen(eintrag: Dictionary) -> void:
 
 
 func sitz_hinweis() -> String:
-	return "{benutzen}: hinsetzen und fliegen"
+	return "{benutzen}: anschnallen und fliegen"
 
 
 func hinsetzen() -> void:
@@ -120,6 +130,10 @@ func hinsetzen() -> void:
 	figur.blick.hide()
 	pilotenkamera.current = true
 	Klang.spielen("holz_nachlegen", 0.8)
+	raum.pilotengurt.anlegen()
+	raum.pult.lenkt = Bedienpult.Lenkt.PILOT
+	if not raum.strom.wach:
+		raum.strom.starten()
 
 
 func aufstehen() -> void:
@@ -129,16 +143,19 @@ func aufstehen() -> void:
 	anteil_neu = 0.0
 	figur.process_mode = Node.PROCESS_MODE_INHERIT
 	figur.blick.show()
-	figur.position = Innenraum.HINTER_DEM_SITZ
+	figur.position = raum.pilotensitz.dahinter()
 	figur.velocity = Vector3.ZERO
 	figur.reset_physics_interpolation()
 	figur.kamera.current = true
-	Klang.spielen("holz_nachlegen", 0.8)
+	raum.pilotengurt.loesen()
+	raum.pult.lenkt = Bedienpult.Lenkt.NIEMAND
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		if sitzt and not startet:
+			raum.pilotensitz.rad(event)
 	elif event is InputEventMouseMotion and sitzt and not startet and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var weg: Vector2 = event.screen_relative * 0.0016 * Einstellungen.maus
 		# Das Ziel darf der Nase nur ein Stück voraus sein, sonst dreht sich das Schiff ewig weiter.
@@ -147,6 +164,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	# Die Kamera sitzt am Pilotensitz fest, und der lässt sich schieben.
+	pilotenkamera.position = raum.pilotensitz.augen()
 	_fliegen(delta)
 	if sitzt and not startet:
 		var vorher := planet
@@ -176,6 +195,8 @@ func _fliegen(delta: float) -> void:
 			ziel *= 0.4
 		elif Input.is_action_pressed("rennen"):
 			ziel *= schub
+		else:
+			ziel *= TEMPOSTUFEN[raum.pult.schub.stufe]
 		_ziel_gier += Input.get_axis("rechts", "links") * drehtempo * delta
 	# Bremsen geht schneller als Beschleunigen.
 	tempo = move_toward(tempo, ziel, beschleunigung * (2.0 if absf(ziel) < absf(tempo) else 1.0) * delta)
@@ -201,6 +222,46 @@ func _weltall_stellen() -> void:
 	umgebung.environment.sky_rotation = weltall.basis.get_euler()
 	umgebung.sonne.basis = weltall.basis * _sonne
 	umgebung.fuelllicht.basis = weltall.basis * _fuelllicht
+
+
+## Auch im Weltraum leuchtet das Pult. Starten und landen kann man mit seinen großen Tasten aber nur auf einem Planeten.
+func _pult_stellen() -> void:
+	var pult := raum.pult
+	if raum.strom.wach:
+		pult.stellen(pult.starten, Bedienpult.Licht.AN, "", "Die Triebwerke laufen")
+	else:
+		pult.stellen(pult.starten, Bedienpult.Licht.FREI, "", "Setz dich in den Pilotensitz, dann wacht das Cockpit auf")
+	pult.stellen(pult.abheben, Bedienpult.Licht.AUS, "", "Gesperrt: Das geht nur auf einem Planeten")
+	pult.stellen(pult.grenze, Bedienpult.Licht.AUS, "", "Gesperrt: Das geht nur auf einem Planeten")
+	pult.stellen(pult.orbit, Bedienpult.Licht.AN, "", "Das Schiff ist schon im Weltraum")
+
+
+func _werte_eintragen() -> void:
+	var pult := raum.pult
+	var werte := pult.werte
+	var naechster := 0
+	werte.planeten.clear()
+	for i in Planeten.LISTE.size():
+		var eintrag := Planeten.LISTE[i]
+		var dort: Vector3 = weltall.transform * eintrag.ort
+		werte.planeten.append([eintrag.name, Vector2(dort.x, dort.z), eintrag.radius, eintrag.farben.get("land_tief", Farben.MOOS)])
+		if abstand(i) < abstand(naechster):
+			naechster = i
+	werte.titel = "Landeanflug" if startet else "In Reichweite" if planet >= 0 else "Im Weltraum"
+	werte.text = "%s, %d km" % [Planeten.LISTE[naechster].name, maxi(roundi(abstand(naechster)), 0)]
+	werte.tempo = absf(tempo)
+	werte.haupt = 0.1 + 0.9 * minf(absf(tempo) / (flugtempo * schub), 1.0)
+	werte.duesen = 0.25 + 0.5 * minf(absf(_ziel_gier - gier) + absf(_ziel_neigung - neigung), 1.0)
+	werte.lage = Vector3(neigung, gier, 0.0)
+	var licht := raum.lichter.ist_an(Raumlicht.Kreis.BRUECKE)
+	werte.systeme = [
+		["Schiffsteile", "alle da", Farben.MOOS],
+		["Triebwerk", "läuft", Farben.MOOS],
+		["Luft", "gut", Farben.MOOS],
+		["Licht", "an" if licht else "aus", Farben.MOOS if licht else Farben.TINTE],
+		["Scheinwerfer", pult.scheinwerfer.stufen[pult.scheinwerfer.stufe], Farben.MOOS if pult.scheinwerfer.stufe else Farben.TINTE],
+		["Tempo", pult.schub.stufen[pult.schub.stufe], Farben.LUFT],
+	]
 
 
 func abstand(nummer: int) -> float:

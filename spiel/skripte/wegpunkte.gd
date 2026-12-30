@@ -54,11 +54,12 @@ func _ready() -> void:
 	_zeigen()
 
 
-## Setzt einen neuen Wegpunkt und wählt ihn gleich aus. Gibt false zurück, wenn schon zu viele da sind.
-func setzen(ort: Vector3) -> bool:
+## Setzt einen neuen Wegpunkt und wählt ihn gleich aus. Ohne Namen heißt er nach der nächsten freien Zahl.
+## Gibt false zurück, wenn schon zu viele da sind.
+func setzen(ort: Vector3, name_: String = "") -> bool:
 	if liste.size() >= HOECHSTENS:
 		return false
-	liste.append({"name": _freier_name(), "ort": ort})
+	liste.append({"name": _freier_name() if name_.is_empty() else name_, "ort": ort})
 	gewaehlt = liste.size() - 1
 	_zeigen()
 	return true
@@ -93,6 +94,11 @@ func entfernen(nummer: int) -> void:
 func waehlen(nummer: int) -> void:
 	gewaehlt = -1 if nummer == gewaehlt else nummer
 	_zeigen()
+
+
+## Die Nummer des Wegpunkts genau an diesem Ort, sonst -1.
+func bei(ort: Vector3) -> int:
+	return liste.find_custom(func(punkt: Dictionary) -> bool: return punkt.ort.distance_to(ort) < 1.0)
 
 
 ## Der ausgewählte Wegpunkt oder ein leeres Dictionary.
