@@ -5,6 +5,7 @@ extends CharacterBody3D
 ##
 ## Das Fahrzeug fährt nicht mit echter Reifenphysik: Es bewegt sich waagerecht, und die Höhe und Neigung
 ## kommen aus dem Gelände unter den vier Rädern. So kann es nie umkippen oder stecken bleiben.
+## Die Räder zeigen trotzdem genau, wohin es fährt: Beim Lenken schlagen die vorderen in die Kurve ein und die hinteren dagegen.
 
 @export var hoechsttempo: float = 11.0
 @export var beschleunigung: float = 6.0
@@ -20,9 +21,13 @@ const ABLADE_REICHWEITE := 14.0
 const TIEFSTES_WASSER := -1.9
 const RADSTAND := Vector2(0.85, 1.5)
 const RADRADIUS := 0.46
+## So schnell schlagen die Räder ein: volle Einschläge pro Sekunde.
+const EINSCHLAGTEMPO := 4.5
+## Unter diesem Tempo in m/s wird die Kurve nicht mehr enger.
+const KURVENTEMPO := 4.0
 ## Ruhelage der Kranspitze und Platz der Ladung, vom Fahrzeug aus.
 const KRAN_RUHE := Vector3(0, 2.75, 1.5)
-const LADEPLATZ := Vector3(0, 1.0, 1.0)
+const LADEPLATZ := Vector3(0, 1.14, 1.0)
 const SCHLEPPPLATZ := Vector3(0, 0, 4.6)
 
 var rezept: Dictionary = {}
@@ -31,7 +36,8 @@ var kran_laeuft: bool = false
 
 var _tempo: float = 0.0
 var _gier: float = 0.0
-var _radwinkel: float = 0.0
+## Wie weit die Räder eingeschlagen sind: -1 ist ganz links, 1 ganz rechts.
+var _einschlag: float = 0.0
 var _blick := Vector2(0.0, -0.28)
 var _spitze := KRAN_RUHE
 var _seil: float = 0.35
@@ -250,8 +256,9 @@ func _fahren(delta: float) -> void:
 		_tempo = 0.0
 	var rate := bremse if absf(ziel) < absf(_tempo) or ziel * _tempo < 0.0 else beschleunigung
 	_tempo = move_toward(_tempo, ziel, rate * delta)
-	_gier -= eingabe.x * lenkung * clampf(_tempo / 4.0, -1.0, 1.0) * delta
-	_radwinkel += _tempo * delta / RADRADIUS
+	_einschlag = move_toward(_einschlag, eingabe.x, EINSCHLAGTEMPO * delta)
+	_gier -= _einschlag * lenkung * clampf(_tempo / KURVENTEMPO, -1.0, 1.0) * delta
+	_raeder_stellen(_tempo * delta)
 
 	if absf(_tempo) < 0.01:
 		velocity = Vector3.ZERO
@@ -275,6 +282,18 @@ func _fahren(delta: float) -> void:
 	global_position = Vector3(flach.x, global_position.y, flach.y)
 
 
+## Jedes Rad zeigt dorthin, wohin es sich in der Kurve wirklich bewegt. Die mittleren bleiben dabei gerade.
+## Das Rad innen hat den kürzeren Weg, es schlägt weiter ein und dreht sich langsamer. weg ist die Strecke der Fahrzeugmitte.
+func _raeder_stellen(weg: float) -> void:
+	# Eins geteilt durch den Abstand zum Mittelpunkt der Kurve, links ist positiv.
+	var kruemmung := -_einschlag * lenkung / maxf(absf(_tempo), KURVENTEMPO)
+	for achse: Node3D in raeder.get_children():
+		var richtung := Vector2(1.0 + kruemmung * achse.position.x, -kruemmung * achse.position.z)
+		achse.rotation.y = richtung.angle()
+		var rad: Node3D = achse.get_node("Rad")
+		rad.rotation.x = wrapf(rad.rotation.x - weg * richtung.length() / RADRADIUS, -PI, PI)
+
+
 func _wieder_beachten(baum: Node) -> void:
 	if is_instance_valid(baum):
 		remove_collision_exception_with(baum)
@@ -294,8 +313,6 @@ func _an_boden_anlegen(anteil: float) -> void:
 	# Die Drehung gilt sofort, nur das Neigen läuft weich.
 	global_basis = global_basis.orthonormalized().slerp(ziel, maxf(anteil, 0.35))
 	global_position.y = lerpf(global_position.y, mitte, anteil)
-	for rad: Node3D in raeder.get_children():
-		rad.rotation.x = -_radwinkel
 
 
 func _kran_stellen() -> void:

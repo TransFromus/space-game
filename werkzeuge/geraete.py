@@ -818,19 +818,26 @@ def kapselring(z, breit, hoch, mitte):
     return [(x * breit, mitte + y * hoch, z) for x, y in form]
 
 
+# Wo die lenkbaren Räder vom Rover sitzen, von seiner Mitte zur Seite und nach vorn oder hinten, und wie hoch die Plattform liegt.
+# Dieselben Plätze stehen in spiel/szenen/fahrzeug.tscn.
+RADMITTE, PLATTFORM = (0.88, 1.5), 0.98
+
+
 def fahrzeug():
     """Ein Rover für fremde Planeten: vorn (-z) eine Glaskanzel, dahinter der Kranarm, hinten die Plattform für die Last.
     Sechs einzeln aufgehängte Räder, Strom kommt aus dem Reaktor am Heck."""
     r = Raum()
-    # Rückgrat und Achsen. Jedes Rad sitzt an einem eigenen Arm mit Motor.
+    # Rückgrat und Achsen. Die mittleren Räder sitzen fest an einem Arm mit Motor.
     r.kasten((-0.34, 0.34), (0.6, 0.84), (-1.9, 2.2), TINTE, 0.06)
     for s in (-1, 1):
         r.zylinder((s * 0.34 - (0.2 if s < 0 else 0), 0.7, -0.75), 0.13, 0.2, SIGNAL, 10, 0.02, achse="x")
-        for z in (-1.5, 0.0, 1.45):
-            r.zylinder((s * 0.5 - (0.2 if s < 0 else 0), 0.46, z), 0.12, 0.2, TINTE_RAND, 10, 0.02, achse="x")
-            r.rohr([(s * 0.3, 0.72, z + (0.28 if z < 1 else -0.28)), (s * 0.55, 0.66, z + (0.14 if z < 1 else -0.14)), (s * 0.6, 0.47, z)], 0.05, STAHL, 6, None)
-        r.rohr([(s * 0.52, 0.7, -0.75), (s * 0.6, 0.52, -1.4)], 0.035, TINTE_HELL, 6, None)
+        r.zylinder((s * 0.5 - (0.2 if s < 0 else 0), 0.46, 0), 0.12, 0.2, TINTE_RAND, 10, 0.02, achse="x")
+        r.rohr([(s * 0.3, 0.72, 0.28), (s * 0.55, 0.66, 0.14), (s * 0.6, 0.47, 0)], 0.05, STAHL, 6, None)
         r.rohr([(s * 0.52, 0.7, -0.75), (s * 0.6, 0.52, -0.1)], 0.035, TINTE_HELL, 6, None)
+        # Die vorderen hängen an einem Lenkmotor unter der Kanzel, die hinteren unter der Plattform (fahrzeug_lenkung).
+        r.zylinder((s * RADMITTE[0], 0.99, -RADMITTE[1]), 0.1, 0.26, SIGNAL, 10, 0.015)
+        r.rohr([(s * 0.52, 0.7, -0.75), (s * 0.72, 0.99, -1.28), (s * 0.86, 1.04, -1.44)], 0.035, TINTE_HELL, 6, None)
+        r.zylinder((s * RADMITTE[0], PLATTFORM - 0.018, RADMITTE[1]), 0.1, 0.04, SIGNAL, 10, 0.008)
     # Die Kanzel: unten weißer Rumpf, oben Scheiben mit hellen Rahmen
     nase, bug, schulter, heck = kapselring(-2.5, 0.42, 0.22, 1.2), kapselring(-2.2, 0.8, 0.42, 1.28), kapselring(-1.5, 1.0, 0.68, 1.56), kapselring(-0.98, 0.98, 0.64, 1.53)
     for vorn, hinten in ((nase, bug), (bug, schulter), (schulter, heck)):
@@ -864,21 +871,27 @@ def fahrzeug():
     for s in (-1, 1):
         r.kasten(sorted((s * 0.3, s * 0.98)), (0.86, 0.92), (-0.965, -0.44), TINTE_RAND, 0.015)
     r.drehkoerper([(0.5, 0.82), (0.5, 0.9), (0.42, 0.975), (0, 0.975)], (0, 0, -0.6), [TINTE_RAND, TINTE_HELL, TINTE_HELL], 10)
-    # Plattform: Metallrost mit leuchtendem Rand und vier Klammern für die Last
-    ecken = [(-0.7, -0.12), (0.7, -0.12), (1.04, 0.2), (1.04, 1.95), (0.76, 2.28), (-0.76, 2.28), (-1.04, 1.95), (-1.04, 0.2)]
-    r.koerper([(x * 0.94, 0.84, 1.08 + (z - 1.08) * 0.95) for x, z in ecken], [(x, 0.93, z) for x, z in ecken], [PAPIER] * 8, 0.4)
-    for x0, x1 in ((-0.98, -0.34), (-0.31, 0.31), (0.34, 0.98)):
-        r.tafel([(x0, 0.945, 0.24), (x1, 0.945, 0.24), (x1, 0.945, 1.9), (x0, 0.945, 1.9)], BLECH, 1, 5, 0.012, 0.03, 0.012, TINTE, zu=(0, 9, 1))
-    r.tafel([(-0.64, 0.945, -0.08), (0.64, 0.945, -0.08), (0.92, 0.945, 0.2), (-0.92, 0.945, 0.2)], TINTE_HELL, 1, 1, 0.01, 0.02, 0.01, None, zu=(0, 9, 1))
-    r.tafel([(-0.94, 0.945, 1.94), (0.94, 0.945, 1.94), (0.7, 0.945, 2.23), (-0.7, 0.945, 2.23)], TINTE_HELL, 1, 1, 0.01, 0.02, 0.01, None, zu=(0, 9, 1))
+    # Plattform: Metallrost mit leuchtendem Rand und vier Klammern für die Last. Sie steht so hoch, dass die Räder darunter lenken können.
+    u = PLATTFORM
+    for z in (0.35, 1.08, 1.85):
+        r.kasten((-0.26, 0.26), (0.82, u + 0.02), (z - 0.07, z + 0.07), TINTE_RAND, 0.02, "y- y+")
     for s in (-1, 1):
-        r.kasten(sorted((s * 1.035, s * 1.062)), (0.915, 0.95), (0.3, 1.86), LUFT, 0.004, "x-" if s > 0 else "x+", leuchten=(1.3, 0))
+        r.rohr([(s * 0.3, 0.76, 0.78), (s * 0.7, u + 0.02, 0.78)], 0.03, STAHL, 6, None)
+    ecken = [(-0.7, -0.12), (0.7, -0.12), (1.04, 0.2), (1.04, 1.95), (0.76, 2.28), (-0.76, 2.28), (-1.04, 1.95), (-1.04, 0.2)]
+    r.koerper([(x * 0.94, u, 1.08 + (z - 1.08) * 0.95) for x, z in ecken], [(x, u + 0.09, z) for x, z in ecken], [PAPIER] * 8, 0.4)
+    o = u + 0.105
+    for x0, x1 in ((-0.98, -0.34), (-0.31, 0.31), (0.34, 0.98)):
+        r.tafel([(x0, o, 0.24), (x1, o, 0.24), (x1, o, 1.9), (x0, o, 1.9)], BLECH, 1, 5, 0.012, 0.03, 0.012, TINTE, zu=(0, 9, 1))
+    r.tafel([(-0.64, o, -0.08), (0.64, o, -0.08), (0.92, o, 0.2), (-0.92, o, 0.2)], TINTE_HELL, 1, 1, 0.01, 0.02, 0.01, None, zu=(0, 9, 1))
+    r.tafel([(-0.94, o, 1.94), (0.94, o, 1.94), (0.7, o, 2.23), (-0.7, o, 2.23)], TINTE_HELL, 1, 1, 0.01, 0.02, 0.01, None, zu=(0, 9, 1))
+    for s in (-1, 1):
+        r.kasten(sorted((s * 1.035, s * 1.062)), (o - 0.03, o + 0.005), (0.3, 1.86), LUFT, 0.004, "x-" if s > 0 else "x+", leuchten=(1.3, 0))
         for z in (0.32, 1.84):
             # Klammer: Fuß, schräger Arm, Polster nach innen
-            r.kasten(sorted((s * 0.9, s * 1.03)), (0.95, 1.04), (z - 0.09, z + 0.09), TINTE_RAND, 0.02)
-            q = lambda b: [(s * 0.95, 1.02, z + b * 0.05), (s * 1.02, 1.02, z + b * 0.05), (s * 1.0, 1.34, z + b * 0.04), (s * 0.93, 1.34, z + b * 0.04)]
+            r.kasten(sorted((s * 0.9, s * 1.03)), (o + 0.005, o + 0.095), (z - 0.09, z + 0.09), TINTE_RAND, 0.02)
+            q = lambda b: [(s * 0.95, o + 0.075, z + b * 0.05), (s * 1.02, o + 0.075, z + b * 0.05), (s * 1.0, o + 0.395, z + b * 0.04), (s * 0.93, o + 0.395, z + b * 0.04)]
             r.koerper(q(-1), q(1), SIGNAL, 0.4)
-            r.kasten(sorted((s * 0.88, s * 0.94)), (1.22, 1.34), (z - 0.06, z + 0.06), GUMMI, 0.012)
+            r.kasten(sorted((s * 0.88, s * 0.94)), (o + 0.275, o + 0.395), (z - 0.06, z + 0.06), GUMMI, 0.012)
     # Heck: der Reaktor mit Kühlrippen, darüber die Rücklichter
     r.zylinder((-0.52, 0.62, 2.3), 0.15, 1.04, TINTE_RAND, 10, 0.03, achse="x")
     for k in range(7):
@@ -886,7 +899,7 @@ def fahrzeug():
         r.zylinder((x - 0.014, 0.62, 2.3), 0.215, 0.028, PAPIER_MATT, 10, 0.006, achse="x")
     for s in (-1, 1):
         r.zylinder((s * 0.52 - (0.0 if s > 0 else 0.03), 0.62, 2.3), 0.09, 0.03, LUFT, 10, 0.006, achse="x", leuchten=(1.8, 0))
-        r.kasten(sorted((s * 0.5, s * 0.68)), (0.87, 0.92), (2.2, 2.262), SIGNAL, 0.004, "z-", leuchten=(1.5, 0))
+        r.kasten(sorted((s * 0.5, s * 0.68)), (PLATTFORM + 0.03, PLATTFORM + 0.08), (2.2, 2.262), SIGNAL, 0.004, "z-", leuchten=(1.5, 0))
     r.kasten((-0.1, 0.1), (0.68, 0.82), (2.2, 2.56), TINTE_RAND, 0.02)
     return r
 
@@ -906,6 +919,22 @@ def fahrzeug_rad():
             a = np.radians(k * 40 + (20 if s < 0 else 0))
             p = lambda radius, w: (s * 0.1, np.cos(a + w) * radius, np.sin(a + w) * radius)
             r.rohr([p(0.12, 0), p(0.25, 0.32 * s), p(0.378, 0.12 * s)], 0.018, PAPIER_MATT, 5, None)
+    return r
+
+
+def fahrzeug_lenkung():
+    """Hält ein lenkbares Rad und dreht sich mit ihm: oben der Zapfen vom Lenkmotor, daran ein Bügel, der innen zum Antrieb hinunterführt.
+
+    Der Nullpunkt ist die Mitte des Rads, innen ist -x."""
+    r = Raum()
+    r.zylinder((0, 0.49, 0), 0.07, 0.07, STAHL, 10, 0.008)
+    # Der Bügel läuft oben schräg, sonst stieße er vorn an die Kanzel.
+    linie = [((0.1, 0.477), (0.1, 0.506)), ((-0.165, 0.477), (-0.172, 0.506)), ((-0.235, 0.37), (-0.275, 0.36)), ((-0.225, -0.1), (-0.275, -0.1))]
+    for a, b in zip(linie[:-1], linie[1:]):
+        form = [a[0], a[1], b[1], b[0]]
+        r.koerper([(x, y, -0.07) for x, y in form], [(x, y, 0.07) for x, y in form], PAPIER, 0.4)
+    r.zylinder((-0.35, 0, 0), 0.115, 0.19, TINTE_RAND, 10, 0.02, achse="x")
+    r.zylinder((-0.365, 0, 0), 0.07, 0.03, SIGNAL, 10, 0.008, achse="x")
     return r
 
 
@@ -1499,7 +1528,7 @@ MODELLE = {
     "reinigungsmaschine": (reinigungsmaschine, 180, 0), "drohnenstation": (drohnenstation, 180, 0), "drohne": (drohne, 0, None),
     "kohleverdichter": (kohleverdichter, 180, 0), "kohleverdichter_stempel": (kohleverdichter_stempel, 180, None),
     "kohleverdichter_kohle": (kohleverdichter_kohle, 180, None), "kohleblock": (kohleblock, 0, 0),
-    "fahrzeug": (fahrzeug, 0, 0), "fahrzeug_rad": (fahrzeug_rad, 0, None),
+    "fahrzeug": (fahrzeug, 0, 0), "fahrzeug_rad": (fahrzeug_rad, 0, None), "fahrzeug_lenkung": (fahrzeug_lenkung, 0, None),
     "kran_sockel": (kran_sockel, 0, 0), "kran_ausleger": (kran_ausleger, 0, None), "kran_haken": (kran_haken, 0, None),
     "holzaxt": (lambda: axt("holz"), 0, None), "steinaxt": (lambda: axt("stein"), 0, None), "eisenaxt": (lambda: axt("eisen"), 0, None),
     "holzspitzhacke": (lambda: spitzhacke("holz"), 0, None), "steinspitzhacke": (lambda: spitzhacke("stein"), 0, None),
