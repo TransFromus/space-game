@@ -5,14 +5,16 @@ extends Sitz
 
 enum Art { SITZ, BANK, HOCKER, BETT }
 
-## Für jede Art: der Anfang vom Namen ihrer Gurtmodelle, wo die Augen sind und der Kasten, den man ansieht, um Platz zu nehmen.
+## Für jede Art: der Anfang vom Namen ihrer Gurtmodelle, wo die Augen sind und die Kästen, die man ansieht, um Platz zu nehmen.
+## Beim Sitz sind es Polster, Lehne und Kopfstütze. Daneben schaut man hindurch, zum Beispiel auf die Tasten dahinter.
 ## Gemessen wird von der Mitte des Platzes am Boden, nach vorn geht es Richtung -z. Beim Bett ist es die Mitte der Matratze,
 ## und der Kopf liegt bei +x. Die Möbel baut werkzeuge/schiff.py.
 const ARTEN: Dictionary[Art, Array] = {
-	Art.SITZ: ["gurt_sitz", Vector3(0.0, 1.5, -0.15), AABB(Vector3(-0.35, 0.36, -0.36), Vector3(0.7, 1.24, 0.86))],
-	Art.BANK: ["gurt_bank", Vector3(0.0, 1.43, -0.08), AABB(Vector3(-0.28, 0.05, -0.29), Vector3(0.56, 0.93, 0.6))],
-	Art.HOCKER: ["gurt_hocker", Vector3(0.0, 1.45, -0.05), AABB(Vector3(-0.21, 0.02, -0.21), Vector3(0.42, 0.52, 0.42))],
-	Art.BETT: ["gurt_bett", Vector3(0.74, 0.47, 0.0), AABB(Vector3(-0.98, -0.02, -0.5), Vector3(1.96, 0.3, 1.0))],
+	Art.SITZ: ["gurt_sitz", Vector3(0.0, 1.5, -0.15), [AABB(Vector3(-0.34, 0.36, -0.34), Vector3(0.68, 0.66, 0.6)), AABB(Vector3(-0.28, 0.45, 0.17), Vector3(0.56, 0.87, 0.3)),
+			AABB(Vector3(-0.17, 1.32, 0.33), Vector3(0.34, 0.24, 0.18))]],
+	Art.BANK: ["gurt_bank", Vector3(0.0, 1.43, -0.08), [AABB(Vector3(-0.28, 0.05, -0.29), Vector3(0.56, 0.93, 0.6))]],
+	Art.HOCKER: ["gurt_hocker", Vector3(0.0, 1.45, -0.05), [AABB(Vector3(-0.21, 0.02, -0.21), Vector3(0.42, 0.52, 0.42))]],
+	Art.BETT: ["gurt_bett", Vector3(0.74, 0.47, 0.0), [AABB(Vector3(-0.98, -0.02, -0.5), Vector3(1.96, 0.3, 1.0))]],
 }
 ## Alle Plätze: Art, Ort im Schiff, Drehung in Grad und wo man nach dem Aufstehen steht. Betten haben dazu ihre Lampe.
 const PLAETZE: Array[Array] = [
@@ -68,8 +70,9 @@ static func alle_aufstellen(raum_: Innenraum) -> void:
 
 
 func _ready() -> void:
-	var kasten: AABB = ARTEN[art][2]
-	var griff := Griff.aus_kaesten([kasten], _einsteigehinweis, hinsetzen)
+	var kaesten: Array[AABB]
+	kaesten.assign(ARTEN[art][2])
+	var griff := Griff.aus_kaesten(kaesten, _einsteigehinweis, hinsetzen)
 	griff.transform = _lage
 	raum.add_child(griff)
 	raum.add_child(gurt)
