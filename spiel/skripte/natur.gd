@@ -1,6 +1,14 @@
 extends Node
 ## Geräusche der Landschaft: Wind, Vögel und Wasser. Wie laut sie sind, hängt vom Ort ab.
 ## In einer Höhle hört man davon nur noch wenig. Dort tropft es, und alles hallt.
+##
+## Im Raumschiff ist es draußen fast still. Alles, was draußen klingt, läuft über den Bus "Aussen", auch Maschinen und Rover.
+## Drinnen macht ein Tiefpass ihn dumpf und sehr leise. Geht die Schleuse nach draußen auf, kommt der Ton wieder herein.
+
+## So laut ist es von draußen hinter geschlossenen Türen, und bis zu dieser Tonhöhe (Hertz) hört man dort noch etwas.
+const LEISE := 0.03
+const DUMPF := 260.0
+const KLAR := 20500.0
 
 var _wind: AudioStreamPlayer
 var _voegel: AudioStreamPlayer
@@ -9,10 +17,15 @@ var _tropfen: AudioStreamPlayer
 ## Der Hall liegt auf dem Bus mit allen Geräuschen und ist draußen ausgeschaltet.
 var _bus: int = AudioServer.get_bus_index("Effekte")
 var _hall: AudioEffectReverb = AudioServer.get_bus_effect(_bus, 0)
+var _aussen: int = AudioServer.get_bus_index("Aussen")
+var _tiefpass: AudioEffectLowPassFilter = AudioServer.get_bus_effect(_aussen, 0)
+## 1 heißt draußen, 0 hinter geschlossenen Türen im Schiff.
+var _offen: float = 1.0
 
 @onready var spieler: Spieler = $"../Spieler"
 @onready var gelaende: Gelaende = $"../Boden"
 @onready var hoehlen: Hoehlen = $"../Hoehlen"
+@onready var raumschiff: Raumschiff = $"../Raumschiff"
 
 
 func _ready() -> void:
@@ -22,14 +35,17 @@ func _ready() -> void:
 	_tropfen = _anlegen("hoehle")
 
 
-## Der Hall soll nicht mit ins Titelbild kommen.
+## Hall und Tiefpass sollen nicht mit ins Titelbild kommen.
 func _exit_tree() -> void:
 	AudioServer.set_bus_effect_enabled(_bus, 0, false)
+	AudioServer.set_bus_effect_enabled(_aussen, 0, false)
+	AudioServer.set_bus_volume_linear(_aussen, 1.0)
 
 
 func _anlegen(ton: String) -> AudioStreamPlayer:
 	var abspieler := Klang.dauerton(ton)
 	abspieler.volume_linear = 0.0
+	abspieler.bus = "Aussen"
 	add_child(abspieler)
 	abspieler.play()
 	return abspieler
@@ -50,6 +66,16 @@ func _process(delta: float) -> void:
 	if AudioServer.is_bus_effect_enabled(_bus, 0) != (drinnen > 0.0):
 		AudioServer.set_bus_effect_enabled(_bus, 0, drinnen > 0.0)
 	_hall.wet = 0.28 * drinnen
+	_daempfen(raumschiff.raum.offen_nach_draussen(ort), delta)
+
+
+func _daempfen(ziel: float, delta: float) -> void:
+	_offen = move_toward(_offen, ziel, delta * 2.5)
+	AudioServer.set_bus_volume_linear(_aussen, lerpf(LEISE, 1.0, _offen))
+	# Tonhöhen hört man in Verhältnissen, deshalb wächst die Grenze in gleichen Schritten mal und nicht plus.
+	_tiefpass.cutoff_hz = DUMPF * pow(KLAR / DUMPF, _offen)
+	if AudioServer.is_bus_effect_enabled(_aussen, 0) != (_offen < 1.0):
+		AudioServer.set_bus_effect_enabled(_aussen, 0, _offen < 1.0)
 
 
 func _angleichen(abspieler: AudioStreamPlayer, ziel: float, delta: float) -> void:
