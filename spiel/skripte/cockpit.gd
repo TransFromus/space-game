@@ -520,6 +520,8 @@ func _pult_stellen() -> void:
 		for taste: Tastenplatte.Taste in [pult.starten, pult.abheben, pult.grenze, pult.orbit]:
 			taste.aufgabe = ""
 			taste.sperre = ERST_SETZEN
+	pult.lenkt = Bedienpult.Lenkt.PILOT if schritt == Schritt.RUNDFLUG \
+			else Bedienpult.Lenkt.AUTOMATIK if schritt in [Schritt.HEBT_AB, Schritt.LANDET, Schritt.ORBIT] else Bedienpult.Lenkt.NIEMAND
 	_bildschirm_zeigen()
 
 

@@ -131,6 +131,7 @@ func hinsetzen() -> void:
 	pilotenkamera.current = true
 	Klang.spielen("holz_nachlegen", 0.8)
 	raum.pilotengurt.anlegen()
+	raum.pult.lenkt = Bedienpult.Lenkt.PILOT
 	if not raum.strom.wach:
 		raum.strom.starten()
 
@@ -147,6 +148,7 @@ func aufstehen() -> void:
 	figur.reset_physics_interpolation()
 	figur.kamera.current = true
 	raum.pilotengurt.loesen()
+	raum.pult.lenkt = Bedienpult.Lenkt.NIEMAND
 
 
 func _unhandled_input(event: InputEvent) -> void:

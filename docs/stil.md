@@ -9,7 +9,7 @@ Vorlage für den Look ist `docs/referenz/stil-referenz.png`. Das Bild ist nur zu
 - **Weiche Farben.** Hell und leicht warm, nichts Grelles. Auch Schatten sind farbig (rosa bis lila), nie schwarz.
 - **Abendlicht.** Die Sonne steht tief über dem Meer. Schatten sind lang und haben weiche Ränder.
 - **Dunst.** Je weiter etwas weg ist, desto mehr nimmt es die Farbe des Horizonts an.
-- **Matt.** Keine Glanzlichter, kein Glühen um helle Stellen (Glow), keine Fotos als Textur. Eine Ausnahme gibt es seit Nachtrag 11: Der Strahl vom Lasergerät hat einen weichen Schein. Er ist in seinen Shader gemalt und kein Filter über dem ganzen Bild.
+- **Matt.** Keine Glanzlichter, kein Glühen um helle Stellen (Glow), keine Fotos als Textur. Zwei Ausnahmen gibt es seit Nachtrag 11: Der Strahl vom Lasergerät und die Lampen im Cockpit haben einen weichen Schein. Er ist in ihre Shader gemalt und kein Filter über dem ganzen Bild.
 
 ## Farbpalette der Welt
 
@@ -103,7 +103,11 @@ Ein gerader Gang führt vom Heck bis ins Cockpit. Zwei orange Streifen am Boden 
 - Tasten liegen flach in einer Platte: im Pult, in der Tafel an der Decke und an den zwei Arbeitsplätzen an den Seiten. Bildschirme stehen nie auf Bildschirmen.
 - Auf den Tasten steht kein Text. Wie die vier großen heißen (Triebwerke, Abheben, Grenze, Orbit), steht auf dem Bildschirm daneben.
 - Eine Taste zeigt mit ihrem Licht, was sie tut: Dunkel heißt gesperrt oder aus, langsames Blinken heißt „drück mich als Nächstes“, ruhiges Leuchten heißt „ist an“.
-- Jede Taste bewegt sich beim Drücken und klickt, auch wenn sie sonst nichts tut.
+- Jede Taste bewegt sich beim Drücken, klickt und leuchtet kurz auf, auch wenn sie sonst nichts tut.
+- Unter jeder Kappe sitzt eine Lampe: Die Mitte ist am hellsten, und auf der Platte ringsum liegt ein weicher Schein in ihrer Farbe (`taste.gdshader`, `tastenschein.gdshader`).
+- Was keine Taste ist, hat kleine runde Lampen (`spiel/skripte/lampenfeld.gd`): Kippschalter eine, Regler und Hebel eine für jede Stufe. Auf dem Steuerhorn leuchten sie orange, wenn man selbst lenkt, und türkis, wenn der Autopilot lenkt.
+- **Vor dem Start ist das Cockpit dunkel** (`spiel/skripte/cockpitstrom.gd`). Nur der Startknopf blinkt. Jeder Start lässt es einmal aufwachen: Eine Welle aus Licht läuft vom Startknopf über alle Bedienelemente, die Lampen blinken zum Test, die Bildschirme gehen nacheinander an, und ihre Anzeigen laufen hoch. Nach knapp vier Sekunden ist Ruhe.
+- Etwas Neues im Cockpit, das man bedienen oder ablesen kann, bekommt auch eine Lampe und hängt am selben Strom.
 
 ## Farbslots für Anzug und Begleiter
 Sieben Teile haben eine wählbare Farbe: Anzug, Handschuhe und Stiefel, Streifen, Visier, dazu Körper, Ring und Augen des Begleiters. Jedes Teil hat ein eigenes Material in `spiel/szenen/material/` (`anzug.tres`, `streifen.tres` und so weiter). Hände, Figur, Begleiter und der Anzug im Schrank benutzen dieselben Materialien, deshalb ändern sich alle zugleich.
@@ -160,11 +164,11 @@ Die Modelle entstehen aus Python-Skripten in `werkzeuge/`. Sie brauchen Python 3
 | Aufruf | Baut |
 | --- | --- |
 | `python3 schiff.py` | Raumschiff innen und außen mit Licht, auch Pult, Schalter und Türen (etwa 10 Minuten). `schiff.py grob` macht in 2 Minuten einen Entwurf, `schiff.py gurte` baut nur die Gurte, `schiff.py schatten` nur die einfachen Formen, mit denen das Schiff Schatten wirft. Wer Wände, Möbel oder den Rumpf ändert, muss auch diese neu bauen (der ganze Lauf macht es von selbst) |
-| `python3 cockpit.py` | die Form der Tasten und den Reparaturpunkt am Triebwerk (etwa 30 Sekunden) |
+| `python3 cockpit.py` | die Form der Tasten und kleinen Lampen und den Reparaturpunkt am Triebwerk (wenige Sekunden) |
 | `python3 geraete.py [name …]` | Geräte, Fahrzeug, Drohne, Werkzeuge, Bauteile, Raumanzug |
 | `python3 natur.py [name …]` | Bäume, Steine, Pflanzen |
 | `python3 hoehlen.py [name …]` | Höhlen mit Licht und `spiel/skripte/hoehlenplan.gd` (vier Formen, etwa 30 Sekunden) |
-| `python3 geraeusche.py` | zwölf berechnete Geräusche: Höhle, Kohleverdichter, Triebwerke starten und auslaufen, Triebwerksausfall, Warnton, Tür auf und zu, Gurt auf und zu, Druck steigt und sinkt |
+| `python3 geraeusche.py` | vierzehn berechnete Geräusche: Höhle, Kohleverdichter, Triebwerke starten und auslaufen, Triebwerksausfall, Warnton, Tür auf und zu, Gurt auf und zu, Druck steigt und sinkt, Cockpit an und aus |
 | `python3 lacktextur.py` | die Kratzer und Wischspuren |
 | `python3 lasertextur.py` | Fugen, Streifen, Schrauben und Kratzer auf dem Lasergerät (30 Sekunden) |
 | `python3 uebergangstextur.py` | Flecken, Büschel und Kiesel für die Übergänge am Boden (5 Sekunden) |

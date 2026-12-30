@@ -1,7 +1,8 @@
 class_name Cockpitschalter
 extends StaticBody3D
 ## Ein Bedienelement auf dem Pult, das man nicht braucht, um zu fliegen: Kippschalter, Drehregler oder Hebel.
-## Jeder Druck stellt es eine Stufe weiter, nach der letzten kommt wieder die erste. Man sieht ihm an, wo es steht.
+## Jeder Druck stellt es eine Stufe weiter, nach der letzten kommt wieder die erste. Man sieht ihm an, wo es steht, und kleine
+## Lampen daneben zeigen es auch.
 
 signal gestellt(stufe: int)
 
@@ -14,6 +15,10 @@ signal gestellt(stufe: int)
 @export var winkel: PackedFloat32Array
 @export var stufe: int = 0
 
+## Die Lampen daneben, für jede Stufe eine Liste. Es leuchten alle bis zu der Stufe, auf der er steht.
+var lampen: Array[Array] = []
+var lampenfeld: Lampenfeld
+
 var _bewegung: Tween
 
 @onready var teil: Node3D = $Teil
@@ -21,6 +26,13 @@ var _bewegung: Tween
 
 func _ready() -> void:
 	teil.basis = Basis(achse, deg_to_rad(winkel[stufe]))
+
+
+func lampen_stellen() -> void:
+	for i in lampen.size():
+		for lampe: Tastenplatte.Taste in lampen[i]:
+			lampe.an = i <= stufe
+	lampenfeld.auffrischen()
 
 
 ## Schaut jemand mit diesem Auge genau darauf?
@@ -44,6 +56,7 @@ func stellen(neu: int) -> void:
 	if neu == stufe:
 		return
 	stufe = neu
+	lampen_stellen()
 	if _bewegung:
 		_bewegung.kill()
 	_bewegung = create_tween()

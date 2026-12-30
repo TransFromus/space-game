@@ -1,7 +1,7 @@
 """Baut, was sich am Pult im Cockpit bewegt, und den Reparaturpunkt am Triebwerk.
 
 Schalter, Regler und Hebel bekommen das Licht der Brücke eingerechnet. Das macht schiff.py, zusammen mit dem Pult selbst.
-Dieses Skript baut nur die Taste und den Reparaturpunkt.
+Dieses Skript baut nur die Taste, die kleine Lampe und den Reparaturpunkt.
 
 Aufruf: python3 cockpit.py
 
@@ -82,6 +82,14 @@ def taste():
     return r
 
 
+def leuchte():
+    """Eine kleine runde Lampe neben einem Schalter, 1 × 1 groß und 1 hoch wie die Taste: ein dunkler Ring und darin die Linse."""
+    r = Raum()
+    r.drehkoerper([(0.5, 0), (0.5, 0.5), (0.42, 0.62), (0.38, 0.5)], (0, 0, 0), ["#5a5a5a", "#6e6e6e", "#5a5a5a"], 12)
+    r.drehkoerper([(0.38, 0.5), (0.3, 0.84), (0.14, 1), (0, 1)], (0, 0, 0), ["#e2e2e2", "#f4f4f4", "#ffffff"], 12)
+    return r
+
+
 def tuertaster():
     """Die Platte neben jeder Tür im Schiff. Der Nullpunkt liegt hinten in der Mitte, vorn ist -z. Darauf sitzt eine Taste (tuertaster.gd).
 
@@ -134,7 +142,8 @@ def triebwerksteil():
 
 
 if __name__ == "__main__":
-    e, f, l, _ = taste().alles()
-    speichern("taste", (e, np.dstack([f, np.ones(f.shape[:2])]), l, "taste"))
+    for name, bau in (("taste", taste()), ("leuchte", leuchte())):
+        e, f, l, _ = bau.alles()
+        speichern(name, (e, np.dstack([f, np.ones(f.shape[:2])]), l, "taste"))
     for name, bau in (("tuertaster", tuertaster()), ("reparaturpunkt", reparaturpunkt()), ("triebwerksteil", triebwerksteil())):
         speichern(name, backen([bau], strahlen=64)[0])

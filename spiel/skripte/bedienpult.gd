@@ -13,6 +13,8 @@ signal werte_gefragt
 
 ## Dunkel heißt gesperrt, langsames Blinken heißt "drück mich als Nächstes", ruhiges Leuchten heißt "läuft".
 enum Licht { AUS, FREI, AN }
+## Wer das Schiff gerade lenkt. Das zeigen drei Lampen auf dem Steuerhorn.
+enum Lenkt { NIEMAND, PILOT, AUTOMATIK }
 
 ## So hell sind die Bildschirme bei jeder Stufe des Reglers.
 const HELLIGKEIT: Array[float] = [0.45, 0.72, 1.0]
@@ -37,6 +39,12 @@ const TAKT := 0.1
 const TAKT_BEIM_START := 0.033
 ## Ist ein Bildschirm aus, sieht man dunkles Glas. So hell ist es, wenn auf der Brücke keine Lampe brennt.
 const GLAS_IM_DUNKELN := 0.3
+## Die kleinen Lampen auf der Platte: vorn an jedem Kippschalter eine, vorn am Regler drei, links und rechts vom Hebel je drei.
+const SCHALTERLAMPE := Vector3(0, 0.042, 0.047)
+const REGLERLAMPE := Vector3(0.026, 0.042, 0.062)
+const HEBELLAMPE := Vector3(0.037, 0.05, 0.06)
+## Auf dem Steuerhorn: eine auf der Mitte und eine auf jedem Griff.
+const HORNLAMPEN: Array[Vector3] = [Vector3(0, 0.037, 0), Vector3(-0.1675, 0.115, 0.001), Vector3(0.1675, 0.115, 0.001)]
 
 var werte := Bordwerte.new()
 var starten: Tastenplatte.Taste
@@ -45,8 +53,18 @@ var grenze: Tastenplatte.Taste
 var orbit: Tastenplatte.Taste
 ## Alle Bildschirme der Brücke, auch die an den Seiten.
 var schirme: Array[Schiffsschirm] = []
+var lenkt: Lenkt = Lenkt.NIEMAND:
+	set(neu):
+		if neu == lenkt:
+			return
+		lenkt = neu
+		for lampe in _hornlampen.tasten:
+			lampe.an = neu != Lenkt.NIEMAND
+			lampe.farbe = Farben.LUFT if neu == Lenkt.AUTOMATIK else Farben.SIGNAL
+		_hornlampen.auffrischen()
 
 var _platten: Array[Tastenplatte] = []
+var _hornlampen: Lampenfeld
 var _seit_bild: float = 0.0
 
 @onready var raum: Innenraum = get_parent()
@@ -80,12 +98,43 @@ func _ready() -> void:
 		$Ablage.add_child(platte)
 		lichter.fest_beleuchten(platte, position + $Ablage.position + Vector3(0.0, 0.2, 0.1))
 	strom.startknopf = raum.to_local(links.ort_von(starten))
+	_lampen_bauen()
 	# Der Schalter am Pult und der Lichtschalter an der Wand schalten dieselbe Lampe.
 	kabinenlicht.gestellt.connect(func(stufe: int) -> void: lichter.schalten(Raumlicht.Kreis.BRUECKE, stufe == 1))
 	lichter.geschaltet.connect(func() -> void: kabinenlicht.stellen(1 if lichter.ist_an(Raumlicht.Kreis.BRUECKE) else 0))
 	helligkeit.gestellt.connect(func(stufe: int) -> void: lichter.schirme_der_bruecke = HELLIGKEIT[stufe])
 	lichter.verteilt.connect(_schirme_stellen)
 	strom.geaendert.connect(_schirme_stellen)
+
+
+## Die kleinen Lampen an Schaltern, Regler, Hebel und Steuerhorn.
+func _lampen_bauen() -> void:
+	var feld := Lampenfeld.new(strom)
+	for schalter: Cockpitschalter in [kabinenlicht, scheinwerfer]:
+		var mitte := Vector3(schalter.position.x, 0.0, schalter.position.z)
+		var farbe := Farben.SIGNAL_SCHRIFT if schalter == kabinenlicht else Farben.LUFT
+		schalter.lampen = [[], [feld.lampe(mitte + SCHALTERLAMPE, 0.022, farbe)]]
+	for stufe in 3:
+		var regler := Vector3(helligkeit.position.x, 0.0, helligkeit.position.z)
+		helligkeit.lampen.append([feld.lampe(regler + REGLERLAMPE * Vector3(stufe - 1, 1, 1), 0.017, Farben.PAPIER)])
+		var hebel := Vector3(schub.position.x, 0.0, schub.position.z)
+		var farbe: Color = [Farben.LUFT, Farben.PAPIER, Farben.SIGNAL][stufe]
+		var paar: Array = []
+		for seite: float in [-1.0, 1.0]:
+			paar.append(feld.lampe(hebel + HEBELLAMPE * Vector3(seite, 1, 1 - stufe), 0.025, farbe))
+		schub.lampen.append(paar)
+	feld.aufbauen()
+	$Ablage.add_child(feld)
+	lichter.fest_beleuchten(feld, position + $Ablage.position + Vector3(0.0, 0.2, 0.1))
+	for schalter: Cockpitschalter in [kabinenlicht, scheinwerfer, helligkeit, schub]:
+		schalter.lampenfeld = feld
+		schalter.lampen_stellen()
+	_hornlampen = Lampenfeld.new(strom)
+	for ort in HORNLAMPEN:
+		_hornlampen.lampe(ort, 0.03 if ort.x == 0.0 else 0.026, Farben.SIGNAL)
+	_hornlampen.aufbauen()
+	$"../Steuerhorn".add_child(_hornlampen)
+	lichter.fest_beleuchten(_hornlampen, $"../Steuerhorn".position + Vector3(0.0, 0.2, 0.0))
 
 
 func _platte_bauen(mitte: float, schirm: Schiffsschirm) -> Tastenplatte:
