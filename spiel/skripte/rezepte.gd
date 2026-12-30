@@ -111,7 +111,7 @@ const LISTE: Array[Dictionary] = [
 		"reihe": true, "streichbar": true,
 	},
 	{
-		"name": "Schiebetür", "text": "Geht von selbst auf, wenn du davorstehst.",
+		"name": "Schiebetür", "text": "Zwei Hälften, die zur Seite fahren. {benutzen} öffnet und schließt sie.",
 		"art": "kante", "kosten": {"Holz": 4, "Stein": 4},
 		"szene": "res://szenen/bauteile/schiebetuer.tscn", "groesse": Vector3(2.0, 2.5, 0.15),
 		"reihe": true, "streichbar": true,
