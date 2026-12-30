@@ -41,7 +41,9 @@ const SCHALTER: Dictionary[Kreis, Array] = {
 	Kreis.BRUECKE: [Vector3(1.25, 1.25, -10.747), 0.0],
 }
 ## Die kleinen Lampen schaltet man an der Lampe selbst: Mitte und Größe des Kastens, den man dafür ansieht.
-const LAMPEN: Dictionary[Kreis, Array] = {}
+const LAMPEN: Dictionary[Kreis, Array] = {
+	Kreis.WERKBANK: [Vector3(2.98, 1.75, -1.42), Vector3(0.36, 0.14, 1.1)],
+}
 ## Warmes Licht der Lampen und blaues Licht der Bildschirme.
 const LAMPENFARBE := Vector3(1.0, 0.89, 0.73)
 const SCHIRMFARBE := Vector3(0.35, 0.86, 0.85)
