@@ -16,9 +16,10 @@ var maus: float = 1.0
 var vollbild: bool = false
 ## Welche Zeile aus grafik.gd gilt.
 var grafik: int = Grafik.MITTEL
-var bildrate: bool = false
+## Zeigt Bildrate und Eingabeverzögerung an, siehe entwickleranzeige.gd.
+var entwicklermodus: bool = false
 
-var _bildrate := Bildrate.new()
+var _entwickleranzeige := Entwickleranzeige.new()
 var _angewendet: int = -1
 
 
@@ -35,10 +36,11 @@ func _ready() -> void:
 		maus = datei.get_value("steuerung", "maus", maus)
 		vollbild = datei.get_value("bild", "vollbild", vollbild)
 		grafik = clampi(datei.get_value("bild", "grafik", grafik), 0, Grafik.STUFEN.size() - 1)
-		bildrate = datei.get_value("bild", "bildrate", bildrate)
+		entwicklermodus = datei.get_value("bild", "entwicklermodus", entwicklermodus)
 		for aktion in Tasten.LISTE:
 			Tasten.aus_text(aktion, datei.get_value("tasten", aktion, ""))
-	add_child(_bildrate)
+	_entwickleranzeige.visible = false
+	add_child(_entwickleranzeige)
 	anwenden()
 
 
@@ -54,7 +56,7 @@ func anwenden() -> void:
 		DisplayServer.window_set_mode(
 			DisplayServer.WINDOW_MODE_FULLSCREEN if vollbild else DisplayServer.WINDOW_MODE_WINDOWED
 		)
-	_bildrate.visible = bildrate
+	_entwickleranzeige.visible = entwicklermodus
 	if grafik != _angewendet:
 		_angewendet = grafik
 		Grafik.anwenden(get_tree().root)
@@ -71,7 +73,7 @@ func speichern() -> void:
 	datei.set_value("steuerung", "maus", maus)
 	datei.set_value("bild", "vollbild", vollbild)
 	datei.set_value("bild", "grafik", grafik)
-	datei.set_value("bild", "bildrate", bildrate)
+	datei.set_value("bild", "entwicklermodus", entwicklermodus)
 	for aktion in Tasten.LISTE:
 		datei.set_value("tasten", aktion, Tasten.als_text(aktion))
 	datei.save(PFAD)

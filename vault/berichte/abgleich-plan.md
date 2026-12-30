@@ -21,7 +21,7 @@ Ich habe jeden Punkt aus dem [[space-game-plan]], den Phasen A bis K und den Nac
 | Name, Inhalt und Preis der zwei Erweiterungen | Im Werbebanner steht „Platzhalter“ | eintragen |
 | Das Bild `docs/referenz/stil-referenz.png` | Es ist nie angekommen. Der Look folgt bisher deiner Beschreibung | vergleichen und Farben nachstimmen |
 | Die Bilder aus `docs/bugs/` | Auch sie sind nie angekommen | mit den Reparaturen vergleichen |
-| Ein Blick auf die Bildrate (Einstellungen, „Bildrate anzeigen“) und ein Ohr für die neuen Töne | Hier gibt es keine Grafikkarte und keine Lautsprecher | nachbessern, falls nötig |
+| Ein Blick auf die Bildrate (Einstellungen, „Entwicklermodus“) und ein Ohr für die neuen Töne | Hier gibt es keine Grafikkarte und keine Lautsprecher | nachbessern, falls nötig |
 | Die Pull Requests 1 bis 4 übernehmen, in dieser Reihenfolge | Auf `main` liegt noch der Stand von vor Nachtrag 4 | nichts, dann ist alles im Hauptstand |
 
 Kleinere Fragen ohne Eile stehen in [[space-game-offene-punkte]].

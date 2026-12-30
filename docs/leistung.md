@@ -2,7 +2,7 @@
 
 Ziel: 60 Bilder pro Sekunde im Raumschiff auf einer RTX 2060 bei mittlerer Grafik. Für ein Bild bleiben dann 16,7 Millisekunden.
 
-**Auf einer RTX 2060 ist das noch nicht gemessen.** Der Rechner, auf dem das Spiel gebaut wird, hat keine Grafikkarte. Gemessen ist alles, was nicht von der Karte abhängt: wie viel sie zeichnen muss und wie lange der Prozessor braucht. Wer es auf dem eigenen Rechner prüfen will: Einstellungen, „Bildrate anzeigen“. Oben rechts stehen dann die Bilder pro Sekunde und wie lange das langsamste gedauert hat.
+**Auf einer RTX 2060 ist das noch nicht gemessen.** Der Rechner, auf dem das Spiel gebaut wird, hat keine Grafikkarte. Gemessen ist alles, was nicht von der Karte abhängt: wie viel sie zeichnen muss und wie lange der Prozessor braucht. Wer es auf dem eigenen Rechner prüfen will: Einstellungen, „Entwicklermodus“. Oben rechts stehen dann die Bilder pro Sekunde, wie lange das langsamste gedauert hat und die Eingabeverzögerung.
 
 ## Grafikstufen
 Die Stufe wählt man in den Einstellungen. Alle Werte stehen in `spiel/skripte/grafik.gd`.
