@@ -316,10 +316,6 @@ func _benutzen() -> void:
 	var ding := angesehenes()
 	if ding is Schiffsteil:
 		return
-	# Ist der Begleiter da, bittet man ihn mit derselben Taste um den Weg. Mit einem Bauteil in der Hand nicht.
-	if begleiter and begleiter.kann_weg_zeigen():
-		begleiter.weg_zeigen()
-		return
 	if ding and ding.has_method("benutzen"):
 		ding.benutzen(self)
 

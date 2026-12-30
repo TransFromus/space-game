@@ -26,6 +26,8 @@ var _meldezeit: float = 0.0
 @onready var tasten: Label = $Tasten
 @onready var gefahr: Panel = $Gefahr
 @onready var todesbild: ColorRect = $Todesbild
+## Den Kompass gibt es nur auf der Insel, nicht im Testraum.
+@onready var kompass := Kompass.new(spieler)
 @onready var hotbarleiste := Hotbarleiste.new(spieler)
 
 
@@ -35,6 +37,8 @@ func _ready() -> void:
 		_teile_zahl = _zeile_anlegen(load("res://icons/schiffsteil.svg"), "Schiffsteile").get_node("Zahl")
 		reparatur.geaendert.connect(_inventar_zeigen)
 	inventar.geaendert.connect(_inventar_zeigen)
+	add_child(kompass)
+	move_child(kompass, 1)
 	add_child(_kreis)
 	move_child(_kreis, 1)
 	_hotbar_aufbauen.call_deferred()
@@ -87,7 +91,7 @@ func _process(delta: float) -> void:
 
 
 func _tasten_text() -> String:
-	var text := "{baumenue}: Bauen und Verbessern\n{inventar}: Inventar\n{begleiter}: Begleiter rufen"
+	var text := "{baumenue}: Bauen und Verbessern\n{inventar}: Inventar\n{karte}: Karte\n{begleiter}: Begleiter " + ("wegschicken" if spieler.begleiter and spieler.begleiter.ist_da() else "rufen")
 	if spieler.hotbar.aktuelles() == Laser.GERAET and not spieler.traegt_teil:
 		text = "{abbrechen}: Laser einschalten\n{laserrad} halten: Laser wählen\n" + text
 	if spieler.helmlampen.hat():
@@ -160,8 +164,6 @@ func _hinweis_text() -> String:
 	if spieler.traegt_teil:
 		return _tragehinweis()
 	var ding := spieler.angesehenes()
-	if spieler.begleiter and spieler.begleiter.kann_weg_zeigen() and not ding is Schiffsteil:
-		return "{benutzen}: Weg zum Raumschiff zeigen, {begleiter}: wegschicken"
 	if ding is Rohstoff and not inventar.rucksack.hat_platz(ding.material_name()):
 		return "Dein Rucksack ist voll"
 	if spieler.hotbar.aktuelles() == Laser.GERAET and (ding is Rohstoff or spieler.laser.schiesst()):

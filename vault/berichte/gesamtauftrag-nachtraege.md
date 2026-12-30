@@ -16,8 +16,8 @@ Auftrag vom 29.12.2026. Vorheriger Bericht: [[kleiderschrank-editor]]
 | 3: Cockpit-Start und Ende | fertig, gegen den Auftrag geprüft | [bc49f67](https://github.com/TransFromus/space-game/commit/bc49f67), [f16e2f0](https://github.com/TransFromus/space-game/commit/f16e2f0), [4cb8f6e](https://github.com/TransFromus/space-game/commit/4cb8f6e), [1c9a81d](https://github.com/TransFromus/space-game/commit/1c9a81d), [52b098b](https://github.com/TransFromus/space-game/commit/52b098b), [2955c02](https://github.com/TransFromus/space-game/commit/2955c02), [abf2abe](https://github.com/TransFromus/space-game/commit/abf2abe), [3c2b534](https://github.com/TransFromus/space-game/commit/3c2b534), [9931dd2](https://github.com/TransFromus/space-game/commit/9931dd2) |
 | 4: Stilumstellung | fertig, nur der Vergleich mit der Stilvorlage fehlt | [cb3f96f](https://github.com/TransFromus/space-game/commit/cb3f96f), [58ecff8](https://github.com/TransFromus/space-game/commit/58ecff8), [6457157](https://github.com/TransFromus/space-game/commit/6457157), [5b79808](https://github.com/TransFromus/space-game/commit/5b79808), [dc3d8ae](https://github.com/TransFromus/space-game/commit/dc3d8ae), [5b538cb](https://github.com/TransFromus/space-game/commit/5b538cb), [a956df0](https://github.com/TransFromus/space-game/commit/a956df0), [a58b8a1](https://github.com/TransFromus/space-game/commit/a58b8a1) |
 | 5: Schiff, Strom, Schleuse, Bauen | fertig | [ab54e73](https://github.com/TransFromus/space-game/commit/ab54e73) |
-| 6: Grafikbugs und Cockpit-Bedienung | fertig, nur der Vergleich mit den Testbildern fehlt | dieser Commit |
-| 7: Navigation | offen | |
+| 6: Grafikbugs und Cockpit-Bedienung | fertig, nur der Vergleich mit den Testbildern fehlt | [3385ae1](https://github.com/TransFromus/space-game/commit/3385ae1) |
+| 7: Navigation | fertig | dieser Commit |
 | 8: Boden, Fahrzeug, Baum | offen | |
 
 ## 2. Was gebaut ist und was ich entschieden habe
@@ -62,6 +62,13 @@ Auftrag vom 29.12.2026. Vorheriger Bericht: [[kleiderschrank-editor]]
   4. *Schubhebel (langsam, normal, schnell):* Zum Anschauen fliegt man langsam, für die Strecke schnell.
   5. *Steuerhorn:* Es bewegt sich mit, wenn man lenkt. So sieht man, dass man selbst fliegt.
 
+### Nachtrag 7: Navigation
+- **Wegweisung des Begleiters:** Entfernt, mit den Lichtpunkten, den Sätzen und ihren Aufnahmen. Die Taste E benutzt jetzt immer nur das, was man ansieht.
+- **Kompass:** Eine Leiste oben in der Mitte mit den Himmelsrichtungen. Schaut man in Richtung Schiff, steht dort „Absturzstelle“ mit der Entfernung. Sind alle Teile eingebaut, heißt es „Raumschiff“. Schaut man weg, verschwindet der Name.
+- **Karte:** Taste M (frei belegbar). Die Insel dreht sich langsam, ein Knopf hält sie an. Ziehen dreht und kippt, das Mausrad zoomt, die mittlere Maustaste verschiebt. Das Spiel steht so lange still. Die Berge sind etwas höher als in echt, sonst sähe man sie kaum.
+- **Wegpunkte:** Rechtsklick auf die Karte setzt einen, ein Knopf setzt einen dort, wo man steht. In der Liste kann man sie umbenennen und entfernen. Höchstens zwölf. Der angeklickte steht auf dem Kompass und als Lichtsäule mit Namen in der Welt, immer nur einer zugleich. Noch ein Klick schaltet ihn aus. Alles wird gespeichert.
+- **Höhlen** sind auf der Karte nicht eingezeichnet, damit man sie selbst entdeckt.
+
 ## 3. Bugs mit Ursache und Lösung
 
 | Bug | Ursache | Lösung |
@@ -89,5 +96,6 @@ Auftrag vom 29.12.2026. Vorheriger Bericht: [[kleiderschrank-editor]]
 - Kosten von Kabel, Kraftfeldgenerator und den neuen Bauteilen sind mein Vorschlag
 - Sechs Sätze von `geist_a` haben neuen Text, weil der Generator keine Luft mehr macht. Die alten Aufnahmen passten nicht mehr und sind entfernt
 - Seitenmonitore im Cockpit sitzen an Armen statt flach auf der Wand, weil dort das Fenster beginnt. Bitte ansehen
+- Sollen entdeckte Höhlen und das Fahrzeug auf der Karte erscheinen?
 
 Die Liste der fehlenden Stimmen, Bilder und Texte steht in `docs/assets-bedarf.md`.

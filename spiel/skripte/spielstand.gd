@@ -19,6 +19,7 @@ var _bereit: bool = false
 @onready var cockpit: Cockpit = $"../Cockpit"
 @onready var abflug: Abflug = $"../Abflug"
 @onready var stromnetz: Stromnetz = $"../Stromnetz"
+@onready var wegpunkte: Wegpunkte = $"../Wegpunkte"
 
 
 ## Wie weit man ist, für Titelbild und Lobby.
@@ -189,6 +190,7 @@ func speichern() -> void:
 		},
 	}
 	daten.merge(cockpit.daten())
+	daten["wegpunkte"] = wegpunkte.daten()
 	daten["bordlicht"] = cockpit.raumschiff.raum.lichter.daten()
 	# Erst in eine zweite Datei schreiben und dann tauschen. So geht der alte Stand nicht verloren,
 	# falls mitten im Speichern der Strom ausfällt.
@@ -243,6 +245,7 @@ func laden() -> bool:
 	_natur_laden(daten.natur)
 	cockpit.daten_laden(daten)
 	cockpit.raumschiff.raum.lichter.laden(daten.get("bordlicht", []))
+	wegpunkte.laden(daten.get("wegpunkte", {}))
 	abflug.geschafft = daten.get("geschafft", false)
 	spieler.sauerstoff.vorrat = daten.sauerstoff
 	spieler.gesundheit.leben = daten.leben

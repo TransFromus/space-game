@@ -42,7 +42,6 @@ var _stillstand: float = 0.0
 var _letzter_spruch: String = ""
 
 @onready var spieler: Spieler = $"../Spieler"
-@onready var wegweiser: Wegweiser = $"../Wegweiser"
 @onready var koerper: Node3D = $Koerper
 @onready var sprechblase: Control = $Sprechblase/Kasten
 @onready var text: Label = $Sprechblase/Kasten/Rand/Text
@@ -125,20 +124,6 @@ func auftreten(da: bool) -> void:
 		_auftritt.tween_callback(koerper.hide)
 
 
-## Den Weg zeigt er nur, wenn er da ist und die Hände frei sind: kein Schiffsteil und kein Bauteil. Ein Werkzeug stört nicht.
-func kann_weg_zeigen() -> bool:
-	return ist_da() and not spieler.traegt_teil and spieler.baumeister.auswahl.is_empty()
-
-
-## Zeigt eine leuchtende Spur zum Raumschiff.
-func weg_zeigen() -> void:
-	if spieler.sauerstoff.entfernung() < Wegweiser.ANGEKOMMEN:
-		sagen(Sprueche.geist().SITUATIONEN["weg_schon_da"].pick_random())
-		return
-	wegweiser.zeigen()
-	sagen(Sprueche.geist().SITUATIONEN["weg_zum_schiff"].pick_random())
-
-
 ## Sagt etwas zu einem Ereignis, falls es wichtig ist oder er lange genug still war.
 func reagieren(ereignis: String) -> void:
 	if not Sprueche.geist().SITUATIONEN.has(ereignis):
@@ -177,13 +162,10 @@ func _schweben() -> void:
 	global_transform = Transform3D(blick.scaled(Vector3.ONE * GROESSE_AUF_DER_HAND), platz)
 
 
-## Rennt der Spieler los, endet die Wegweisung, und die Hand geht herunter. Beim Gehen bleibt die Spur,
-## sonst könnte man ihr nicht folgen.
+## Rennt der Spieler los, geht die Hand herunter.
 func _auf_sprint_achten() -> void:
-	if spieler.rennt and not _rannte:
-		wegweiser.ausblenden()
-		if ist_da():
-			wegschicken()
+	if spieler.rennt and not _rannte and ist_da():
+		wegschicken()
 	_rannte = spieler.rennt
 
 

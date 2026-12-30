@@ -21,13 +21,11 @@ var _erster_status: bool = true
 @onready var cockpit: Cockpit = $"../Cockpit"
 @onready var abflug: Abflug = $"../Abflug"
 @onready var ankunft: Ankunft = $"../Ankunft"
-@onready var wegweiser: Wegweiser = $"../Wegweiser"
 
 
 func _ready() -> void:
 	spieler.sauerstoff.wird_knapp.connect(melden.bind("sauerstoff_niedrig"))
 	spieler.erlebnis.connect(_auf_erlebnis)
-	wegweiser.gestartet.connect(melden.bind("weg_aktiv"))
 
 
 func melden(ereignis: String) -> void:

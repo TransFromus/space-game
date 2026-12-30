@@ -59,7 +59,6 @@ const COMPUTER: Dictionary[String, Array] = {
 	"leben_niedrig": ["Warnung. Lebensenergie niedrig.", "Achtung. Vitalwerte kritisch."],
 	"teil_gefunden": ["Schiffsteil gefunden.", "Schiffsteil erkannt. Bergung möglich."],
 	"teil_eingebaut": ["Schiffsteil eingebaut. System wird geprüft.", "Einbau bestätigt. Systemprüfung läuft."],
-	"weg_aktiv": ["Route zum Schiff ist aktiv.", "Route berechnet. Folge der Markierung."],
 	"cockpit_start": ["Triebwerke starten. Systeme werden geprüft."],
 	"cockpit_abheben": ["Triebwerke bereit. Start in drei, zwei, eins."],
 	"cockpit_grenze": ["Warnung. Grenze der Flugzone. Bitte umkehren."],

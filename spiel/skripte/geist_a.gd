@@ -134,15 +134,6 @@ const SITUATIONEN: Dictionary[String, Array] = {
 	"weit_draussen": [
 		"Je weiter weg vom Schiff, desto weiter der Weg zurück. Ein Kraftfeld hier draußen wäre schlau.",
 	],
-	"weg_zum_schiff": [
-		"Folge den Lichtern. Sie bringen dich zum Schiff.",
-		"Zum Schiff geht es da lang. Ich habe dir den Weg markiert.",
-		"Schon wieder verlaufen? Na gut. Immer den Punkten nach.",
-	],
-	"weg_schon_da": [
-		"Du stehst direkt davor. Das große kaputte Ding, das ist es.",
-		"Das Schiff ist genau hier. Umdrehen hilft.",
-	],
 	"teil_gefunden": [
 		"Das gehört zum Schiff! Und jetzt schön langsam, nicht fallen lassen.",
 		"Noch ein Teil! Das Schiff hat sich wirklich Mühe gegeben beim Kaputtgehen.",

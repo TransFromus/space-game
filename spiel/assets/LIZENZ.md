@@ -92,11 +92,6 @@ Ohne Eintrag bleibt sie still, das Spiel läuft trotzdem weiter. Ausgenommen sin
 | audio/voice/geist_a/voll_3.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/wand_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/wand_2.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
-| audio/voice/geist_a/weg_schon_da_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
-| audio/voice/geist_a/weg_schon_da_2.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
-| audio/voice/geist_a/weg_zum_schiff_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
-| audio/voice/geist_a/weg_zum_schiff_2.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
-| audio/voice/geist_a/weg_zum_schiff_3.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/zurueck_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/geist_a/zurueck_2.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/computer/intro_1.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
@@ -111,7 +106,6 @@ Ohne Eintrag bleibt sie still, das Spiel läuft trotzdem weiter. Ausgenommen sin
 | audio/voice/computer/schiff_status.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/computer/teil_eingebaut.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/computer/teil_gefunden.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
-| audio/voice/computer/weg_aktiv.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/effekte/laser_stein.ogg | Higgsfield (Mirelo SFX 2.0), dazu selbst berechnete Töne | Starter | 2026-12-28 | ja |
 | audio/effekte/laser_holz.ogg | Higgsfield (Mirelo SFX 2.0), dazu selbst berechnete Töne | Starter | 2026-12-28 | ja |
 | audio/effekte/drohne.ogg | Higgsfield (Mirelo SFX 2.0), dazu selbst berechnete Töne | Starter | 2026-12-28 | ja |
@@ -138,7 +132,6 @@ Ohne Eintrag bleibt sie still, das Spiel läuft trotzdem weiter. Ausgenommen sin
 | audio/voice/computer/schiff_bereit_2.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/computer/teil_eingebaut_2.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/voice/computer/teil_gefunden_2.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
-| audio/voice/computer/weg_aktiv_2.mp3 | Higgsfield (Eleven v4) | Starter | 2026-12-28 | ja |
 | audio/music/titel.ogg | Higgsfield (Eleven Music v2.5), nicht im öffentlichen Repository | Starter | 2026-12-28 | ja |
 | audio/music/lobby.ogg | Higgsfield (Eleven Music v2.5), nicht im öffentlichen Repository | Starter | 2026-12-28 | ja |
 | audio/music/erkundung_2.ogg | Higgsfield (Eleven Music v2.5), nicht im öffentlichen Repository | Starter | 2026-12-28 | ja |

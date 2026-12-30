@@ -8,7 +8,7 @@ const TINTE := Color("3a4a5c")
 const PAPIER := Color("fbf1e1")
 ## Orange: Leben, Warnungen und alles, was gerade gewählt ist
 const SIGNAL := Color("ee8b4e")
-## Türkis: Sauerstoff, Kuppeln, Wegweiser
+## Türkis: Sauerstoff, Kuppeln, Wegpunkte
 const LUFT := Color("4db6ac")
 ## Weiches Grün: geht, ist frei, ist fertig
 const MOOS := Color("8db580")

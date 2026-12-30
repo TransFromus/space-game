@@ -150,20 +150,6 @@ func weg_hinaus(ort: Vector3) -> PackedVector3Array:
 	return global_transform * glatt
 
 
-## Steht jemand vor dem Felsentor und will zu einem Ziel auf der anderen Seite des Bergs?
-func versperrt(von: Vector3, nach: Vector3) -> bool:
-	var hier := to_local(von)
-	var dort := to_local(nach)
-	if hier.z < 0.0 or hier.z > 14.0 or absf(hier.x) > 10.0 or dort.z > -1.0:
-		return false
-	return absf(lerpf(hier.x, dort.x, hier.z / (hier.z - dort.z))) < 9.0
-
-
-## Ein Punkt neben dem Felsentor, auf der Seite, auf der das Ziel liegt.
-func daneben(ziel: Vector3) -> Vector3:
-	return to_global(Vector3(11.0 if to_local(ziel).x >= 0.0 else -11.0, 0, 3))
-
-
 ## Das nächste Feld, von dem aus der Plan einen Weg kennt, höchstens zwei Meter entfernt.
 func _naechstes_feld(genau: Vector2) -> Vector2:
 	var bestes := genau.round()

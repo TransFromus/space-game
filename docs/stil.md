@@ -34,7 +34,7 @@ Es gibt fünf Farben. Erlaubt sind außerdem hellere, dunklere und durchsichtige
 | Tinte | gedämpftes Blau-Grau `#3A4A5C` | Fenster, leere Leisten, Umrandung von Schrift |
 | Papier | Creme `#FBF1E1` | Schrift, Verkleidung von Geräten und Innenraum |
 | Signal | Orange `#EE8B4E` | Leben, Warnungen, alles Gewählte, Griffe und Türrahmen |
-| Luft | Türkis `#4DB6AC` | Sauerstoff, Kuppeln, Wegweiser, Bildschirme |
+| Luft | Türkis `#4DB6AC` | Sauerstoff, Kuppeln, Wegpunkte, Bildschirme |
 | Moos | weiches Grün `#8DB580` | Geht, ist frei, ist fertig |
 
 Die Strahlen der Laser behalten ihre eigenen Farben, weil man sie daran erkennt.
