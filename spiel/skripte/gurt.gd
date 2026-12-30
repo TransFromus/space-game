@@ -30,14 +30,14 @@ func anlegen() -> void:
 	_ablauf.tween_interval(DAUER - TON_VORHER)
 	_ablauf.tween_callback(Klang.spielen.bind("gurt_zu"))
 	_ablauf.tween_interval(TON_VORHER)
-	_ablauf.tween_callback(_stellen.bind(true))
+	_ablauf.tween_callback(stellen.bind(true))
 
 
 func loesen() -> void:
 	_abbrechen()
 	if zu:
 		Klang.spielen("gurt_auf")
-		_stellen(false)
+		stellen(false)
 
 
 func _abbrechen() -> void:
@@ -45,7 +45,8 @@ func _abbrechen() -> void:
 		_ablauf.kill()
 
 
-func _stellen(neu: bool) -> void:
+## Sofort und ohne Ton, zum Beispiel wenn man im Bett aufwacht.
+func stellen(neu: bool) -> void:
 	zu = neu
 	_offen.visible = not zu
 	_geschlossen.visible = zu

@@ -9,8 +9,6 @@ const EINGANG := Vector3(0, 0.05, 0.6)
 const PILOTENSITZ := Vector3(0, 0, -12.6)
 const AUGEN_IM_SITZ := Vector3(0, 1.5, -12.75)
 const HINTER_DEM_SITZ := Vector3(0, 0.05, -11.5)
-## Mitten in der Schleuse. Hier wacht man auf, wenn man draußen keine Luft mehr hatte.
-const IN_DER_SCHLEUSE := Vector3(0, 0.05, 3.55)
 ## Der Platz in allen Räumen zusammen.
 const PLATZ := AABB(Vector3(-3.2, -0.4, -14.6), Vector3(6.4, 3.4, 19.3))
 ## Auf dieser Ebene liegen alle Modelle der Räume. Das Fülllicht des Himmels lässt sie aus (umgebung.gd): Es wirft keinen

@@ -31,6 +31,8 @@ const BAUFORM := 2
 @onready var neigung: Node3D = $Neigung
 @onready var einbau: Node3D = $Neigung/Einbau
 @onready var raum: Innenraum = $Neigung/Innenraum
+## Im Titelbild wacht niemand auf, dort fehlt es.
+var aufwachen: Aufwachen
 
 
 ## Liegt diese Stelle unter dem Schiff oder näher als so viele Meter daran?
@@ -61,6 +63,8 @@ func _ready() -> void:
 	raum.steuer = self
 	raum.figur = get_node_or_null("../Spieler")
 	raum.begehbar_machen()
+	aufwachen = Aufwachen.new(raum)
+	raum.add_child(aufwachen)
 	raum.schleuse.druck_geaendert.connect(func() -> void: $Neigung/Schleusenluft.dichte = raum.schleuse.druck)
 	# Hände, Werkzeug und Begleiter bekommen drinnen das Licht der Lampen im Schiff.
 	for pfad: String in ["../Spieler/Kopf/Kamera", "../Begleiter/Koerper"]:
@@ -99,11 +103,6 @@ func scheinwerfer_stellen(an: bool) -> void:
 func luft_geben(ja: bool) -> void:
 	$Neigung/Luftzone.aktiv = ja
 	$Neigung/Schleusenluft.aktiv = ja
-
-
-## Ein Platz in der Schleuse, mit dem Blick zur äußeren Tür.
-func schleusenplatz() -> Transform3D:
-	return Transform3D(Basis(Vector3.UP, global_rotation.y + PI), neigung.global_transform * Innenraum.IN_DER_SCHLEUSE)
 
 
 ## Wer in einem älteren Spielstand im Schiff oder vor dem Bug stand, steckte jetzt vielleicht in einer Wand. Drinnen kommt er

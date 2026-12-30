@@ -44,7 +44,7 @@ var traegt_teil: bool = false
 var hebt: float = 0.0
 ## Rennt die Figur gerade? Das kostet mehr Sauerstoff.
 var rennt: bool = false
-## Nach dem Tod läuft kurz nichts, dann geht es am Raumschiff weiter.
+## Nach dem Tod kann man nichts tun, bis man im Raumschiff wieder aufgestanden ist.
 var tot: bool = false
 ## Vor dem offenen Kleiderschrank steht die Figur still, obwohl das Spiel weiterläuft.
 var beschaeftigt: bool = false
@@ -400,6 +400,7 @@ func aufstehen(lage: Transform3D) -> void:
 
 
 ## Beim Tod ist alles im Rucksack verloren. Werkzeuge, Upgrades und das Lager bleiben.
+## Danach wacht man im Raumschiff im Bett auf (aufwachen.gd).
 func _sterben() -> void:
 	if tot:
 		return
@@ -416,15 +417,17 @@ func _sterben() -> void:
 	inventar.rucksack.leeren()
 	Klang.spielen("ersticken")
 	erlebnis.emit("gestorben")
-	anzeige.tod_zeigen()
-	await get_tree().create_timer(3.0, false).timeout
-	tot = false
+	await anzeige.tod_zeigen()
 	zurueck_zum_start()
+	if raumschiff:
+		await raumschiff.aufwachen.abspielen()
+	anzeige.todesbild.hide()
+	tot = false
 
 
-## Setzt die Figur in die Schleuse des Raumschiffs, mit vollem Sauerstoff und vollem Leben.
+## Setzt die Figur neben ihr Bett im Raumschiff, mit vollem Sauerstoff und vollem Leben.
 func zurueck_zum_start() -> void:
-	versetzen(raumschiff.schleusenplatz() if raumschiff else startpunkt)
+	versetzen(raumschiff.aufwachen.standplatz() if raumschiff else startpunkt)
 	if raumschiff:
 		raumschiff.raum.schleuse.herrichten()
 	sauerstoff.auffuellen()
