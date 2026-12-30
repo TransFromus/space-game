@@ -2,6 +2,7 @@ class_name Fahrzeug
 extends CharacterBody3D
 ## Der Transporter mit kleinem Kran. Man steigt mit E ein und aus und fährt mit den Lauftasten.
 ## Der Kran lädt mittlere Schiffsteile auf die Ladefläche. Große hängt er an, die zieht das Fahrzeug hinterher.
+## Überall in der Ablegezone rund um das Raumschiff setzt er sie wieder ab.
 ##
 ## Das Fahrzeug fährt nicht mit echter Reifenphysik: Es bewegt sich waagerecht, und die Höhe und Neigung
 ## kommen aus dem Gelände unter den vier Rädern. So kann es nie umkippen oder stecken bleiben.
@@ -15,8 +16,6 @@ extends CharacterBody3D
 
 ## So weit reicht der Kran in Metern.
 const KRAN_REICHWEITE := 7.0
-## So nah muss man am Raumschiff sein, um abzuladen.
-const ABLADE_REICHWEITE := 14.0
 ## Tieferes Wasser (Höhe des Bodens in Metern) geht nicht.
 const TIEFSTES_WASSER := -1.9
 const RADSTAND := Vector2(0.85, 1.5)
@@ -137,7 +136,7 @@ func fahrhinweis() -> String:
 
 
 func _schiff_ist_nah() -> bool:
-	return global_position.distance_to(spieler.startpunkt.origin) < ABLADE_REICHWEITE
+	return Raumschiff.in_ablegezone(Vector2(global_position.x, global_position.z))
 
 
 ## Das nächste Schiffsteil, an das der Kran herankommt, oder null.
@@ -157,9 +156,7 @@ func kran_benutzen() -> void:
 		return
 	if reparatur.geladen() >= 0:
 		if _schiff_ist_nah():
-			Klang.spielen("kran")
-			reparatur.abladen()
-			last_wiederherstellen()
+			_abladen(reparatur.geladen())
 		return
 	var teil := _teil_in_reichweite()
 	if teil:
@@ -181,11 +178,7 @@ func _aufladen(teil: Schiffsteil) -> void:
 	ablauf.tween_property(self, "_spitze", oben, 1.4).set_trans(Tween.TRANS_SINE)
 	ablauf.tween_property(self, "_seil", 1.8, 0.7).set_trans(Tween.TRANS_SINE)
 	ablauf.tween_callback(func() -> void:
-		_last = _bild_der_last(teil.nummer)
-		haken.add_child(_last)
-		_last.position = Vector3.DOWN * hoehe
-		_am_haken = true
-		Klang.spielen("teil")
+		_an_den_haken(teil.nummer)
 		reparatur.aufladen(teil.nummer))
 	ablauf.tween_property(self, "_seil", 0.6, 0.8).set_trans(Tween.TRANS_SINE)
 	ablauf.tween_callback(Klang.spielen.bind("kran"))
@@ -195,6 +188,54 @@ func _aufladen(teil: Schiffsteil) -> void:
 	ablauf.tween_property(self, "_spitze", KRAN_RUHE, 0.7).set_trans(Tween.TRANS_SINE)
 	ablauf.parallel().tween_property(self, "_seil", 0.35, 0.5)
 	ablauf.tween_callback(func() -> void: kran_laeuft = false)
+
+
+## Umgekehrt wie beim Aufladen: anheben, zur Seite schwenken und auf den Boden setzen. Was am Seil hängt, bleibt einfach liegen.
+func _abladen(nummer: int) -> void:
+	Klang.spielen("kran")
+	var richtung := global_rotation.y
+	var platz: Variant = gelaende.auf_boden(_last.global_position) if _schleppt() else _abladestelle(nummer)
+	if platz == null or _schleppt():
+		reparatur.bergen(nummer, platz, richtung)
+		last_wiederherstellen()
+		return
+	kran_laeuft = true
+	_tempo = 0.0
+	var hoehe := Schiffsteile.hoehe(nummer)
+	var ablauf := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	ablauf.tween_property(self, "_spitze", LADEPLATZ + Vector3.UP * (hoehe + 1.2), 0.9).set_trans(Tween.TRANS_SINE)
+	ablauf.parallel().tween_property(self, "_seil", 1.2, 0.9).set_trans(Tween.TRANS_SINE)
+	ablauf.tween_callback(_an_den_haken.bind(nummer))
+	ablauf.tween_property(self, "_seil", 0.6, 0.6).set_trans(Tween.TRANS_SINE)
+	ablauf.tween_property(self, "_spitze", to_local(platz + Vector3.UP * (hoehe + 1.8)), 1.6).set_trans(Tween.TRANS_SINE)
+	ablauf.tween_property(self, "_seil", 1.8, 0.9).set_trans(Tween.TRANS_SINE)
+	ablauf.tween_callback(func() -> void:
+		reparatur.bergen(nummer, platz, richtung)
+		last_wiederherstellen())
+	ablauf.tween_property(self, "_spitze", KRAN_RUHE, 0.9).set_trans(Tween.TRANS_SINE)
+	ablauf.parallel().tween_property(self, "_seil", 0.35, 0.6)
+	ablauf.tween_callback(func() -> void: kran_laeuft = false)
+
+
+## Ein freier Platz neben oder hinter dem Fahrzeug, an den der Kran heranreicht. null, wenn rundherum alles voll ist.
+func _abladestelle(nummer: int) -> Variant:
+	var masse := Schiffsteile.masse(nummer) + Vector3(0.4, 0.0, 0.4)
+	var neben := 1.4 + masse.x / 2.0
+	for stelle: Vector3 in [Vector3(neben, 0, 0.8), Vector3(-neben, 0, 0.8), Vector3(neben, 0, -1.6), Vector3(-neben, 0, -1.6), Vector3(0, 0, 4.4)]:
+		var ort := gelaende.auf_boden(global_transform * stelle)
+		if reparatur.ist_frei(ort, masse, global_rotation.y, [get_rid()]):
+			return ort
+	return null
+
+
+func _an_den_haken(nummer: int) -> void:
+	if _last:
+		_last.queue_free()
+	_last = _bild_der_last(nummer)
+	haken.add_child(_last)
+	_last.position = Vector3.DOWN * Schiffsteile.hoehe(nummer)
+	_am_haken = true
+	Klang.spielen("teil")
 
 
 func _bild_der_last(nummer: int) -> Node3D:

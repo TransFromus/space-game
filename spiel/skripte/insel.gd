@@ -71,6 +71,7 @@ func _schiffsteil_ablegen(nummer: int) -> void:
 	# Ein unterwegs abgelegtes Teil liegt woanders. Der freie Platz bleibt trotzdem am ersten Fundort.
 	ort = Schiffsteile.lage[nummer].get("liegt", ort)
 	teil.position = Vector3(ort.x, gelaende.hoehe(ort.x, ort.y), ort.y)
+	teil.rotation.y = Schiffsteile.lage[nummer].get("richtung", 0.0)
 	add_child(teil)
 
 

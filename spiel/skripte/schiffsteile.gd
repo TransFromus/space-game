@@ -29,8 +29,8 @@ const SZENARIEN: Array[Array] = [
 ]
 
 ## Für jedes Teil in der Liste: ort (x und z) und schaden. Gilt für das laufende Spiel und wird gespeichert.
-## Hat man ein Teil unterwegs abgelegt, steht unter liegt, wo es jetzt ist. ort bleibt gleich, denn danach richtet
-## sich, wo Bäume und Steine stehen.
+## Hat man ein Teil abgelegt, steht unter liegt, wo es jetzt ist, und unter richtung, wie es gedreht ist (in Radiant).
+## ort bleibt gleich, denn danach richtet sich, wo Bäume und Steine stehen.
 static var lage: Array[Dictionary] = []
 
 
@@ -53,6 +53,7 @@ static func lage_laden(daten: Array) -> void:
 		lage.append({"ort": Vector2(eintrag.ort[0], eintrag.ort[1]), "schaden": eintrag.schaden})
 		if eintrag.has("liegt"):
 			lage[-1].liegt = Vector2(eintrag.liegt[0], eintrag.liegt[1])
+			lage[-1].richtung = float(eintrag.get("richtung", 0.0))
 
 
 static func lage_als_daten() -> Array:
@@ -60,6 +61,7 @@ static func lage_als_daten() -> Array:
 		var daten := {"ort": [eintrag.ort.x, eintrag.ort.y], "schaden": eintrag.schaden}
 		if eintrag.has("liegt"):
 			daten.liegt = [eintrag.liegt.x, eintrag.liegt.y]
+			daten.richtung = eintrag.richtung
 		return daten)
 
 
@@ -76,9 +78,14 @@ static func titel(nummer: int) -> String:
 	return "%s (%s)" % [LISTE[nummer].name, lage[nummer].schaden]
 
 
+## Breite, Höhe und Länge in Metern.
+static func masse(nummer: int) -> Vector3:
+	return Modelle.netz(LISTE[nummer].modell).get_aabb().size
+
+
 ## Wie hoch das Teil ist, in Metern.
 static func hoehe(nummer: int) -> float:
-	return Modelle.netz(LISTE[nummer].modell).get_aabb().size.y
+	return masse(nummer).y
 
 
 ## Ein einzelnes Teil. Der Nullpunkt liegt unten in der Mitte und nicht wie im Modell am Schiff.

@@ -14,6 +14,12 @@ const GRUNDFLAECHE := Rect2(-7.0, -22.1, 14.0, 25.5)
 ## Spielständen woanders. Der längere Bug hat dort trotzdem Platz.
 const ALTE_GRUNDFLAECHE := Rect2(-7.0, -20.0, 14.0, 23.4)
 
+## Die Ablegezone für Schiffsteile: So viele Meter reicht sie von der Längsachse des Schiffs nach außen. Sie läuft rund um das
+## ganze Schiff, und bis zur Außenhaut bleiben überall mindestens elf Meter.
+const ABLEGEWEITE := 16.0
+const ACHSE_HINTEN := Vector2(0, 0.5)
+const ACHSE_VORN := Vector2(0, -18.5)
+
 ## Diese Zahl steht im Spielstand. Fehlt sie dort, stammt er aus der Zeit, als das Schiff noch kürzer war.
 const BAUFORM := 2
 
@@ -30,6 +36,11 @@ const BAUFORM := 2
 ## Liegt diese Stelle unter dem Schiff oder näher als so viele Meter daran?
 static func im_weg(ort: Vector2, abstand: float) -> bool:
 	return GRUNDFLAECHE.grow(abstand).has_point(ort)
+
+
+## Bleibt ein Schiffsteil an dieser Stelle (x und z) beim Raumschiff? zugabe macht die Zone um so viele Meter breiter.
+static func in_ablegezone(ort: Vector2, zugabe: float = 0.0) -> bool:
+	return ort.distance_to(Geometry2D.get_closest_point_to_segment(ort, ACHSE_HINTEN, ACHSE_VORN)) < ABLEGEWEITE + zugabe
 
 
 func _ready() -> void:
