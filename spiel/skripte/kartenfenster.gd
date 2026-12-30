@@ -5,7 +5,7 @@ extends Fenster
 ## Rechts stehen alle Wegpunkte. Der angeklickte erscheint auf dem Kompass und in der Welt.
 
 const BILD := Vector2(690, 470)
-const NAH := 130.0
+const NAH := 60.0
 const WEIT := 760.0
 const DREHTEMPO := 0.12
 ## Näher als so viele Bildpunkte an einem Wegpunkt trifft man ihn mit der Maus.
@@ -35,6 +35,7 @@ var _benennt: int = -1
 @onready var wegpunkte: Wegpunkte = $"../Wegpunkte"
 @onready var raumschiff: Raumschiff = $"../Raumschiff"
 @onready var reparatur: Reparatur = $"../Reparatur"
+@onready var cockpit: Cockpit = $"../Cockpit"
 
 
 func _ready() -> void:
@@ -105,7 +106,7 @@ func aufmachen() -> void:
 	if _insel == null:
 		_welt_bauen()
 	_benennt = -1
-	_dinge_aufstellen()
+	_insel.auffrischen(get_tree().get_nodes_in_group("rohstoffe"), reparatur, get_tree().get_nodes_in_group("schiffsteile"))
 	_raum.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	super()
 	_kamera_stellen()
@@ -186,7 +187,7 @@ func _setzen(ort: Vector3) -> void:
 func _welt_bauen() -> void:
 	_insel = Kartenmodell.new()
 	_raum.add_child(_insel)
-	_insel.bauen(gelaende)
+	_insel.bauen(gelaende, raumschiff, $"../Startplatz")
 	var umgebung := Environment.new()
 	umgebung.background_mode = Environment.BG_COLOR
 	umgebung.background_color = Farben.TINTE_TIEF
@@ -207,52 +208,9 @@ func _welt_bauen() -> void:
 	_raum.add_child(sonne)
 
 
-## Bäume und das Schiff ändern sich, deshalb kommen sie bei jedem Öffnen neu auf die Karte.
-## Keine Platzhalter aufstellen: Bis Nachtrag 10 stand hier für alles Gebaute ein weißer Würfel. Was kein eigenes Modell hat, fehlt lieber.
-func _dinge_aufstellen() -> void:
-	for kind in _insel.get_children():
-		if kind is MultiMeshInstance3D:
-			kind.free()
-	var krone := CylinderMesh.new()
-	krone.top_radius = 0.0
-	krone.bottom_radius = 2.6
-	krone.height = 5.5
-	krone.radial_segments = 5
-	krone.rings = 1
-	var baeume := PackedVector3Array()
-	for rohstoff: Rohstoff in get_tree().get_nodes_in_group("rohstoffe"):
-		if rohstoff.art == "Holz" and rohstoff.uebrig > 0.0:
-			baeume.append(rohstoff.global_position + Vector3.UP * 2.0)
-	_viele(krone, baeume, Color(0.42, 0.55, 0.4))
-	var rumpf := CapsuleMesh.new()
-	rumpf.radius = 5.0
-	rumpf.height = 24.0
-	rumpf.radial_segments = 8
-	rumpf.rings = 2
-	var schiff := _viele(rumpf, PackedVector3Array([Vector3.ZERO]), Color(0.45, 0.5, 0.58))
-	var lage := raumschiff.global_transform
-	schiff.multimesh.set_instance_transform(0, Transform3D(lage.basis * Basis(Vector3.RIGHT, PI / 2.0), lage * Raumschiff.MITTE + Vector3.UP * 2.0))
-
-
-func _viele(netz: Mesh, orte: PackedVector3Array, farbe: Color) -> MultiMeshInstance3D:
-	var menge := MultiMesh.new()
-	menge.transform_format = MultiMesh.TRANSFORM_3D
-	menge.mesh = netz
-	menge.instance_count = orte.size()
-	for i in orte.size():
-		menge.set_instance_transform(i, Transform3D(Basis.IDENTITY, orte[i]))
-	var bild := MultiMeshInstance3D.new()
-	bild.multimesh = menge
-	var stoff := StandardMaterial3D.new()
-	stoff.albedo_color = farbe
-	stoff.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	bild.material_override = stoff
-	_insel.add_child(bild)
-	return bild
-
-
 func _kamera_stellen() -> void:
 	var richtung := Vector3(sin(drehung) * cos(neigung), sin(neigung), cos(drehung) * cos(neigung))
+	_insel.entfernung_melden(abstand)
 	_kamera.position = mitte + richtung * abstand
 	_kamera.basis = Basis.looking_at(-richtung)
 
@@ -323,7 +281,7 @@ func stelle(wo: Vector2) -> Vector3:
 ## Zeichnet Schiff, Spieler und Wegpunkte mit Namen über die Karte.
 func _zeichnen() -> void:
 	var schrift := _zeichen.get_theme_default_font()
-	_raute(schrift, raumschiff.global_transform * Raumschiff.MITTE + Vector3.UP * 5.0,
+	_raute(schrift, _insel.ueber_dem_schiff(),
 			"Raumschiff" if reparatur.fertig() else "Absturzstelle", Farben.SIGNAL_SCHRIFT, true)
 	for nummer in wegpunkte.liste.size():
 		var ist_ziel := nummer == wegpunkte.gewaehlt
@@ -340,6 +298,18 @@ func _zeichnen() -> void:
 	pfeil.append(pfeil[0])
 	_zeichen.draw_polyline(pfeil, Farben.TINTE_TIEF, 1.5, true)
 	_text(schrift, platz + Vector2(0, 26), "Du", Farben.PAPIER)
+	# Unten links steht, was man auch am Modell sieht: welche Teile schon eingebaut sind und welche fehlen.
+	var fehlt := PackedStringArray()
+	for i in reparatur.zustand.size():
+		if reparatur.zustand[i] != "eingebaut":
+			fehlt.append(Schiffsteile.LISTE[i].name)
+	var ganz := reparatur.zustand.size()
+	if fehlt.is_empty():
+		var defekt := cockpit.ausgefallen
+		_text(schrift, Vector2(14, BILD.y - 14), "Raumschiff: Das Haupttriebwerk ist defekt" if defekt else "Raumschiff: alle %d Teile sind eingebaut" % ganz, Farben.SIGNAL_SCHRIFT if defekt else Farben.MOOS_SCHRIFT, false)
+	else:
+		_text(schrift, Vector2(14, BILD.y - 34), "Raumschiff: %d von %d Teilen eingebaut" % [ganz - fehlt.size(), ganz], Farben.PAPIER, false)
+		_text(schrift, Vector2(14, BILD.y - 14), "Fehlt noch: " + ", ".join(fehlt), Color(Farben.PAPIER, 0.75), false)
 
 
 func _raute(schrift: Font, ort: Vector3, titel_: String, farbe: Color, gross: bool) -> void:
@@ -351,7 +321,8 @@ func _raute(schrift: Font, ort: Vector3, titel_: String, farbe: Color, gross: bo
 	_text(schrift, platz - Vector2(0, r + 6.0), titel_, farbe)
 
 
-func _text(schrift: Font, ort: Vector2, text: String, farbe: Color) -> void:
-	ort.x -= schrift.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x / 2.0
+func _text(schrift: Font, ort: Vector2, text: String, farbe: Color, mittig: bool = true) -> void:
+	if mittig:
+		ort.x -= schrift.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x / 2.0
 	_zeichen.draw_string_outline(schrift, ort, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Farben.TINTE_TIEF)
 	_zeichen.draw_string(schrift, ort, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, farbe)
