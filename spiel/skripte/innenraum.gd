@@ -95,7 +95,7 @@ func _schatten_stellen(ja: bool) -> void:
 
 ## Alles auf der Brücke, was man mit einem Blick und einem Tastendruck bedient, auch vom Pilotensitz aus.
 func bedienteile() -> Array[Node]:
-	return pult.teile()
+	return pult.teile() + [$Deckentafel, $StationLinks.platte, $StationRechts.platte]
 
 
 ## Ist dieser Punkt in einem der Räume?

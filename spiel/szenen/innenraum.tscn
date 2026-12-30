@@ -25,6 +25,8 @@
 [ext_resource type="PackedScene" path="res://modelle/schleuse_aussen_links_innen.glb" id="22"]
 [ext_resource type="Script" path="res://skripte/tuergriff.gd" id="23"]
 [ext_resource type="PackedScene" path="res://szenen/bedienpult.tscn" id="24"]
+[ext_resource type="Script" path="res://skripte/deckentafel.gd" id="25"]
+[ext_resource type="Script" path="res://skripte/seitenstation.gd" id="26"]
 
 [sub_resource type="BoxShape3D" id="klappe"]
 size = Vector3(0.59, 2.1, 0.1)
@@ -154,3 +156,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -14.38)
 
 [node name="Raumlicht" type="Node3D" parent="."]
 script = ExtResource("19")
+
+[node name="Deckentafel" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 2.635, -13.3)
+script = ExtResource("25")
+
+[node name="StationLinks" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.472, 0, -12.62)
+script = ExtResource("26")
+
+[node name="StationRechts" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.472, 0, -12.62)
+script = ExtResource("26")
