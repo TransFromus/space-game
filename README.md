@@ -32,10 +32,12 @@ Das Spiel ist in Arbeit, lässt sich aber schon ganz durchspielen.
 | I | Inventar: Rucksack, Hotbar und Verbesserungen für dich selbst |
 | Q | Menü zum Bauen und Verbessern |
 | Mausrad oder 1 bis 9 | Werkzeug in der Hotbar wählen |
-| Mausrad gedrückt halten | Laser wählen |
+| Mausrad drücken | Angesehenes Gebäude kopieren. Mit dem Lasergerät in der Hand: gedrückt halten und Laser wählen |
 | X | Angesehenes Bauteil abreißen |
 | L | Helmlampen an und aus, sobald du sie im Inventar hergestellt hast |
-| Tab | Begleiter auf die linke Hand rufen oder wegschicken. Ist er da und hast du kein Bauteil in der Hand, zeigt E den Weg zum Raumschiff. Rennen beendet beides |
+| Tab | Begleiter auf die linke Hand rufen oder wegschicken |
+| M | 3D-Karte der Insel mit eigenen Wegpunkten |
+| R | Bauteil drehen |
 | Esc | Pause: Einstellungen, zum Titelbild |
 
 Alle Tasten lassen sich in den Einstellungen ändern. Das Spiel speichert von selbst, alle 20 Sekunden und beim Beenden. Jeder Spielstand trägt eine Versionsnummer. Stände aus einer anderen Version legt das Spiel als „nicht kompatibel“ zur Seite, es löscht sie nicht.

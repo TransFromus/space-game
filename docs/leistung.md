@@ -50,7 +50,7 @@ Beide Fassungen am selben Tag auf demselben Rechner gemessen, ohne Grafikkarte. 
 | Im Wald | 496 ms | 564 ms |
 
 - Draußen dauert ein Bild auf dem Testrechner 13 bis 22 % länger. Der größte Teil kommt vom neuen Boden: Jedes Dreieck hat drei eigene Ecken, damit es eine eigene Farbe haben kann. Der Prozessor rechnet diese Ecken einzeln aus. Einer Grafikkarte macht das voraussichtlich viel weniger aus, gemessen ist das nicht.
-- Damit es nicht mehr wird, ist der Boden in 36 Stücke geteilt. Was nicht im Bild ist, wird nicht gezeichnet. Dadurch sind es draußen bis zu 39 % weniger Dreiecke im Bild und bis zu zwei Drittel weniger für die Schatten als mit dem Boden in einem Stück.
+- Damit es nicht mehr wird, ist der Boden in 36 Stücke geteilt. Was nicht im Bild ist, wird nicht gezeichnet. Dadurch sind es draußen bis zu 37 % weniger Dreiecke im Bild und bis zu zwei Drittel weniger für die Schatten als mit dem Boden in einem Stück.
 - Der Kompass zeichnet sich nur neu, wenn sich an ihm etwas ändert.
 - Die Spiellogik braucht 3 bis 7 ms pro Bild.
 
