@@ -57,7 +57,9 @@ func stellen() -> void:
 		var name_ := "Rechts" if seite > 0 else "Links"
 		get_node("Innen" + name_).position.x = seite * WEG * smoothstep(0.0, 1.0, innen)
 		get_node("Aussen" + name_).position.x = seite * WEG * smoothstep(0.0, 1.0, aussen)
+	# Durch eine offene Tür kommt auch Licht: von einem Raum in den anderen und von draußen herein.
 	lichter.innen_offen = smoothstep(0.0, 1.0, innen)
+	lichter.aussen_offen = smoothstep(0.0, 1.0, aussen)
 
 
 ## Schließt alles sofort, zum Beispiel bevor das Schiff losfliegt.
