@@ -453,6 +453,9 @@ def schranktuer(s=1):
     r.tafel([(0.55, 0.16, -0.03), (0.04, 0.16, -0.03), (0.04, 1.97, -0.03), (0.55, 1.97, -0.03)], lambda i, j: LUFT_TIEF if j == 1 else PAPIER,
             1, (0, 0.42, 0.5, 1), dicke=0.012, fuge=None, zu=(0.3, 1, -9))
     r.kasten((0.5, 0.54), (0.95, 1.2), (-0.09, -0.04), SIGNAL, 0.01)
+    if s > 0:
+        # Die Schlagleiste deckt den Spalt zwischen den beiden Türen ab.
+        r.kasten((0.576, 0.624), (0.1, 2.03), (-0.045, -0.0305), PAPIER_MATT, 0.005)
     return Raum().einfuegen(r, spiegeln=s < 0)
 
 
@@ -852,7 +855,7 @@ GURTE = {"gurt_sitz": gurt_sitz, "gurt_bank": lambda zu: gurt_sitz(zu, True), "g
 
 
 # Die schräge Platte des Pults. Alles, was darauf sitzt, ist von ihrer Mitte aus gemessen: x nach rechts, z zum Pilotensitz hin.
-# Dieselben Zahlen stehen in spiel/szenen/bedienpult.tscn und spiel/skripte/pulttasten.gd.
+# Dieselben Zahlen stehen in spiel/szenen/bedienpult.tscn und spiel/skripte/bedienpult.gd.
 ABLAGE = (drehmatrix("x", 16), np.array([0, 0.76, 0.33]))
 SCHIRME, SCHIRMTIEFE = (-1.7, -0.86, 0.86, 1.7), -0.08
 KARTENTISCH = -0.12
@@ -914,12 +917,14 @@ def pult():
 
 
 def steuerhorn():
-    """Der Griff, mit dem man lenkt. Der Nullpunkt sitzt oben auf der Säule am Pult."""
+    """Der Griff, mit dem man lenkt. Der Nullpunkt sitzt oben auf der Säule am Pult.
+
+    Er ist so schmal, dass er vom Sitz aus keine Taste verdeckt."""
     r = Raum()
-    r.kasten((-0.2, 0.2), (-0.022, 0.024), (-0.024, 0.024), TINTE_RAND, 0.01)
+    r.kasten((-0.16, 0.16), (-0.022, 0.024), (-0.024, 0.024), TINTE_RAND, 0.01)
     r.kasten((-0.045, 0.045), (-0.035, 0.037), (-0.036, 0.036), STAHL, 0.01)
     for s in (-1, 1):
-        r.kasten((s * 0.19, s * 0.235), (-0.055, 0.125), (-0.026, 0.028), SIGNAL_DUNKEL, 0.014)
+        r.kasten((s * 0.145, s * 0.19), (-0.055, 0.115), (-0.026, 0.028), SIGNAL_DUNKEL, 0.014)
     return r
 
 
@@ -945,16 +950,16 @@ def station():
 
 
 # Die drei Bildschirme eines Seitenplatzes: wo sie stehen und wie weit sie gedreht sind. Darunter liegen je sechs Tasten,
-# die macht das Spiel (spiel/szenen/seitenstation.tscn).
+# die macht das Spiel (spiel/skripte/seitenstation.gd).
 STATIONSSCHIRME = ((-0.64, 12), (0, 0), (0.64, -12))
 
 
 def tafel_oben():
-    """Die Schalttafel an der Decke über dem Pilotensitz. Ihre dreißig Tasten macht das Spiel (spiel/skripte/deckentafel.gd)."""
+    """Die Schalttafel an der Decke schräg über dem Pilotensitz. Ihre dreißig Tasten macht das Spiel (spiel/skripte/deckentafel.gd)."""
     r = Raum()
-    r.kasten((-0.62, 0.62), (DECKE - 0.16, DECKE), (-0.45, 0.35), TINTE_RAND, 0.03, "y+")
+    r.kasten((-0.62, 0.62), (DECKE - 0.16, DECKE), (-0.38, 0.28), TINTE_RAND, 0.03, "y+")
     for reihe in range(3):
-        z = -0.3 + reihe * 0.2
+        z = -0.25 + reihe * 0.2
         r.kasten((-0.555, 0.555), (DECKE - 0.165, DECKE - 0.16), (z - 0.055, z + 0.055), TINTE, 0.003, "y+")
     return r
 
@@ -1131,7 +1136,8 @@ def umkleide():
     r = Raum()
     x, vorn = 0.714, (-0.5, -0.48)
     for s in (-1, 1):
-        r.kasten((s * 0.622, s * x), (0, 2.14), vorn, PAPIER_MATT, 0.006, "y- y+ z+")
+        # Ein Stück in die Seitenwand des Schranks hinein, sonst bliebe daneben ein schwarzer Spalt.
+        r.kasten((s * 0.59, s * x), (0, 2.14), vorn, PAPIER_MATT, 0.006, "y- y+ z+")
     r.kasten((-x, x), (2.14, 2.625), vorn, PAPIER_MATT, 0.006, "y- z+")
     r.sperre((-x, x), (0, DECKE), (-0.5, 0.29))
     return r
@@ -1196,7 +1202,7 @@ def einrichtung():
         r.einfuegen(sitz(), drehung - s * 14, (s * 1.28, 0, -12.45))
         # Schmaler als der Sitz selbst. So kommt man zwischen den Sitzen hindurch bis nach vorn.
         r.sperre((s * 1.08, s * 1.5), (0, 1.0), (-12.67, -12.23))
-    r.einfuegen(tafel_oben(), 0, (0, 0, -12.9))
+    r.einfuegen(tafel_oben(), 0, (0, 0, -13.3))
     return r
 
 
