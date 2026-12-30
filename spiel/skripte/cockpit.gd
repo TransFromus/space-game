@@ -3,6 +3,9 @@ extends Sitz
 ## Das Cockpit auf dem Planeten: Man setzt sich in den Pilotensitz, sieht sich um und bedient das Pult.
 ## In der Lobby gibt es das nicht, dort fliegt lobby.gd das Schiff.
 ##
+## Am Anfang ist das Cockpit aus. Der Startknopf lässt es aufwachen (cockpitstrom.gd) und startet die Triebwerke, wenn alle
+## Schiffsteile eingebaut sind. Verlässt man das Schiff, geht es wieder aus.
+##
 ## Die vier großen Tasten kommen immer in derselben Reihenfolge dran: Triebwerke, Abheben, Grenze (selbst fliegen, bis zur Grenze
 ## der Flugzone, wer will) und Orbit. Eine Taste wird erst frei, wenn der Schritt davor erledigt ist.
 ## Wie das Schiff sich bewegt, steht in schiffsflug.gd.
@@ -40,6 +43,8 @@ const ZUENDUNG := 2.5
 const ORBITPAUSE := 2.6
 ## Was die vier großen Tasten sagen, solange niemand im Sitz ist.
 const ERST_SETZEN := "Setz dich erst in den Pilotensitz"
+## So viele Sekunden, nachdem man das Schiff verlassen hat, geht das Cockpit aus.
+const DRAUSSEN := 2.0
 ## Was der Bildschirm beim Hochfahren der Reihe nach prüft.
 const PRUEFUNGEN: Array[String] = ["Energie ist da", "Sauerstoff ist gut", "Steuerdüsen laufen", "Haupttriebwerk läuft hoch"]
 
@@ -72,6 +77,8 @@ var _bordlicht: float = 1.0
 var _horn := Vector2.ZERO
 ## Ist das Schiff nah an der Grenze der Flugzone?
 var _gewarnt: bool = false
+## So lange ist man schon draußen.
+var _draussen: float = 0.0
 
 @onready var spieler: Spieler = $"../Spieler"
 @onready var raumschiff: Raumschiff = $"../Raumschiff"
@@ -80,12 +87,13 @@ var _gewarnt: bool = false
 @onready var abflug: Abflug = $"../Abflug"
 @onready var flug: Schiffsflug = $Flug
 @onready var pult: Bedienpult = raumschiff.raum.pult
+@onready var strom: Cockpitstrom = pult.strom
 @onready var _blickfeld_zu_fuss: float = spieler.kamera.fov
 
 
 func _ready() -> void:
 	pult.werte.zone = flug.zone
-	pult.starten.aktion = _wechseln.bind(Schritt.STARTET)
+	pult.starten.aktion = _startknopf_druecken
 	pult.abheben.aktion = func() -> void: _wechseln(Schritt.LANDET if schritt == Schritt.SCHWEBT else Schritt.HEBT_AB)
 	pult.grenze.aktion = _wechseln.bind(Schritt.RUNDFLUG)
 	pult.orbit.aktion = _wechseln.bind(Schritt.ORBIT)
@@ -96,7 +104,8 @@ func _ready() -> void:
 	add_child(_geraeusch)
 	reparatur.geaendert.connect(_pult_stellen)
 	zustand_geaendert.connect(_pult_stellen)
-	_pult_stellen()
+	strom.geaendert.connect(_pult_stellen)
+	strom.ausschalten(true)
 	pult.werte_gefragt.connect(_bildschirm_zeigen)
 	pult.scheinwerfer.gestellt.connect(func(stufe: int) -> void: raumschiff.scheinwerfer_stellen(stufe == 1))
 
@@ -252,6 +261,21 @@ func druecken() -> bool:
 
 # Der Ablauf
 
+## Jeder Start weckt das Cockpit auf. Fehlen noch Schiffsteile, bleiben nur die Triebwerke aus.
+func _startknopf_druecken() -> void:
+	strom.starten()
+	if reparatur.fertig():
+		_wechseln(Schritt.STARTET)
+
+
+## Verlässt man das Schiff, geht das Cockpit aus.
+func _nach_draussen_achten(delta: float) -> void:
+	var drinnen := besetzt() or schritt != Schritt.AUS or raumschiff.raum.ist_drinnen(spieler.global_position)
+	_draussen = 0.0 if drinnen else _draussen + delta
+	if _draussen > DRAUSSEN and strom.wach:
+		strom.ausschalten()
+
+
 func _wechseln(neu: Schritt) -> void:
 	schritt = neu
 	_seit = 0.0
@@ -326,6 +350,7 @@ func _physics_process(delta: float) -> void:
 			elif flug.ausrichten(delta) and _seit > ORBITPAUSE:
 				abflug.starten()
 	_auf_grenze_achten()
+	_nach_draussen_achten(delta)
 	_licht_regeln()
 	_steuerhorn_bewegen(delta)
 	_triebwerke_regeln(delta)
@@ -441,7 +466,9 @@ func ziel_text() -> String:
 		Schritt.AUS:
 			if ausgefallen:
 				return "Steh auf und bau draußen am Triebwerk das fehlende Teil ein"
-			return "Starte die Triebwerke" if reparatur.fertig() else "Baue erst alle Schiffsteile ein"
+			if not reparatur.fertig():
+				return "Baue erst alle Schiffsteile ein"
+			return "Starte die Triebwerke" if strom.wach else "Drück den blinkenden Startknopf links neben dem Steuerhorn"
 		Schritt.STARTET: return "Warte, bis die Triebwerke laufen"
 		Schritt.STOTTERT, Schritt.FAELLT_AUS: return "Halt dich fest"
 		Schritt.BEREIT: return "Heb ab"
@@ -459,6 +486,8 @@ func _pult_stellen() -> void:
 	var an := Bedienpult.Licht.AN
 	if schritt != Schritt.AUS:
 		pult.stellen(pult.starten, an, "", "Die Triebwerke laufen")
+	elif fehlen > 0 and not strom.wach:
+		pult.stellen(pult.starten, frei, "Cockpit einschalten")
 	elif fehlen > 0:
 		pult.stellen(pult.starten, aus, "", "Gesperrt: Es fehlen noch %d Schiffsteile" % fehlen if fehlen > 1 else "Gesperrt: Es fehlt noch ein Schiffsteil")
 	else:

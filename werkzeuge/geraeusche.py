@@ -219,6 +219,49 @@ def druck(name, startzahl, von, bis):
     speichern(name, ton * laut * (1 + 0.08 * np.sin(2 * np.pi * 7 * t)), 0.3)
 
 
+def piep(t, wann, hoch, dauer, laut):
+    """Ein kurzer, weicher Ton wie von einem Gerät, das sich meldet."""
+    nach = np.clip(t - wann, 0, None)
+    huelle = (t >= wann) * np.minimum(nach / 0.005, 1) * np.exp(-nach / dauer)
+    return laut * huelle * (np.sin(2 * np.pi * hoch * nach) + 0.22 * np.sin(2 * np.pi * 2 * hoch * nach) + 0.06 * np.sin(2 * np.pi * 3 * hoch * nach))
+
+
+def cockpit_an():
+    """Das Cockpit wacht auf. Die Zeiten passen zu cockpitstrom.gd.
+
+    Ein Relais klackt, der Strom summt hoch, jeder Bildschirm meldet sich mit einem Ton, und am Ende klingt ein leiser Dreiklang."""
+    w = np.random.default_rng(61)
+    laenge = 4.4
+    t = np.arange(int(laenge * RATE)) / RATE
+    weg = np.clip(t / 2.6, 0, 1)
+    # Das Summen steigt schnell und wird dann wieder leise.
+    summen = surren(46 * (230 / 46) ** (weg ** 0.6), 0.16 * np.minimum(t / 0.25, 1) * np.exp(-np.clip(t - 0.9, 0, None) / 1.1))
+    ton = summen + schlag(t, 0.0, 120, 0.05) * 0.7 + schlag(t, 0.07, 210, 0.025) * 0.35
+    ton += rauschen(w, laenge, 2500, 8000) * np.exp(-np.abs(t - 0.004) / 0.006) * 0.5
+    # Die Welle aus Licht: ein feines Glitzern, das höher wird
+    for i in range(18):
+        ton += piep(t, 0.14 + i * 0.056, 1150 * 2 ** (i / 13) * w.uniform(0.99, 1.01), 0.035, 0.05)
+    # Elf Bildschirme, einer nach dem anderen, in einer Tonleiter ohne schiefe Töne
+    leiter = [392, 440, 523, 587, 659, 784, 880, 1047, 1175, 1319, 1568]
+    for i, hoch in enumerate(leiter):
+        ton += piep(t, 0.45 + i * 0.125, hoch, 0.07, 0.13)
+    # Beim Lampentest tickt es im Takt des Blinkens.
+    for i in range(5):
+        ton += rauschen(w, laenge, 1800, 5200) * np.exp(-np.abs(t - (0.8 + i / 2.2)) / 0.004) * 0.16
+    for wann, hoch, laut in ((3.25, 523, 0.2), (3.37, 659, 0.2), (3.49, 1047, 0.24)):
+        ton += piep(t, wann, hoch, 0.22, laut)
+    speichern("cockpit_an", ton * np.clip((laenge - t) / 0.4, 0, 1), 0.3)
+
+
+def cockpit_aus():
+    """Das Cockpit geht aus: Das Summen fällt herunter, dann klackt das Relais."""
+    laenge = 0.9
+    t = np.arange(int(laenge * RATE)) / RATE
+    weg = np.clip(t / 0.7, 0, 1)
+    ton = surren(260 * (40 / 260) ** (weg ** 0.8), 0.22 * (1 - weg) ** 1.2 * np.minimum(t / 0.02, 1)) + piep(t, 0.0, 440, 0.08, 0.12) + piep(t, 0.12, 294, 0.1, 0.12)
+    speichern("cockpit_aus", ton + schlag(t, 0.66, 130, 0.04) * 0.4, 0.2)
+
+
 if __name__ == "__main__":
     hoehle()
     presse()
@@ -232,3 +275,5 @@ if __name__ == "__main__":
     gurt_auf()
     druck("druck_sinkt", 43, 4.4, 1.2)
     druck("druck_steigt", 44, 1.2, 4.4)
+    cockpit_an()
+    cockpit_aus()

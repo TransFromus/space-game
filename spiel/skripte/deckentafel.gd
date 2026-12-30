@@ -5,6 +5,7 @@ extends Tastenplatte
 ##
 ## Vorn: das Licht in jedem Raum und ganz rechts alle Lampen auf einmal. Mitte: die kleinen Lampen, die Scheinwerfer,
 ## die Bildschirme, die Lüftung und ein Lampentest. Hinten: zehn Kontrolllampen, die nur an- und ausgehen.
+## Ist das Cockpit aus (cockpitstrom.gd), ist auch die Tafel dunkel und tut nichts.
 
 ## Dieselben Abstände stehen in werkzeuge/schiff.py (tafel_oben).
 const SPALTE := 0.111
@@ -37,6 +38,7 @@ var _testet: bool = false
 
 
 func _ready() -> void:
+	strom = $"../Cockpitstrom"
 	for i in RAEUME.size():
 		_lampentaste(RAEUME[i], 0, i, Farben.SIGNAL_SCHRIFT)
 	_alle = _neue(0, 9, Farben.SIGNAL, " ", _alle_schalten)

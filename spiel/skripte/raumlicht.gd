@@ -79,6 +79,11 @@ var schirme_der_bruecke: float = 1.0:
 	set(neu):
 		schirme_der_bruecke = neu
 		_veraltet = true
+## Wie viele Bildschirme der Brücke gerade an sind, von 0 bis 1 (cockpitstrom.gd).
+var cockpit: float = 1.0:
+	set(neu):
+		cockpit = neu
+		_veraltet = true
 ## Wie weit die Türen offen sind, von 0 bis 1. Das stellen schleuse.gd und schiebetuer.gd ein.
 var innen_offen: float = 0.0:
 	set(neu):
@@ -330,7 +335,7 @@ func _verteilen() -> void:
 		else:
 			hier[Kreis.BAD] *= bad_offen
 		if bereich_ == Bereich.BRUECKE:
-			hier[Kreis.SCHIRME] *= schirme_der_bruecke
+			hier[Kreis.SCHIRME] *= schirme_der_bruecke * cockpit
 		kreise[bereich_] = hier
 		fensterlicht[bereich_] = {Bereich.SCHLEUSE: innen_offen, Bereich.BAD: bad_offen}.get(bereich_, 1.0)
 		_stoffe[bereich_].set_shader_parameter("fensterlicht", fensterlicht[bereich_])

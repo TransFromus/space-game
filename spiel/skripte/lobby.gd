@@ -4,6 +4,9 @@ extends Node3D
 ##
 ## Das Raumschiff bleibt dabei immer am selben Platz stehen. Stattdessen bewegt sich der ganze Weltraum
 ## um das Schiff herum. So kann man drinnen laufen, ohne dass der Boden unter den Füßen wegfliegt.
+##
+## Hier lenkt die Maus das Schiff, einen Knopf kann man vom Sitz aus nicht drücken. Deshalb wacht das Cockpit auf, wenn man sich
+## zum ersten Mal hineinsetzt. Kommt man von einem Planeten, ist es schon an.
 
 ## Planet, von dem man gerade zurückkommt, oder -1.
 static var zurueck_von: int = -1
@@ -67,6 +70,9 @@ func _ready() -> void:
 	raum.figur = figur
 	raum.begehbar_machen()
 	raum.schleuse.verriegelt = true
+	raum.pult.werte_gefragt.connect(_werte_eintragen)
+	raum.strom.geaendert.connect(_pult_stellen)
+	raum.strom.grund = "Das Cockpit ist aus. Setz dich erst in den Pilotensitz"
 	_pult_stellen()
 	add_child(Innenraum.einfacher_schatten("schatten_rumpf", [$Aussenhaut]))
 	for eintrag in Planeten.LISTE:
@@ -82,6 +88,7 @@ func _ready() -> void:
 		zurueck_von = -1
 		Klang.computer_meldet("im_weltraum")
 	else:
+		raum.strom.ausschalten(true)
 		Klang.computer_meldet("lobby_willkommen" if Spielstand.stand() == Spielstand.Stand.NEU else "lobby_zurueck")
 	_weltall_stellen()
 
@@ -124,6 +131,8 @@ func hinsetzen() -> void:
 	pilotenkamera.current = true
 	Klang.spielen("holz_nachlegen", 0.8)
 	raum.pilotengurt.anlegen()
+	if not raum.strom.wach:
+		raum.strom.starten()
 
 
 func aufstehen() -> void:
@@ -212,11 +221,13 @@ func _weltall_stellen() -> void:
 ## Auch im Weltraum leuchtet das Pult. Starten und landen kann man mit seinen großen Tasten aber nur auf einem Planeten.
 func _pult_stellen() -> void:
 	var pult := raum.pult
-	pult.stellen(pult.starten, Bedienpult.Licht.AN, "", "Die Triebwerke laufen")
+	if raum.strom.wach:
+		pult.stellen(pult.starten, Bedienpult.Licht.AN, "", "Die Triebwerke laufen")
+	else:
+		pult.stellen(pult.starten, Bedienpult.Licht.FREI, "", "Setz dich in den Pilotensitz, dann wacht das Cockpit auf")
 	pult.stellen(pult.abheben, Bedienpult.Licht.AUS, "", "Gesperrt: Das geht nur auf einem Planeten")
 	pult.stellen(pult.grenze, Bedienpult.Licht.AUS, "", "Gesperrt: Das geht nur auf einem Planeten")
 	pult.stellen(pult.orbit, Bedienpult.Licht.AN, "", "Das Schiff ist schon im Weltraum")
-	pult.werte_gefragt.connect(_werte_eintragen)
 
 
 func _werte_eintragen() -> void:

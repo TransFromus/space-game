@@ -27,6 +27,7 @@ var platte := Tastenplatte.new()
 func _ready() -> void:
 	# Wer davorsteht, schaut nach hinten (+z). Deshalb ist die Platte umgedreht, dann zählen ihre Tasten von links nach rechts.
 	platte.transform = Transform3D(Basis(Vector3.UP, PI), TASTENORT)
+	platte.strom = pult.strom
 	for i in SCHIRME.size():
 		var schirm := pult.bildschirm(GROESSE, (BILDER_LINKS if position.x < 0.0 else BILDER_RECHTS)[i])
 		var lage := Basis(Vector3.UP, deg_to_rad(SCHIRME[i].y)) * Basis(Vector3.RIGHT, deg_to_rad(KIPPUNG))

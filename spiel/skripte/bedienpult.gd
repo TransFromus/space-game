@@ -5,6 +5,7 @@ extends Node3D
 ##
 ## Mit den vier großen Tasten fliegt man das Schiff. Was sie tun und wann sie frei sind, sagt cockpit.gd oder lobby.gd.
 ## Mit den kleinen wählt man, was der äußere Bildschirm auf derselben Seite zeigt. Die Schalter sind Beiwerk.
+## Ob das alles Strom hat, weiß cockpitstrom.gd. Die Taste ganz links ist der Startknopf, er blinkt auch ohne Strom.
 ## Zur Brücke gehören noch die Tafel an der Decke (deckentafel.gd) und zwei Arbeitsplätze an den Seiten (seitenstation.gd).
 
 ## Gleich wird nachgesehen, was auf den Bildschirmen neu ist. Wer das Schiff steuert, trägt jetzt alles in werte ein.
@@ -31,8 +32,11 @@ const SPALTEN: Array[float] = [-0.065, 0.0, 0.065]
 const REIHEN: Array[float] = [0.122, 0.176]
 const PLATTENMITTE := 0.385
 const VORN := 0.258
-## So oft in der Sekunde wird nachgesehen, ob ein Bildschirm neu gemalt werden muss.
+## So oft in der Sekunde wird nachgesehen, ob ein Bildschirm neu gemalt werden muss, und so oft, wenn sie gerade hochfahren.
 const TAKT := 0.1
+const TAKT_BEIM_START := 0.033
+## Ist ein Bildschirm aus, sieht man dunkles Glas. So hell ist es, wenn auf der Brücke keine Lampe brennt.
+const GLAS_IM_DUNKELN := 0.3
 
 var werte := Bordwerte.new()
 var starten: Tastenplatte.Taste
@@ -47,6 +51,7 @@ var _seit_bild: float = 0.0
 
 @onready var raum: Innenraum = get_parent()
 @onready var lichter: Raumlicht = $"../Raumlicht"
+@onready var strom: Cockpitstrom = $"../Cockpitstrom"
 @onready var kabinenlicht: Cockpitschalter = $Ablage/Kabinenlicht
 @onready var scheinwerfer: Cockpitschalter = $Ablage/Scheinwerfer
 @onready var helligkeit: Cockpitschalter = $Ablage/Helligkeit
@@ -66,6 +71,7 @@ func _ready() -> void:
 	var links := _platte_bauen(-PLATTENMITTE, bilder[0])
 	var rechts := _platte_bauen(PLATTENMITTE, bilder[3])
 	starten = _grosse_taste(links, -PLATTENMITTE - 0.0515, "Triebwerke", Farben.SIGNAL)
+	starten.immer = true
 	abheben = _grosse_taste(links, -PLATTENMITTE + 0.0515, "Abheben", Farben.LUFT)
 	grenze = _grosse_taste(rechts, PLATTENMITTE - 0.0515, "Grenze", Farben.PAPIER)
 	orbit = _grosse_taste(rechts, PLATTENMITTE + 0.0515, "Orbit", Farben.MOOS)
@@ -73,15 +79,18 @@ func _ready() -> void:
 		platte.aufbauen()
 		$Ablage.add_child(platte)
 		lichter.fest_beleuchten(platte, position + $Ablage.position + Vector3(0.0, 0.2, 0.1))
+	strom.startknopf = raum.to_local(links.ort_von(starten))
 	# Der Schalter am Pult und der Lichtschalter an der Wand schalten dieselbe Lampe.
 	kabinenlicht.gestellt.connect(func(stufe: int) -> void: lichter.schalten(Raumlicht.Kreis.BRUECKE, stufe == 1))
 	lichter.geschaltet.connect(func() -> void: kabinenlicht.stellen(1 if lichter.ist_an(Raumlicht.Kreis.BRUECKE) else 0))
 	helligkeit.gestellt.connect(func(stufe: int) -> void: lichter.schirme_der_bruecke = HELLIGKEIT[stufe])
 	lichter.verteilt.connect(_schirme_stellen)
+	strom.geaendert.connect(_schirme_stellen)
 
 
 func _platte_bauen(mitte: float, schirm: Schiffsschirm) -> Tastenplatte:
 	var platte := Tastenplatte.new()
+	platte.strom = strom
 	platte.position.y = TASTENHOEHE
 	var orte: Array[Vector2] = []
 	for reihe in REIHEN:
@@ -121,24 +130,34 @@ func stellen(taste: Tastenplatte.Taste, licht: Licht, aufgabe: String, grund: St
 		platte.auffrischen()
 
 
-## Fällt der Strom aus, werden auch die Bildschirme dunkel.
+## Fällt der Strom aus, werden auch die Bildschirme dunkel. Ist einer aus, sieht man nur sein Glas, und das ist so hell wie der Raum.
 func _schirme_stellen() -> void:
+	var lampe := lichter.kreise[Raumlicht.Bereich.BRUECKE][Raumlicht.Kreis.BRUECKE].x
 	for schirm in schirme:
-		schirm.helligkeit = lichter.schirme_der_bruecke * lichter.bordlicht
+		var an := (schirm.blatt as Bordbild).lauf > 0.0
+		schirm.helligkeit = lichter.schirme_der_bruecke * lichter.bordlicht if an else lerpf(GLAS_IM_DUNKELN, 1.0, lampe)
 
 
 func _process(delta: float) -> void:
 	_seit_bild += delta
-	if _seit_bild < TAKT:
+	if _seit_bild < (TAKT_BEIM_START if strom.unruhig() else TAKT):
 		return
 	_seit_bild = 0.0
-	# Ist niemand im Schiff, sieht auch niemand auf die Bildschirme.
-	if raum.figur == null or not raum.ist_drinnen(raum.figur.global_position):
-		return
-	werte_gefragt.emit()
+	# Ist niemand im Schiff, liest auch niemand die Bildschirme. Durch die Fenster sieht man nur, ob sie an oder aus sind.
+	var liest_jemand := raum.figur != null and raum.ist_drinnen(raum.figur.global_position)
+	if liest_jemand:
+		werte_gefragt.emit()
 	for schirm in schirme:
-		if (schirm.blatt as Bordbild).veraltet():
+		var bild: Bordbild = schirm.blatt
+		var lauf := strom.schirm(strom.weg(schirm.global_position))
+		var geschaltet := (bild.lauf > 0.0) != (lauf > 0.0)
+		if not liest_jemand and not geschaltet:
+			continue
+		bild.lauf = lauf
+		if bild.veraltet():
 			schirm.neu()
+		if geschaltet:
+			_schirme_stellen()
 
 
 ## Alles, was man auf dem Pult bedienen kann.

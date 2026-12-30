@@ -51,6 +51,7 @@ var _wirft_schatten: bool = false
 ## Bewegt sich beim Fliegen mit (cockpit.gd).
 @onready var steuerhorn: Node3D = $Steuerhorn
 @onready var pult: Bedienpult = $Bedienpult
+@onready var strom: Cockpitstrom = $Cockpitstrom
 
 
 ## Noch bevor raumlicht.gd einzelne Dinge auf ihre eigene Ebene legt.

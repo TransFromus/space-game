@@ -3,6 +3,9 @@ extends Control
 ## Ein Bild auf einem Bildschirm der Brücke. Die meisten Bildschirme zeigen, was man mit den Tasten daneben auswählt.
 ## Neu gemalt wird nur, wenn sich eine Zahl geändert hat, die man darauf sieht. Das prüft bedienpult.gd zehnmal in der Sekunde.
 ##
+## Geht das Cockpit an (cockpitstrom.gd), blitzt jeder Bildschirm auf, prüft sich selbst, und dann laufen seine Anzeigen hoch:
+## Balken schlagen einmal ganz aus, Felder und Räume leuchten nacheinander auf, die Karte wächst aus der Mitte.
+##
 ## Alle Maße sind Anteile der Höhe. So sieht ein Bild auf jedem Bildschirm gleich aus.
 
 ## Die ersten sechs kann man wählen. MELDUNG und TASTEN stehen fest auf dem Pult, der KARTENTISCH ist rund.
@@ -11,6 +14,13 @@ enum Seite { TRIEBWERK, SCHIFF, SYSTEME, KARTE, LUFT, LAGE, MELDUNG, TASTEN, KAR
 ## So heißen die wählbaren Bilder in der Bildmitte, und so farbig sind ihre Tasten.
 const NAMEN: Array[String] = ["Triebwerke", "Räume", "Systeme", "Karte", "Luft", "Fluglage"]
 const TASTENFARBEN: Array[Color] = [Farben.SIGNAL, Farben.PAPIER, Farben.MOOS, Farben.LUFT, Farben.TINTE_RAND, Farben.SIGNAL_SCHRIFT]
+## So heißen die anderen, wenn sie sich beim Einschalten prüfen. Der Kartentisch zeigt dabei nur einen Ring.
+const FESTE_NAMEN: Dictionary[Seite, String] = {Seite.MELDUNG: "Bordcomputer", Seite.TASTEN: "Steuerung"}
+## Bis zu diesen Anteilen von lauf dauern der Blitz und die Prüfung. Danach laufen die Anzeigen hoch.
+const BLITZ := 0.14
+const PRUEFUNG := 0.5
+## In so vielen Stücken füllt sich der Balken bei der Prüfung.
+const STUECKE := 14
 const RAND := 0.08
 ## So hoch ist unten der Streifen mit den Namen der großen Tasten.
 const STREIFEN := 0.3
@@ -29,6 +39,8 @@ const RAEUME: Dictionary[Raumlicht.Kreis, Rect2] = {
 
 var seite: Seite
 var pult: Bedienpult
+## Wie weit der Bildschirm hochgefahren ist: 0 ist aus, 1 ist fertig.
+var lauf: float = 1.0
 
 var _stand: Array = []
 
@@ -49,6 +61,8 @@ func veraltet() -> bool:
 
 ## Alle Zahlen und Texte, die gerade auf dem Bild stehen, so genau, wie man sie lesen kann.
 func _werte() -> Array:
+	if lauf < 1.0:
+		return [seite, lauf]
 	var w := pult.werte
 	match seite:
 		Seite.TRIEBWERK: return [seite, roundi(w.haupt * 50.0), roundi(w.duesen * 50.0), roundi(w.hoehe), roundi(w.tempo)]
@@ -69,7 +83,16 @@ func _werte() -> Array:
 
 
 func _draw() -> void:
+	if lauf <= 0.0:
+		_glas()
+		return
 	draw_rect(Rect2(Vector2.ZERO, size), Farben.TINTE_TIEF)
+	if lauf < BLITZ:
+		_blitz(lauf / BLITZ)
+		return
+	if lauf < PRUEFUNG:
+		_pruefen((lauf - BLITZ) / (PRUEFUNG - BLITZ))
+		return
 	match seite:
 		Seite.TRIEBWERK: _triebwerk()
 		Seite.SCHIFF: _schiff()
@@ -82,6 +105,58 @@ func _draw() -> void:
 			_systeme(1.0 - STREIFEN)
 			_tastennamen([pult.grenze, pult.orbit])
 		Seite.KARTENTISCH: _kartentisch()
+
+
+# Einschalten
+
+## Der Bildschirm ist aus: dunkles Glas, auf dem sich schräg das Fenster spiegelt.
+func _glas() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Farben.TINTE_TIEF.darkened(0.5))
+	for streifen: Vector2 in [Vector2(0.18, 0.2), Vector2(0.46, 0.07)]:
+		var links := streifen.x * size.x
+		var breit := streifen.y * size.x
+		draw_colored_polygon(PackedVector2Array([Vector2(links + size.y * 0.4, 0.0), Vector2(links + breit + size.y * 0.4, 0.0),
+				Vector2(links + breit, size.y), Vector2(links, size.y)]), Farben.TINTE_TIEF.darkened(0.36))
+
+
+## Ein heller Strich läuft auseinander und wird dann so hoch wie das ganze Bild.
+func _blitz(anteil: float) -> void:
+	var breit := smoothstep(0.0, 0.5, anteil) * size.x
+	var hoch := maxf(smoothstep(0.45, 1.0, anteil), 0.03) * size.y
+	draw_rect(Rect2((size - Vector2(breit, hoch)) / 2.0, Vector2(breit, hoch)), Farben.PAPIER.lerp(Farben.LUFT, smoothstep(0.5, 1.0, anteil)))
+
+
+## Der Bildschirm prüft sich: sein Name, ein Balken aus Stücken und die Prozentzahl. Der Kartentisch zeigt einen Ring.
+func _pruefen(anteil: float) -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color(Farben.LUFT, 0.35 * (1.0 - smoothstep(0.0, 0.3, anteil))))
+	if seite == Seite.KARTENTISCH:
+		var halb := size.x / 2.0
+		draw_arc(size / 2.0, halb * 0.6, -PI / 2.0, -PI / 2.0 + TAU * anteil, 48, Farben.LUFT, halb * 0.12)
+		draw_line(size / 2.0, size / 2.0 + Vector2.from_angle(-PI / 2.0 + TAU * anteil) * halb * 0.92, Farben.PAPIER, halb * 0.03)
+		return
+	_schreiben(FESTE_NAMEN.get(seite, NAMEN[mini(seite, NAMEN.size() - 1)]), Vector2(RAND, 0.4), 0.2, Farben.PAPIER)
+	_schreiben("Selbsttest", Vector2(RAND, 0.88), 0.12, Farben.TINTE_RAND.lerp(Farben.PAPIER, 0.4))
+	_schreiben("%d %%" % roundi(anteil * 100.0), Vector2(RAND, 0.88), 0.12, Farben.PAPIER, 0.0, HORIZONTAL_ALIGNMENT_RIGHT)
+	var breit := (_breit() - 2.0 * RAND) / STUECKE
+	for i in STUECKE:
+		var voll := anteil * STUECKE > i
+		draw_rect(Rect2(Vector2(RAND + i * breit, 0.54) * size.y, Vector2(breit * 0.78, 0.15) * size.y), Farben.LUFT if voll else Farben.TINTE)
+
+
+## Wie weit die Anzeigen schon hochgelaufen sind, von 0 bis 1.
+func _hoch() -> float:
+	return clampf((lauf - PRUEFUNG) / (1.0 - PRUEFUNG), 0.0, 1.0)
+
+
+## Beim Hochlaufen schlägt ein Zeiger oder Balken einmal ganz aus und geht dann auf seinen Wert.
+func _ausschlag(wert: float) -> float:
+	var hoch := _hoch()
+	return smoothstep(0.0, 0.5, hoch) if hoch < 0.5 else lerpf(1.0, wert, smoothstep(0.5, 1.0, hoch))
+
+
+## Von vielen Teilen geht eins nach dem anderen an. Ist dieses hier schon dran?
+func _ist_dran(i: int, viele: int) -> bool:
+	return _hoch() * viele >= i + 0.5 or lauf >= 1.0
 
 
 # Werkzeug zum Malen
@@ -97,7 +172,8 @@ func _schreiben(zeile: String, ort: Vector2, gross: float, farbe: Color, breite:
 
 
 ## Ein Balken mit Namen und Prozentzahl darüber. links und breite in Anteilen der Höhe.
-func _balken(name_: String, anteil: float, ort: Vector2, breite: float, farbe: Color) -> void:
+func _balken(name_: String, wert: float, ort: Vector2, breite: float, farbe: Color) -> void:
+	var anteil := _ausschlag(wert)
 	_schreiben(name_, ort, 0.14, Farben.PAPIER, breite * 0.7)
 	_schreiben("%d %%" % roundi(anteil * 100.0), ort, 0.14, Farben.PAPIER, breite, HORIZONTAL_ALIGNMENT_RIGHT)
 	var flaeche := Rect2(ort + Vector2(0.0, 0.05), Vector2(breite, 0.12))
@@ -118,8 +194,9 @@ func _meldung() -> void:
 	if w.warnung:
 		draw_rect(Rect2(Vector2.ZERO, size), Farben.SIGNAL)
 		hell = Farben.TINTE_TIEF
-	_schreiben(w.titel, Vector2(RAND, 0.33), 0.3, hell)
-	_schreiben(w.text, Vector2(RAND, 0.56), 0.15, hell)
+	# Beim Hochfahren schreibt sich die Meldung Buchstabe für Buchstabe.
+	_schreiben(w.titel.left(ceili(w.titel.length() * _hoch() * 2.0)), Vector2(RAND, 0.33), 0.3, hell)
+	_schreiben(w.text.left(maxi(ceili(w.text.length() * (_hoch() * 2.0 - 1.0)), 0)), Vector2(RAND, 0.56), 0.15, hell)
 	_tastennamen([pult.starten, pult.abheben])
 
 
@@ -145,7 +222,8 @@ func _triebwerk() -> void:
 	var halb := _breit() * 0.56
 	_balken("Haupttriebwerk", w.haupt, Vector2(RAND, 0.27), halb - RAND, Farben.SIGNAL)
 	_balken("Steuerdüsen", w.duesen, Vector2(RAND, 0.7), halb - RAND, Farben.LUFT)
-	for eintrag: Array in [["Höhe", "%d m" % roundi(w.hoehe) if w.hoehe >= 0.0 else "–", 0.0], ["Tempo", "%d m/s" % roundi(w.tempo), 0.44]]:
+	var tempo := w.tempo if lauf >= 1.0 else _ausschlag(w.tempo / 100.0) * 100.0
+	for eintrag: Array in [["Höhe", "%d m" % roundi(w.hoehe) if w.hoehe >= 0.0 else "–", 0.0], ["Tempo", "%d m/s" % roundi(tempo), 0.44]]:
 		_schreiben(eintrag[0], Vector2(halb + RAND, eintrag[2] + 0.2), 0.12, Farben.TINTE_RAND.lerp(Farben.PAPIER, 0.4))
 		_schreiben(eintrag[1], Vector2(halb + RAND, eintrag[2] + 0.42), 0.23, Farben.PAPIER)
 
@@ -155,6 +233,8 @@ func _schiff() -> void:
 	var masstab := minf(size.x * 0.94 / 19.1, size.y * 0.86 / 6.4)
 	draw_set_transform(size / 2.0, 0.0, Vector2.ONE * masstab)
 	for nummer in RAEUME:
+		if not _ist_dran(RAEUME.keys().find(nummer), RAEUME.size()):
+			continue
 		var raum := RAEUME[nummer]
 		# z zeigt im Schiff nach hinten, im Bild nach links. Die Mitte des Schiffs liegt bei z = -4,85.
 		var flaeche := Rect2(-raum.end.y - 4.85, raum.position.x, raum.size.y, raum.size.x).grow(-0.09)
@@ -165,7 +245,7 @@ func _schiff() -> void:
 		var groesse: Vector2 = tuer[1]
 		draw_rect(Rect2(tuer[0] - Vector2(4.85, 0.0) - groesse / 2.0, groesse), Farben.SIGNAL if tuer[2] > 0.0 else Farben.MOOS)
 	var ich := _wo_man_steht()
-	if ich != Vector3.INF:
+	if ich != Vector3.INF and lauf >= 1.0:
 		var stelle := Vector2(-ich.z - 4.85, ich.x)
 		draw_circle(stelle, 0.42, Farben.TINTE_TIEF)
 		draw_circle(stelle, 0.28, Farben.LUFT)
@@ -184,6 +264,9 @@ func _systeme(hoch: float) -> void:
 	for i in pult.werte.systeme.size():
 		var eintrag: Array = pult.werte.systeme[i]
 		var ecke := Vector2(i % 3, floorf(i / 3.0)) * feld
+		if not _ist_dran(i, 6):
+			draw_rect(Rect2(ecke * size.y, feld * size.y).grow(-0.018 * size.y), Farben.TINTE.darkened(0.25))
+			continue
 		draw_rect(Rect2(ecke * size.y, feld * size.y).grow(-0.018 * size.y), eintrag[2])
 		var dunkel: Color = eintrag[2]
 		var schrift := Farben.TINTE_TIEF if dunkel.get_luminance() > 0.25 else Farben.PAPIER
@@ -206,8 +289,10 @@ func _luft() -> void:
 ## Der künstliche Horizont: Der Strich bleibt waagerecht, wenn sich das Schiff neigt.
 func _lage() -> void:
 	var lage := pult.werte.lage
-	draw_set_transform(size / 2.0, -lage.z, Vector2.ONE * size.y)
-	var strich := lage.x * 1.4
+	# Beim Hochfahren schwingt der Horizont ein.
+	var schwung := (1.0 - _hoch()) * cos(_hoch() * 9.0)
+	draw_set_transform(size / 2.0, -lage.z + schwung * 0.6, Vector2.ONE * size.y)
+	var strich := lage.x * 1.4 + schwung * 0.3
 	draw_rect(Rect2(-3.0, strich, 6.0, 4.0), Farben.MOOS.lerp(Farben.TINTE_TIEF, 0.35))
 	draw_rect(Rect2(-3.0, strich - 4.0, 6.0, 4.0), Farben.LUFT.lerp(Farben.TINTE_TIEF, 0.35))
 	draw_rect(Rect2(-3.0, strich - 0.008, 6.0, 0.016), Farben.PAPIER)
@@ -248,6 +333,9 @@ func _karte_malen(mitte: Vector2, halb: float) -> void:
 	var pfeil := Vector2.ZERO
 	var drehung := 0.0
 	draw_circle(mitte, halb, Farben.TINTE_TIEF)
+	halb *= smoothstep(0.0, 1.0, _hoch())
+	if halb < 1.0:
+		return
 	if w.zone and not w.zone.kueste().is_empty():
 		var grenze := w.zone.grenze()
 		var weite := 1.0
