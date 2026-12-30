@@ -93,7 +93,7 @@ func _duese_bauen(ort: Vector3) -> CPUParticles3D:
 	var dampf := CPUParticles3D.new()
 	dampf.position = ort
 	dampf.emitting = false
-	dampf.amount = 30
+	dampf.amount = 44
 	dampf.lifetime = 1.1
 	dampf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	dampf.layers = Innenraum.EBENE_DRINNEN[1][1]
@@ -104,20 +104,31 @@ func _duese_bauen(ort: Vector3) -> CPUParticles3D:
 	dampf.initial_velocity_max = 1.3
 	dampf.scale_amount_min = 0.7
 	dampf.scale_amount_max = 2.2
-	var kugel := SphereMesh.new()
-	kugel.radius = 0.07
-	kugel.height = 0.14
-	kugel.radial_segments = 8
-	kugel.rings = 4
+	# Jedes Wölkchen ist ein Bild, das zum Rand hin durchsichtig wird und immer zur Kamera schaut.
+	var weich := GradientTexture2D.new()
+	weich.fill = GradientTexture2D.FILL_RADIAL
+	weich.fill_from = Vector2(0.5, 0.5)
+	weich.fill_to = Vector2(1.0, 0.5)
+	weich.width = 64
+	weich.height = 64
+	weich.gradient = Gradient.new()
+	weich.gradient.offsets = [0.0, 0.45, 1.0]
+	weich.gradient.colors = [Color.WHITE, Color(1, 1, 1, 0.55), Color(1, 1, 1, 0)]
 	var stoff := StandardMaterial3D.new()
 	stoff.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	stoff.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	stoff.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	stoff.billboard_keep_scale = true
 	stoff.vertex_color_use_as_albedo = true
-	kugel.material = stoff
-	dampf.mesh = kugel
+	stoff.disable_fog = true
+	stoff.albedo_texture = weich
+	var bild := QuadMesh.new()
+	bild.size = Vector2.ONE * 0.2
+	bild.material = stoff
+	dampf.mesh = bild
 	var verlauf := Gradient.new()
-	verlauf.set_color(0, Color(1, 1, 1, 0.13))
-	verlauf.set_color(1, Color(1, 1, 1, 0.0))
+	verlauf.offsets = [0.0, 0.15, 1.0]
+	verlauf.colors = [Color(1, 1, 1, 0.0), Color(1, 1, 1, 0.34), Color(1, 1, 1, 0.0)]
 	dampf.color_ramp = verlauf
 	add_child(dampf)
 	return dampf
