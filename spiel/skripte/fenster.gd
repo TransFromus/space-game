@@ -1,7 +1,11 @@
 class_name Fenster
 extends CanvasLayer
 ## Grundlage für alle Fenster im Spiel: links oben der Titel, rechts oben das eigene Material.
-## Solange ein Fenster offen ist, steht das Spiel. Die Karten der Vorschaugalerie legt karte_anlegen() an.
+## Solange ein Fenster offen ist, steht das Spiel, nur beim Kleiderschrank läuft es weiter (haelt_an).
+## Die Karten der Vorschaugalerie legt karte_anlegen() an.
+
+## Das Fenster, das gerade offen ist, oder null.
+static var offenes: Fenster
 
 ## Hier hinein kommt, was das Fenster zeigt.
 var inhalt := VBoxContainer.new()
@@ -9,6 +13,8 @@ var titel := schild("", "Titel")
 var bestand := HBoxContainer.new()
 var info := schild("", "Klein")
 var dunkel := ColorRect.new()
+## Hält dieses Fenster das Spiel an?
+var haelt_an: bool = true
 
 ## Diese drei gibt es nur auf einem Planeten. Der Kleiderschrank hat sein Fenster auch in der Lobby.
 @onready var spieler: Spieler = get_node_or_null("../Spieler")
@@ -132,12 +138,14 @@ func auffrischen() -> void:
 
 ## Darf man jetzt ein Fenster öffnen?
 func darf_auf() -> bool:
-	return not get_tree().paused and not abflug.laeuft and not ankunft.visible and not spieler.tot and not spieler.sitzt()
+	return offenes == null and not get_tree().paused and not abflug.laeuft and not ankunft.visible and not spieler.tot and not spieler.sitzt()
 
 
 func aufmachen() -> void:
 	visible = true
-	get_tree().paused = true
+	offenes = self
+	if haelt_an:
+		get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Klang.spielen("klick")
 	info.text = standardinfo()
@@ -146,9 +154,16 @@ func aufmachen() -> void:
 
 func schliessen() -> void:
 	visible = false
-	get_tree().paused = false
+	offenes = null
+	if haelt_an:
+		get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Klang.spielen("klick")
+
+
+func _exit_tree() -> void:
+	if offenes == self:
+		offenes = null
 
 
 func _input(event: InputEvent) -> void:

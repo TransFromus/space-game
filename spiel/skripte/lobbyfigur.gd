@@ -10,6 +10,9 @@ const AUGENHOEHE := 1.6
 @export var sprungkraft: float = 3.6
 @export var maus_empfindlichkeit: float = 0.002
 
+## Vor dem offenen Kleiderschrank steht die Figur still, obwohl das Spiel weiterläuft.
+var beschaeftigt: bool = false
+
 var _schrittweg: float = 0.0
 
 @onready var kopf: Node3D = $Kopf
@@ -28,6 +31,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if beschaeftigt:
+		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var weg: Vector2 = event.screen_relative * maus_empfindlichkeit * Einstellungen.maus
 		rotate_y(-weg.x)
@@ -42,9 +47,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
-	elif Input.is_action_just_pressed("springen"):
+	elif Input.is_action_just_pressed("springen") and not beschaeftigt:
 		velocity.y = sprungkraft
-	var eingabe := Input.get_vector("links", "rechts", "vorwaerts", "zurueck")
+	var eingabe := Vector2.ZERO if beschaeftigt else Input.get_vector("links", "rechts", "vorwaerts", "zurueck")
 	var ziel := transform.basis * Vector3(eingabe.x, 0.0, eingabe.y) * tempo
 	if Input.is_action_pressed("rennen"):
 		ziel *= renn_faktor

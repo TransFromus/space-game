@@ -36,11 +36,14 @@ func benutzen(figur: Node3D) -> void:
 		return
 	if fenster == null:
 		_einrichten()
+	# Das Spiel läuft weiter, aber wer sich umzieht, bleibt stehen.
+	figur.beschaeftigt = true
 	await _tueren(true)
 	fenster.traeger = figur
 	if fenster.darf_auf():
 		fenster.aufmachen()
 	else:
+		figur.beschaeftigt = false
 		_tueren(false)
 
 

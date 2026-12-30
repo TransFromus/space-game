@@ -96,7 +96,7 @@ func _input(event: InputEvent) -> void:
 
 ## Auf die Karte schaut man auch im Fahrzeug und im Pilotensitz.
 func darf_auf() -> bool:
-	return not get_tree().paused and not abflug.laeuft and not ankunft.visible and not spieler.tot
+	return offenes == null and not get_tree().paused and not abflug.laeuft and not ankunft.visible and not spieler.tot
 
 
 func standardinfo() -> String:

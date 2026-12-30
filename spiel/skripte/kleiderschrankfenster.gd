@@ -2,6 +2,8 @@ class_name Kleiderschrankfenster
 extends Fenster
 ## Der Charakter-Editor. Links steht die Figur mit dem Begleiter, man dreht sie mit der Maus. Rechts sucht man Figur, Helm und
 ## Farben aus, auf der zweiten Seite den Begleiter. Was es gibt, steht in kleidung.gd. Jede Änderung sieht man sofort, beim Schließen wird gespeichert.
+##
+## Das Spiel läuft dabei weiter. Nur die Figur selbst steht still, solange sie sich umzieht.
 
 signal geschlossen
 
@@ -28,6 +30,7 @@ var _mit_helm: bool = true
 
 func _ready() -> void:
 	super()
+	haelt_an = false
 	titel.text = "Kleiderschrank"
 	var reihe := HBoxContainer.new()
 	reihe.add_theme_constant_override("separation", 20)
@@ -157,7 +160,7 @@ func standardinfo() -> String:
 
 
 func darf_auf() -> bool:
-	return not get_tree().paused and not (traeger is Spieler and traeger.tot)
+	return offenes == null and not get_tree().paused and not (traeger is Spieler and traeger.tot)
 
 
 func aufmachen() -> void:
@@ -169,7 +172,21 @@ func aufmachen() -> void:
 func schliessen() -> void:
 	Kleidung.speichern()
 	super()
+	traeger.beschaeftigt = false
 	geschlossen.emit()
+
+
+## Das Spiel läuft weiter, deshalb darf keine Taste bis zu ihm durchkommen. Sonst ginge zum Beispiel die Karte auf.
+func _input(event: InputEvent) -> void:
+	super(event)
+	var rad: bool = event is InputEventMouseButton and event.button_index >= MOUSE_BUTTON_WHEEL_UP
+	if visible and (rad or not event is InputEventMouse):
+		get_viewport().set_input_as_handled()
+
+
+func _process(_delta: float) -> void:
+	if visible and traeger is Spieler and traeger.tot:
+		schliessen()
 
 
 func _drehen(event: InputEvent) -> void:

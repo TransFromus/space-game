@@ -32,7 +32,8 @@ func _process(_delta: float) -> void:
 ## Was unten steht, und in welcher Farbe.
 func _meldung() -> Array:
 	if _schleuse.gleicht_aus():
-		return ["Druck %s, noch %d Sekunden" % ["steigt" if _schleuse.steigt() else "sinkt", ceili(_schleuse.rest())], Farben.SIGNAL]
+		var rest := ceili(_schleuse.rest())
+		return ["Druck %s, noch %d %s" % ["steigt" if _schleuse.steigt() else "sinkt", rest, "Sekunde" if rest == 1 else "Sekunden"], Farben.SIGNAL]
 	if _schleuse.ist_offen(Schleuse.Seite.INNEN):
 		return ["Innere Tür offen", Farben.MOOS]
 	if _schleuse.ist_offen(Schleuse.Seite.AUSSEN):

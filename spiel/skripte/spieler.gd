@@ -46,6 +46,8 @@ var hebt: float = 0.0
 var rennt: bool = false
 ## Nach dem Tod läuft kurz nichts, dann geht es am Raumschiff weiter.
 var tot: bool = false
+## Vor dem offenen Kleiderschrank steht die Figur still, obwohl das Spiel weiterläuft.
+var beschaeftigt: bool = false
 ## Das Fahrzeug, in dem man gerade sitzt, oder null.
 var fahrzeug: Fahrzeug
 ## Das Cockpit, wenn man im Pilotensitz sitzt, oder null.
@@ -102,7 +104,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if tot:
+	if tot or beschaeftigt:
 		return
 	# Schritt 2: Umsehen. Links/rechts dreht die ganze Figur, hoch/runter nur den Kopf.
 	# So läuft "vorwärts" immer dorthin, wohin die Figur schaut, ohne vom Boden abzuheben.
@@ -142,7 +144,7 @@ func _physics_process(delta: float) -> void:
 	# Schritt 3: Schwerkraft zieht die Figur nach unten, solange sie in der Luft ist.
 	# In tiefem Wasser trägt stattdessen der Auftrieb.
 	_seit_boden = 0.0 if is_on_floor() else _seit_boden + delta
-	_seit_sprungtaste = 0.0 if Input.is_action_just_pressed("springen") else _seit_sprungtaste + delta
+	_seit_sprungtaste = 0.0 if Input.is_action_just_pressed("springen") and not beschaeftigt else _seit_sprungtaste + delta
 	_wasser = hoehlen.wasserspiegel(global_position) if hoehlen else Gelaende.WASSER
 	if global_position.y < _wasser - schwimmtiefe:
 		var auftrieb := (_wasser - schwimmtiefe - global_position.y) * 3.0
@@ -157,7 +159,7 @@ func _physics_process(delta: float) -> void:
 
 	# Schritt 4: Tasten lesen und in eine Richtung aus Sicht der Figur umrechnen.
 	# In Godot zeigt -Z nach vorn, deshalb ist "vorwaerts" die negative Y-Achse.
-	var eingabe := Input.get_vector("links", "rechts", "vorwaerts", "zurueck")
+	var eingabe := Vector2.ZERO if beschaeftigt else Input.get_vector("links", "rechts", "vorwaerts", "zurueck")
 	var richtung := transform.basis * Vector3(eingabe.x, 0.0, eingabe.y)
 
 	# Schritt 5: Das Tempo weich an das Ziel angleichen. Ohne Eingabe bremst die Figur.
