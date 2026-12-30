@@ -569,6 +569,17 @@ def strandstein_b():
     stein("strandstein_b", [((0.2, 0.12, 0.17), (0, 0.03, 0), 30, 0), ((0.12, 0.08, 0.1), (0.32, 0.02, -0.12), 5, 0), ((0.09, 0.06, 0.08), (-0.2, 0.01, -0.22), 80, 0)], 58, ton="#d6c0ae")
 
 
+def geroell_a():
+    """Was vom Fels gefallen ist: ein größerer Brocken mit Splittern. Liegt in den Übergängen zwischen Fels und Wiese."""
+    stein("geroell_a", [((0.2, 0.13, 0.16), (0, 0.04, 0), 25, 8), ((0.1, 0.07, 0.085), (0.31, 0.02, 0.12), 70, 0), ((0.075, 0.05, 0.065), (-0.24, 0.015, 0.27), 10, 0), ((0.06, 0.045, 0.05), (0.1, 0.01, -0.38), 45, 0),
+                        ((0.05, 0.035, 0.045), (0.52, 0.01, -0.16), 0, 0)], 61, ton="#bcaca3")
+
+
+def geroell_b():
+    stein("geroell_b", [((0.095, 0.065, 0.08), (0, 0.02, 0), 0, 5), ((0.08, 0.06, 0.07), (-0.36, 0.015, 0.1), 40, 0), ((0.06, 0.045, 0.055), (0.22, 0.01, 0.33), 80, 0), ((0.05, 0.035, 0.04), (0.3, 0.01, -0.27), 20, 0),
+                        ((0.045, 0.03, 0.04), (-0.12, 0.01, -0.42), 60, 0)], 62, ton="#c4b4aa")
+
+
 def fels_a():
     stein("fels_a", [((2.2, 3.7, 2.0), (0, 2.4, 0), 20, 7), ((1.6, 2.5, 1.5), (1.7, 1.4, 0.7), 50, -9), ((1.4, 1.8, 1.5), (-1.6, 0.8, 1.0), -10, 10), ((1.0, 1.1, 1.1), (0.6, 0.45, 2.1), 30, 0), ((0.7, 0.6, 0.8), (-0.9, 0.25, -2.0), 0, 0)], 71, fase=0.04)
 
@@ -1041,7 +1052,7 @@ def pilz_braun():
 
 
 BAEUME = (eiche, eiche_2, buche, buche_2, linde, linde_2, ahorn, ahorn_2, birke, birke_2, fichte, fichte_2, tanne, tanne_2, kiefer, kiefer_2)
-REST = (stein_a, stein_b, stein_c, stein_d, strandstein_a, strandstein_b, eisenerz_a, eisenerz_b, kohle_a, kohle_b, erzfels_a, erzfels_b, fels_a, fels_b, fels_c, stumpf_1, stumpf_2, stumpf_3, stumpf_4, stumpf_5, stamm, knospe, sproessling_laub, sproessling_nadel,
+REST = (stein_a, stein_b, stein_c, stein_d, strandstein_a, strandstein_b, geroell_a, geroell_b, eisenerz_a, eisenerz_b, kohle_a, kohle_b, erzfels_a, erzfels_b, fels_a, fels_b, fels_c, stumpf_1, stumpf_2, stumpf_3, stumpf_4, stumpf_5, stamm, knospe, sproessling_laub, sproessling_nadel,
         wolke_a, wolke_b, wolke_c, schwebefels_a, schwebefels_b, fernland_a, fernland_b, fernland_c, busch_a, busch_b, farn, schilf, strandgras, blume_rot, blume_gelb, blume_lila, pilz_rot, pilz_braun)
 MODELLE = {"baum_" + f.__name__: f for f in BAEUME} | {f.__name__: f for f in REST}
 
