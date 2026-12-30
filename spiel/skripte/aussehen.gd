@@ -81,19 +81,10 @@ static func verbesserung(titel: String, stufe: int) -> Node3D:
 	return bauteil(Rezepte.finden(Anbauten.LISTE[titel].an), stufen)
 
 
-## Das Lasergerät, auf Wunsch mit dem Strahl eines Lasers.
+## Das Lasergerät, auf Wunsch mit einem Laser darin und seinem Strahl.
 static func laser(name_: String = "") -> Node3D:
-	var ding := Node3D.new()
-	ding.add_child(modell("lasergeraet"))
+	var geraet := Lasergeraet.new()
+	geraet.zeigen(name_)
 	if Laser.LISTE.has(name_):
-		var strahl := MeshInstance3D.new()
-		var form := BoxMesh.new()
-		form.size = Vector3(0.03, 0.03, 0.4)
-		var farbe := StandardMaterial3D.new()
-		farbe.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		farbe.albedo_color = Laser.LISTE[name_].farbe
-		form.material = farbe
-		strahl.mesh = form
-		strahl.position = Vector3(0, 0.19, -0.4)
-		ding.add_child(strahl)
-	return ding
+		geraet.strahl.vorzeigen(Vorschaubilder.LASERBLICK)
+	return geraet

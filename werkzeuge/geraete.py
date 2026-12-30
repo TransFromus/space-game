@@ -13,7 +13,7 @@ import numpy as np
 
 from formen import (
     ANZUG, ANZUG_MATT, BLECH, HOLZ, HOLZ_HELL, LUFT, LUFT_TIEF, MOOS, MOOS_TIEF, PAPIER, PAPIER_MATT, SIGNAL, SIGNAL_DUNKEL, STAHL, STOFF, STREIFEN,
-    AUGE, HANDSCHUH, HOSE, HOSE_MATT, SCHUH, GEIST, GEIST_LICHT, GEIST_MATT, GEIST_RING, VISIER, VISIER_TIEF, WANDFARBE, WANDFARBE_TIEF, TINTE, TINTE_HELL, TINTE_RAND, Bau, abgewetzt, backen, drehmatrix, farbwert, nach_aussen, speichern, wuerfel,
+    Slotfarbe, AUGE, HANDSCHUH, HOSE, HOSE_MATT, SCHUH, GEIST, GEIST_LICHT, GEIST_MATT, GEIST_RING, VISIER, VISIER_TIEF, WANDFARBE, WANDFARBE_TIEF, TINTE, TINTE_HELL, TINTE_RAND, Bau, abgewetzt, backen, drehmatrix, farbwert, nach_aussen, speichern, wuerfel,
 )
 from schiff import WARM, Raum, bildschirm, fass, kiste, scheibe as glasscheibe
 
@@ -1073,32 +1073,61 @@ def spitzhacke(art):
 
 
 def lasergeraet():
-    """Handgerät mit Griff, vorn (-z) die Linse, seitlich die Energiezelle."""
+    """Handgerät mit Griff, vorn (-z) die Düse, an den Seiten die Röhren mit der Energie, hinten oben ein kleiner Bildschirm.
+
+    Alles Leuchtende hat das Material laserlicht und bekommt im Spiel die Farbe des gewählten Lasers, den Schein daneben auch
+    (spiel/skripte/lasergeraet.gd). Fugen, Streifen, Schrauben und Kratzer malt lasertextur.py auf.
+    """
     r = Raum()
-    gepresst(r, [(-0.12, 0.155), (-0.12, 0.215), (-0.08, 0.235), (0.1, 0.235), (0.15, 0.2), (0.15, 0.15), (0.12, 0.135), (-0.09, 0.135)], 0.07, PAPIER, 0.01, None)
-    r.kasten((-0.018, 0.018), (0.232, 0.248), (-0.09, 0.09), TINTE_RAND, 0.005)
-    r.kasten((-0.01, 0.01), (0.246, 0.262), (-0.085, -0.065), SIGNAL, 0.004)
-    r.kasten((-0.012, 0.012), (0.246, 0.258), (0.05, 0.085), TINTE, 0.004)
-    # Lauf mit Spulen
-    r.zylinder((0, 0.188, -0.19), 0.02, 0.08, STAHL, 12, 0.004, achse="z")
-    for z in (-0.185, -0.162, -0.139):
-        r.zylinder((0, 0.188, z), 0.0275, 0.012, SIGNAL if z == -0.162 else TINTE_RAND, 12, 0.003, achse="z")
-    r.zylinder((0, 0.188, -0.2025), 0.0235, 0.014, TINTE, 12, 0.003, achse="z")
-    r.drehkoerper([(0.016, 0), (0, 0.005)], (0, 0.188, -0.203), LUFT, 12, (drehmatrix("x", -90), (0, 0, 0)), (0, 2.6), None)
-    # Energiezellen links und rechts
+    dunkel, rand, stahl, signal, griffton = (Slotfarbe(f, "laserlack") for f in (TINTE, TINTE_RAND, STAHL, SIGNAL, TINTE_HELL))
+    hell, licht = Slotfarbe(PAPIER, "laserschale"), Slotfarbe("#ffffff", "laserlicht")
+    # Zwei Schalen, dazwischen der dunkle Kern
+    r.kasten((-0.026, 0.026), (0.155, 0.215), (-0.12, 0.147), dunkel, 0.004, fein=None)
+    gepresst(r, [(-0.122, 0.203), (-0.122, 0.217), (-0.088, 0.238), (0.098, 0.238), (0.15, 0.214), (0.15, 0.203)], 0.07, hell, 0.013, None)
+    gepresst(r, [(-0.122, 0.167), (-0.122, 0.152), (-0.1, 0.135), (0.125, 0.135), (0.15, 0.15), (0.15, 0.167)], 0.07, hell, 0.01, None)
+    r.kasten((-0.03, 0.03), (0.143, 0.23), (-0.131, -0.12), rand, 0.006, fein=None)
+    # Hinten: Platte, Ring aus Licht und ein Knopf
+    r.kasten((-0.03, 0.03), (0.146, 0.22), (0.147, 0.157), rand, 0.006, fein=None)
     for s in (-1, 1):
-        r.zylinder((s * 0.038, 0.186, -0.05), 0.014, 0.1, LUFT, 8, 0.002, achse="z", leuchten=(0, 1.5))
-        for z in (-0.056, -0.004, 0.046):
-            r.zylinder((s * 0.038, 0.186, z), 0.0165, 0.01, TINTE_RAND, 8, 0.002, achse="z")
-        r.kasten(sorted((s * 0.034, s * 0.037)), (0.15, 0.162), (0.06, 0.13), SIGNAL, 0.001)
+        for y in (0.154, 0.212):
+            schraube(r, (s * 0.0225, y, 0.1565), "z", 0.0035, stahl)
+        r.kasten(sorted((s * 0.0205, s * 0.027)), (0.166, 0.2), (0.15, 0.158), dunkel, 0.001, fein=None)
+    r.zylinder((0, 0.183, 0.156), 0.0185, 0.005, licht, 14, 0, achse="z", leuchten=(0, 1.1), fein=None)
+    r.zylinder((0, 0.183, 0.156), 0.0135, 0.011, signal, 14, 0.003, achse="z", fein=None)
+    # Röhren mit Klammern und Kappen, davor ein Kabel zur Düse
+    for s in (-1, 1):
+        r.zylinder((s * 0.029, 0.185, -0.1), 0.0115, 0.2, licht, 10, 0, achse="z", leuchten=(0, 1.5), fein=None)
+        for z in (-0.056, -0.004, 0.048):
+            r.zylinder((s * 0.029, 0.185, z), 0.0142, 0.008, stahl, 10, 0.002, achse="z", fein=None)
+        for z in (-0.108, 0.094):
+            r.zylinder((s * 0.029, 0.185, z), 0.0155, 0.014, signal, 10, 0.003, achse="z", fein=None)
+        r.rohr([(s * 0.024, 0.216, -0.118), (s * 0.027, 0.214, -0.142), (s * 0.018, 0.2, -0.162)], 0.0035, signal, 6, None)
+    # Lauf mit Kühlrippen und einem Ring aus Licht, dann die Düse mit der Linse
+    r.zylinder((0, 0.188, -0.2), 0.0185, 0.08, stahl, 12, 0.003, achse="z", fein=None)
+    for z, weit in ((-0.146, 0.029), (-0.159, 0.0275), (-0.172, 0.026)):
+        r.zylinder((0, 0.188, z), weit, 0.007, rand, 12, 0.002, achse="z", fein=None)
+    r.zylinder((0, 0.188, -0.187), 0.0225, 0.007, licht, 12, 0, achse="z", leuchten=(0, 1.8), fein=None)
+    vorn = (drehmatrix("x", -90), (0, 0, 0))
+    r.drehkoerper([(0.0185, 0), (0.0255, 0.005), (0.0255, 0.015), (0.021, 0.022), (0.0155, 0.022), (0.013, 0.012)], (0, 0.188, -0.196),
+                  [rand, dunkel, abgewetzt(dunkel), rand, dunkel], 12, vorn, (0, 0), None)
+    r.drehkoerper([(0.013, 0.012), (0, 0.016)], (0, 0.188, -0.196), licht, 12, vorn, (0, 2.6), None)
+    for w in (0, 120, 240):
+        r.kasten((-0.004, 0.004), (0.023, 0.031), (-0.03, 0.012), signal, 0.0025, lage=(drehmatrix("z", w), (0, 0.188, -0.194)), fein=None)
+    # Oben: Schiene mit Rasten, Korn und das Gehäuse vom Bildschirm. Das Bild darin zeichnet das Spiel.
+    r.kasten((-0.011, 0.011), (0.235, 0.244), (-0.086, 0.05), rand, 0.003, fein=None)
+    for k in range(6):
+        r.kasten((-0.012, 0.012), (0.243, 0.248), (-0.052 + k * 0.017, -0.043 + k * 0.017), dunkel, 0.0015, fein=None)
+    r.kasten((-0.0035, 0.0035), (0.243, 0.264), (-0.082, -0.068), signal, 0.002, fein=None)
+    r.kasten((-0.013, 0.013), (0.235, 0.262), (0.062, 0.084), rand, 0.004, fein=None)
+    r.kasten((-0.031, 0.031), (-0.025, 0.025), (-0.009, 0.005), dunkel, 0.005, lage=(drehmatrix("x", -35), (0, 0.27, 0.082)), fein=None)
     # Griff und Abzug
     griff = lambda y, z, b, t: [(-b, y, z - t), (b, y, z - t), (b, y, z + t), (-b, y, z + t)]
-    r.koerper(griff(0.14, 0.055, 0.02, 0.028), griff(0.006, 0.1027, 0.021, 0.027), TINTE_HELL, None)
-    r.koerper(griff(0.0, 0.105, 0.023, 0.03), griff(0.014, 0.1, 0.023, 0.03), TINTE_RAND, None)
+    r.koerper(griff(0.14, 0.055, 0.02, 0.028), griff(0.006, 0.1027, 0.021, 0.027), griffton, None)
+    r.koerper(griff(0.0, 0.105, 0.023, 0.03), griff(0.014, 0.1, 0.023, 0.03), rand, None)
     for k in range(4):
-        r.koerper(griff(0.035 + k * 0.022, 0.0925 - k * 0.0079, 0.0225, 0.029), griff(0.045 + k * 0.022, 0.089 - k * 0.0079, 0.0225, 0.029), TINTE, None)
-    r.rohr([(0, 0.138, -0.035), (0, 0.095, -0.03), (0, 0.082, 0.0), (0, 0.082, 0.05)], 0.005, TINTE_RAND, 6, None)
-    r.kasten((-0.005, 0.005), (0.1, 0.138), (0.0, 0.012), SIGNAL, 0.003)
+        r.koerper(griff(0.035 + k * 0.022, 0.0925 - k * 0.0079, 0.0225, 0.029), griff(0.045 + k * 0.022, 0.089 - k * 0.0079, 0.0225, 0.029), dunkel, None)
+    r.rohr([(0, 0.138, -0.035), (0, 0.095, -0.03), (0, 0.082, 0.0), (0, 0.082, 0.05)], 0.005, rand, 6, None)
+    r.kasten((-0.005, 0.005), (0.1, 0.138), (0.0, 0.012), signal, 0.003)
     return r
 
 

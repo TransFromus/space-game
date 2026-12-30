@@ -9,21 +9,22 @@ const GERAET := "Lasergerät"
 const REICHWEITE := 12.0
 ## So nah muss der Strahl an der Mitte der Stelle sein, in Metern.
 const TREFFER := 1.6
-## Hier sitzt die Spitze des Geräts im Bild (von der Kamera aus), dort beginnt der Strahl.
-const MUENDUNG := Vector3(0.35, -0.31, -0.8)
 
-## art ist der Rohstoff, bei dem der Laser wirkt, titel sein Name im Spiel.
+## art ist der Rohstoff, bei dem der Laser wirkt, titel sein Name im Spiel, bild sein Zeichen. Die Farben sind Luft und Moos aus der
+## Palette (farben.gd), so hell wie Licht.
 ## Chronostrahl ist ein Arbeitstitel: Für einen anderen Namen reicht es, hier den titel zu ändern.
 const LISTE: Dictionary[String, Dictionary] = {
 	"Chronostrahl": {
-		"titel": "Chronostrahl", "art": "Stein", "farbe": Color(0.35, 0.85, 1.0), "ton": "laser_stein", "text": "Dreht bei abgebauten Steinen die Zeit zurück.",
+		"titel": "Chronostrahl", "art": "Stein", "farbe": Color("52e6da"), "bild": preload("res://icons/laser_chrono.svg"), "ton": "laser_stein", "text": "Dreht bei abgebauten Steinen die Zeit zurück.",
 		"freischalten": {"Stein": 60, "Eisen": 30}, "kosten": {"Stein": 40, "Eisen": 20},
 	},
 	"Baumstrahl": {
-		"titel": "Baumstrahl", "art": "Holz", "farbe": Color(0.45, 1.0, 0.4), "ton": "laser_holz", "text": "Lässt auf einem Baumstumpf wieder einen Baum wachsen.",
+		"titel": "Baumstrahl", "art": "Holz", "farbe": Color("9bed6c"), "bild": preload("res://icons/laser_baum.svg"), "ton": "laser_holz", "text": "Lässt auf einem Baumstumpf wieder einen Baum wachsen.",
 		"freischalten": {"Holz": 60, "Eisen": 30}, "kosten": {"Holz": 40, "Eisen": 20},
 	},
 }
+## Ohne Laser leuchtet das Gerät in Signal-Orange.
+const OHNE_LASER := Color("ff9a55")
 const GERAET_KOSTEN := {"Stein": 30, "Eisen": 20}
 
 var freigeschaltet: Array[String] = []
@@ -38,7 +39,10 @@ var ziel: Rohstoff
 ## Hat man die Taste für den Laser gedrückt? Bricht man mit derselben Taste das Bauen ab, zählt das nicht.
 var _eingeschaltet: bool = false
 
-var _strahl := Laserstrahl.new()
+## Der Strahl gehört zum Gerät in der Hand.
+var _strahl: Laserstrahl:
+	get:
+		return spieler.hand.lasergeraet.strahl
 ## Für jeden Laser ein eigenes Summen. Unter dem leeren Namen summt das Gerät ohne Laser.
 var _summen: Dictionary[String, AudioStreamPlayer] = {}
 
@@ -46,7 +50,7 @@ var _summen: Dictionary[String, AudioStreamPlayer] = {}
 
 
 func _ready() -> void:
-	add_child(_strahl)
+	geaendert.connect(func() -> void: spieler.hand.lasergeraet.zeigen(aktiv))
 	_summen[""] = Klang.dauerton("reinigung")
 	_summen[""].pitch_scale = 2.2
 	_summen[""].volume_linear = 0.2
@@ -60,8 +64,9 @@ func hat_geraet() -> bool:
 	return spieler.inventar.werkzeuge.has(GERAET)
 
 
-func farbe() -> Color:
-	return LISTE[aktiv].farbe if LISTE.has(aktiv) else Color(1.0, 0.45, 0.4)
+## Die Farbe dieses Lasers. Ein leerer Name heißt: kein Laser im Gerät.
+static func farbe_von(name_: String) -> Color:
+	return LISTE[name_].farbe if LISTE.has(name_) else OHNE_LASER
 
 
 func waehlen(name_: String) -> void:
@@ -127,17 +132,22 @@ func _physics_process(delta: float) -> void:
 			_summen[name_].playing = summt
 	if not an:
 		ziel = null
-		_strahl.aus()
 		return
-	var punkt := _treffpunkt()
-	_strahl.ziehen(spieler.kamera.global_transform * MUENDUNG, punkt, farbe())
-	var neues := _ziel_suchen(punkt)
+	var neues := _ziel_suchen(_treffpunkt())
 	if neues and neues != ziel and aktiv == "Baumstrahl":
 		neues.modell_wechseln()
 	ziel = neues
 	if ziel:
 		ziel.zurueckdrehen(delta)
 	_strahl.zeichen(ziel, spieler.gelaende, delta)
+
+
+## Der Strahl hängt am Gerät in der Hand. Wie weit er reicht, wird in jedem Bild neu gerechnet, nicht nur im Takt der Physik.
+func _process(_delta: float) -> void:
+	if schiesst():
+		_strahl.ziehen(_treffpunkt(), spieler.kamera.global_position)
+	else:
+		_strahl.aus()
 
 
 func _treffpunkt() -> Vector3:

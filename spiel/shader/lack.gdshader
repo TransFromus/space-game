@@ -40,6 +40,11 @@ instance uniform vec4 anstrich = vec4(0.0);
 /// Welches Muster darauf ist. Die Zahl ist die Reihenfolge in anstrich.gd.
 instance uniform int muster = 0;
 
+/// Aufgemalte Einzelheiten für das Lasergerät (werkzeuge/lasertextur.py). Im Bild liegen drei Streifen untereinander:
+/// das Gerät von links, von rechts und von oben. 0,4 Meter sind eine ganze Bildbreite.
+uniform bool bemalt = false;
+uniform sampler2D bemalung : filter_linear_mipmap_anisotropic, repeat_disable, hint_default_transparent;
+
 varying vec3 ort;
 varying vec3 richtung;
 varying vec3 lack;
@@ -107,6 +112,11 @@ void fragment() {
 		// Auf hellen Farben ist der zweite Ton dunkler, auf dunklen heller.
 		vec3 zweite = dot(grund, vec3(0.2126, 0.7152, 0.0722)) > 0.12 ? grund * 0.62 : grund * 1.5 + 0.05;
 		grund = mix(grund, zweite, zweiter_ton(stelle));
+	}
+	if (bemalt && w.z < max(w.x, w.y) && (w.x > w.y || richtung.y > 0.0)) {
+		float streifen = w.x > w.y ? (0.26 - ort.y) / 0.4 + (richtung.x > 0.0 ? 0.375 : 0.0) : (ort.x + 0.05) / 0.4 + 0.75;
+		vec4 gemalt = texture(bemalung, vec2((ort.z + 0.23) / 0.4, streifen));
+		grund = mix(grund, linear(gemalt.rgb), gemalt.a);
 	}
 	vec3 farbe = grund * (1.0 + (weit.r - 0.5) * 0.45 * abnutzung + (nah.g - 0.5) * 0.22 * abnutzung);
 	// Wo der Lack ab ist, schaut graues Blech heraus.

@@ -9,7 +9,7 @@ Vorlage für den Look ist `docs/referenz/stil-referenz.png`. Das Bild ist nur zu
 - **Weiche Farben.** Hell und leicht warm, nichts Grelles. Auch Schatten sind farbig (rosa bis lila), nie schwarz.
 - **Abendlicht.** Die Sonne steht tief über dem Meer. Schatten sind lang und haben weiche Ränder.
 - **Dunst.** Je weiter etwas weg ist, desto mehr nimmt es die Farbe des Horizonts an.
-- **Matt.** Keine Glanzlichter, kein Glühen um helle Stellen (Glow), keine Fotos als Textur.
+- **Matt.** Keine Glanzlichter, kein Glühen um helle Stellen (Glow), keine Fotos als Textur. Eine Ausnahme gibt es seit Nachtrag 11: Der Strahl vom Lasergerät hat einen weichen Schein. Er ist in seinen Shader gemalt und kein Filter über dem ganzen Bild.
 
 ## Farbpalette der Welt
 
@@ -38,7 +38,7 @@ Es gibt fünf Farben. Erlaubt sind außerdem hellere, dunklere und durchsichtige
 | Luft | Türkis `#4DB6AC` | Sauerstoff, Kuppeln, Wegpunkte, Bildschirme |
 | Moos | weiches Grün `#8DB580` | Geht, ist frei, ist fertig |
 
-Die Strahlen der Laser behalten ihre eigenen Farben, weil man sie daran erkennt.
+Die Laser leuchten in denselben Farben, nur so hell wie Licht: der Chronostrahl in Luft `#52E6DA`, der Baumstrahl in Moos `#9BED6C`, das Gerät ohne Laser in Signal `#FF9A55`. Sie stehen in `spiel/skripte/laser.gd`.
 
 ## Licht
 - Eine warme Sonne, 17 Grad über dem Horizont, hinter dem Heck des Raumschiffs. Nur sie wirft Schatten.
@@ -74,6 +74,7 @@ Ein neuer Planet braucht nur eine Kopie von `planet_1.tres` mit anderen Farben u
 | Material | Für | Besonderheit |
 | --- | --- | --- |
 | Lack (`lack`) | Schiff, Geräte, Fahrzeug, Drohne, Werkzeuge, Raumanzug, Begleiter | matt, helle Kanten, wenig Abnutzung, eingerechnetes Lampenlicht |
+| Lasergerät (`laserlack`, `laserschale`, `laserlicht`) | die Waffe in der Hand | Lack mit aufgemalten Fugen, Streifen und Kratzern (`werkzeuge/lasertextur.py`). Alles Leuchtende und der Schein daneben haben die Farbe des gewählten Lasers |
 | Glas (`glas`) | Fenster, Tanks | leicht getönt, keine Spiegelung |
 | Natur (`natur`) | Bäume, Pflanzen, Steine, Erz | wiegt sich im Wind. Erz schimmert etwas, damit man es findet. Verunreinigt gibt es braune Flecken |
 | Fern (`fern`) | Wolken und schwebende Felsen | bekommt nur einen Teil des Dunstes |
@@ -137,6 +138,12 @@ Sieben Teile haben eine wählbare Farbe: Anzug, Handschuhe und Stiefel, Streifen
 - Zwei Namen stehen nie übereinander, der wichtigere bleibt.
 - Eingebaute Schiffsteile sehen aus wie in der Welt, fehlende sind blass und durchsichtig (`kartengeist.gdshader`).
 
+## Lasergerät und Laser-Rad
+- Der Strahl beginnt an der Linse der Waffe und ist ein Kind des Lasergeräts (`spiel/skripte/lasergeraet.gd`). Was an der Hand hängen soll, wird nie im Takt der Physik gezeichnet, sonst hinkt es beim schnellen Drehen hinterher.
+- In der Mitte hat er einen weichen hellen Kern, darum den Schein in seiner Farbe. Das Muster zeigt, was er macht: Beim Chronostrahl laufen Stöße und offene Ringe zurück zur Waffe, beim Baumstrahl winden sich Ranken und Blätter nach vorn.
+- Jeder Laser hat ein Bild, das ohne Worte sagt, was er tut (`spiel/icons/laser_chrono.svg`, `laser_baum.svg`). Es steht im Laser-Rad und auf dem kleinen Bildschirm der Waffe. Der Name steht im Rad nur klein darunter.
+- Die Felder im Rad sind aus Dreiecken gefaltet und haben ein passendes Muster: Zifferblatt oder Jahresringe.
+
 ## Bedienelemente
 - Alle Knöpfe, Balken, Fenster und Schriften kommen aus `spiel/oberflaeche.tres`. Einzelne Szenen legen keine eigenen Farben oder Schriftgrößen fest.
 - Fenster sind blau-grau, Schrift ist creme. Auf Orange steht dunkle Schrift.
@@ -159,6 +166,7 @@ Die Modelle entstehen aus Python-Skripten in `werkzeuge/`. Sie brauchen Python 3
 | `python3 hoehlen.py [name …]` | Höhlen mit Licht und `spiel/skripte/hoehlenplan.gd` (vier Formen, etwa 30 Sekunden) |
 | `python3 geraeusche.py` | zwölf berechnete Geräusche: Höhle, Kohleverdichter, Triebwerke starten und auslaufen, Triebwerksausfall, Warnton, Tür auf und zu, Gurt auf und zu, Druck steigt und sinkt |
 | `python3 lacktextur.py` | die Kratzer und Wischspuren |
+| `python3 lasertextur.py` | Fugen, Streifen, Schrauben und Kratzer auf dem Lasergerät (30 Sekunden) |
 | `python3 uebergangstextur.py` | Flecken, Büschel und Kiesel für die Übergänge am Boden (5 Sekunden) |
 | `python3 flaechen_pruefen.py` | sucht Flächen, die genau aufeinander liegen. Die flackern im Spiel. Danach muss überall 0 stehen |
 | `python3 durchdringung.py` | sucht Möbel im Schiff, die durch Wand, Boden oder Decke gehen |
