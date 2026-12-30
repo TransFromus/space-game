@@ -32,7 +32,7 @@
 size = Vector3(0.59, 2.1, 0.1)
 
 [sub_resource type="BoxShape3D" id="sitz"]
-size = Vector3(0.8, 1.6, 0.8)
+size = Vector3(0.5, 1.2, 0.55)
 
 [sub_resource type="BoxShape3D" id="tuer"]
 size = Vector3(0.08, 2.05, 0.94)
@@ -59,7 +59,7 @@ script = ExtResource("1")
 script = ExtResource("8")
 
 [node name="Form" type="CollisionShape3D" parent="Pilotensitz"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -12.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -12.55)
 shape = SubResource("sitz")
 
 [node name="Tuer" type="AnimatableBody3D" parent="."]
